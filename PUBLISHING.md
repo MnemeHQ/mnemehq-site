@@ -621,6 +621,28 @@ different jobs:
   resolver, and waivers are merged on `main` but unreleased. Anchor claims to the current released
   version and say that enforcement does not use the resolver yet.
 
+**[ED] Terminology amendment, 2026-11-30: "Architectural Security Governance".** Admitted as a
+pillar and use-case name. Owner decision 2026-11-30 (TheoV823). It names the security application of
+architectural governance: a security architecture decision encoded as an enforceable constraint on
+AI-generated code changes. Rules of use:
+
+- **Not a category.** It is a pillar name, not the company category, tagline or hero term. Do not
+  change the homepage category or tagline; ADR-001/013/014 (MnemeHQ/mneme) govern those, and moving
+  the term there needs an ADR amendment first. It never appears as "Mneme is architectural security
+  governance" or "the architectural security governance platform".
+- **Shipped scope.** Claim as shipped only what core v0.11.0 ships: enforcement of encoded
+  constraints on code changes through FORBID_LITERAL, FORBID_DEPENDENCY and FORBID_NUMERIC_ABOVE
+  (FORBID_PATH and REQUIRE_PATH change no verdict), with PASS/WARN/FAIL verdicts (exit codes 0/1/2),
+  run through `mneme check`, the Claude Code hook and CI. Concrete security claims stay literal: name
+  the constraint kind and what it matches, not a security outcome. Anchor claims to the released
+  version.
+- **Never imply** semantic vulnerability or PII detection, SAST or SCA replacement, infrastructure
+  or network policy enforcement, or runtime enforcement of agent tool authority. Runtime security
+  material is labelled research.
+- **Where it may appear.** Use-case, concept, comparison, insight and `/for/` pages. Industry pages
+  stay placeholders, with an explicit "no case study yet" line, until there is a case study.
+- **Naming customers.** Name a customer or prospect only with written consent.
+
 ---
 
 ## Validators
