@@ -548,7 +548,74 @@ neither term may replace the category on any surface. Rules of use:
 - Mneme did not coin either phrase. Do not write or imply that it did.
 - Not admitted: "decision engineering", "decision enforcement", "decision evidence" and "decision
   infrastructure" as new defined terms ("decision infrastructure" keeps its 2026-09-11 thesis
-  meaning only). "Pre-action" names a mechanism, not a category.
+  meaning only). "Pre-action" names a mechanism, not a category. *"Decision engineering" is
+  admitted by the 2026-11-26 amendment below; the rest of this bullet stands.*
+
+**[ED] Terminology amendment, 2026-11-26: "Decision Engineering".** Admitted as a discipline term,
+owned by one canonical concept page, `/concepts/decision-engineering/`. Owner decision 2026-11-26;
+ADR basis: ADR-014 §5 and the ADR-001 terminology entry (MnemeHQ/mneme#850). ADR-014 §5 is the
+source of truth: if this entry and the ADR disagree, the ADR wins; fix this entry. It extends the
+2026-10-12 decision recorded in
+`docs/site/scope-briefs/2026-10-07-business-type-and-decision-governance.md`, which adopted only
+"engineering decision governance" and left this term unlocked. Both terms are now locked, with
+different jobs:
+
+- **Decision Engineering is the discipline.** Use this definition verbatim wherever the term is
+  defined: *Decision Engineering is the discipline of discovering, formalising, distributing,
+  enforcing and verifying the engineering decisions that AI coding agents must follow in agentic
+  software development.* Its five stages are Discover, Formalise, Distribute, Enforce and Verify.
+  They are iterative, not a one-way pipeline. Verify means conformance to the applicable
+  decisions, not correctness of the decisions and not trusted attestation. Authority (acceptance,
+  precedence, supersession, effective resolution) is cross-cutting, never a sixth stage. No other
+  stage list is canonical.
+- **Engineering decision governance is the result.** It keeps its 2026-10-14 entry and its
+  ADR-031 (DG1) meaning: effective resolution, governance change and evidence identity.
+  `/concepts/engineering-decision-governance/` keeps that definition and is not renamed. Write that
+  the discipline produces decision governance; never the reverse, and never use the two as
+  synonyms.
+- **Disambiguation is required, as its own statement.** Every page that defines the term, and any
+  article that introduces it before linking to the concept page, says plainly that the term
+  already has established meanings and Mneme did not coin it. Name at least decision
+  intelligence (Gartner's research and the literature associated with Lorien Pratt) and the
+  Manning book *Decision Engineering* by Grygoriy Gonchar; the concept page also names decision
+  analysis and IBM's "architectural decision engineering" research (ADkwik, SEKE 2007). Both of
+  the first two already cover putting decisions into practice, so never frame the difference as
+  "they make decisions, Mneme makes them hold". Mneme's sense differs by its object and mechanism:
+  machine-actionable representation, effective resolution, enforcement and verification of
+  engineering decisions across AI coding agents, their harnesses and CI. Keep the disambiguation
+  out of the definition sentence.
+- **Position.** A peer of prompt engineering, context engineering and harness engineering. The
+  canonical contrast, adapted to the surrounding voice: *Prompt engineering shapes what an agent
+  is asked. Context engineering shapes what it knows. Decision Engineering shapes which
+  engineering decisions it must respect, and checks that it did.* Never present the disciplines
+  as a sequence in which decision engineering replaces the others, never draw it as a sixth
+  runtime-stack layer, and never map the disciplines onto the ADR-014 layers.
+- **Where it may appear.** Thesis and concept pages (`/insights/`, `/concepts/`, `/about/`) and
+  external thought leadership (articles, talks, LinkedIn), always with the disambiguation. It is
+  not a category, tagline or hero term and never appears on the homepage, product, pricing or
+  audit pages; ADR-001 keeps "the decision and control layer for agentic software development" as
+  the category, and moving the term there needs an ADR-001 amendment first.
+- **How Mneme relates to it.** Mneme supports or applies the discipline, starting with
+  architectural decisions. Never "Mneme is decision engineering", "the decision engineering
+  platform", or "Mneme invented (or coined) decision engineering". When a page maps stages to
+  Mneme, follow the ADR-014 §5.6 table: each mapping carries its claim-audit class (SHIPPED /
+  PLANNED / CONCEPTUAL), names the released version for shipped claims, and keeps the table's
+  qualifications (Discover finds candidate decisions, not reconstructed ones; Verify is
+  conformance only; recorded identities are claims, not authenticated approvers).
+- **Casing.** "Decision Engineering" in titles, headings and the defined-term name; "decision
+  engineering" in running prose after first use, as with "context engineering". "Decision
+  governance" stays lower case in prose, per the 2026-10-14 entry.
+- **Still not admitted:** "Architectural Decision Engineering" (cite it as the 2007 research
+  usage only), "Architecture-Driven Development", and "decision enforcement" and "decision
+  evidence" as named disciplines. Decision governance or engineering decision governance as a
+  commercial or product category is rejected (ADR-001 forbids governance as the category name).
+- **Maturity update for the 2026-10-14 entry.** That entry anchored shipped claims to 0.10.0, when
+  ADR-031 was unreleased. Since mneme-hq 0.11.0 (2026-11-07) the DG1 library ships (effective
+  decision resolver, governance change resolution, canonical applicability, canonical evidence
+  identity), `mneme check --json` carries canonical `rule_id` and `decision_version_id`, and ADR
+  `date` no longer decides precedence. In 0.11.0 no retrieval or enforcement path consumes the
+  resolver, and waivers are merged on `main` but unreleased. Anchor claims to the current released
+  version and say that enforcement does not use the resolver yet.
 
 ---
 
