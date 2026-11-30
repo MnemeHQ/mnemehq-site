@@ -213,7 +213,7 @@
       "description": "Engineering decision governance determines which engineering decisions govern a given change, why they govern it, and what evidence shows they were applied.",
       "url": "https://mnemehq.com/concepts/engineering-decision-governance/",
       "datePublished": "2026-10-14",
-      "dateModified": "2026-10-14",
+      "dateModified": "2026-11-30",
       "author": {
         "@type": "Organization",
         "name": "Mneme HQ",
@@ -272,7 +272,7 @@
           "name": "Does Mneme implement engineering decision governance?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "For architectural decisions in a repository, partly. Since mneme-hq 0.10.0 the Decision Index stores immutable decision versions, an explicit active version, lifecycle, supersession and, where known, each version's source. Mneme's checks enforce encodable rules on supported surfaces, and each violation names the decision and rule that triggered it. ADR-031 defines deterministic effective resolution, governance change and evidence identity; it is accepted but not yet released."
+            "text": "For architectural decisions in a repository, partly. Since mneme-hq 0.10.0 the Decision Index stores immutable decision versions, an explicit active version, lifecycle, supersession and, where known, each version's source. Mneme's checks enforce encodable rules on supported surfaces, and each violation names the decision and rule that triggered it. ADR-031 defines deterministic effective resolution, governance change and evidence identity. mneme-hq 0.11.0, the current release, ships a library that computes all three, and mneme check --json adds the exact rule ID to each applicability entry and typed-rule violation, with the decision version for decisions loaded from the Decision Index. Nothing in retrieval or enforcement uses that library yet, so it does not decide which decisions a check enforces."
           }
         }
       ]
@@ -440,7 +440,7 @@
       <li><strong>Evidence identity:</strong> for a given outcome, which exact decision version and rule produced it.</li>
     </ul>
 
-    <p>ADR-031 is accepted and in progress. It is not in a released version of Mneme yet, so read these three as the design direction, not as shipped behavior. The rule it sets is the important part: no answer may depend on a retrieval score, a model's output, file order or the clock. Where the state is ambiguous, the answer says so instead of guessing.</p>
+    <p>ADR-031 is accepted, and mneme-hq 0.11.0, the current release, ships a library that answers all three: an effective-decision resolver, governance change resolution, and canonical evidence identity, which adds the exact <code>rule_id</code> and <code>decision_version_id</code> to the results of <code>mneme check --json</code>. The enforcement path does not use the resolver yet. In 0.11.0 nothing in retrieval or enforcement consumes it, so read effective resolution and governance change as shipped library functions, not as what decides a check's verdict today. The rule ADR-031 sets is the important part: no answer may depend on a retrieval score, a model's output, file order or the clock. Where the state is ambiguous, the answer says so instead of guessing.</p>
 
     <h2>Why decisions become the scarce asset</h2>
 
@@ -483,7 +483,7 @@
         <tr>
           <td>Decision intelligence</td>
           <td>How do we design and improve decisions using data, models and AI?</td>
-          <td>About making decisions; governance is about applying them</td>
+          <td>Improves how business decisions are made and put into operation; governance resolves which engineering decisions bind a given change</td>
         </tr>
       </tbody>
     </table>
@@ -500,13 +500,14 @@
       <li><strong><a href="/concepts/precedence-semantics/">Precedence semantics</a></strong> are the part of decision governance that decides which of two overlapping decisions wins.</li>
       <li><strong><a href="/concepts/decision-continuity/">Decision continuity</a></strong> keeps decisions available across sessions and handoffs, so governance has something to act on.</li>
       <li><strong><a href="/concepts/deterministic-enforcement/">Deterministic enforcement</a></strong> is how the encodable part of a decision is applied: the same input gives the same verdict every time.</li>
+      <li><strong><a href="/concepts/decision-engineering/">Decision Engineering for agentic software development</a></strong> is the discipline whose work produces decision governance. Its page gives the definition and how this use differs from the term's older meanings. Doing that work does not by itself guarantee governance; the decisions still have to resolve deterministically.</li>
     </ul>
 
     <h2>Where Mneme fits</h2>
 
-    <p>Mneme applies decision governance to one class of decision: architectural decisions in a repository. Since mneme-hq 0.10.0, the current release of Mneme's open-source package, the <a href="/docs/decision-index/">Decision Index</a> is the persisted, versioned record of those decisions. It stores immutable versions, an explicit active version, lifecycle status, supersession links (a record that one decision replaced another) and, where known, the source of each version.</p>
+    <p>Mneme applies decision governance to one class of decision: architectural decisions in a repository. Since mneme-hq 0.10.0, the <a href="/docs/decision-index/">Decision Index</a> is the persisted, versioned record of those decisions; mneme-hq 0.11.0 is the current release of Mneme's open-source package. It stores immutable versions, an explicit active version, lifecycle status, supersession links (a record that one decision replaced another) and, where known, the source of each version.</p>
 
-    <p>In 0.10.0, when two accepted ADRs share exactly the same scope, explicit supersession, then priority, then date decide which stays active; broader and narrower scopes coexist. See <a href="/concepts/precedence-semantics/">precedence semantics</a> for the detail. An unreleased change under ADR-031 removes the date step. Mneme's checks enforce the rules that can be encoded on supported surfaces, and each violation names the decision and rule that triggered it. Until a release ships ADR-031, the three questions above are the plan, not the product.</p>
+    <p>Since 0.11.0, when two accepted ADRs share exactly the same scope, an explicit supersession link or a higher priority decides which stays active. The ADR date no longer decides: two same-scope ADRs with the same priority and no supersession link are reported as a contradiction, and <code>mneme adr import</code> will not apply them until the team adds a link or a priority. Broader and narrower scopes coexist. See <a href="/concepts/precedence-semantics/">precedence semantics</a> for the detail. Mneme's checks enforce the rules that can be encoded on supported surfaces, and each violation names the decision and rule that triggered it. The three questions above are answered by a shipped library; what has not shipped is enforcement that consults it.</p>
 
   </div>
 
@@ -531,6 +532,7 @@
       <li><a href="/concepts/engineering-coherence/"><div class="rel-title">Engineering Coherence</div><p class="rel-desc">How far independently executed changes stay consistent with the decisions that govern a system.</p></a></li>
       <li><a href="/concepts/precedence-semantics/"><div class="rel-title">Precedence Semantics</div><p class="rel-desc">The rules that decide which of two overlapping decisions wins.</p></a></li>
       <li><a href="/concepts/decision-continuity/"><div class="rel-title">Decision Continuity</div><p class="rel-desc">Keeping decisions available across sessions, agents and handoffs.</p></a></li>
+      <li><a href="/concepts/decision-engineering/"><div class="rel-title">Decision Engineering</div><p class="rel-desc">The discipline whose work produces decision governance.</p></a></li>
       </ul>
     </div>
   </aside>
