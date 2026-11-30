@@ -413,7 +413,7 @@
     <ol>
       <li>Spec Kit runs its normal flow: constitution, spec, plan, tasks, implement.</li>
       <li>Mneme loads the project&rsquo;s recorded ADRs as structured constraints, kept separate from the feature spec.</li>
-      <li>Before implementation, you can run <code>mneme check --input</code> on the generated plan file. A plan that names a forbidden literal or dependency is reported before any code is written. No Spec Kit hook runs this step for you today.</li>
+      <li>Before implementation, you can run <code>mneme check</code> with <code>--input</code> set to the generated plan file. A plan that names a forbidden dependency, or a forbidden literal from a rule not limited to particular paths, is reported before any code is written. No Spec Kit hook runs this step for you today.</li>
       <li>At implementation, the Claude Code PreToolUse hook intercepts each Edit, Write, and MultiEdit. When a strict-mode check finds a violation &mdash; the second queue, the crossed boundary &mdash; the hook exits with code 2 and blocks the edit, returning the specific decision that was broken so the agent can retry compliantly.</li>
       <li>The final diff is reviewed against the same decisions, so nothing that slipped past edit-time is missed.</li>
     </ol>
