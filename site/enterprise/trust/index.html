@@ -8,7 +8,7 @@
   <link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/base.css?v=20261031">
-  <meta name="description" content="What enterprise deployment of Mneme requires: enforcement architecture, decision traceability, data handling, authentication and authorization posture, compliance status, and the OSS-to-enterprise boundary." />
+  <meta name="description" content="What enterprise deployment of Mneme requires: enforcement architecture, decision traceability, data handling, authentication and authorization posture, compliance status, the OSS-to-enterprise boundary, and continuity if Mneme HQ stops." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
   <link rel="canonical" href="https://mnemehq.com/enterprise/trust/" />
@@ -16,7 +16,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Mneme HQ" />
   <meta property="og:title" content="Enterprise Security &amp; Trust | Mneme HQ" />
-  <meta property="og:description" content="What enterprise deployment of Mneme requires: enforcement architecture, decision traceability, data handling, authentication and authorization posture, compliance status, and the OSS-to-enterprise boundary." />
+  <meta property="og:description" content="What enterprise deployment of Mneme requires: enforcement architecture, decision traceability, data handling, authentication and authorization posture, compliance status, the OSS-to-enterprise boundary, and continuity if Mneme HQ stops." />
   <meta property="og:url" content="https://mnemehq.com/enterprise/trust/" />
   <meta property="og:image" content="https://mnemehq.com/enterprise/trust/og-v2.png" />
 <meta property="og:image:width" content="1200" />
@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="Enterprise Security &amp; Trust" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Enterprise Security &amp; Trust | Mneme HQ" />
-  <meta name="twitter:description" content="What enterprise deployment of Mneme requires: enforcement architecture, decision traceability, data handling, authentication and authorization posture, compliance status, and the OSS-to-enterprise boundary." />
+  <meta name="twitter:description" content="What enterprise deployment of Mneme requires: enforcement architecture, decision traceability, data handling, authentication and authorization posture, compliance status, the OSS-to-enterprise boundary, and continuity if Mneme HQ stops." />
   <meta name="twitter:image" content="https://mnemehq.com/enterprise/trust/og-v2.png" />
 <meta name="twitter:image:alt" content="Enterprise Security &amp; Trust" />
 
@@ -428,7 +428,7 @@
   <div class="page-tag">Enterprise</div>
   <h1>Enterprise Security &amp; Trust</h1>
   <p class="page-sub">What it takes for an organisation to deploy Mneme: what is available today, what is Enterprise direction, and where the open-source engine ends. No commercial Enterprise tier is sold today.</p>
-  <p class="last-updated">Version 2 &middot; Last updated: 25 October 2026</p>
+  <p class="last-updated">Version 3 &middot; Last updated: 29 November 2026</p>
 
   <div class="prose">
 
@@ -541,6 +541,26 @@
         <tr><td>Support</td><td>Community support; complimentary guided pilots</td><td>Would add SLA and support terms</td></tr>
       </tbody>
     </table>
+
+    <h2 id="continuity">Continuity and exit: if Mneme HQ stops</h2>
+    <p>Choosing tooling from a small, early-stage company raises a fair question: what happens to your engineering workflow if the company is gone in a year? We do not ask you to rely on a promise that Mneme HQ will last. This section states where each part of Mneme runs, so you can judge what would keep working without us.</p>
+    <table class="sptable">
+      <thead>
+        <tr><th>Part</th><th>Where it runs</th><th>If Mneme HQ stopped operating</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Your decisions</td><td>In your repository, versioned in your git history: your Architecture Decision Record (ADR) files and <code>.mneme/project_memory.json</code>, whose <a href="/docs/decision-index/">Decision Index</a> section is plain JSON</td><td>They stay where they are. Both are readable without Mneme</td></tr>
+        <tr><td>Enforcement engine (<code>mneme</code> CLI, MIT)</td><td>Your machines. <code>mneme check</code> and the agent hooks make no network call</td><td>The version you installed keeps running. The MIT licence lets you fork and maintain the source yourself</td></tr>
+        <tr><td>CI gate</td><td>Your CI runners. The documented job installs a pinned <code>mneme-hq</code> version from PyPI (<a href="/setup/ci/">CI setup</a>)</td><td>Runs while that version can be installed. Keeping a copy of the package in your own package mirror removes the PyPI dependency</td></tr>
+        <tr><td>Decision lookup (MCP server)</td><td>A local process on your machine, started by your agent over standard input and output</td><td>Same as the engine</td></tr>
+        <tr><td>Agent integrations</td><td>Configuration files in each repository</td><td>Keep working with the agent versions they support today. Support for new agents or changed hook interfaces would need someone to maintain it</td></tr>
+        <tr><td>Hosted Architecture Protection Audit</td><td>Mneme HQ infrastructure</td><td>Would stop. The only CLI command that calls it is the optional pairing step, <code>mneme setup --audit-ref</code></td></tr>
+        <tr><td>Support and guided pilots</td><td>Mneme HQ</td><td>Would stop</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Leaving Mneme.</strong> Removing it means deleting the CI job, the agent hook configuration and the MCP server entry, then uninstalling the package (<code>pip uninstall mneme-hq</code>). Your ADR files are untouched: Mneme reads them and does not move or rewrite them. The memory file can stay in your history as a record of what was enforced, or be deleted.</p>
+    <p><strong>Trying it without a dependency.</strong> A new project starts in setup mode, which gives context and non-blocking checks only, and the CI gate has a warn mode that reports findings without failing the job. A <a href="/pilot/">guided pilot</a> can run that way on one repository, with decisions and evidence kept in your repository, before anything blocks delivery.</p>
+    <p><strong>What we have not done yet.</strong> The statements above come from how the code is built: we have read the network paths in the source. We have not yet run and published a continuity test, for example enforcement with Mneme HQ's services blocked, or a clean install from an archived release. There is no support contract, service-level agreement (SLA) or source-code escrow; the engine's source is already public. When the continuity test runs, its results will be published here with dates.</p>
 
     <h2>Compliance posture, stated exactly</h2>
     <p>Mneme HQ holds no SOC 2 Type I or II report and no ISO 27001 certification. No independent penetration test has been completed. We claim no compliance framework. When certification begins, this page will say so with dates. A trust page that overstates is worse than one that is modest.</p>
