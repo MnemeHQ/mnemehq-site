@@ -548,8 +548,8 @@ neither term may replace the category on any surface. Rules of use:
 - Mneme did not coin either phrase. Do not write or imply that it did.
 - Not admitted: "decision engineering", "decision enforcement", "decision evidence" and "decision
   infrastructure" as new defined terms ("decision infrastructure" keeps its 2026-09-11 thesis
-  meaning only). "Pre-action" names a mechanism, not a category. *"Decision engineering" is
-  admitted by the 2026-11-26 amendment below; the rest of this bullet stands.*
+  meaning only). "Pre-action" names a mechanism, not a category. *Reversed for "decision
+  engineering" only: the 2026-11-26 amendment below admits it. The rest of this bullet stands.*
 
 **[ED] Terminology amendment, 2026-11-26: "Decision Engineering".** Admitted as a discipline term,
 owned by one canonical concept page, `/concepts/decision-engineering/`. Owner decision 2026-11-26;
@@ -584,6 +584,10 @@ different jobs:
   machine-actionable representation, effective resolution, enforcement and verification of
   engineering decisions across AI coding agents, their harnesses and CI. Keep the disambiguation
   out of the definition sentence.
+- **First external reference.** The first use on a page, and in any external piece, is the full
+  form with its scope qualifier: "Decision Engineering for agentic software development". After
+  that, "Decision Engineering" alone is fine. The qualifier tells a reader at first sight which of
+  the established meanings is in play; it does not replace the disambiguation.
 - **Position.** A peer of prompt engineering, context engineering and harness engineering. The
   canonical contrast, adapted to the surrounding voice: *Prompt engineering shapes what an agent
   is asked. Context engineering shapes what it knows. Decision Engineering shapes which
