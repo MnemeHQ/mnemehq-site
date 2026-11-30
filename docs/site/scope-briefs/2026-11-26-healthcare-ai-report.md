@@ -340,7 +340,7 @@ No compliance or certification claim. No legal or regulatory advice framing; the
 
 ## HC-A07: Governing FHIR Integrations in AI-Assisted Development
 
-Status: **drafted, not built** (2026-11-26; cold read FIX and claim audit FAIL (B1-B3) applied in revision 1; awaiting re-audit)
+Status: **built** (2026-11-26; cold read FIX and claim audit FAIL (B1-B3) applied in revision 1; later re-audit PASS; PR #342, queued for 2026-12-04)
 
 Source: chat `Post-Assess Healthcare AI Report`, scope turn "We should create one use case for healthcare and as content pillar. Scope" (series table row HC-A07, technical intent, P2; FHIR listed under "Standards and regulatory authority" as "Interoperability and interface constraints"; scenario table HC-ADR-004 "FHIR integrations must preserve approved contracts", marked "Future validation"). Only the content-series scope is used; other follow-ups from the chat are tracked privately and not recorded here.
 

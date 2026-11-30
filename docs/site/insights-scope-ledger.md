@@ -49,6 +49,9 @@ not every chat in the project.
 | ***Post-Databricks AI Assessment | 2026-11-16 | `databricks-ai-index-architectural-conformance` queued 11-29 | [#321](https://github.com/MnemeHQ/mnemehq-site/pull/321) | queued |
 | ***Post-Assess Claude Feature | 2026-11-23 | `claude-ship-architecture-ai-approved-code` queued 11-24 | [#334](https://github.com/MnemeHQ/mnemehq-site/pull/334) | queued |
 | ***Post-Setup Pages Recommendation | 2026-11-22 | `/setup/` section: hub, setup chooser and six setup guides | [#328](https://github.com/MnemeHQ/mnemehq-site/pull/328) | 2026-11-23 |
+| ***Post-Rust Migration Assessment | 2026-11-25 | `anthropic-rust-migration-ai-verification` queued 11-30 | [#338](https://github.com/MnemeHQ/mnemehq-site/pull/338) | queued |
+| ***Post-Assess Healthcare AI Report | 2026-11-26 | `menlo-state-of-ai-in-healthcare-2026-code-governance` queued 12-01, `preventing-patient-data-boundary-violations-ai-generated-code` queued 12-02, `architectural-fitness-functions-medical-device-software` queued 12-03, `governing-fhir-integrations-ai-assisted-development` queued 12-04, `iec-62304-ai-assisted-software-engineering` queued 12-05 | [#339](https://github.com/MnemeHQ/mnemehq-site/pull/339), [#340](https://github.com/MnemeHQ/mnemehq-site/pull/340), [#341](https://github.com/MnemeHQ/mnemehq-site/pull/341), [#342](https://github.com/MnemeHQ/mnemehq-site/pull/342), [#343](https://github.com/MnemeHQ/mnemehq-site/pull/343) | queued |
+| ***Post-Strategic AI Assessment | 2026-11-26 | `ibm-2026-caio-study-decision-rights` queued 12-06 | [#347](https://github.com/MnemeHQ/mnemehq-site/pull/347) | queued |
 
 Notes for batches 4 and 5 (2026-10-22/23): from this batch on, insights publish one per day at 13:07 UTC through the scheduled publisher (#236, #237, #245, #247; PUBLISHING.md, "Scheduled publishing"). The briefs are in #234. OpenShell was published by hand on 2026-10-22 (deploy verified at `c6c1ed46`). The integrations restructure deployed at `71d1f9b9`, and Policy as Code was the publisher's first real merge (deploy verified at `014f8476`). Pre-merge Opus audits found 4 blockers and 11 should-fix items in batch 4, and 2 blockers and 3 should-fix items in batch 5, all fixed. All six chats were renamed with the `***` marker on 2026-10-23 and verified by re-listing the project. By owner decision (2026-10-22), chats are marked once their batch ships even if later phases are open. Their remaining items are listed under "Partially processed" below, and articles still queued are tracked by their PRs.
 
@@ -71,33 +74,25 @@ Notes for the 2026-11-13 catch-up: the scheduled publisher merged nothing from 2
 
 Notes for the 2026-11-22/23 batch: the briefs are in #326 and #335. The Atlassian insight published on 2026-11-23 through a manual publisher run after the scheduled run did not fire (deploy verified at `2967f81f`). It went live with a stale nav, because the publisher copied the page as queued; #336 re-syncs each article's nav at publish time and fixed the page (deploy verified at `f360baff`). The Claude Ship insight took the 11-24 slot and the Databricks insight moved to 11-29. The `/setup/` section shipped in #328 to #333. All six chats were renamed with the `***` marker on 2026-11-23 at the owner's request, before the queued articles publish, and verified by re-listing the project. Articles still queued are tracked by their PRs; open items are under "Partially processed".
 
+Notes for the 2026-11-26 batch: the briefs are in #344 and #348. Seven articles are queued one per day from 2026-11-30 to 2026-12-06 (#338 to #343, #347), each after a claim audit PASS (three to four rounds per article). Follow-ups shipped alongside: #345 (the mid-article CTA band stamper) and #346 (FORBID_NUMERIC_ABOVE on the enforcement docs), deployed at `3d4e4c5c`. Decision Engineering was admitted as a discipline term by ADR-014 §5 and ADR-001 (MnemeHQ/mneme#850) and in PUBLISHING.md (#350). The Rust, Healthcare and Strategic AI chats were renamed with the `***` marker on 2026-11-29 at the owner's request, before the queued articles publish, and verified by re-listing the project. Post-Decision Architecture and Post-Assess GR00T 2 stay unmarked. Open items are under "Partially processed".
+
 ## In review (drafted, not merged, not yet marked `***`)
 
-Opened 2026-11-26 and queued behind the scheduled publisher (no `scheduled-publish` label until the owner confirms). Briefs are in the docs PR for the 2026-11-26 batch.
-
-| Scope chat (ChatGPT title) | Scoped | Shipping as | PR | Publish on |
-|---|---|---|---|---|
-| Post-Rust Migration Assessment | 2026-11-25 | `anthropic-rust-migration-ai-verification` | [#338](https://github.com/MnemeHQ/mnemehq-site/pull/338) | 2026-11-30 |
-| Post-Assess Healthcare AI Report | 2026-11-26 | `menlo-state-of-ai-in-healthcare-2026-code-governance` (HC-A01) | [#339](https://github.com/MnemeHQ/mnemehq-site/pull/339) | 2026-12-01 |
-| Post-Assess Healthcare AI Report | 2026-11-26 | `preventing-patient-data-boundary-violations-ai-generated-code` (HC-A03) | [#340](https://github.com/MnemeHQ/mnemehq-site/pull/340) | 2026-12-02 |
-| Post-Assess Healthcare AI Report | 2026-11-26 | `architectural-fitness-functions-medical-device-software` (HC-A04) | [#341](https://github.com/MnemeHQ/mnemehq-site/pull/341) | 2026-12-03 |
-| Post-Assess Healthcare AI Report | 2026-11-26 | `governing-fhir-integrations-ai-assisted-development` (HC-A07) | [#342](https://github.com/MnemeHQ/mnemehq-site/pull/342) | 2026-12-04 |
-| Post-Assess Healthcare AI Report | 2026-11-26 | `iec-62304-ai-assisted-software-engineering` (HC-A08) | [#343](https://github.com/MnemeHQ/mnemehq-site/pull/343) | 2026-12-05 |
-| Post-Strategic AI Assessment | 2026-11-26 | `ibm-2026-caio-study-decision-rights` | [#347](https://github.com/MnemeHQ/mnemehq-site/pull/347) | 2026-12-06 |
+None.
 
 ## Partially processed — do not mark done
 
-**2026-11-26 batch (not yet marked `***`; mark after the articles deploy and the owner confirms the chats):**
+**2026-11-26 batch (Rust, Healthcare and Strategic AI chats marked `***` on 2026-11-29 with these items open; Decision Architecture and GR00T 2 unmarked):**
 
 - **Post-Assess Healthcare AI Report:**
   - HC-A02, the healthcare use-case page `/use-cases/healthcare-software-governance/`: a separate page-contract PR (`.claude/skills/publish-page/SKILL.md`), not an insight.
   - HC-A05, HC-A06 and HC-A10: deferred pending re-angle.
   - HC-A09: dropped, covered by `/use-cases/data-platform-governance/`.
   - The proposed healthcare topic hub is not created; it needs its own PR and an owner decision.
-- **Post-Decision Architecture** (Decision Engineering): waiting on an ADR-014/001 amendment in `MnemeHQ/mneme` before any site copy uses the category.
+- **Post-Decision Architecture** (Decision Engineering, unmarked): term admitted by ADR-014 §5 and ADR-001 (MnemeHQ/mneme#850) and PUBLISHING.md (#350). Still to build: fix `/concepts/engineering-decision-governance/` (stale 0.10.0 maturity), the `/concepts/decision-engineering/` concept page, then the flagship insight. Mark the chat once the flagship ships.
 - **Post-Assess GR00T 2:** roadmap-only, no article.
-- **Post-Strategic AI Assessment:** CAIO article built (#347). The other five ideas are held as listed in the brief: one off-site, one merged into the Decision Engineering flagship (waits on the ADR-014/001 amendment), one needing a terminology decision, and two waiting on evidence.
-- **Site docs drift (separate fix):** `site/docs/how-enforcement-works/` says FORBID_LITERAL is the only typed rule form, which is wrong for core 0.11.0.
+- **Post-Strategic AI Assessment:** CAIO article built (#347). The other five ideas are held as listed in the brief: one off-site, one merged into the Decision Engineering flagship (amendment merged in MnemeHQ/mneme#850), one needing a terminology decision, and two waiting on evidence.
+- **Site docs drift:** fixed in #346 (FORBID_NUMERIC_ABOVE on the enforcement and governance docs).
 
 **Marked `***` on 2026-11-23 with open items (owner decision; full scope in the briefs):**
 
