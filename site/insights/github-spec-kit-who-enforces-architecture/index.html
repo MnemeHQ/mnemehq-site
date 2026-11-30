@@ -340,7 +340,7 @@
     </nav>
 
     <h2 id="spec-kit-brings-structure-to-ai">Spec Kit Brings Structure to AI-Assisted Development</h2>
-    <p><a href="https://github.com/github/spec-kit" target="_blank" rel="noopener">Spec Kit</a> is a toolkit for spec-driven development, and its central move is to make the process explicit. Instead of one long prompt, you run an ordered set of commands. You establish a constitution with <code>/speckit.constitution</code>, describe what you want with <code>/speckit.specify</code>, produce a technical plan with <code>/speckit.plan</code>, break it into work with <code>/speckit.tasks</code>, and build with <code>/speckit.implement</code>. Optional steps like <code>/speckit.clarify</code> and <code>/speckit.analyze</code> tighten the loop. It is a serious, well-designed approach to <a href="/concepts/spec-driven-development/">spec-driven development</a>, and it is popular for good reason.</p>
+    <p><a href="https://github.com/github/spec-kit" target="_blank" rel="noopener">Spec Kit</a> is a toolkit for spec-driven development, and its central move is to make the process explicit. Instead of one long prompt, you run an ordered set of commands. You establish a constitution with <code>/speckit-constitution</code>, describe what you want with <code>/speckit-specify</code>, produce a technical plan with <code>/speckit-plan</code>, break it into work with <code>/speckit-tasks</code>, then repeat <code>/speckit-implement</code> and <code>/speckit-converge</code> until the work converges. Clarification, checklists and consistency analysis tighten the loop. That is the spelling in GitHub Copilot&rsquo;s default skills mode; other agents spell the same steps differently, such as the dotted <code>/speckit.specify</code> used in Spec Kit&rsquo;s reference docs. It is a serious, well-designed approach to <a href="/concepts/spec-driven-development/">spec-driven development</a>, and it is popular for good reason.</p>
     <p>The constitution is the interesting part. Stored in <code>.specify/memory/constitution.md</code>, it holds your project&rsquo;s foundational principles &mdash; the rules meant to guide every later phase so decisions stay consistent. On paper this looks like governance. You write the principles once, and every specification, plan, and implementation is supposed to respect them. That is exactly the right instinct. The question is what &ldquo;respect them&rdquo; means mechanically.</p>
 
     <aside class="cta-band" aria-label="Try Mneme">
@@ -366,8 +366,8 @@
     <h2 id="where-decisions-already-appear-in-spec-kit">Where Decisions Already Appear in Spec Kit Artifacts</h2>
     <p>Spec Kit already writes down more architectural intent than its reputation as a feature-spec tool suggests. Read the files it produces as evidence, and four of them carry decisions:</p>
     <ul>
-      <li><strong>The constitution.</strong> <code>.specify/memory/constitution.md</code> holds the core principles, sections for additional constraints and development workflow, and a governance section for how amendments work. The template stamps it with a version, a ratification date and a last-amended date.</li>
-      <li><strong>The plan's Constitution Check.</strong> The plan template opens with a gate that must pass before research starts and is re-checked after design. Any violation that stays has to be justified in the plan.</li>
+      <li><strong>The constitution.</strong> <code>.specify/memory/constitution.md</code> holds the core principles, further sections the template suggests for topics such as additional constraints and development workflow, and a governance section for how amendments work. The template stamps it with a version, a ratification date and a last-amended date.</li>
+      <li><strong>The plan's Constitution Check.</strong> The plan template includes a Constitution Check, a gate that must pass before research starts and is re-checked after design. Any violation that stays has to be justified in the plan.</li>
       <li><strong>research.md.</strong> The plan step resolves open questions into a research file, recording each one as a decision, a rationale and the alternatives considered. That is the shape of a short ADR, written for one feature.</li>
       <li><strong>The plan's structure decision.</strong> The plan template asks the agent to document the project structure it selected.</li>
     </ul>
@@ -379,9 +379,9 @@
       <li><strong>Rationale:</strong> one queue technology keeps operations, monitoring and on-call in one place, taken from the constitution text or from a <code>research.md</code> entry that weighed Redis with BullMQ and rejected it.</li>
       <li><strong>Evidence:</strong> the constitution version and principle the statement came from, and the research entry, each linked.</li>
       <li><strong>Status:</strong> candidate. It has no authority until a person who owns the architecture accepts, modifies or rejects it.</li>
-      <li><strong>Check:</strong> once accepted, a rule that flags a change adding a second queue library, which Mneme can express as a forbidden-dependency constraint on the decision.</li>
+      <li><strong>Check:</strong> once accepted, a constraint naming each queue library the team has ruled out, such as BullMQ. Mneme can express this as a forbidden-dependency constraint on the decision; a match produces a WARN verdict, which the Claude Code hook&rsquo;s default strict mode blocks. That constraint applies to the whole repository, not to the paths named in the scope.</li>
     </ul>
-    <p>Three things change once the candidate is accepted. The decision has an owner and a lifecycle, so a later constitution amendment has to supersede it explicitly instead of quietly editing the text it came from. The check runs whether or not the agent read the constitution. And the decision applies to work that never passes through Spec Kit, such as a hotfix written in another tool.</p>
+    <p>Three things change once the candidate is accepted and its constraint is recorded. The decision has a lifecycle, so a later constitution amendment has to supersede it explicitly instead of quietly editing the text it came from. The check runs whether or not the agent read the constitution. And the decision is checked in supported coding agents and in CI for work that never passes through Spec Kit, such as a hotfix written in another agent.</p>
 
     <h2 id="where-architectural-violations-still-happen">Where Architectural Violations Still Happen</h2>
     <p>Now watch how drift enters a perfectly good Spec Kit workflow. The spec is fine. The constitution even mentions using approved infrastructure. The agent plans the async invoice feature, and while implementing it, reaches for the tool it has seen most often in training:</p>
@@ -413,7 +413,7 @@
     <ol>
       <li>Spec Kit runs its normal flow: constitution, spec, plan, tasks, implement.</li>
       <li>Mneme loads the project&rsquo;s recorded ADRs as structured constraints, kept separate from the feature spec.</li>
-      <li>Around planning, Mneme can check the generated plan and flag a decision the plan would violate before any code is written.</li>
+      <li>Before implementation, you can run <code>mneme check --input</code> on the generated plan file. A plan that names a forbidden literal or dependency is reported before any code is written. No Spec Kit hook runs this step for you today.</li>
       <li>At implementation, the Claude Code PreToolUse hook intercepts each Edit, Write, and MultiEdit. When a strict-mode check finds a violation &mdash; the second queue, the crossed boundary &mdash; the hook exits with code 2 and blocks the edit, returning the specific decision that was broken so the agent can retry compliantly.</li>
       <li>The final diff is reviewed against the same decisions, so nothing that slipped past edit-time is missed.</li>
     </ol>
