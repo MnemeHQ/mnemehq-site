@@ -59,7 +59,7 @@
         "description": "Spec-driven development replaces vibe coding with a structured intent-to-spec-to-code workflow. But a feature spec does not define which architectural decisions must hold while an AI agent implements it. That missing layer is architectural governance.",
         "url": "https://mnemehq.com/insights/spec-driven-development-still-needs-governance/",
         "datePublished": "2026-05-31",
-        "dateModified": "2026-05-31",
+        "dateModified": "2026-11-29",
         "author": {"@type": "Person", "name": "Theo Valmis", "url": "https://mnemehq.com/founder/"},
         "publisher": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/", "logo": {"@type": "ImageObject", "url": "https://mnemehq.com/logo-v3.png"}},
         "image": "https://mnemehq.com/insights/spec-driven-development-still-needs-governance/og-v2.png",
@@ -71,6 +71,7 @@
           {"@type": "Question", "name": "What is spec-driven development?", "acceptedAnswer": {"@type": "Answer", "text": "Spec-driven development (SDD) is an AI-assisted software engineering workflow in which a structured specification becomes the source of truth for implementation. Instead of prompting an agent to write code directly, the work moves through requirements, design, an implementation plan, task decomposition, and code generation. Tools like AWS Kiro and GitHub Spec Kit popularized the approach."}},
           {"@type": "Question", "name": "Does spec-driven development replace architectural governance?", "acceptedAnswer": {"@type": "Answer", "text": "No. A specification defines what an agent should build. Architectural governance defines which decisions and invariants must constrain how it is built. An agent can satisfy a feature spec and still introduce a forbidden dependency, bypass an approved abstraction, use a deprecated service pattern, or violate an ADR. The two are complementary layers, not competing ones."}},
           {"@type": "Question", "name": "How do spec-driven development and Mneme work together?", "acceptedAnswer": {"@type": "Answer", "text": "Spec-driven development structures intent into a spec, a plan, and tasks. Mneme injects architectural constraints before the agent generates code and verifies the output against pre-registered verification contracts. SDD answers what to build; governance answers what must remain true while building it. The mature workflow runs spec, then plan, then governance retrieval and constraint injection, then agent execution, then verification."}},
+          {"@type": "Question", "name": "Can spec files be used as architectural decisions?", "acceptedAnswer": {"@type": "Answer", "text": "Not directly. Spec files often record architectural choices with their reasons, such as the decision, rationale and alternatives in a Spec Kit research.md, which makes them useful evidence. But a choice in a spec was approved for one change. It becomes a standing decision only after a person who owns the architecture accepts it, and only accepted decisions should become constraints that can block an agent's change."}},
           {"@type": "Question", "name": "Is spec-driven development only a fix for vibe coding?", "acceptedAnswer": {"@type": "Answer", "text": "It is one of the healthiest responses to unstructured vibe coding, but its value is broader: it makes agent work reviewable and decomposable. The remaining gap is architectural. Specs improve generation; governance preserves architecture across repositories, sessions, and agents."}}
         ]
       }
@@ -315,7 +316,7 @@
       <span class="eyebrow-dot"></span>
       <a class="eyebrow-topic" href="/insights/topics/architectural-governance/">Architectural governance</a>
       <span class="eyebrow-dot"></span>
-      <span class="eyebrow-meta">10 min read &nbsp;&middot;&nbsp; May 2026</span>
+      <span class="eyebrow-meta">12 min read &nbsp;&middot;&nbsp; May 2026</span>
     </div>
     <h1>Spec-Driven Development Still Needs Architectural Governance</h1>
     <p class="article-lede">Spec-driven development is one of the healthiest responses to vibe coding. It replaces loosely prompted generation with a structured sequence. But it still leaves one question unanswered: which architectural decisions constrain the implementation while the agent works?</p>
@@ -324,7 +325,7 @@
       <span class="sep">&middot;</span>
       <time datetime="2026-05-31">Published May 2026</time>
       <span class="sep">&middot;</span>
-      <time datetime="2026-05-31">Updated May 2026</time>
+      <time datetime="2026-11-29">Updated November 2026</time>
     </p>
   </header>
 
@@ -340,6 +341,7 @@
         <li><a href="#what-changed">From prompt-to-code to intent-to-code</a></li>
         <li><a href="#the-gap">The gap a spec does not close</a></li>
         <li><a href="#mature-workflow">The mature workflow</a></li>
+        <li><a href="#specs-as-evidence">Specs can supply evidence for decisions</a></li>
         <li><a href="#complementary">Specs and governance are complementary</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ol>
@@ -402,6 +404,17 @@
     </div>
     <p>This <em>extends</em> spec-driven development rather than competing with it. The spec still drives what gets built. Governance just makes sure the implementation stays inside the architectural decisions the team has already made &mdash; and keeps doing so on the next agent, in the next session, in a different IDE.</p>
 
+    <h2 id="specs-as-evidence">Specs can supply evidence for decisions</h2>
+    <p>Governance needs recorded decisions to enforce, and most teams have fewer of them than they think. Spec-driven development helps here in a way that is easy to miss. Every spec cycle leaves files behind, and some of those files record architectural choices with their reasons. A Spec Kit <code>research.md</code> lists each decision with its rationale and the alternatives considered. An OpenSpec change folder keeps its proposal and design in an archive after the change ships. Kiro's steering files hold standing notes on project structure and architectural decisions.</p>
+    <p>Those files are evidence, not decisions. Using them well means keeping three steps apart:</p>
+    <ul>
+      <li><strong>Discovery.</strong> Find candidate decisions in spec artifacts, each with a link back to the file and the change that produced it.</li>
+      <li><strong>Approval.</strong> A person who owns the architecture accepts, modifies or rejects each candidate. A choice made for one feature becomes a standing decision only at this step.</li>
+      <li><strong>Enforcement.</strong> Only accepted decisions become constraints that can warn on or block an agent's change.</li>
+    </ul>
+    <p>Skipping approval is the failure to avoid. An inferred decision that blocks changes is a guess with a veto, and a spec written for one feature is a weak source of system-wide rules on its own. The opposite direction matters too: when a new spec conflicts with an accepted decision, a person should see the conflict before the agent starts work, not after the diff exists.</p>
+    <p>Mneme keeps approval separate today. Agents can propose decisions through its local Decision MCP (Model Context Protocol) server, the proposals carry no authority, and a person accepts or rejects them on the command line. Mneme does not read spec artifacts as a decision source. Whether candidate decisions can be recovered from them reliably is an open research question, covered in <a href="/insights/reverse-engineering-architectural-decisions-research/">what the research says about reverse-engineering decisions</a>.</p>
+
     <h2 id="complementary">Specs and governance are complementary</h2>
     <p>Stacked side by side, the two layers answer different questions, and a verification layer closes the loop:</p>
     <div class="compare-stack">
@@ -426,6 +439,10 @@
       <details class="faq-item">
         <summary>How do spec-driven development and Mneme work together?</summary>
         <div class="faq-body">Spec-driven development structures intent into a spec, a plan, and tasks. Mneme injects architectural constraints before the agent generates code and verifies the output against pre-registered verification contracts. SDD answers what to build; governance answers what must remain true while building it. The mature workflow runs spec, then plan, then governance retrieval and constraint injection, then agent execution, then verification.</div>
+      </details>
+      <details class="faq-item">
+        <summary>Can spec files be used as architectural decisions?</summary>
+        <div class="faq-body">Not directly. Spec files often record architectural choices with their reasons, such as the decision, rationale and alternatives in a Spec Kit research.md, which makes them useful evidence. But a choice in a spec was approved for one change. It becomes a standing decision only after a person who owns the architecture accepts it, and only accepted decisions should become constraints that can block an agent's change.</div>
       </details>
       <details class="faq-item">
         <summary>Is spec-driven development only a fix for vibe coding?</summary>

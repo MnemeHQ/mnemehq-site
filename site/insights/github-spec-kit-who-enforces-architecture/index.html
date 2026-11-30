@@ -314,7 +314,7 @@
       <span class="eyebrow-dot"></span>
       <a class="eyebrow-topic" href="/insights/topics/architectural-governance/">Architectural governance</a>
       <span class="eyebrow-dot"></span>
-      <span class="eyebrow-meta">10 min read</span>
+      <span class="eyebrow-meta">12 min read</span>
     </div>
     <h1>GitHub Spec Kit Defines the Plan. Who Enforces the Architecture?</h1>
     <p class="article-lede">GitHub&rsquo;s Spec Kit gives AI-assisted development a real spine: a project constitution, then a spec, then a plan, then tasks, then implementation. It replaces vibe-driven prompting with an ordered process, and the process is good. But there is a seam worth naming. The constitution &mdash; the file that holds your project&rsquo;s governing principles &mdash; is a document the coding agent is <em>asked to read and honor</em>. Structuring the intent and independently checking that the code obeys it are two different jobs. Spec Kit does the first well. The second needs a different layer.</p>
@@ -329,6 +329,7 @@
         <li><a href="#spec-kit-brings-structure-to-ai">Spec Kit Brings Structure to AI-Assisted Development</a></li>
         <li><a href="#the-constitution-matters-but-it-is">The Constitution Matters, but It Is Agent-Interpreted</a></li>
         <li><a href="#feature-specifications-and-architectural-decisions-are">Feature Specifications and Architectural Decisions Are Different Artifacts</a></li>
+        <li><a href="#where-decisions-already-appear-in-spec-kit">Where Decisions Already Appear in Spec Kit Artifacts</a></li>
         <li><a href="#where-architectural-violations-still-happen">Where Architectural Violations Still Happen</a></li>
         <li><a href="#spec-kit-s-extension-model-is">Spec Kit&rsquo;s Extension Model Is the Integration Point</a></li>
         <li><a href="#what-an-architectural-guardrail-layer-should">What an Architectural-Guardrail Layer Should Add</a></li>
@@ -361,6 +362,26 @@
     <p>The feature spec says: <em>add asynchronous invoice processing so large batches do not block the request.</em> That is a clear, well-formed spec. Spec Kit will help the agent plan it and implement it.</p>
     <p>The architectural decision says something the spec never mentions: <em>all async jobs must use the existing worker service on SQS. Do not introduce another queue.</em> That decision is not about this feature. It predates it and outlives it. It is a project-wide constraint recorded because a second queue technology would fracture operations, monitoring, and on-call. The feature spec is silent on it, and reasonably so &mdash; a spec is scoped to the change, not to the standing invariants of the system.</p>
     <p>These two artifacts have different lifetimes and different owners. A feature spec is written, implemented, and retired. An architectural decision is durable; it constrains every feature that comes near it. Keeping <a href="/concepts/executable-architectural-intent/">executable architectural intent</a> in a per-feature spec conflates the two. The decision needs to live somewhere durable and be checked on its own terms.</p>
+
+    <h2 id="where-decisions-already-appear-in-spec-kit">Where Decisions Already Appear in Spec Kit Artifacts</h2>
+    <p>Spec Kit already writes down more architectural intent than its reputation as a feature-spec tool suggests. Read the files it produces as evidence, and four of them carry decisions:</p>
+    <ul>
+      <li><strong>The constitution.</strong> <code>.specify/memory/constitution.md</code> holds the core principles, sections for additional constraints and development workflow, and a governance section for how amendments work. The template stamps it with a version, a ratification date and a last-amended date.</li>
+      <li><strong>The plan's Constitution Check.</strong> The plan template opens with a gate that must pass before research starts and is re-checked after design. Any violation that stays has to be justified in the plan.</li>
+      <li><strong>research.md.</strong> The plan step resolves open questions into a research file, recording each one as a decision, a rationale and the alternatives considered. That is the shape of a short ADR, written for one feature.</li>
+      <li><strong>The plan's structure decision.</strong> The plan template asks the agent to document the project structure it selected.</li>
+    </ul>
+    <p>None of these is an architectural decision in the sense above. Each was written for, or checked against, one feature. But together they hold the raw material: a principle, a reason, the options that lost, and a date.</p>
+    <p>Here is a conceptual example of turning one constitution principle into a candidate decision. Mneme does not do this conversion automatically; the point is what the conversion has to add. Suppose the constitution's additional-constraints section says: <em>background work runs on the existing SQS worker service; new queue technologies need a constitution amendment.</em> A candidate decision built from it would carry:</p>
+    <ul>
+      <li><strong>Statement:</strong> all asynchronous jobs use the existing worker service on SQS.</li>
+      <li><strong>Scope:</strong> the code paths that enqueue or consume background jobs, named explicitly rather than implied.</li>
+      <li><strong>Rationale:</strong> one queue technology keeps operations, monitoring and on-call in one place, taken from the constitution text or from a <code>research.md</code> entry that weighed Redis with BullMQ and rejected it.</li>
+      <li><strong>Evidence:</strong> the constitution version and principle the statement came from, and the research entry, each linked.</li>
+      <li><strong>Status:</strong> candidate. It has no authority until a person who owns the architecture accepts, modifies or rejects it.</li>
+      <li><strong>Check:</strong> once accepted, a rule that flags a change adding a second queue library, which Mneme can express as a forbidden-dependency constraint on the decision.</li>
+    </ul>
+    <p>Three things change once the candidate is accepted. The decision has an owner and a lifecycle, so a later constitution amendment has to supersede it explicitly instead of quietly editing the text it came from. The check runs whether or not the agent read the constitution. And the decision applies to work that never passes through Spec Kit, such as a hotfix written in another tool.</p>
 
     <h2 id="where-architectural-violations-still-happen">Where Architectural Violations Still Happen</h2>
     <p>Now watch how drift enters a perfectly good Spec Kit workflow. The spec is fine. The constitution even mentions using approved infrastructure. The agent plans the async invoice feature, and while implementing it, reaches for the tool it has seen most often in training:</p>
