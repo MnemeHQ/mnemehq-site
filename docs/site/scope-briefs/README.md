@@ -6,6 +6,11 @@ Build by following the `publish-insight` skill ([`.claude/skills/publish-insight
 
 | Brief | Chat date (UTC created) | Kind | Status |
 |---|---|---|---|
+| [Why Spec Driven Grew](2026-11-29-why-spec-driven-grew.md) | 2026-11-29 | insight (1 now, 1 held) plus concept and essay edits | insight built, queued 12-11 (#361); second insight held |
+| [Mneme SAP hack analysis](2026-11-28-mneme-sap-hack-analysis.md) | 2026-11-28 | insight (report-anchored, breaking news) | built, queued 12-09 (#357); recheck incident facts before publish |
+| [Enterprise Continuity Concerns](2026-11-27-enterprise-continuity-concerns.md) | 2026-11-27 | insight cluster (2 now, 3 merged or dropped) | 2 built, queued 12-07 (#355) and 12-08 (#356) |
+| [Assess Low-Code Shift](2026-11-26-assess-low-code-shift.md) | 2026-11-26 | insight (flagship; rest of cluster held) | built, queued 12-10 (#358) |
+| [Decision Architecture - Define Our Proposal](2026-11-26-decision-architecture-define-our-proposal.md) | 2026-11-26 | insight plus concept pages | insight built, queued 12-12 (#362); must merge after the concept page PR (#359) |
 | [Strategic AI Assessment (IBM CAIO study)](2026-11-26-strategic-ai-assessment.md) | 2026-11-26 | insight (report response; 1 of 6 ideas, 5 held) | built, queued 12-06 (#347) |
 | [Assess Healthcare AI Report](2026-11-26-healthcare-ai-report.md) | 2026-11-26 | insight cluster (5 now; use-case page separate; 3 deferred; 1 dropped) | 5 built, queued 12-01 (#339), 12-02 (#340), 12-03 (#341), 12-04 (#342), 12-05 (#343) |
 | [Rust Migration Assessment](2026-11-25-rust-migration-assessment.md) | 2026-11-25 | insight (report-anchored) | built, queued 11-30 (#338) |
