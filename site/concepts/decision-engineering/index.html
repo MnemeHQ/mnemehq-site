@@ -7,7 +7,7 @@
   <link rel="preload" href="/assets/fonts/InstrumentSerif-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/base.css?v=20261031">
-  <meta name="description" content="Decision Engineering: the discipline of discovering, formalising, distributing, enforcing and verifying the engineering decisions AI coding agents must follow." />
+  <meta name="description" content="Decision Engineering is the discipline of discovering, formalising, distributing, enforcing and verifying the engineering decisions that AI coding agents must follow in agentic software development." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
   <link rel="canonical" href="https://mnemehq.com/concepts/decision-engineering/" />
@@ -210,7 +210,7 @@
     {
       "@type": "TechArticle",
       "headline": "Decision Engineering — Mneme HQ Concepts",
-      "description": "Decision Engineering: the discipline of discovering, formalising, distributing, enforcing and verifying the engineering decisions AI coding agents must follow.",
+      "description": "Decision Engineering is the discipline of discovering, formalising, distributing, enforcing and verifying the engineering decisions that AI coding agents must follow in agentic software development.",
       "url": "https://mnemehq.com/concepts/decision-engineering/",
       "datePublished": "2026-11-30",
       "dateModified": "2026-11-30",
@@ -277,7 +277,7 @@
           "name": "Does Mneme do Decision Engineering?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Mneme supports parts of the discipline for architectural decisions in a repository. In mneme-hq 0.11.0 it finds candidate decisions in architecture documents, imports ADRs into a versioned Decision Index, serves decisions to agents through the Model Context Protocol, enforces checkable constraints in hooks, mneme check and CI, and names the rule and decision version behind each result. It does not reconstruct decisions from code, authenticate approvers, or attest that a check ran, and no enforcement path uses its decision-governance resolver yet."
+            "text": "Mneme supports parts of the discipline for architectural decisions in a repository. In mneme-hq 0.11.0 it finds candidate decisions in architecture documents, imports ADRs into a versioned Decision Index, serves decisions to agents through the Model Context Protocol, enforces checkable constraints in hooks, mneme check and CI, and, for typed rules, names the rule and decision version behind each result in mneme check --json. It does not reconstruct decisions from code, authenticate approvers, or attest that a check ran, and no enforcement path uses its decision-governance resolver yet."
           }
         }
       ]
@@ -365,11 +365,11 @@
       <li><strong>Architectural decision research.</strong> In 2007, a paper listed by IBM Research used "architectural decision engineering" for the collaborative decision-making of software architects: <a href="https://research.ibm.com/publications/adkwik-web-20-collaboration-system-for-architectural-decision-engineering">ADkwik, a wiki-based collaboration system</a>, by Nelly Schuster, Olaf Zimmermann and Cesare Pautasso, presented at the 2007 International Conference on Software Engineering and Knowledge Engineering (SEKE).</li>
     </ul>
 
-    <p>The first two meanings already include putting decisions into practice. So the difference is not that other people make decisions while this discipline makes them hold. The difference is the object and the mechanism. Here the object is engineering decisions about a codebase. The mechanism is to represent them in a form machines can act on, resolve which of them govern a given change, enforce the parts a machine can check, and verify conformance across autonomous execution environments: AI coding agents, the harnesses that run them, and continuous integration (CI).</p>
+    <p>Both of the first two meanings already cover putting decisions into practice, so this sense differs in its object and its mechanism. Here the object is engineering decisions about a codebase. The mechanism is to represent them in a form machines can act on, resolve which of them govern a given change, enforce the parts a machine can check, and verify conformance across autonomous execution environments: AI coding agents, the harnesses that run them, and continuous integration (CI).</p>
 
     <h2>What it is not</h2>
 
-    <p><strong>Decision Engineering is not decision intelligence applied to code, because its decisions have already been made.</strong> Decision intelligence asks how an organisation should reach a decision and how to improve that process with data and models. Decision Engineering, in this sense, starts from decisions a team has accepted and asks whether every change, written by a person or an agent, respects them. A team can be good at deciding and still merge agent changes that ignore what it decided.</p>
+    <p><strong>Decision Engineering is not decision intelligence applied to code, because its object is different.</strong> Decision intelligence models how business decisions are made, put into operation and improved, using data and models. Decision Engineering, in this sense, works on engineering decisions about a codebase: it holds them in a form machines can act on and checks every change, written by a person or an agent, against the ones that apply. A team can be good at deciding and still merge agent changes that ignore what it decided.</p>
 
     <p><strong>It is not documentation, because a record does not act.</strong> An architecture decision record (ADR) captures a choice and its reasoning, and writing decisions down is part of the discipline. But an ADR that no agent receives and no check evaluates changes nothing about the next change.</p>
 
@@ -383,7 +383,7 @@
       <li><strong>Discover:</strong> find the engineering decisions that already govern a system, whether written down or only implied. Some sit in ADRs and design documents. Many exist only as patterns in the code or habits in review. A discovered decision is a candidate until a person accepts it.</li>
       <li><strong>Formalise:</strong> state each decision with its scope, its applicability and its lifecycle, and derive deterministic rules where the decision allows it. "Do not import the legacy payments client outside the adapters directory" yields a rule a machine can evaluate. "Prefer simple designs" yields no rule and stays guidance.</li>
       <li><strong>Distribute:</strong> deliver the decisions that apply to a change to the agents and tools making it, when they make it. An agent working in the billing service needs the billing decisions, in their current version, not the whole set.</li>
-      <li><strong>Enforce:</strong> evaluate changes against those decisions at supported control points, such as before a file is written, at commit or in CI before merge. Enforcement covers only the part of a decision that a machine can check. The rest still needs a reviewer.</li>
+      <li><strong>Enforce:</strong> evaluate changes against those decisions at the points where a tool can still stop a change, such as before a file is written, at commit or in CI before merge. Enforcement covers only the part of a decision that a machine can check. The rest still needs a reviewer.</li>
       <li><strong>Verify:</strong> establish, with evidence, that a change conforms to the decisions that apply to it. The evidence names which decision version and which rule produced each result, so anyone can trace a verdict back to its source.</li>
     </ol>
 
@@ -393,7 +393,7 @@
 
     <h2>Authority runs through every stage</h2>
 
-    <p>Every stage depends on knowing which decisions carry authority. That means four things. Acceptance: a person accepts or rejects a proposed decision. Precedence: which of two overlapping decisions wins. Supersession: one decision replaces another. Effective resolution: which decisions govern a given change. Authority is not a sixth stage. Discovery needs it to turn a candidate into a decision, distribution needs it to send the current version, and enforcement needs it to know which rule wins.</p>
+    <p>Every stage depends on knowing which decisions carry authority. That means four things. Acceptance: a person accepts or rejects a proposed decision. Precedence: which of two overlapping decisions wins. Supersession: one decision replaces another. Effective resolution: working out which decisions govern a given change, after precedence and supersession are applied. Authority is not a sixth stage. Discovery needs it to turn a candidate into a decision, distribution needs it to send the current version, and enforcement needs it to know which rule wins.</p>
 
     <p>Describing authority is not the same as proving it. A record saying who accepted a decision is a claim unless an identity system stands behind it. Organisational authority, such as roles, single sign-on and directory groups, sits outside the decision record.</p>
 
@@ -407,7 +407,13 @@
 
     <p>Decision Engineering is the work. <a href="/concepts/engineering-decision-governance/">Engineering decision governance</a> is the result the work aims at: a system that determines which engineering decisions govern a given change, why, and with what evidence. That page owns the definition, and the result is never a synonym for the discipline.</p>
 
-    <p>Doing the five stages does not by itself guarantee governance. A team can discover, formalise and distribute its decisions and still have two of them overlap with no deterministic answer to which one applies. Governance needs the stages and the authority rules to resolve the same way for every person, agent and check. <a href="/concepts/precedence-semantics/">Precedence semantics</a> and <a href="/concepts/decision-continuity/">decision continuity</a> describe two parts of that.</p>
+    <p>Doing the five stages does not by itself guarantee governance, meaning that every person, agent and check gets the same answer to which decisions apply to a change. A team can discover, formalise and distribute its decisions and still have two of them overlap with no deterministic answer to which one applies. Governance needs the stages and the authority rules to resolve the same way for every person, agent and check. <a href="/concepts/precedence-semantics/">Precedence semantics</a>, the rules for which of two overlapping decisions wins, and <a href="/concepts/decision-continuity/">decision continuity</a>, keeping decisions available across sessions and handoffs, describe two parts of that.</p>
+
+    <h2>Where to start</h2>
+
+    <p>The work belongs with whoever already owns how the team's agents are set up: a staff engineer, an architecture lead or the platform team. Make it one named person, because a decision nobody owns goes stale without anyone noticing.</p>
+
+    <p>The first step needs no tool. Read the last month of review comments on agent-written pull requests and pick out the ones that repeat. Each repeat is a decision the team enforces by hand. Write the clearest ones down with a scope and a status, then turn the most frequent into a check that runs in CI. That covers Discover, Formalise and Enforce for a handful of decisions, and it shows which decisions agents break most often.</p>
 
     <h2>What Mneme supports at each stage</h2>
 
@@ -430,8 +436,8 @@
         </tr>
         <tr>
           <td>Formalise</td>
-          <td><code>mneme adr import</code>; typed rules <code>FORBID_LITERAL</code> and <code>FORBID_NUMERIC_ABOVE</code>; the <a href="/docs/decision-index/">Decision Index</a>, the persisted, versioned record of decisions (since 0.10.0); declared applicability.</td>
-          <td>The Decision Index persists decisions. It does not turn arbitrary intent into rules.</td>
+          <td><code>mneme adr import</code> reads ADRs. Typed rules, which a machine evaluates the same way every time: <code>FORBID_LITERAL</code> bans a literal term in matching files, and <code>FORBID_NUMERIC_ABOVE</code> caps a number in Python code. The <a href="/docs/decision-index/">Decision Index</a>, the persisted, versioned record of decisions (since 0.10.0); declared applicability.</td>
+          <td>The Decision Index persists decisions. It does not turn arbitrary intent into rules. Declared applicability is stored and read by the governance library only; no check uses it yet to select which decisions it enforces.</td>
         </tr>
         <tr>
           <td>Distribute</td>
@@ -440,24 +446,24 @@
         </tr>
         <tr>
           <td>Enforce</td>
-          <td>Hooks on supported integrations, <code>mneme check</code> and CI gates. Typed rules give deterministic verdicts. A dependency constraint without a typed rule (<code>FORBID_DEPENDENCY</code>) reports a warning, and strict mode blocks on warnings.</td>
-          <td><code>FORBID_NUMERIC_ABOVE</code> covers Python only and is evaluated when the complete source is available, through the whole-file <code>mneme check --source-file</code> audit. It is not equivalent to edit-time <code>FORBID_LITERAL</code> enforcement. A Claude Code check for writing a new Python file has not passed independent validation, and no enforcement claim is made for it.</td>
+          <td>Hooks on supported integrations, <code>mneme check</code> and CI gates. Typed rules give a deterministic verdict. A forbidden-dependency constraint (<code>FORBID_DEPENDENCY</code>), which is not a typed rule, gives a warning, and strict mode blocks on warnings.</td>
+          <td>The numeric rule runs only in the whole-file <code>mneme check --source-file</code> audit, not at edit time. A Claude Code check on new Python files exists but has not been independently validated, so no enforcement claim is made for it.</td>
         </tr>
         <tr>
           <td>Verify</td>
-          <td>CI re-checks at merge. <code>mneme check --json</code> names the exact <code>rule_id</code> and <code>decision_version_id</code> behind each result. Declared test evidence (since 0.8.0).</td>
+          <td>CI re-checks at merge. <code>mneme check --json</code> adds the exact <code>rule_id</code> to each applicability entry and typed-rule violation, and the <code>decision_version_id</code> for decisions loaded from the Decision Index. Declared test evidence (since 0.8.0).</td>
           <td>Conformance only. Trusted attestation that a test ran exists as a proposed design and is not built.</td>
         </tr>
         <tr>
           <td>Authority</td>
-          <td>A person accepts or rejects proposed decisions. Precedence uses priority and explicit supersession; ADR dates no longer decide. A library resolves which decisions are in effect and what changed between two states.</td>
-          <td>Acceptance is not tied to an authenticated identity, and the Decision Index does not record an approver. Nothing in retrieval or enforcement uses the resolver yet, and the applicability preview is marked non-authoritative. Waivers, recorded exceptions to a decision, are not released, and no enforcement path acts on them.</td>
+          <td>A person accepts or rejects proposed decisions. An explicit supersession link or a higher priority decides which decision wins; ADR dates no longer do. A library works out which decisions are in effect and what changed between two states.</td>
+          <td>Acceptance is not tied to a verified identity, and the Decision Index records no approver. No check or search uses the library yet. Waivers, recorded exceptions to a decision, are unreleased.</td>
         </tr>
       </tbody>
     </table>
     </div>
 
-    <p>Mneme carries accepted architectural decisions to agents, enforces the constraints it can check, and records which rule and decision version produced each verdict. It does not reconstruct decisions from code, authenticate who approved them, or attest that a check ran.</p>
+    <p>Mneme carries accepted architectural decisions to agents, enforces the constraints it can check, and reports in <code>mneme check --json</code> which typed rule and decision version produced a result. It does not reconstruct decisions from code, authenticate who approved them, or attest that a check ran.</p>
 
     <h2>How it relates to other concepts</h2>
 
@@ -491,7 +497,7 @@
     </details>
     <details>
       <summary>Does Mneme do Decision Engineering?</summary>
-      <div class="faq-body"><p>Mneme supports parts of the discipline for architectural decisions in a repository. In mneme-hq 0.11.0 it finds candidate decisions in architecture documents, imports ADRs into a versioned Decision Index, serves decisions to agents through the Model Context Protocol, enforces checkable constraints in hooks, mneme check and CI, and names the rule and decision version behind each result. It does not reconstruct decisions from code, authenticate approvers, or attest that a check ran, and no enforcement path uses its decision-governance resolver yet.</p></div>
+      <div class="faq-body"><p>Mneme supports parts of the discipline for architectural decisions in a repository. In mneme-hq 0.11.0 it finds candidate decisions in architecture documents, imports ADRs into a versioned Decision Index, serves decisions to agents through the Model Context Protocol, enforces checkable constraints in hooks, mneme check and CI, and, for typed rules, names the rule and decision version behind each result in mneme check --json. It does not reconstruct decisions from code, authenticate approvers, or attest that a check ran, and no enforcement path uses its decision-governance resolver yet.</p></div>
     </details>
   </section>
 
