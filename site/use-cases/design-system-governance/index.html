@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Design System Governance — Mneme HQ</title>
+  <title>Design System Rules as Exact-Text Checks | Mneme HQ</title>
   <link rel="preload" href="/assets/fonts/InstrumentSerif-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/base.css?v=20261031">
-  <meta name="description" content="How Mneme HQ preserves design system and UX decisions for AI builders — preventing LLMs from violating design tokens, component hierarchy, and accessibility rules when generating UI code." />
+  <meta name="description" content="Turn a design system decision into a rule AI-generated UI code must pass. Mneme fails exact text such as a raw button tag or retired hex value in named paths." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
   <link rel="canonical" href="https://mnemehq.com/use-cases/design-system-governance/" />
@@ -16,17 +16,17 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mneme HQ" />
   <meta property="og:title" content="Design System Governance | Mneme HQ" />
-  <meta property="og:description" content="Preserve design tokens, component hierarchy rules, and accessibility requirements for AI-assisted UI development. Mneme HQ flags non-approved usage before code reaches review." />
+  <meta property="og:description" content="Turn a design system decision into a rule on AI-generated UI code: exact-text bans that fail in named paths, and component-library names that warn." />
   <meta property="og:url" content="https://mnemehq.com/use-cases/design-system-governance/" />
-  <meta property="og:image" content="https://mnemehq.com/use-cases/design-system-governance/og-v2.png" />
+  <meta property="og:image" content="https://mnemehq.com/use-cases/design-system-governance/og-v3.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Comparison: AI that respects your design system. Prevent token drift, component misuse, and WCAG violations before they reach production." />
+<meta property="og:image:alt" content="Design system decisions as checked rules. Exact-text bans in named paths fail on code changes, and component-library imports can warn." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Design System Governance | Mneme HQ" />
-  <meta name="twitter:description" content="Preserve design tokens, component hierarchy rules, and accessibility requirements for AI-assisted UI development. Mneme HQ flags non-approved usage before code reaches review." />
-  <meta name="twitter:image" content="https://mnemehq.com/use-cases/design-system-governance/og-v2.png" />
-<meta name="twitter:image:alt" content="Comparison: AI that respects your design system. Prevent token drift, component misuse, and WCAG violations before they reach production." />
+  <meta name="twitter:description" content="Turn a design system decision into a rule on AI-generated UI code: exact-text bans that fail in named paths, and component-library names that warn." />
+  <meta name="twitter:image" content="https://mnemehq.com/use-cases/design-system-governance/og-v3.png" />
+<meta name="twitter:image:alt" content="Design system decisions as checked rules. Exact-text bans in named paths fail on code changes, and component-library imports can warn." />
   <!-- Consent defaults -->
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'analytics_storage':'granted','ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied'});</script>
 
@@ -78,11 +78,6 @@
     .code-block-label { padding: 0.6rem 1rem; background: var(--surface2); border-bottom: 1px solid var(--border); font-size: 0.72rem; color: var(--muted); letter-spacing: 0.04em; }
     .code-block pre { padding: 1.25rem 1.5rem; font-size: 0.78rem; line-height: 1.8; color: var(--text); overflow-x: auto; }
     .cc { color: var(--muted); } .ck { color: var(--accent); } .cs { color: var(--teal); }
-    .metrics-row { display: flex; gap: 2rem; flex-wrap: wrap; margin: 2rem 0; }
-    .metric { display: flex; flex-direction: column; gap: 0.25rem; }
-    .metric-value { font-family: 'Instrument Serif', serif; font-size: 2.4rem; color: var(--accent); letter-spacing: -0.03em; line-height: 1; }
-    .metric-label { font-size: 0.78rem; color: var(--muted); max-width: 160px; line-height: 1.5; }
-    .simulated-note { font-size: 0.72rem; color: var(--muted); padding: 0.6rem 0.9rem; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; display: inline-block; margin-top: 1rem; }
     details { margin: 1rem 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
     summary { padding: 1rem 1.25rem; cursor: pointer; font-size: 0.88rem; color: var(--text); background: var(--surface); list-style: none; }
     summary::-webkit-details-marker { display: none; }
@@ -106,6 +101,7 @@
 
     .diagram-wrap { max-width: 960px; margin: 3rem auto 0; padding: 3rem 2rem 0; border-top: 1px solid rgba(255,255,255,0.06); }
     .diagram-wrap svg { display: block; width: 100%; overflow: visible; }
+    .impl-title { font-family: 'Inter', sans-serif; font-size: 1.1rem; font-weight: 600; margin: 2.75rem 0 0.75rem; }
   
 /* === Nav upgrade (injected, overrides existing) === */
 .nav-hamburger {
@@ -188,49 +184,53 @@
       "itemListElement": [
         { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://mnemehq.com/" },
         { "@type": "ListItem", "position": 2, "name": "Use cases", "item": "https://mnemehq.com/use-cases/" },
-        { "@type": "ListItem", "position": 3, "name": "Design system governance" }
+        { "@type": "ListItem", "position": 3, "name": "Design system governance", "item": "https://mnemehq.com/use-cases/design-system-governance/" }
       ]
     },
     {
-      "@type": "WebPage",
-      "name": "Design System Governance",
-      "description": "Token usage, component boundaries, and accessibility rules enforced at the AI-generation layer. Mneme HQ keeps design-system contracts intact across rapid iteration.",
+      "@type": "Article",
+      "headline": "Turn Design System Decisions into Exact-Text and Package-Name Rules",
+      "description": "Design system governance with Mneme HQ: a design system decision, written as an ADR, compiles into FORBID_LITERAL rules that fail on exact text in named paths, such as a raw button tag or a retired hex value, and FORBID_DEPENDENCY rules that warn on a component-library name. mneme check evaluates them on AI-generated code changes in the Claude Code hook and CI. Mneme does not check design-token meaning, accessibility attributes or rendered UI, and does not replace ESLint, Stylelint or accessibility testing.",
       "url": "https://mnemehq.com/use-cases/design-system-governance/",
       "datePublished": "2026-04-15",
-      "dateModified": "2026-05-10",
-      "author": {
-        "@type": "Person",
-        "name": "Theo Valmis",
-        "url": "https://mnemehq.com/founder/"
-      },
-      "publisher": {
-        "@type": "Organization",
-        "name": "Mneme HQ",
-        "url": "https://mnemehq.com/"
-      }
+      "dateModified": "2026-11-30",
+      "author": { "@type": "Person", "name": "Theo Valmis", "url": "https://mnemehq.com/founder/" },
+      "publisher": { "@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/", "logo": { "@type": "ImageObject", "url": "https://mnemehq.com/logo-v3.png" } },
+      "image": "https://mnemehq.com/use-cases/design-system-governance/og-v3.png",
+      "mainEntityOfPage": "https://mnemehq.com/use-cases/design-system-governance/"
     },
     {
       "@type": "FAQPage",
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "Does this expand Mneme HQ beyond backend engineering?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Design system governance is one of the clearest examples of Mneme HQ's value for frontend and full-stack teams. Any discipline with enforced conventions — design, data, security — benefits from the same decision-enforcement model." }
+          "name": "Does Mneme replace ESLint, Stylelint or accessibility testing?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Linters parse code and styles, so their rules can match structure, such as any button element or any hex colour. Accessibility tools test rendered output. Mneme matches exact text you name and ties each failure to the ADR that made the decision. Run it alongside them." }
         },
         {
           "@type": "Question",
-          "name": "Can designers manage decisions without engineering involvement?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Decision YAML files are plain text in version control. Designers can open PRs to add token rules, component requirements, or accessibility constraints without writing any code." }
+          "name": "Can Mneme require an ARIA attribute or a design-system component?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Every rule kind that mneme-hq 0.11.0 enforces forbids something. None requires an attribute, a role or a component to be present. A delete-account modal with no role or aria attributes passed the check in our run." }
         },
         {
           "@type": "Question",
-          "name": "How do we handle design system evolution — new components, deprecated ones?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Update the YAML. Set old decisions to status: deprecated to stop enforcing them. Add new decisions for new components. The version history in git serves as your audit trail of design system changes." }
+          "name": "Will a ban on #ff0000 catch other spellings of the colour?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. The match is exact and case-sensitive. #FF0000 and rgb(255, 0, 0) both passed a rule that bans #ff0000. Each spelling you want to ban needs its own FORBID_LITERAL rule, and a linter rule that bans hex colours outright covers the rest." }
         },
         {
           "@type": "Question",
-          "name": "Does this work with Tailwind, CSS Modules, and CSS-in-JS?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Mneme HQ enforces intent, not implementation. Your decisions describe what's allowed — the AI assistant uses whatever styling approach your project uses, constrained by those rules." }
+          "name": "Does it work with Tailwind, CSS Modules or styles written in JavaScript?",
+          "acceptedAnswer": { "@type": "Answer", "text": "A literal rule reads the file as text, so the styling approach does not change how it works. It fails when the exact string appears in a file under the rule's paths, comments included, unless the text continues it into a longer name: a rule on #ff0000 does not match #ff000080. It does not know what a class name or a style object means." }
+        },
+        {
+          "@type": "Question",
+          "name": "Who writes and changes the rules?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Whoever owns the decision, often a design system lead. Rules live in ADR files in the repository, so a change is a pull request like any other. Re-importing with mneme adr import docs/adr --memory .mneme/project_memory.json --apply --update-existing updates the memory file the checks read. An ADR marked deprecated or superseded is left out of the active set." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Mneme check prompts before an agent writes UI code?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Mneme checks code changes: before a Claude Code edit reaches disk, and on the pull request in CI. No shipped integration checks a prompt. For Cursor, mneme cursor generate writes the relevant decisions into a rules file the agent can read, which is advisory context, not enforcement." }
         }
       ]
     }
@@ -260,7 +260,7 @@
 </nav>
 
 <div class="answer-capsule">
-  <strong>Mneme HQ</strong> preserves design system decisions for AI-assisted UI development by surfacing design tokens, component hierarchy rules, and accessibility requirements at prompt time. When an LLM generates frontend code that invents a non-approved color, bypasses a required component, or ignores WCAG guidelines, Mneme HQ flags the violation before the code reaches review. Rules files document standards. Mneme enforces them.
+  Design system governance with <strong>Mneme HQ</strong> means writing a design decision as an Architecture Decision Record (ADR) that Mneme compiles into rules. <code>mneme check</code> then tests code changes against those rules, in the Claude Code hook and in CI. A rule can ban exact text in named paths, or warn when a word of a banned package name appears. For a name of more than one word, such as @mui/material, that warning runs only when the query retrieves the rule's ADR.
 </div>
 
 <main id="main-content" tabindex="-1">
@@ -268,198 +268,505 @@
     <a href="/">Home</a><span>/</span><a href="/use-cases/">Use cases</a><span>/</span>Design system governance
   </div>
 
+  <!-- HERO -->
   <div class="hero">
-    <div class="hero-tag">Reference Architecture · Simulated Scenario</div>
-    <h1>Using Mneme HQ to Preserve Design System Decisions for AI Builders</h1>
-    <p class="hero-sub">Stop AI assistants from inventing colors, breaking component hierarchy, and ignoring accessibility rules every time they generate a UI.</p>
+    <div class="hero-tag">Design System Governance · Use case</div>
+    <h1>Turn Design System Decisions into Exact-Text and Package-Name Rules</h1>
+    <p class="hero-sub">Mneme compiles the Constraints section of a design system Architecture Decision Record (ADR) into two kinds of rule. FORBID_LITERAL fails a check when exact text, such as <code>&lt;button</code>, appears in the paths you name. FORBID_DEPENDENCY warns when a word of a package name appears; for a multi-word name such as <code>@mui/material</code>, only if the query retrieves its ADR. Neither understands tokens, accessibility or rendered UI.</p>
     <div class="cta-group">
-      <a href="/docs/#quickstart" class="btn-primary">Install Mneme</a>
-      <a href="https://github.com/MnemeHQ/mneme" class="btn-ghost">View GitHub</a>
+      <a href="/docs/#quickstart" class="btn-primary" data-cta-intent="install" data-cta-position="hero" data-cta-component="hero_cluster">Install Mneme</a>
+      <a href="https://github.com/MnemeHQ/mneme" class="btn-ghost" data-cta-intent="github" data-cta-position="hero" data-cta-component="hero_cluster">View GitHub</a>
     </div>
   </div>
 
   <div class="diagram-wrap">
-    <svg viewBox="0 0 960 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <text x="20" y="14" font-family="monospace" font-size="9" fill="#88889a" letter-spacing="4">DESIGN ENFORCEMENT FLOW</text>
-      <!-- Node A -->
-      <rect x="20" y="30" width="165" height="56" rx="8" fill="#141416" stroke="#2e2e34" stroke-width="1.5"/>
-      <text x="102" y="52" font-family="monospace" font-size="9.5" fill="#88889a" text-anchor="middle">UI generation</text>
-      <text x="102" y="72" font-family="monospace" font-size="13" fill="#e8e8ec" text-anchor="middle">Prompt</text>
-      <!-- Arrow A→Mneme HQ -->
-      <line x1="185" y1="58" x2="218" y2="58" stroke="#2e2e34" stroke-width="1.5"/>
-      <polygon points="214,54 225,58 214,62" fill="#2e2e34"/>
-      <!-- Mneme HQ node -->
-      <rect x="225" y="18" width="215" height="80" rx="8" fill="#141416" stroke="#b5cc7a" stroke-width="1.5"/>
-      <text x="332" y="42" font-family="monospace" font-size="9" fill="#b5cc7a" text-anchor="middle" letter-spacing="4">Mneme HQ</text>
-      <text x="332" y="64" font-family="monospace" font-size="13" fill="#e8e8ec" text-anchor="middle">Design Token Filter</text>
-      <text x="332" y="82" font-family="monospace" font-size="9" fill="#88889a" text-anchor="middle">mneme check --tags design-system</text>
-      <!-- Arrow Mneme HQ→B -->
-      <line x1="440" y1="58" x2="473" y2="58" stroke="#2e2e34" stroke-width="1.5"/>
-      <polygon points="469,54 480,58 469,62" fill="#2e2e34"/>
-      <!-- Node B -->
-      <rect x="480" y="30" width="185" height="56" rx="8" fill="#141416" stroke="#8be0c8" stroke-width="1.5"/>
-      <text x="572" y="52" font-family="monospace" font-size="9.5" fill="#8be0c8" text-anchor="middle">token &amp; component</text>
-      <text x="572" y="72" font-family="monospace" font-size="13" fill="#e8e8ec" text-anchor="middle">Design Rules</text>
-      <!-- Vertical drop from Mneme HQ -->
-      <line x1="332" y1="98" x2="332" y2="124" stroke="#2e2e34" stroke-width="1.5"/>
-      <!-- Horizontal branch (pass-cx=102, fail-cx=572) -->
-      <line x1="102" y1="124" x2="572" y2="124" stroke="#2e2e34" stroke-width="1.5"/>
-      <!-- Branch down to pass -->
-      <line x1="102" y1="124" x2="102" y2="136" stroke="#b5cc7a" stroke-width="1.5"/>
-      <!-- Branch down to fail -->
-      <line x1="572" y1="124" x2="572" y2="136" stroke="#ff5c7a" stroke-width="1.5"/>
-      <!-- Pass box -->
-      <rect x="10" y="136" width="184" height="40" rx="6" fill="#0d1a08" stroke="#1e3310" stroke-width="1"/>
-      <text x="102" y="153" font-family="monospace" font-size="11" fill="#b5cc7a" text-anchor="middle">&#x2713; Pass</text>
-      <text x="102" y="169" font-family="monospace" font-size="9" fill="#88889a" text-anchor="middle">Compliant JSX generated</text>
-      <!-- Fail box -->
-      <rect x="478" y="136" width="188" height="40" rx="6" fill="#1a0808" stroke="#331010" stroke-width="1"/>
-      <text x="572" y="153" font-family="monospace" font-size="11" fill="#ff5c7a" text-anchor="middle">&#x2717; Fail</text>
-      <text x="572" y="169" font-family="monospace" font-size="9" fill="#88889a" text-anchor="middle">Token / ARIA violations flagged</text>
+    <svg viewBox="0 0 960 118" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A design system ADR compiles with mneme adr import into rules; mneme check evaluates them in the Claude Code hook and CI and returns PASS, WARN or FAIL.">
+      <text x="20" y="14" font-family="monospace" font-size="9" fill="#88889a" letter-spacing="4">DESIGN DECISION ENFORCEMENT PATH</text>
+      <!-- Node 1: Design system ADR -->
+      <rect x="10" y="24" width="195" height="60" rx="8" fill="#141416" stroke="#2e2e34" stroke-width="1.5"/>
+      <text x="107" y="46" font-family="monospace" font-size="9.5" fill="#88889a" text-anchor="middle">design system ADR</text>
+      <text x="107" y="66" font-family="monospace" font-size="12" fill="#e8e8ec" text-anchor="middle">## Constraints</text>
+      <text x="107" y="80" font-family="monospace" font-size="8.5" fill="#88889a" text-anchor="middle">FORBID_LITERAL · FORBID_DEPENDENCY</text>
+      <!-- Arrow 1-2 -->
+      <line x1="205" y1="54" x2="240" y2="54" stroke="#2e2e34" stroke-width="1.5"/>
+      <polygon points="236,50 247,54 236,58" fill="#2e2e34"/>
+      <!-- Node 2: Typed rules -->
+      <rect x="247" y="24" width="185" height="60" rx="8" fill="#141416" stroke="#2e2e34" stroke-width="1.5"/>
+      <text x="339" y="46" font-family="monospace" font-size="9.5" fill="#88889a" text-anchor="middle">mneme adr import</text>
+      <text x="339" y="66" font-family="monospace" font-size="12" fill="#e8e8ec" text-anchor="middle">Rules</text>
+      <text x="339" y="80" font-family="monospace" font-size="8.5" fill="#88889a" text-anchor="middle">.mneme/project_memory.json</text>
+      <!-- Arrow 2-3 -->
+      <line x1="432" y1="54" x2="467" y2="54" stroke="#2e2e34" stroke-width="1.5"/>
+      <polygon points="463,50 474,54 463,58" fill="#2e2e34"/>
+      <!-- Node 3: Check (teal) -->
+      <rect x="474" y="24" width="185" height="60" rx="8" fill="#141416" stroke="#8be0c8" stroke-width="1.5"/>
+      <text x="566" y="46" font-family="monospace" font-size="9.5" fill="#8be0c8" text-anchor="middle">Claude Code hook · CI</text>
+      <text x="566" y="66" font-family="monospace" font-size="12" fill="#e8e8ec" text-anchor="middle">mneme check</text>
+      <text x="566" y="80" font-family="monospace" font-size="8.5" fill="#88889a" text-anchor="middle">on code changes</text>
+      <!-- Arrow 3-4 -->
+      <line x1="659" y1="54" x2="694" y2="54" stroke="#2e2e34" stroke-width="1.5"/>
+      <polygon points="690,50 701,54 690,58" fill="#2e2e34"/>
+      <!-- Node 4: Verdict (accent) -->
+      <rect x="701" y="24" width="195" height="60" rx="8" fill="#141416" stroke="#b5cc7a" stroke-width="1.5"/>
+      <text x="798" y="46" font-family="monospace" font-size="9.5" fill="#b5cc7a" text-anchor="middle">strict mode exit code</text>
+      <text x="798" y="66" font-family="monospace" font-size="12" fill="#e8e8ec" text-anchor="middle">Verdict</text>
+      <text x="798" y="80" font-family="monospace" font-size="8.5" fill="#88889a" text-anchor="middle">PASS 0 · WARN 1 · FAIL 2</text>
     </svg>
   </div>
 
+  <!-- PROBLEM -->
   <div class="section-wrap">
     <div class="section-eyebrow">The Problem</div>
-    <h2 class="section-title">AI-generated UI ignores your design system every session.</h2>
-    <p class="prose">Your design system defines which colors are approved, which components must be used for which patterns, how spacing works, and what accessibility requirements apply. An AI assistant generating JSX has no awareness of any of it — it invents inline styles, reaches for arbitrary Tailwind classes, skips ARIA attributes, and creates one-off components instead of using existing ones.</p>
-    <p class="prose" style="margin-top:1rem;">Design system violations are expensive to catch in review and easy to miss entirely. They accumulate into inconsistent UIs that erode user trust and multiply future remediation work.</p>
+    <h2 class="section-title">A coding agent writes the button your design system retired.</h2>
+    <p class="prose">Your design system team has already decided things. Feature screens render buttons through the shared Button component. The old brand red gave way to a danger colour token. The in-house library is the only component library. Those decisions live in ADRs, Storybook pages and review comments.</p>
+    <p class="prose" style="margin-top:1rem;">A coding agent asked for a delete-account dialog works from the code in front of it. It writes a raw <code>&lt;button</code> with the old hex value inline, because that renders fastest. A reviewer may catch it. As agents write more of each pull request, you depend on that reviewer remembering every decision on every diff.</p>
+    <p class="prose" style="margin-top:1rem;">Mneme can ban the old hex value as text. It cannot check that the code uses the danger token instead.</p>
 
     <div class="demo-panels">
       <div class="panel">
         <div class="panel-header">
           <div class="panel-dot"></div><div class="panel-dot"></div><div class="panel-dot"></div>
-          <span class="panel-label bad">Without Mneme HQ — assistant generates:</span>
+          <span class="panel-label bad">Without Mneme HQ: the agent writes</span>
         </div>
         <div class="panel-body">
-          <div class="panel-prompt">Prompt: "Add a confirmation modal for account deletion"</div>
-          I'll create a new Modal component with a red #ff0000 confirm button and inline styles for the overlay. I'll add the text directly without using the existing Typography component...
+          <div class="panel-prompt">src/features/account/DeleteAccount_bad.tsx</div>
+          export function DeleteAccount({ onConfirm }) {<br>
+          &nbsp;&nbsp;return (<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&lt;div className="modal"&gt;<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Delete your account?&lt;/p&gt;<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#ff5c7a">&lt;button style={{ background: "#ff0000" }}</span> onClick={onConfirm}&gt;Delete&lt;/button&gt;<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&lt;/div&gt;<br>
+          &nbsp;&nbsp;);<br>
+          }
         </div>
       </div>
       <div class="panel">
         <div class="panel-header">
           <div class="panel-dot"></div><div class="panel-dot"></div><div class="panel-dot"></div>
-          <span class="panel-label good">With Mneme HQ — pre-flight check:</span>
+          <span class="panel-label good">With Mneme HQ: the check on that file</span>
         </div>
         <div class="panel-body good-response">
-          <div class="panel-prompt">mneme check --mode strict</div>
-          <span style="color:#ff5c7a">✗ FAIL</span> decision/use-approved-components<br>
-          Rule: Use Modal from design-system/Modal, not custom implementations.<br><br>
-          <span style="color:#ff5c7a">✗ FAIL</span> decision/no-hardcoded-colors<br>
-          Rule: Colors must reference design tokens. #ff0000 is not an approved token.<br><br>
-          <span style="color:#ff5c7a">✗ FAIL</span> decision/destructive-actions-require-aria<br>
-          Rule: Destructive action modals require role="alertdialog" and aria-describedby.<br><br>
-          <span style="color:var(--accent)">→ Surfaced 3 violations before code generation.</span>
+          <div class="panel-prompt">strict-mode check of that file (exit code 2, lines omitted)</div>
+          <span style="color:#ff5c7a">FAIL</span>  [ADR-201] FORBID_LITERAL "&lt;button" -- trigger: &lt;button<br>
+          Feature code uses the design-system Button, not raw button elements<br>
+          <span style="color:#ff5c7a">FAIL</span>  [ADR-202] FORBID_LITERAL "#ff0000" -- trigger: #ff0000<br>
+          Feature code must not hardcode the retired brand red<br><br>
+          <span style="color:#ff5c7a">Result: FAIL</span>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- WHERE IT FITS -->
   <div class="section-wrap">
-    <div class="section-eyebrow">Why Existing Tools Fall Short</div>
-    <h2 class="section-title">Storybook and linters don't prevent violations at generation time.</h2>
+    <div class="section-eyebrow">Where It Fits</div>
+    <h2 class="section-title">What each layer inspects.</h2>
+    <p class="prose">Linters, accessibility tests and visual review answer different questions from Mneme. Two of the rows below show that Mneme adds nothing there.</p>
     <div class="rag-table-wrap">
       <table class="rag-table">
-        <thead><tr><th>Approach</th><th>Limitation</th><th>With Mneme HQ</th></tr></thead>
+        <thead>
+          <tr>
+            <th>Layer</th>
+            <th>What it inspects</th>
+            <th>What Mneme adds</th>
+          </tr>
+        </thead>
         <tbody>
-          <tr><td>Storybook docs</td><td>Documents components; doesn't enforce which ones AI must use</td><td>Component usage rules encoded as enforceable decisions</td></tr>
-          <tr><td>ESLint / Stylelint</td><td>Catches known anti-patterns in written code; can't encode design rationale</td><td>Design intent and constraints captured with full context</td></tr>
-          <tr><td>Figma / design files</td><td>Not accessible to AI at code-generation time</td><td>Design token rules surfaced at prompt time</td></tr>
-          <tr><td>Design review</td><td>End-of-sprint; expensive; inconsistencies already embedded</td><td>Violations flagged before a component is written</td></tr>
+          <tr>
+            <td>ESLint and Stylelint</td>
+            <td>Code and styles parsed into syntax trees, so a rule can match structure, such as any button element or any hex colour.</td>
+            <td>Rules compiled from the ADR itself. Each failure names the ADR and its title. Exact text only.</td>
+          </tr>
+          <tr>
+            <td>Accessibility testing, such as axe</td>
+            <td>Rendered components and pages, for problems such as missing roles and labels.</td>
+            <td>Nothing. Mneme has no rule kind that requires an attribute.</td>
+          </tr>
+          <tr>
+            <td>Storybook and visual review</td>
+            <td>Components rendered in isolation, for people and visual tests.</td>
+            <td>Nothing. Mneme does not render UI or compare screenshots.</td>
+          </tr>
+          <tr>
+            <td>Code and design review</td>
+            <td>The diff and the screen, with a person judging intent. Coverage depends on the reviewer knowing each decision.</td>
+            <td>The same literal rules on every checked change: before a Claude Code write, and on the pull request in CI.</td>
+          </tr>
         </tbody>
       </table>
     </div>
+    <p class="prose">Use a linter for patterns you can describe by structure, an accessibility tool for what the user meets, and Mneme for the specific strings your ADRs ban.</p>
   </div>
 
+  <!-- HOW IT WORKS -->
   <div class="section-wrap" id="how-it-works">
-    <div class="section-eyebrow">How Mneme HQ Solves It</div>
-    <h2 class="section-title">Design constraints enforced before the first JSX line.</h2>
+    <div class="section-eyebrow">How It Works</div>
+    <h2 class="section-title">From a design system ADR to a failing check.</h2>
+    <p class="prose">mneme-hq 0.11.0 needs Python 3.11 or later. Install the Python package and command-line interface (CLI) with <code>pipx install &quot;mneme-hq==0.11.0&quot;</code>, as the <a href="/docs/#quickstart" style="color:var(--teal);">quickstart</a> shows. The runs on this page used <code>pip install mneme-hq==0.11.0</code> in a clean virtual environment. The guide to <a href="/docs/how-to/adr-to-enforceable-decision/" style="color:var(--teal);">turning an ADR into an enforceable decision</a> covers the ADR format in more detail.</p>
     <div class="steps">
-      <div class="step"><div class="step-num">1</div><div class="step-body"><h3>Encode design system rules as decisions</h3><p>Capture approved tokens, required components, spacing rules, and accessibility requirements as structured YAML decisions.</p></div></div>
-      <div class="step"><div class="step-num">2</div><div class="step-body"><h3>Check before generating UI code</h3><p>Run <code>mneme check</code> against your UI prompt. Relevant design decisions are retrieved and any violations flagged immediately.</p></div></div>
-      <div class="step"><div class="step-num">3</div><div class="step-body"><h3>Inject design rules into assistant context</h3><p>Generate a rules file for Cursor or Claude Code that includes your design system constraints — so every UI generation session is token-aware.</p></div></div>
-      <div class="step"><div class="step-num">4</div><div class="step-body"><h3>Gate frontend PRs on design compliance</h3><p>Add <code>mneme check --mode strict --tags design-system</code> to CI. PRs introducing unapproved tokens or missing accessibility attributes fail automatically.</p></div></div>
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h3>Write the decision as an ADR with a Constraints section</h3>
+          <p>An ADR here is a Markdown file with YAML frontmatter. Under <code>## Constraints</code>, name the rule kind and what it matches. The frontmatter <code>scope</code>, such as <code>design_system.components</code>, is a label that retrieval matches query words against; it takes lowercase letters, digits and underscores separated by dots, and the importer refuses hyphens. Scope also decides precedence: two accepted ADRs with the same scope do not both stay active. The higher priority wins, and a priority tie makes the import refuse to apply, so give each design system decision its own scope. The <code>include_paths</code> list inside a constraint is what limits a rule to certain files.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h3>Compile it with <code>mneme adr import</code></h3>
+          <p>Create the memory file once with <code>mneme init --path .mneme/project_memory.json</code>, which writes an empty memory file; the importer refuses a memory file that does not exist. Then <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> writes the rules to it, the JSON file every <code>mneme check</code> reads. Keep that exact name: path-scoped rules resolve paths against the folder that holds <code>.mneme/</code>. Mneme's own repository commits its memory file, and the v0.10.0 upgrade notes say to commit or back it up before migrating. The runs below imported once from <code>docs/adr</code> and checked against the result.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h3>Check agent writes in the Claude Code hook</h3>
+          <p>The <a href="/integrations/claude-code/" style="color:var(--teal);">Claude Code integration</a> runs a hook before the Edit, Write and MultiEdit tools change a file. It checks the lines an edit introduces. In strict mode, its default, it refuses a write that produces WARN or FAIL. <a href="/setup/claude-code/" style="color:var(--teal);">Set up Mneme with Claude Code</a> to add it.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h3>Gate the pull request in CI, in strict mode</h3>
+          <p>Strict mode turns the verdict into the exit code: 0 on PASS, 1 on WARN, 2 on FAIL, so a violation fails the job. Warn mode prints the same verdicts but exits 0 on all three; the dialog below printed <code>Result: FAIL</code> in warn mode and exited 0. Use <code>--mode strict</code> in CI. The <a href="/docs/how-to/fail-pull-request-that-breaks-adr/" style="color:var(--teal);">CI how-to guide</a> has a GitHub Actions workflow.</p>
+        </div>
+      </div>
     </div>
+    <p class="prose">Mneme has no hook for Cursor. <code>mneme cursor generate</code> writes the decisions that match a query into a <code>.mdc</code> rules file the agent can read. That file is context, not enforcement: nothing stops Cursor writing a raw button, so the CI check still matters. The <a href="/integrations/cursor/" style="color:var(--teal);">Cursor integration page</a> describes the export.</p>
   </div>
 
+  <!-- QUERY -->
+  <div class="section-wrap" id="query">
+    <div class="section-eyebrow">The Query</div>
+    <h2 class="section-title">How <code>--query</code> picks decisions.</h2>
+    <p class="prose">Every <code>mneme check</code> takes <code>--input</code>, the file to check, and <code>--query</code>, a few words describing the change. Mneme lowercases the query, keeps words of four or more letters, and drops a handful of common verbs such as “use” and “add”. It scores each decision by how many of those words appear in its scope, title, constraints and rationale, with scope words counting most. There are no embeddings. By default it keeps the top three decisions (<code>--top</code>).</p>
+    <p class="prose" style="margin-top:1rem;">The two rule kinds on this page react to that differently. Path-scoped FORBID_LITERAL rules run whatever the query says: the raw-button dialog still failed with the query <code>update the readme</code>. The FORBID_DEPENDENCY rule runs only when retrieval picks its ADR: with that same query, a real <code>@mui/material</code> import passed.</p>
+    <p class="prose" style="margin-top:1rem;">In CI, pass a fixed query that uses words from your design system ADRs' scopes. The query on this page, <code>account settings screen ui component design system</code>, picks all three ADRs, because “design” and “system” appear in each scope. In the Claude Code hook the query is built from the edited file's path, so a file name decides whether the dependency rule runs there.</p>
+  </div>
+
+  <!-- TECHNICAL IMPLEMENTATION -->
   <div class="section-wrap">
     <div class="section-eyebrow">Technical Implementation</div>
-    <h2 class="section-title">What design system decisions look like.</h2>
+    <h2 class="section-title">Three design system rules, run on mneme-hq 0.11.0.</h2>
+    <p class="prose">Everything below comes from mneme-hq 0.11.0, run in a clean virtual environment on 30 November 2026 against a small React fixture. We omitted some lines: the path to the <code>mneme</code> executable, the change into the fixture folder, and the output separators. We restored the quotes around each <code>--query</code> value, which the run log drops. We did not alter any output text.</p>
 
     <div class="code-block">
-      <div class="code-block-label">decisions/design-tokens.yml</div>
-      <pre tabindex="0"><span class="ck">id</span>: no-hardcoded-colors
-<span class="ck">title</span>: All colors must reference design tokens
+      <div class="code-block-label">Terminal: importing the three ADRs, after mneme init (exit code 0)</div>
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme adr import</span> docs/adr --memory .mneme/project_memory.json --apply
+ADR import preview
+============================================================
+
+Active set (3 ADRs):
+  [ADR-201] status=active
+      rule: FORBID_LITERAL &lt;button
+        include_paths: src/features/**
+  [ADR-202] status=active
+      rule: FORBID_LITERAL #ff0000
+        include_paths: src/features/**
+  [ADR-203] status=active
+      constraint: no @mui/material
+
+Wrote 3 decisions to .mneme\project_memory.json</pre>
+    </div>
+
+    <h3 class="impl-title">1. Keep raw buttons out of feature code (FORBID_LITERAL)</h3>
+    <p class="prose">ADR-201 forbids the text <code>&lt;button</code>, and only under <code>src/features/</code>. The design system's own Button component lives outside that path.</p>
+    <div class="code-block">
+      <div class="code-block-label">docs/adr/ADR-201-no-raw-buttons.md</div>
+      <pre tabindex="0"><span class="cc">---</span>
+<span class="ck">id</span>: ADR-201
+<span class="ck">title</span>: Feature code uses the design-system Button, not raw button elements
 <span class="ck">status</span>: accepted
-<span class="ck">rule</span>: No hardcoded hex, rgb, or hsl values in component code.
-  Use CSS variables from tokens.css or Tailwind config approved keys only.
-<span class="ck">rationale</span>: Hardcoded colors break dark mode, theming, and brand consistency.
-  Introduced after brand refresh caused 200+ manual color fixes.
-<span class="ck">enforcement</span>: strict
-<span class="ck">tags</span>: [design-system, tokens, frontend]</pre>
+<span class="ck">priority</span>: foundational
+<span class="ck">date</span>: 2026-11-30
+<span class="ck">scope</span>: design_system.components
+<span class="ck">supersedes</span>: []
+<span class="cc">---</span>
+
+Feature screens render buttons through the shared Button component so focus styles, sizes and colour tokens stay consistent. Only the design system itself writes raw button elements.
+
+<span class="cc">## Constraints</span>
+- <span class="ck">FORBID_LITERAL</span>:
+    <span class="ck">value</span>: <span class="cs">"&lt;button"</span>
+    <span class="ck">include_paths</span>:
+      - <span class="cs">"src/features/**"</span></pre>
     </div>
 
     <div class="code-block">
-      <div class="code-block-label">decisions/accessibility.yml</div>
-      <pre tabindex="0"><span class="ck">id</span>: destructive-actions-require-aria
-<span class="ck">title</span>: Destructive action modals require ARIA alertdialog role
-<span class="ck">status</span>: accepted
-<span class="ck">rule</span>: Any modal confirming a destructive action must have role="alertdialog",
-  aria-labelledby, and aria-describedby set.
-<span class="ck">rationale</span>: WCAG 2.1 AA compliance requirement. Failed accessibility audit in Q1.
-<span class="ck">enforcement</span>: strict
-<span class="ck">tags</span>: [design-system, accessibility, wcag, frontend]</pre>
+      <div class="code-block-label">Terminal: the agent's dialog, DeleteAccount_bad.tsx (strict mode, exit code 2)</div>
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input src/features/account/DeleteAccount_bad.tsx --query <span class="cs">&quot;account settings screen ui component design system&quot;</span> --mode strict
+<span style="color:#ff5c7a">FAIL</span>  [ADR-201] FORBID_LITERAL "&lt;button" -- trigger: &lt;button
+      Feature code uses the design-system Button, not raw button elements
+      path: src/features/account/DeleteAccount_bad.tsx via src/features/**
+<span style="color:#ff5c7a">FAIL</span>  [ADR-202] FORBID_LITERAL "#ff0000" -- trigger: #ff0000
+      Feature code must not hardcode the retired brand red
+      path: src/features/account/DeleteAccount_bad.tsx via src/features/**
+
+<span class="cc">PATH  APPLIED  [ADR-201] src/features/account/DeleteAccount_bad.tsx via src/features/** -- an include selector matched</span>
+<span class="cc">PATH  APPLIED  [ADR-202] src/features/account/DeleteAccount_bad.tsx via src/features/** -- an include selector matched</span>
+
+<span style="color:#ff5c7a">Result: FAIL</span></pre>
     </div>
 
     <div class="code-block">
-      <div class="code-block-label">Terminal — checking a UI generation prompt</div>
-      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> <span class="cs">"add a delete account confirmation modal"</span> --tags design-system
+      <div class="code-block-label">Terminal: the design system's own Button.tsx (exit code 0)</div>
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input src/design_system/Button.tsx --query <span class="cs">&quot;account settings screen ui component design system&quot;</span> --mode strict
+<span class="cc">PATH  EXCLUDED [ADR-201] src/design_system/Button.tsx -- no include selector matched</span>
+<span class="cc">PATH  EXCLUDED [ADR-202] src/design_system/Button.tsx -- no include selector matched</span>
 
-<span class="cc">Checking against 12 design-system decisions...</span>
+<span class="ck">Result: PASS</span></pre>
+    </div>
 
-<span style="color:#ff5c7a">✗ FAIL</span> decision/use-approved-components (Modal exists in design-system/)
-<span style="color:#ff5c7a">✗ FAIL</span> decision/no-hardcoded-colors
-<span style="color:#ff5c7a">✗ FAIL</span> decision/destructive-actions-require-aria
-<span class="cs">✓ PASS</span> decision/spacing-must-use-scale
-<span class="cs">✓ PASS</span> decision/typography-component-required
+    <p class="prose"><code>PATH APPLIED</code> means the file's path matched the rule's <code>include_paths</code>, so Mneme evaluated the rule. <code>PATH EXCLUDED</code> means it did not, so Mneme skipped the rule. Only path-scoped rules print a <code>PATH</code> line, which is why ADR-203 never appears in one. <code>Button.tsx</code> holds a raw <code>&lt;button</code> and passes because it sits outside <code>src/features/**</code>.</p>
+    <p class="prose" style="margin-top:1rem;">This is exact text matching. A dialog that builds the element without the text <code>&lt;button</code> passed in the same run:</p>
+    <div class="code-block">
+      <div class="code-block-label">src/features/account/DeleteAccount_create.tsx (strict mode, Result: PASS, exit code 0)</div>
+      <pre tabindex="0">import React from "react";
+export function DeleteAccount({ onConfirm }) {
+  return React.createElement("button", { onClick: onConfirm }, "Delete");
+}</pre>
+    </div>
+    <p class="prose">A literal rule catches a string you can name. It cannot tell which component rendered.</p>
 
-<span style="color:#ff5c7a">Result: FAIL (3 violations, strict mode)</span></pre>
+    <h4 class="impl-title" style="font-size:0.95rem;">Checking agent output before it has a home</h4>
+    <p class="prose">An agent's draft often sits in a scratch file before anyone saves it. Run from the repository root, <code>scratch_delete_bad.tsx</code> is outside <code>src/features/**</code> and passes with both rules excluded. <code>--target-path</code> tells Mneme where the file will live:</p>
+    <div class="code-block">
+      <div class="code-block-label">Terminal: scratch file judged at its target path (strict mode, exit code 2)</div>
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input scratch_delete_bad.tsx --target-path src/features/account/DeleteAccount.tsx --query <span class="cs">&quot;account settings screen ui component design system&quot;</span> --mode strict
+<span style="color:#ff5c7a">FAIL</span>  [ADR-201] FORBID_LITERAL "&lt;button" -- trigger: &lt;button
+      Feature code uses the design-system Button, not raw button elements
+      path: src/features/account/DeleteAccount.tsx via src/features/**
+
+<span class="cc">PATH  APPLIED  [ADR-201] src/features/account/DeleteAccount.tsx via src/features/** -- an include selector matched</span>
+<span class="cc">PATH  APPLIED  [ADR-202] src/features/account/DeleteAccount.tsx via src/features/** -- an include selector matched</span>
+
+<span style="color:#ff5c7a">Result: FAIL</span></pre>
+    </div>
+
+    <h3 class="impl-title">2. Ban a retired colour value (FORBID_LITERAL)</h3>
+    <p class="prose">ADR-202 uses the same rule kind for the old brand red, with the same path scope. It produced the second failure on the dialog above.</p>
+    <div class="code-block">
+      <div class="code-block-label">docs/adr/ADR-202-no-legacy-red.md (Constraints section)</div>
+      <pre tabindex="0"><span class="cc">## Constraints</span>
+- <span class="ck">FORBID_LITERAL</span>:
+    <span class="ck">value</span>: <span class="cs">"#ff0000"</span>
+    <span class="ck">include_paths</span>:
+      - <span class="cs">"src/features/**"</span></pre>
+    </div>
+    <p class="prose">Two other files in <code>src/features/account/</code> write the same red another way:</p>
+    <div class="code-block">
+      <div class="code-block-label">DeleteAccount_upper.tsx and DeleteAccount_rgb.tsx, the lines that differ</div>
+      <pre tabindex="0">  return &lt;div className="modal"&gt;&lt;span style={{ color: "#FF0000" }}&gt;Delete your account?&lt;/span&gt;&lt;/div&gt;;
+  return &lt;div className="modal"&gt;&lt;span style={{ color: "rgb(255, 0, 0)" }}&gt;Delete your account?&lt;/span&gt;&lt;/div&gt;;</pre>
+    </div>
+    <div class="code-block">
+      <div class="code-block-label">Terminal: DeleteAccount_upper.tsx (strict mode, exit code 0)</div>
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input src/features/account/DeleteAccount_upper.tsx --query <span class="cs">&quot;account settings screen ui component design system&quot;</span> --mode strict
+<span class="cc">PATH  APPLIED  [ADR-201] src/features/account/DeleteAccount_upper.tsx via src/features/** -- an include selector matched</span>
+<span class="cc">PATH  APPLIED  [ADR-202] src/features/account/DeleteAccount_upper.tsx via src/features/** -- an include selector matched</span>
+
+<span class="ck">Result: PASS</span></pre>
+    </div>
+    <p class="prose">The rule applied and found nothing, because the match is case-sensitive. The <code>rgb(255, 0, 0)</code> file passed the same way. Mneme cannot tell a token from a colour. It bans the string you wrote. If the retired colour has several spellings in your codebase, each needs its own rule; a Stylelint rule that bans all hex colours covers more ground.</p>
+
+    <h3 class="impl-title">3. Flag a second component library (FORBID_DEPENDENCY)</h3>
+    <div class="code-block">
+      <div class="code-block-label">docs/adr/ADR-203-no-mui.md</div>
+      <pre tabindex="0"><span class="cc">---</span>
+<span class="ck">id</span>: ADR-203
+<span class="ck">title</span>: Do not add a second component library
+<span class="ck">status</span>: accepted
+<span class="ck">priority</span>: foundational
+<span class="ck">date</span>: 2026-11-30
+<span class="ck">scope</span>: design_system.dependencies
+<span class="ck">supersedes</span>: []
+<span class="cc">---</span>
+
+The in-house design system is the only component library. Importing Material UI alongside it splits theming and accessibility fixes across two systems.
+
+<span class="cc">## Constraints</span>
+- <span class="ck">FORBID_DEPENDENCY</span>: @mui/material</pre>
+    </div>
+    <div class="code-block">
+      <div class="code-block-label">src/features/settings/Settings_mui.tsx</div>
+      <pre tabindex="0">import { Switch } from "@mui/material";
+
+export function Settings() {
+  return &lt;Switch defaultChecked /&gt;;
+}</pre>
+    </div>
+    <div class="code-block">
+      <div class="code-block-label">Terminal: Settings_mui.tsx (strict mode, exit code 1)</div>
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input src/features/settings/Settings_mui.tsx --query <span class="cs">&quot;account settings screen ui component design system&quot;</span> --mode strict
+<span style="color:#f6b94b">WARN</span>  [ADR-203] constraint "no @mui/material" -- trigger: mui
+      Do not add a second component library
+
+<span class="cc">PATH  APPLIED  [ADR-201] src/features/settings/Settings_mui.tsx via src/features/** -- an include selector matched</span>
+<span class="cc">PATH  APPLIED  [ADR-202] src/features/settings/Settings_mui.tsx via src/features/** -- an include selector matched</span>
+
+<span style="color:#f6b94b">Result: WARN</span></pre>
+    </div>
+    <p class="prose">The <code>PATH</code> lines belong to ADR-201 and ADR-202, which applied and found nothing. ADR-203 has no path scope, so it prints no <code>PATH</code> line. It returns WARN, never FAIL, and it matches any single word of the package name anywhere in the file. This file has no import at all:</p>
+    <div class="code-block">
+      <div class="code-block-label">src/features/settings/Settings_wordmaterial.tsx</div>
+      <pre tabindex="0">// Release notes copy: raw material for the changelog dialog.
+export const notes = "Settings page refreshed.";</pre>
+    </div>
+    <div class="code-block">
+      <div class="code-block-label">Terminal: Settings_wordmaterial.tsx (strict mode, exit code 1)</div>
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input src/features/settings/Settings_wordmaterial.tsx --query <span class="cs">&quot;settings material switch&quot;</span> --mode strict
+<span style="color:#f6b94b">WARN</span>  [ADR-203] constraint "no @mui/material" -- trigger: material
+      Do not add a second component library
+
+<span class="cc">PATH  APPLIED  [ADR-201] src/features/settings/Settings_wordmaterial.tsx via src/features/** -- an include selector matched</span>
+<span class="cc">PATH  APPLIED  [ADR-202] src/features/settings/Settings_wordmaterial.tsx via src/features/** -- an include selector matched</span>
+
+<span style="color:#f6b94b">Result: WARN</span></pre>
+    </div>
+    <p class="prose">With the query <code>update the readme</code>, the real import in <code>Settings_mui.tsx</code> passed with <code>Result: PASS</code>, because retrieval did not pick ADR-203. Treat this rule as a prompt for a reviewer, and keep an ESLint import restriction if you need a hard stop.</p>
+
+    <h3 class="impl-title">What passes that you might expect to fail</h3>
+    <p class="prose">This destructive modal has no <code>role</code> and no Accessible Rich Internet Applications (ARIA) attributes such as <code>aria-describedby</code>. It uses the design system's own Button, so neither literal rule matches, and it passed in strict mode. No rule kind in mneme-hq 0.11.0 can say an attribute must be present.</p>
+    <div class="code-block">
+      <div class="code-block-label">src/features/account/DeleteAccount_noaria.tsx (strict mode, Result: PASS, exit code 0)</div>
+      <pre tabindex="0">import { Button } from "../../design_system";
+
+export function DeleteAccount({ onConfirm }) {
+  return (
+    &lt;div className="overlay"&gt;
+      &lt;div className="panel"&gt;
+        &lt;p&gt;This permanently deletes your account.&lt;/p&gt;
+        &lt;Button variant="danger" onClick={onConfirm}&gt;Delete&lt;/Button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}</pre>
     </div>
   </div>
 
-  <div class="section-wrap">
-    <div class="section-eyebrow">Simulated Outcome</div>
-    <h2 class="section-title">What design teams see after enforcement goes live.</h2>
-    <div class="metrics-row">
-      <div class="metric"><div class="metric-value">~0</div><div class="metric-label">hardcoded color values in AI-generated UI after enforcement</div></div>
-      <div class="metric"><div class="metric-value">100%</div><div class="metric-label">of captured design rules enforced automatically in CI</div></div>
-      <div class="metric"><div class="metric-value">Fewer</div><div class="metric-label">design review comments on token and accessibility violations after enforcement</div></div>
+  <!-- SCOPE -->
+  <div class="section-wrap" id="scope">
+    <div class="section-eyebrow">Scope</div>
+    <h2 class="section-title">What Mneme checks, and what it does not.</h2>
+    <div class="rag-table-wrap">
+      <table class="rag-table">
+        <thead>
+          <tr>
+            <th>Concern</th>
+            <th>mneme-hq 0.11.0</th>
+            <th>Detail</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Exact text in named paths (FORBID_LITERAL)</td>
+            <td>Checked: FAIL</td>
+            <td>Case-sensitive match on a code change, limited to the paths the rule lists; runs whatever the query says</td>
+          </tr>
+          <tr>
+            <td>Component library by package name (FORBID_DEPENDENCY)</td>
+            <td>Checked: WARN</td>
+            <td>Word match on any part of the name, no path scope; <code>@mui/material</code> runs only when retrieval picks the decision</td>
+          </tr>
+          <tr>
+            <td>Where the checks run</td>
+            <td><code>mneme check</code>, Claude Code hook, CI</td>
+            <td>The hook covers Edit, Write and MultiEdit before the file changes</td>
+          </tr>
+          <tr>
+            <td>Cursor</td>
+            <td>Rules export, advisory</td>
+            <td><code>mneme cursor generate</code> writes matching decisions to a <code>.mdc</code> file; nothing blocks a write</td>
+          </tr>
+          <tr>
+            <td>Design-token meaning or approved-token lists</td>
+            <td>Not checked</td>
+            <td>Only the exact banned string; <code>#FF0000</code> and <code>rgb(255, 0, 0)</code> pass a <code>#ff0000</code> rule</td>
+          </tr>
+          <tr>
+            <td>Required attributes, ARIA roles, WCAG</td>
+            <td>Not checked</td>
+            <td>No enforced rule kind requires something to be present; use accessibility testing</td>
+          </tr>
+          <tr>
+            <td>Which component rendered</td>
+            <td>Not checked</td>
+            <td><code>React.createElement("button")</code> passes a <code>&lt;button</code> rule</td>
+          </tr>
+          <tr>
+            <td>Visual output, Figma, Storybook</td>
+            <td>Not checked</td>
+            <td>Mneme reads source text only</td>
+          </tr>
+          <tr>
+            <td>Numeric upper bounds (FORBID_NUMERIC_ABOVE)</td>
+            <td>Python only</td>
+            <td>Caps a number in a Python file, so it rarely fits frontend code. In our runs, once a memory file held one, <code>--input</code> checks returned <code>INCOMPLETE</code> (a rule Mneme could not evaluate) and exited 2, in both modes; without <code>--target-path</code> this happens for files outside the rule's paths too</td>
+          </tr>
+          <tr>
+            <td>Prompts</td>
+            <td>Not checked</td>
+            <td>Decisions can reach an agent as context; no shipped integration checks a prompt</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-    <div class="simulated-note">These figures are based on a simulated reference scenario — not live customer data.</div>
+    <p class="prose">Given the same files, rules and query, Mneme returns the same verdict, which is the sense of <a href="/concepts/deterministic-enforcement/" style="color:var(--teal);">deterministic enforcement</a> used here. The full list of policy shapes, and which need richer rule types, is on <a href="/docs/governance-violations/" style="color:var(--teal);">governance policies enforced today</a>.</p>
   </div>
 
+  <!-- FAQ -->
   <div class="section-wrap">
     <div class="section-eyebrow">FAQ</div>
     <h2 class="section-title">Common questions.</h2>
-    <details><summary>Does this expand Mneme HQ beyond backend engineering?</summary><div class="faq-body">Yes. Design system governance is one of the clearest examples of Mneme HQ's value for frontend and full-stack teams. Any discipline with enforced conventions — design, data, security — benefits from the same decision-enforcement model.</div></details>
-    <details><summary>Can designers manage decisions without engineering involvement?</summary><div class="faq-body">Yes. Decision YAML files are plain text in version control. Designers can open PRs to add token rules, component requirements, or accessibility constraints without writing any code.</div></details>
-    <details><summary>How do we handle design system evolution — new components, deprecated ones?</summary><div class="faq-body">Update the YAML. Set old decisions to <code>status: deprecated</code> to stop enforcing them. Add new decisions for new components. The version history in git serves as your audit trail of design system changes.</div></details>
-    <details><summary>Does this work with Tailwind, CSS Modules, and CSS-in-JS?</summary><div class="faq-body">Yes. Mneme HQ enforces intent, not implementation. Your decisions describe what's allowed — the AI assistant uses whatever styling approach your project uses, constrained by those rules.</div></details>
+
+    <details>
+      <summary>Does Mneme replace ESLint, Stylelint or accessibility testing?</summary>
+      <div class="faq-body">No. Linters parse code and styles, so their rules can match structure, such as any button element or any hex colour. Accessibility tools test rendered output. Mneme matches exact text you name and ties each failure to the ADR that made the decision. Run it alongside them.</div>
+    </details>
+
+    <details>
+      <summary>Can Mneme require an ARIA attribute or a design-system component?</summary>
+      <div class="faq-body">No. Every rule kind that mneme-hq 0.11.0 enforces forbids something. None requires an attribute, a role or a component to be present. A delete-account modal with no role or aria attributes passed the check in our run.</div>
+    </details>
+
+    <details>
+      <summary>Will a ban on #ff0000 catch other spellings of the colour?</summary>
+      <div class="faq-body">No. The match is exact and case-sensitive. <code>#FF0000</code> and <code>rgb(255, 0, 0)</code> both passed a rule that bans <code>#ff0000</code>. Each spelling you want to ban needs its own FORBID_LITERAL rule, and a linter rule that bans hex colours outright covers the rest.</div>
+    </details>
+
+    <details>
+      <summary>Does it work with Tailwind, CSS Modules or styles written in JavaScript?</summary>
+      <div class="faq-body">A literal rule reads the file as text, so the styling approach does not change how it works. It fails when the exact string appears in a file under the rule's paths, comments included, unless the text continues it into a longer name: a rule on <code>#ff0000</code> does not match <code>#ff000080</code>. It does not know what a class name or a style object means.</div>
+    </details>
+
+    <details>
+      <summary>Who writes and changes the rules?</summary>
+      <div class="faq-body">Whoever owns the decision, often a design system lead. Rules live in ADR files in the repository, so a change is a pull request like any other. Re-importing with <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply --update-existing</code> updates the memory file the checks read. An ADR marked deprecated or superseded is left out of the active set.</div>
+    </details>
+
+    <details>
+      <summary>Does Mneme check prompts before an agent writes UI code?</summary>
+      <div class="faq-body">No. Mneme checks code changes: before a Claude Code edit reaches disk, and on the pull request in CI. No shipped integration checks a prompt. For Cursor, <code>mneme cursor generate</code> writes the relevant decisions into a rules file the agent can read, which is advisory context, not enforcement.</div>
+    </details>
   </div>
 
+  <!-- RELATED -->
   <div class="related-wrap">
-    <div class="section-eyebrow">Related Use Cases</div>
+    <div class="section-eyebrow">Related</div>
     <div class="related-links">
+    <a href="/use-cases/security-compliance-guardrails/">Architectural Security Governance →</a>
+    <a href="/use-cases/adr-enforcement/">ADR Enforcement →</a>
+    <a href="/use-cases/ci-governance-for-ai-generated-code/">CI Governance for AI-Generated Code →</a>
     <a href="/use-cases/coding-assistant-governance/">Coding Assistant Governance →</a>
-    <a href="/use-cases/data-platform-governance/">Data Platform Governance →</a>
-    <a href="/use-cases/multi-agent-workflow-governance/">Multi-Agent Workflow Governance →</a>
+    <a href="/concepts/architectural-governance/">Architectural Governance →</a>
     </div>
   </div>
   <div class="cta-footer">
-    <h2>Keep AI-generated UI consistent with your design system.</h2>
+    <h2>Start with one design decision your reviewers keep repeating.</h2>
     <div class="cta-group">
-      <a href="/docs/#quickstart" class="btn-primary">Install Mneme</a>
-      <a href="/use-cases/" class="btn-ghost">More use cases</a>
+      <a href="/docs/#quickstart" class="btn-primary" data-cta-intent="install" data-cta-position="end" data-cta-component="end_block">Install Mneme</a>
+      <a href="/pilot/" class="btn-ghost" data-cta-intent="pilot" data-cta-position="end" data-cta-component="end_block">Request a pilot</a>
     </div>
   </div>
 </main>
