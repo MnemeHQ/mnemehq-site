@@ -247,7 +247,7 @@
           "name": "What's the difference between Mneme HQ and just writing better system prompts?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "A system prompt or a CLAUDE.md instructions file is text the model reads, and nothing checks what the model then writes. Mneme checks the file: a FORBID_LITERAL rule fails the change whatever the prompt said. Retrieval is keyword-based, not semantic. Mneme ranks decisions by whole words of four or more letters shared with the query, so a decision that shares no word with the query is not retrieved, unless the query has no word of four or more letters, in which case every decision is."
+            "text": "A system prompt or a CLAUDE.md instructions file is text the model reads, and nothing checks what the model then writes. Mneme checks the file: a FORBID_LITERAL rule fails the change whatever the prompt said. Retrieval is keyword-based, not semantic. Mneme ranks decisions by whole words of four or more letters shared with the query, so a decision that shares no word with the query is not retrieved, unless the query has no word of four or more letters, in which case the first three decisions in file order are."
           }
         },
         {
@@ -312,7 +312,7 @@
 
 <!-- GEO / LLM answer capsule -->
 <div class="answer-capsule">
-  <strong>Coding assistant governance</strong> is the practice of checking the code AI coding assistants write against the architecture decisions a team has recorded, before that code is merged. <strong>Mneme HQ</strong> does this from your Architecture Decision Records (ADRs). You record a decision, such as “HTTP handlers must not query the database directly”, as an ADR with a Constraints section, and <code>mneme adr import</code> compiles it into a rule, such as a <code>FORBID_LITERAL</code> rule, which forbids exact text in named paths. In mneme-hq 0.11.0 the Claude Code PreToolUse hook, which runs before a tool changes a file, refuses a write that breaks the rule before the file reaches disk. Codex CLI checks its <code>apply_patch</code> changes before they run. <code>mneme check</code> fails the change in CI whichever assistant wrote it. Cursor gets an advisory rules file. GitHub Copilot has no Mneme adapter, so the CI check covers its changes. A rule matches exact text in the paths you name. It cannot require code to use the repository layer, and Mneme does not check prompts.
+  <strong>Coding assistant governance</strong> is the practice of checking the code AI coding assistants write against the architecture decisions a team has recorded, before that code is merged. <strong>Mneme HQ</strong> does this from your Architecture Decision Records (ADRs). You record a decision, such as “HTTP handlers must not query the database directly”, as an ADR with a Constraints section, and <code>mneme adr import</code> compiles it into a rule, such as a <code>FORBID_LITERAL</code> rule, which forbids exact text, optionally only in the paths you name. In mneme-hq 0.11.0 the Claude Code PreToolUse hook, which runs before a tool changes a file, refuses a write that breaks the rule before the file reaches disk. Codex CLI checks its <code>apply_patch</code> changes before they run. <code>mneme check</code> fails the change in CI whichever assistant wrote it. Cursor gets an advisory rules file. GitHub Copilot has no Mneme adapter, so the CI check covers its changes. A rule matches exact text, in the paths you name if it lists any. It cannot require code to use the repository layer, and Mneme does not check prompts.
 </div>
 
 <main id="main-content" tabindex="-1">
@@ -324,7 +324,7 @@
   <div class="hero">
     <div class="hero-tag">Coding Assistant Governance · Use case</div>
     <h1>Turn Architecture Decisions into Checks Coding Assistants Must Pass</h1>
-    <p class="hero-sub">Write the decision once, as an Architecture Decision Record (ADR). Mneme compiles its Constraints section into a rule, such as <code>FORBID_LITERAL</code>, which forbids exact text. In Claude Code and Codex CLI, Mneme checks a change before it is written: Claude Code&#39;s PreToolUse hook runs before a tool changes a file and refuses a write that breaks the rule. For Copilot, Cursor and other assistants without a pre-write hook, the CI check on the pull request is the gate.</p>
+    <p class="hero-sub">Write the decision once, as an Architecture Decision Record (ADR). Mneme compiles its Constraints section into a rule, such as <code>FORBID_LITERAL</code>, which forbids exact text. In Claude Code and Codex CLI, Mneme checks a change made by the assistant's own file-editing tools before it is written: Claude Code&#39;s PreToolUse hook runs before a tool changes a file and refuses a write that breaks the rule. For Copilot, Cursor and other assistants without a pre-write hook, the CI check on the pull request is the gate.</p>
     <div class="cta-group">
       <a href="/docs/#quickstart" class="btn-primary" data-cta-intent="install" data-cta-position="hero" data-cta-component="hero_cluster">Install Mneme</a>
       <a href="https://github.com/MnemeHQ/mneme" class="btn-ghost" data-cta-intent="github" data-cta-position="hero" data-cta-component="hero_cluster">View GitHub</a>
@@ -392,7 +392,7 @@
           <span class="panel-label good">With Mneme HQ in Claude Code: the hook on that Write</span>
         </div>
         <div class="panel-body good-response">
-          <div class="panel-prompt">mneme-hook, PreToolUse Write (exit code 2; the file was not created)</div>
+          <div class="panel-prompt">mneme-hook, PreToolUse Write (exit code 2, which Claude Code treats as a block)</div>
           <span style="color:#ff5c7a">mneme: FAIL</span> - architectural decision violated<br>
           [ADR-004] FAIL "db.execute(" - trigger: db.execute(<br>
           HTTP handlers must not query the database directly<br>
@@ -482,7 +482,7 @@
         <div class="step-num">4</div>
         <div class="step-body">
           <h3>Gate the pull request in CI</h3>
-          <p>The CI job runs <code>mneme check</code> once per changed file, with the arguments of the strict-mode check shown below: <code>--memory</code>, <code>--input</code> (the file), <code>--query</code> and <code>--mode strict</code>. In strict mode a check exits 0 on PASS, 1 on WARN and 2 on FAIL. Both non-zero codes fail the CI step, and a <code>FORBID_LITERAL</code> violation is a FAIL. The check reads the file, not who wrote it, so it covers Copilot, Cursor and any other assistant. The <a href="/docs/how-to/fail-pull-request-that-breaks-adr/" style="color:var(--teal);">CI how-to guide</a> has the GitHub Actions workflow file to copy. The <a href="/integrations/github-actions/" style="color:var(--teal);">GitHub Actions integration</a> page describes the support level.</p>
+          <p>The CI job runs <code>mneme check</code> once per changed file, like the strict-mode check shown below: <code>--memory</code>, <code>--input</code> (the file) and <code>--query</code>, in strict mode, which is the default. The how-to's workflow also passes <code>--target-path</code> and <code>--json</code>. In strict mode a check exits 0 on PASS, 1 on WARN and 2 on FAIL. Both non-zero codes fail the CI step, and a <code>FORBID_LITERAL</code> violation is a FAIL. The check reads the file, not who wrote it, so it covers Copilot, Cursor and any other assistant. The <a href="/docs/how-to/fail-pull-request-that-breaks-adr/" style="color:var(--teal);">CI how-to guide</a> has the GitHub Actions workflow file to copy. The <a href="/integrations/github-actions/" style="color:var(--teal);">GitHub Actions integration</a> page describes the support level.</p>
           <p style="margin-top:0.6rem;"><code>--query</code> is required. It describes the change, and Mneme uses it to retrieve decisions, so it matters for rules that run only when their decision is retrieved. A <code>FORBID_LITERAL</code> rule fires whatever the query says.</p>
         </div>
       </div>
@@ -569,7 +569,7 @@ Wrote 1 decisions to .mneme\project_memory.json</pre>
     <h3 class="impl-title">4. The Claude Code hook refuses the write</h3>
     <p class="prose">Claude Code sends its PreToolUse hook an event before the Write tool creates a file. We piped that event into <code>mneme-hook</code>: a Write of <code>src/handlers/tags.py</code> whose content calls <code>db.execute(</code>.</p>
     <div class="code-block">
-      <div class="code-block-label">mneme-hook stderr: real 0.11.0 output, PreToolUse Write of src/handlers/tags.py (exit code 2; the file was not created)</div>
+      <div class="code-block-label">mneme-hook stderr: real 0.11.0 output, PreToolUse Write of src/handlers/tags.py (exit code 2, which Claude Code treats as a block)</div>
       <pre tabindex="0"><span style="color:#ff5c7a">mneme: FAIL - architectural decision violated</span>
   [ADR-004] FAIL "db.execute(" - trigger: db.execute(
       HTTP handlers must not query the database directly
@@ -578,7 +578,7 @@ Wrote 1 decisions to .mneme\project_memory.json</pre>
     <p class="prose">Exit code 2 is the code a PreToolUse hook uses to block a tool call in Claude Code. The same Write with a handler that calls <code>items.find_by_tag(tag)</code> exited 0 with no output, which lets the write go ahead.</p>
 
     <h3 class="impl-title">5. What the assistant is shown: keyword retrieval</h3>
-    <p class="prose">The <code>--query</code> value describes the change. Mneme ranks recorded decisions by whole-word overlap between the query and each decision's text, counting words of four or more letters. It uses no embeddings, so a query that shares no word with a decision does not retrieve it. The exception is a query with no word of four or more letters, which retrieves every decision in file order. <code>mneme test_query</code> shows the ranking. To load the decisions that apply to a file into an agent's context, follow <a href="/docs/how-to/give-agents-applicable-decisions/" style="color:var(--teal);">give agents the decisions for a task</a>.</p>
+    <p class="prose">The <code>--query</code> value describes the change. Mneme ranks recorded decisions by whole-word overlap between the query and each decision's text, counting words of four or more letters. It uses no embeddings, so a query that shares no word with a decision does not retrieve it. The exception is a query with no word of four or more letters, which retrieves the first decisions in file order, three by default (--top). <code>mneme test_query</code> shows the ranking. To load the decisions that apply to a file into an agent's context, follow <a href="/docs/how-to/give-agents-applicable-decisions/" style="color:var(--teal);">give agents the decisions for a task</a>.</p>
     <div class="code-block">
       <div class="code-block-label">Terminal: real 0.11.0 output, a query with no word in common with ADR-004 (exit code 0)</div>
       <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme test_query</span> --memory .mneme/project_memory.json --query <span class="cs">"add a search endpoint that filters by tag"</span>
@@ -688,9 +688,9 @@ Written: .cursor\rules\mneme.mdc
         </thead>
         <tbody>
           <tr>
-            <td>Exact text in named paths (FORBID_LITERAL)</td>
+            <td>Exact text, optionally path-scoped (FORBID_LITERAL)</td>
             <td>Checked: FAIL</td>
-            <td>Case-sensitive match on the checked file, limited to the paths the rule lists</td>
+            <td>Case-sensitive match on the checked file, limited to the paths the rule lists, if any</td>
           </tr>
           <tr>
             <td>Other spellings of the same call</td>
@@ -740,7 +740,7 @@ Written: .cursor\rules\mneme.mdc
 
     <details>
       <summary>What's the difference between Mneme HQ and just writing better system prompts?</summary>
-      <div class="faq-body">A system prompt or a <code>CLAUDE.md</code> instructions file is text the model reads, and nothing checks what the model then writes. Mneme checks the file: a <code>FORBID_LITERAL</code> rule fails the change whatever the prompt said. Retrieval is keyword-based, not semantic. Mneme ranks decisions by whole words of four or more letters shared with the query, so a decision that shares no word with the query is not retrieved, unless the query has no word of four or more letters, in which case every decision is.</div>
+      <div class="faq-body">A system prompt or a <code>CLAUDE.md</code> instructions file is text the model reads, and nothing checks what the model then writes. Mneme checks the file: a <code>FORBID_LITERAL</code> rule fails the change whatever the prompt said. Retrieval is keyword-based, not semantic. Mneme ranks decisions by whole words of four or more letters shared with the query, so a decision that shares no word with the query is not retrieved, unless the query has no word of four or more letters, in which case the first three decisions in file order are.</div>
     </details>
 
     <details>
