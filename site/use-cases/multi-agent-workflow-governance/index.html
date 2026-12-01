@@ -224,12 +224,12 @@
         {
           "@type": "Question",
           "name": "Can different agents query different subsets of decisions?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Not by tag or by stage: mneme check has no filter flag. A query returns the decisions whose scope and text match it, and decision.applicable_to on the MCP server returns the decisions for given file paths. Typed rules apply across the whole corpus, limited only by their own path selectors, so a planner and a coder checked against the same file path get the same verdict." }
+          "acceptedAnswer": { "@type": "Answer", "text": "Not by tag or by stage: mneme check has no filter flag. A query returns the decisions whose scope and text match it, and decision.applicable_to on the MCP server returns the decisions whose scope word appears in the file paths you pass. FORBID_LITERAL and FORBID_NUMERIC_ABOVE rules apply across the whole corpus whatever the query, limited only by their own path selectors, so the same file checked at the same path gets the same verdict from those rules whichever agent runs the check." }
         },
         {
           "@type": "Question",
           "name": "How does this position Mneme HQ relative to single-agent copilots?",
-          "acceptedAnswer": { "@type": "Answer", "text": "A hook, a point where a coding agent lets outside code inspect an action before it runs, checks one agent's writes. Claude Code, Codex CLI and Kiro CLI 3.0 check supported writes before they reach disk, and only Claude Code and Codex CLI check shell writes, at the end of the turn. In a pipeline, Mneme gives every stage the same decision store, and the checks you add between stages and in CI cover the agents that have no hook." }
+          "acceptedAnswer": { "@type": "Answer", "text": "A hook lets outside code inspect a coding agent's action before it runs, and it covers that one agent's writes. Claude Code, Codex CLI and Kiro CLI 3.0 check supported writes before they reach disk, and only Claude Code and Codex CLI check shell writes, at the end of the turn. In a pipeline, Mneme gives every stage the same decision store, and the checks you add between stages and in CI cover the agents that have no hook." }
         },
         {
           "@type": "Question",
@@ -264,7 +264,7 @@
 </nav>
 
 <div class="answer-capsule">
-  <strong>Mneme HQ</strong> gives a multi-step AI development workflow one shared decision store. A planner agent can receive the decisions that match its task before it scopes the work. Your orchestrator runs <code>mneme check</code> on what a coder agent wrote before a reviewer agent sees it, and the continuous integration (CI) check runs again on the pull request. Decisions with a typed rule get a deterministic verdict; the rest reach agents as guidance. Memory tools recall context. Mneme governs implementation.
+  <strong>Mneme HQ</strong> gives a multi-step AI development workflow one shared decision store. A planner agent can receive the decisions that match its task before it scopes the work. Your orchestrator runs <code>mneme check</code> on what a coder agent wrote before a reviewer agent sees it, and the continuous integration (CI) check runs again on the pull request. Decisions with a typed rule, a machine-checkable rule compiled from the decision record such as an exact text ban, get a deterministic verdict; the rest reach agents as guidance. Memory tools recall context. Mneme governs implementation.
 </div>
 
 <main id="main-content" tabindex="-1">
@@ -275,7 +275,7 @@
   <div class="hero">
     <div class="hero-tag">Multi-Agent Workflow Governance · Use case</div>
     <h1>Governing Multi-Step AI Development Workflows with Mneme HQ</h1>
-    <p class="hero-sub">Give every agent in your pipeline (planner, coder, reviewer, deployer) a shared record of your architectural decisions. One decision store. A check at every stage you gate.</p>
+    <p class="hero-sub">Give every agent in your pipeline (planner, coder, reviewer, deployer) a shared record of your architectural decisions. One decision store, with a check at each stage you gate.</p>
     <div class="cta-group">
       <a href="/docs/#quickstart" class="btn-primary">Install Mneme</a>
       <a href="https://github.com/MnemeHQ/mneme" class="btn-ghost">View GitHub</a>
@@ -340,8 +340,8 @@
   <div class="section-wrap">
     <div class="section-eyebrow">The Problem</div>
     <h2 class="section-title">Each agent in your pipeline starts with zero project memory.</h2>
-    <p class="prose">Multi-agent development workflows, where a planner scopes tasks, a coder implements them, and a reviewer validates the output, are increasingly common. But each agent operates independently. The planner doesn't know what the coder knows. The reviewer doesn't know what was decided three sprints ago. Without a shared memory layer, architectural drift compounds at every stage of the pipeline.</p>
-    <p class="prose" style="margin-top:1rem;">The result: the planner proposes approaches that violate architecture rules, the coder implements them, and the reviewer, lacking the decision context, approves code that breaks conventions the whole team agreed on months ago.</p>
+    <p class="prose">In a planner, coder and reviewer pipeline, each agent works from its own context. The reviewer cannot see what the team decided three sprints ago unless someone puts it in the prompt.</p>
+    <p class="prose" style="margin-top:1rem;">So the planner proposes a violation, the coder builds it, and the reviewer approves it.</p>
 
     <div class="pipeline">
       <div class="pipeline-stage">
@@ -362,7 +362,7 @@
       <div class="pipeline-stage">
         <div class="pipeline-badge">Stage 4</div>
         <h3>Deployer</h3>
-        <p>Ships, and architectural drift reaches production</p>
+        <p>Ships the code that broke the rule</p>
       </div>
     </div>
 
@@ -420,14 +420,14 @@ DECISION [ADR-007]: Search reads the search_index view, not raw tables
 
   <div class="section-wrap">
     <div class="section-eyebrow">Why Existing Tools Fall Short</div>
-    <h2 class="section-title">Orchestration layers coordinate agents; out of the box, they don't check output against your project's recorded decisions.</h2>
+    <h2 class="section-title">Orchestration layers coordinate agents but do not check output against your recorded decisions.</h2>
     <div class="rag-table-wrap">
       <table class="rag-table">
         <thead><tr><th>Approach</th><th>Limitation</th><th>With Mneme HQ</th></tr></thead>
         <tbody>
-          <tr><td>Agent system prompts</td><td>Static; can't cover full decision history; each agent has its own context</td><td>Shared decision store queried by any agent at any stage</td></tr>
-          <tr><td>Shared context window</td><td>Grows too large; stale; not structured for retrieval</td><td>Keyword retrieval: the decisions whose scope and text match the task, the same result on every run</td></tr>
-          <tr><td>Reviewer agent</td><td>Evaluates code without the decision record, so it can miss violations of decisions it was never shown</td><td>Reviewer gets the JSON verdict, which names the decision and the matched rule</td></tr>
+          <tr><td>Agent system prompts</td><td>Fixed text per agent, with no room for the full decision history</td><td>Shared decision store queried by any agent at any stage</td></tr>
+          <tr><td>Shared context window</td><td>Fills the context window, goes stale, and has no structured retrieval</td><td>Keyword retrieval: the decisions whose scope and text match the task, the same result on every run</td></tr>
+          <tr><td>Reviewer agent</td><td>Evaluates code without the decision record, so it can miss violations of decisions it was never shown</td><td>The reviewer starts only after the coder's files pass the check; each stored JSON verdict names the decision and the matched rule behind any violation caught</td></tr>
           <tr><td>CI checks</td><td>Post-pipeline; violations already implemented; expensive to fix</td><td>A check between stages catches the coder's violations first; CI stays as the final check</td></tr>
         </tbody>
       </table>
@@ -436,11 +436,11 @@ DECISION [ADR-007]: Search reads the search_index view, not raw tables
 
   <div class="section-wrap" id="how-it-works">
     <div class="section-eyebrow">How Mneme HQ Solves It</div>
-    <h2 class="section-title">A shared architectural decision and control layer for every agent in the pipeline.</h2>
+    <h2 class="section-title">One decision store that every agent can read and every gate checks.</h2>
     <div class="steps">
       <div class="step"><div class="step-num">1</div><div class="step-body"><h3>Build a shared decision store</h3><p>Write your decisions as architecture decision records (ADRs) in <code>docs/adr</code> and import them into <code>.mneme/project_memory.json</code>, one file every stage reads.</p></div></div>
-      <div class="step"><div class="step-num">2</div><div class="step-body"><h3>Gate each pipeline stage</h3><p>Write each file the coder produces to disk and run <code>mneme check</code> on it before the next agent starts. In strict mode, the default, a WARN exits 1 and a FAIL exits 2, and your orchestrator stops on either. Two typed rules can fail a check. An exact text ban (<code>FORBID_LITERAL</code>) can be limited to the paths you name. A numeric ceiling (<code>FORBID_NUMERIC_ABOVE</code>) applies to a constant in a Python file, and only when <code>mneme check</code> reads the whole file with <code>--source-file</code>, as a CI step does; the Claude Code hook leaves it unevaluated. A prose plan fails or warns only if it contains a forbidden literal, an anti-pattern or a constraint term, so the check does its real work on code.</p></div></div>
-      <div class="step"><div class="step-num">3</div><div class="step-body"><h3>Give each stage its decisions</h3><p>Pass each agent the decisions that match its task: <code>mneme test_query</code> for a task description, or <code>decision.applicable_to</code> on the local Model Context Protocol (MCP) server for the files it will touch. Mneme has no stage or tag filter; scope words and path selectors decide what matches.</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><h3>Gate each pipeline stage</h3><p>Write each file the coder produces to disk and run <code>mneme check</code> on it before the next agent starts. In strict mode, the default, a WARN exits 1 and a FAIL exits 2, and your orchestrator stops on either. Two typed rules can fail a check. An exact text ban (<code>FORBID_LITERAL</code>) can be limited to the paths you name. A numeric ceiling (<code>FORBID_NUMERIC_ABOVE</code>) applies to a constant in a Python file. Mneme decides it when <code>mneme check</code> reads the whole file with <code>--source-file</code>, as a CI step does; do not rely on the Claude Code hook for it.</p><p style="margin-top:0.6rem;">A text ban matches exact text, so <code>import app.db.client as db</code> does not trigger a ban on <code>from app.db.client import</code>. A prose plan fails or warns only if it contains a forbidden literal or a banned term, so run the check on code, not on plans. Warn mode, <code>--mode warn</code>, reports every verdict and exits 0, except when the evaluation is incomplete.</p></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><h3>Give each stage its decisions</h3><p>Pass each agent the decisions that match its task: <code>mneme test_query</code> for a task description, or <code>decision.applicable_to</code> on the local Model Context Protocol (MCP) server for the files it will touch. Mneme has no stage or tag filter: <code>test_query</code> matches words in the task, and <code>decision.applicable_to</code> matches a decision when its scope word appears in a path. Neither evaluates path selectors; only <code>mneme check</code> does.</p></div></div>
       <div class="step"><div class="step-num">4</div><div class="step-body"><h3>Keep the verdicts for audit</h3><p>Add <code>--json</code> and store the output. Each verdict names the decision, the rule type, the matched text and the path selector. Mneme does not write a log itself, so your orchestrator keeps the verdicts for each run and records which stage produced them.</p></div></div>
     </div>
   </div>
@@ -502,22 +502,24 @@ PATH  APPLIED  [ADR-004] app/handlers/search.py via app/handlers/** -- an includ
 
     <div class="code-block">
       <div class="code-block-label">Terminal: the same file at a repository path (real mneme-hq 0.11.0 output, exit code 0)</div>
-      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json     --input out/search.py --target-path app/repositories/search.py     --query <span class="cs">"edit to app/repositories/search.py"</span>
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json \
+    --input out/search.py --target-path app/repositories/search.py \
+    --query <span class="cs">"edit to app/repositories/search.py"</span>
 
 PATH  EXCLUDED [ADR-004] app/repositories/search.py -- no include selector matched
 
 Result: PASS</pre>
     </div>
-    <p class="prose" style="margin-top:1rem;">If Mneme cannot finish an evaluation, it says so and exits 2, so the sketch treats that as a failure. One case to plan for: if the shared memory holds a <code>FORBID_NUMERIC_ABOVE</code> rule, every check that passes a file with <code>--input</code> leaves that rule unevaluated and exits 2, even in warn mode. In our run the output ended <code>Result: FAIL (evaluation incomplete)</code>. Check Python files with <code>--source-file</code> at their repository path instead.</p>
-    <p class="prose" style="margin-top:1rem;">Every output on this page comes from mneme-hq 0.11.0, installed from PyPI into a clean virtual environment on 1 December 2026, run against two sample ADRs: ADR-004 with the <code>FORBID_LITERAL</code> rule shown, and ADR-007 with no typed rule. We shortened the path to the <code>mneme</code> executable. The coder's file, <code>out/search.py</code>, opens with <code>from app.db.client import query</code>. With that line changed to import from <code>app.repositories.search</code>, the check at <code>app/handlers/search.py</code> returns <code>Result: PASS</code>.</p>
+    <p class="prose" style="margin-top:1rem;">If Mneme cannot finish an evaluation, it says so and exits 2, so the sketch treats that as a failure. If the shared memory holds a <code>FORBID_NUMERIC_ABOVE</code> rule, every <code>--input</code> check on a path that rule applies to leaves it unevaluated and exits 2, even in warn mode. In our run the output ended <code>Result: FAIL (evaluation incomplete)</code>. Check Python files with <code>--source-file</code> at their repository path instead.</p>
+    <p class="prose" style="margin-top:1rem;">Every output on this page comes from mneme-hq 0.11.0, installed from PyPI into a clean virtual environment on 1 December 2026, run against two sample ADRs: ADR-004 with the <code>FORBID_LITERAL</code> rule shown, and ADR-007 with no typed rule. The numeric case above added a third, ADR-010, with a <code>FORBID_NUMERIC_ABOVE</code> rule on <code>MAX_RETRIES</code> under <code>app/**</code>. We shortened the path to the <code>mneme</code> executable. The coder's file, <code>out/search.py</code>, opens with <code>from app.db.client import query</code>. With that line changed to import from <code>app.repositories.search</code>, the check at <code>app/handlers/search.py</code> returns <code>Result: PASS</code>.</p>
   </div>
 
   <div class="section-wrap">
     <div class="section-eyebrow">FAQ</div>
     <h2 class="section-title">Common questions.</h2>
     <details><summary>Does Mneme HQ work as a Python library or only as a CLI?</summary><div class="faq-body">Checks run through the command-line interface (CLI): call <code>mneme check</code> from your orchestrator as a subprocess, as the shipped Claude Agent SDK adapter does. The installed <code>mneme</code> package also has a Python API for decision storage, retrieval and context construction, which the Claude Agent SDK and LangChain adapters build on.</div></details>
-    <details><summary>Can different agents query different subsets of decisions?</summary><div class="faq-body">Not by tag or by stage: <code>mneme check</code> has no filter flag. A query returns the decisions whose scope and text match it, and <code>decision.applicable_to</code> on the MCP server returns the decisions for given file paths. Typed rules apply across the whole corpus, limited only by their own path selectors, so a planner and a coder checked against the same file path get the same verdict.</div></details>
-    <details><summary>How does this position Mneme HQ relative to single-agent copilots?</summary><div class="faq-body">A hook, a point where a coding agent lets outside code inspect an action before it runs, checks one agent's writes. Claude Code, Codex CLI and Kiro CLI 3.0 check supported writes before they reach disk, and only Claude Code and Codex CLI check shell writes, at the end of the turn. In a pipeline, Mneme gives every stage the same decision store, and the checks you add between stages and in CI cover the agents that have no hook.</div></details>
+    <details><summary>Can different agents query different subsets of decisions?</summary><div class="faq-body">Not by tag or by stage: <code>mneme check</code> has no filter flag. A query returns the decisions whose scope and text match it, and <code>decision.applicable_to</code> on the MCP server returns the decisions whose scope word appears in the file paths you pass. <code>FORBID_LITERAL</code> and <code>FORBID_NUMERIC_ABOVE</code> rules apply across the whole corpus whatever the query, limited only by their own path selectors, so the same file checked at the same path gets the same verdict from those rules whichever agent runs the check.</div></details>
+    <details><summary>How does this position Mneme HQ relative to single-agent copilots?</summary><div class="faq-body">A hook lets outside code inspect a coding agent's action before it runs, and it covers that one agent's writes. Claude Code, Codex CLI and Kiro CLI 3.0 check supported writes before they reach disk, and only Claude Code and Codex CLI check shell writes, at the end of the turn. In a pipeline, Mneme gives every stage the same decision store, and the checks you add between stages and in CI cover the agents that have no hook.</div></details>
     <details><summary>What agent frameworks does this work with?</summary><div class="faq-body">Any orchestrator that can run a shell command can call <code>mneme check</code> between stages. Shipped adapters exist for the Claude Agent SDK and for LangChain agent middleware on LangGraph. The middleware checks <code>write_file</code> and <code>edit_file</code> only, and graphs that run tools through their own custom nodes bypass it. AutoGen and other frameworks have no adapter: call the CLI between stages and keep the CI check as the backstop.</div></details>
   </div>
 
