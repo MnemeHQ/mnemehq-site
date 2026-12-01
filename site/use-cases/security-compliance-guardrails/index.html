@@ -3,30 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Security &amp; Compliance Guardrails — Mneme HQ</title>
+  <title>Architectural Security Governance for AI Code — Mneme HQ</title>
   <link rel="preload" href="/assets/fonts/InstrumentSerif-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/base.css?v=20261031">
-  <meta name="description" content="How Mneme HQ prevents AI coding assistants from introducing security vulnerabilities and compliance violations by enforcing security decisions at prompt time." />
+  <meta name="description" content="Turn a security architecture decision into a rule that AI-generated code changes must pass. Mneme checks exact text, Python numeric limits and package names." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
   <link rel="canonical" href="https://mnemehq.com/use-cases/security-compliance-guardrails/" />
   <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mneme HQ" />
-  <meta property="og:title" content="Security &amp; Compliance Guardrails | Mneme HQ" />
-  <meta property="og:description" content="Enforce PII handling rules, auth requirements, and secrets policies before AI-generated code reaches review. Mneme HQ is a scalable guardrail for LLM-powered development." />
+  <meta property="og:title" content="Architectural Security Governance | Mneme HQ" />
+  <meta property="og:description" content="Encode a security architecture decision as a rule on AI-generated code changes: exact-text checks that fail in the Claude Code hook and CI, and Python numeric limits checked in CI." />
   <meta property="og:url" content="https://mnemehq.com/use-cases/security-compliance-guardrails/" />
-  <meta property="og:image" content="https://mnemehq.com/use-cases/security-compliance-guardrails/og-v2.png" />
+  <meta property="og:image" content="https://mnemehq.com/use-cases/security-compliance-guardrails/og-v3.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Comparison: Compliance enforced at generation. PII handling rules, auth patterns, and security constraints applied before non-compliant code lands." />
+<meta property="og:image:alt" content="Comparison: Security decisions as enforced rules. Path-scoped text rules and Python numeric limits checked on code changes, with dependency matches that warn." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Security &amp; Compliance Guardrails | Mneme HQ" />
-  <meta name="twitter:description" content="Enforce PII handling rules, auth requirements, and secrets policies before AI-generated code reaches review. Mneme HQ is a scalable guardrail for LLM-powered development." />
-  <meta name="twitter:image" content="https://mnemehq.com/use-cases/security-compliance-guardrails/og-v2.png" />
-<meta name="twitter:image:alt" content="Comparison: Compliance enforced at generation. PII handling rules, auth patterns, and security constraints applied before non-compliant code lands." />
+  <meta name="twitter:title" content="Architectural Security Governance | Mneme HQ" />
+  <meta name="twitter:description" content="Encode a security architecture decision as a rule on AI-generated code changes: exact-text checks that fail in the Claude Code hook and CI, and Python numeric limits checked in CI." />
+  <meta name="twitter:image" content="https://mnemehq.com/use-cases/security-compliance-guardrails/og-v3.png" />
+<meta name="twitter:image:alt" content="Comparison: Security decisions as enforced rules. Path-scoped text rules and Python numeric limits checked on code changes, with dependency matches that warn." />
 
     <!-- Consent defaults -->
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'analytics_storage':'granted','ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied'});</script>
@@ -82,11 +82,6 @@
     .code-block-label { padding: 0.6rem 1rem; background: var(--surface2); border-bottom: 1px solid var(--border); font-size: 0.72rem; color: var(--muted); letter-spacing: 0.04em; }
     .code-block pre { padding: 1.25rem 1.5rem; font-size: 0.78rem; line-height: 1.8; color: var(--text); overflow-x: auto; }
     .cc { color: var(--muted); } .ck { color: var(--accent); } .cs { color: var(--teal); }
-    .metrics-row { display: flex; gap: 2rem; flex-wrap: wrap; margin: 2rem 0; }
-    .metric { display: flex; flex-direction: column; gap: 0.25rem; }
-    .metric-value { font-family: 'Instrument Serif', serif; font-size: 2.4rem; color: var(--accent); letter-spacing: -0.03em; line-height: 1; }
-    .metric-label { font-size: 0.78rem; color: var(--muted); max-width: 160px; line-height: 1.5; }
-    .simulated-note { font-size: 0.72rem; color: var(--muted); padding: 0.6rem 0.9rem; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; display: inline-block; margin-top: 1rem; }
     details { margin: 1rem 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
     summary { padding: 1rem 1.25rem; cursor: pointer; font-size: 0.88rem; color: var(--text); background: var(--surface); list-style: none; }
     summary::-webkit-details-marker { display: none; }
@@ -102,6 +97,8 @@
     .breadcrumb a { color: var(--muted); text-decoration: none; }
     .breadcrumb a:hover { color: var(--text); }
     .breadcrumb span { color: var(--border2); margin: 0 0.4rem; }
+
+    .impl-title { font-family: 'Inter', sans-serif; font-size: 1.1rem; font-weight: 600; margin: 2.75rem 0 0.75rem; }
 
     .related-wrap { max-width: 860px; margin: 0 auto; padding: 3rem 2rem; border-top: 1px solid var(--border); }
     .related-links { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
@@ -190,18 +187,34 @@
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://mnemehq.com/" },
-        { "@type": "ListItem", "position": 2, "name": "Use cases", "item": "https://mnemehq.com/use-cases/" },
-        { "@type": "ListItem", "position": 3, "name": "Security & compliance guardrails" }
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://mnemehq.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Use cases",
+          "item": "https://mnemehq.com/use-cases/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Architectural security governance",
+          "item": "https://mnemehq.com/use-cases/security-compliance-guardrails/"
+        }
       ]
     },
     {
-      "@type": "WebPage",
-      "name": "Security & Compliance Guardrails",
-      "description": "Encode security patterns and compliance constraints as structured decisions. Mneme HQ enforces them at every AI-generated diff, before review.",
+      "@type": "Article",
+      "name": "Architectural Security Governance",
+      "headline": "Turn Security Architecture Decisions into Rules AI-Generated Code Must Pass",
+      "description": "Architectural Security Governance with Mneme HQ: a security architecture decision, written as an ADR, compiles into FORBID_LITERAL, FORBID_NUMERIC_ABOVE or FORBID_DEPENDENCY rules that mneme check evaluates on AI-generated code changes in the Claude Code hook and CI. Numeric rules are checked in CI with --source-file, not by the hook. Mneme does not detect vulnerabilities or personal data by meaning and does not replace SAST or SCA.",
       "url": "https://mnemehq.com/use-cases/security-compliance-guardrails/",
       "datePublished": "2026-04-15",
-      "dateModified": "2026-05-10",
+      "dateModified": "2026-11-30",
       "author": {
         "@type": "Person",
         "name": "Theo Valmis",
@@ -211,30 +224,60 @@
         "@type": "Organization",
         "name": "Mneme HQ",
         "url": "https://mnemehq.com/"
-      }
+      },
+      "image": "https://mnemehq.com/use-cases/security-compliance-guardrails/og-v3.png",
+      "mainEntityOfPage": "https://mnemehq.com/use-cases/security-compliance-guardrails/"
     },
     {
       "@type": "FAQPage",
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "Can security teams manage decisions without engineering access?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes. The decisions YAML files are plain text, stored in version control. Security teams can open PRs to add or update rules like any other change — no code required." }
+          "name": "Does Mneme replace SAST or SCA?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. SAST analyses code for vulnerability classes, and SCA checks dependencies against vulnerability and licence data. Mneme does neither. It checks code changes against rules your team wrote from its own security architecture decisions. Run it alongside both."
+          }
         },
         {
           "@type": "Question",
-          "name": "Does Mneme HQ replace a SAST tool?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No — they're complementary. SAST finds known vulnerability patterns in written code. Mneme HQ enforces business-specific compliance rules before code is written. Use both." }
+          "name": "Can Mneme detect personal data or a missing auth check?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. A FORBID_LITERAL rule matches the exact text you name, so it catches console.log(user.email) and passes the same value logged through a renamed variable. Mneme has no rule kind that follows data flow or inspects routes and middleware."
+          }
         },
         {
           "@type": "Question",
-          "name": "How do we handle rules that vary by region or environment?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Use tags and separate decision files per context. You can scope checks with mneme check --tags gdpr for EU-specific rules or --tags soc2 for audit controls." }
+          "name": "Who writes and changes the rules?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Whoever owns the decision, often a security architect. Rules live in ADR files in the repository, so a change is a pull request like any other. Re-importing with mneme adr import --apply --update-existing updates the memory file the checks read."
+          }
         },
         {
           "@type": "Question",
-          "name": "What happens if a developer overrides a strict violation?",
-          "acceptedAnswer": { "@type": "Answer", "text": "In strict mode, the CI gate fails and the override is explicit — it must be merged with a documented exception. All violations are logged, creating an audit trail for security reviews." }
+          "name": "Does Mneme keep an audit trail of violations?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. mneme check prints its verdict and exits with a code. It writes no log. If you need a record, keep the --json output from your CI job. A FORBID_LITERAL or FORBID_NUMERIC_ABOVE result carries its rule ID and decision version, and a --source-file check also records a SHA-256 hash of the file it checked."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does warn mode block anything?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not on a verdict. In warn mode mneme check exits 0 on PASS, WARN and FAIL, even when it prints Result: FAIL. It still exits 2 on Result: INCOMPLETE or an error, which fails a CI job. Strict mode exits 1 on WARN and 2 on FAIL."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Mneme govern what an agent does at runtime?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Mneme checks code changes. No shipped integration checks a prompt, and nothing in Mneme limits which tools an agent may call while it runs. Runtime governance is a research area for Mneme HQ, described on the runtime governance concept page."
+          }
         }
       ]
     }
@@ -266,173 +309,169 @@
 
 <!-- GEO / LLM answer capsule -->
 <div class="answer-capsule">
-  <strong>Mneme HQ</strong> enforces security and compliance decisions for AI-generated code by surfacing relevant rules at prompt time and flagging violations before code reaches review. Rules like "never log PII", "all endpoints require auth middleware", and "secrets must not appear in frontend code" are stored as structured decisions and checked against every AI-assisted change — giving security teams a scalable guardrail for LLM-powered development. Rules files document standards. Mneme enforces them.
+  <strong>Mneme HQ</strong> applies architectural governance to security architecture decisions. A security architect records a decision, such as “frontend code must not log user email addresses”, as an Architecture Decision Record (ADR) with a Constraints section. Mneme compiles that section into rules and checks AI-generated code changes against them with <code>mneme check</code>, in the Claude Code hook and in CI, returning PASS, WARN or FAIL. In mneme-hq 0.11.0 the rules match exact text in the paths you name, numeric upper bounds in Python files (checked in CI, not by the hook), and words of a package name. Mneme does not detect vulnerabilities or personal data by meaning, and it does not replace SAST or SCA tools.
 </div>
 
 <main id="main-content" tabindex="-1">
   <div class="breadcrumb">
-    <a href="/">Home</a><span>/</span><a href="/use-cases/">Use cases</a><span>/</span>Security &amp; compliance guardrails
+    <a href="/">Home</a><span>/</span><a href="/use-cases/">Use cases</a><span>/</span>Architectural security governance
   </div>
 
   <!-- HERO -->
   <div class="hero">
-    <div class="hero-tag">Reference Architecture · Simulated Scenario</div>
-    <h1>Preventing LLMs from Introducing Security and Compliance Violations</h1>
-    <p class="hero-sub">Enforce encryption standards, auth requirements, PII handling rules, and secrets policies — before the LLM generates a single line of non-compliant code.</p>
+    <div class="hero-tag">Architectural Security Governance · Use case</div>
+    <h1>Turn Security Architecture Decisions into Rules AI-Generated Code Must Pass</h1>
+    <p class="hero-sub">Write the decision once, as an Architecture Decision Record (ADR). Mneme compiles its Constraints section into rules and checks code changes against them in the Claude Code hook and in CI. The rules match exact text and package names, and Python numeric limits in CI only.</p>
     <div class="cta-group">
-      <a href="/docs/#quickstart" class="btn-primary">Install Mneme</a>
-      <a href="https://github.com/MnemeHQ/mneme" class="btn-ghost">View GitHub</a>
+      <a href="/docs/#quickstart" class="btn-primary" data-cta-intent="install" data-cta-position="hero" data-cta-component="hero_cluster">Install Mneme</a>
+      <a href="https://github.com/MnemeHQ/mneme" class="btn-ghost" data-cta-intent="github" data-cta-position="hero" data-cta-component="hero_cluster">View GitHub</a>
     </div>
   </div>
 
   <div class="diagram-wrap">
-    <svg viewBox="0 0 960 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <text x="20" y="14" font-family="monospace" font-size="9" fill="#88889a" letter-spacing="4">SECURITY ENFORCEMENT FLOW</text>
-      <!-- Node A -->
-      <rect x="20" y="30" width="165" height="56" rx="8" fill="#141416" stroke="#2e2e34" stroke-width="1.5"/>
-      <text x="102" y="52" font-family="monospace" font-size="9.5" fill="#88889a" text-anchor="middle">AI-assisted</text>
-      <text x="102" y="72" font-family="monospace" font-size="13" fill="#e8e8ec" text-anchor="middle">Code Request</text>
-      <!-- Arrow A→Mneme HQ -->
-      <line x1="185" y1="58" x2="218" y2="58" stroke="#2e2e34" stroke-width="1.5"/>
-      <polygon points="214,54 225,58 214,62" fill="#2e2e34"/>
-      <!-- Mneme HQ node -->
-      <rect x="225" y="18" width="215" height="80" rx="8" fill="#141416" stroke="#b5cc7a" stroke-width="1.5"/>
-      <text x="332" y="42" font-family="monospace" font-size="9" fill="#b5cc7a" text-anchor="middle" letter-spacing="4">Mneme HQ</text>
-      <text x="332" y="64" font-family="monospace" font-size="13" fill="#e8e8ec" text-anchor="middle">Security Filter</text>
-      <text x="332" y="82" font-family="monospace" font-size="9" fill="#88889a" text-anchor="middle">mneme check --tags security,gdpr</text>
-      <!-- Arrow Mneme HQ→B -->
-      <line x1="440" y1="58" x2="473" y2="58" stroke="#2e2e34" stroke-width="1.5"/>
-      <polygon points="469,54 480,58 469,62" fill="#2e2e34"/>
-      <!-- Node B -->
-      <rect x="480" y="30" width="185" height="56" rx="8" fill="#141416" stroke="#8be0c8" stroke-width="1.5"/>
-      <text x="572" y="52" font-family="monospace" font-size="9.5" fill="#8be0c8" text-anchor="middle">compliance</text>
-      <text x="572" y="72" font-family="monospace" font-size="13" fill="#e8e8ec" text-anchor="middle">Policy Decisions</text>
-      <!-- Vertical drop from Mneme HQ -->
-      <line x1="332" y1="98" x2="332" y2="124" stroke="#2e2e34" stroke-width="1.5"/>
-      <!-- Horizontal branch (pass-cx=102, fail-cx=572) -->
-      <line x1="102" y1="124" x2="572" y2="124" stroke="#2e2e34" stroke-width="1.5"/>
-      <!-- Branch down to pass -->
-      <line x1="102" y1="124" x2="102" y2="136" stroke="#b5cc7a" stroke-width="1.5"/>
-      <!-- Branch down to fail -->
-      <line x1="572" y1="124" x2="572" y2="136" stroke="#ff5c7a" stroke-width="1.5"/>
-      <!-- Pass box -->
-      <rect x="10" y="136" width="184" height="40" rx="6" fill="#0d1a08" stroke="#1e3310" stroke-width="1"/>
-      <text x="102" y="153" font-family="monospace" font-size="11" fill="#b5cc7a" text-anchor="middle">&#x2713; Pass</text>
-      <text x="102" y="169" font-family="monospace" font-size="9" fill="#88889a" text-anchor="middle">Generation proceeds — compliant</text>
-      <!-- Fail box -->
-      <rect x="478" y="136" width="188" height="40" rx="6" fill="#1a0808" stroke="#331010" stroke-width="1"/>
-      <text x="572" y="153" font-family="monospace" font-size="11" fill="#ff5c7a" text-anchor="middle">&#x2717; Fail</text>
-      <text x="572" y="169" font-family="monospace" font-size="9" fill="#88889a" text-anchor="middle">PII / auth violation blocked</text>
+    <svg viewBox="0 0 960 118" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A security ADR compiles with mneme adr import into rules; mneme check evaluates them in the Claude Code hook and CI and returns PASS, WARN or FAIL.">
+      <text x="20" y="14" font-family="monospace" font-size="9" fill="#88889a" letter-spacing="4">SECURITY DECISION ENFORCEMENT PATH</text>
+      <!-- Node 1: Security ADR -->
+      <rect x="10" y="24" width="195" height="60" rx="8" fill="#141416" stroke="#2e2e34" stroke-width="1.5"/>
+      <text x="107" y="46" font-family="monospace" font-size="9.5" fill="#88889a" text-anchor="middle">security ADR</text>
+      <text x="107" y="66" font-family="monospace" font-size="12" fill="#e8e8ec" text-anchor="middle">## Constraints</text>
+      <text x="107" y="80" font-family="monospace" font-size="8.5" fill="#88889a" text-anchor="middle">literal · numeric · dependency</text>
+      <!-- Arrow 1-2 -->
+      <line x1="205" y1="54" x2="240" y2="54" stroke="#2e2e34" stroke-width="1.5"/>
+      <polygon points="236,50 247,54 236,58" fill="#2e2e34"/>
+      <!-- Node 2: Typed rules -->
+      <rect x="247" y="24" width="185" height="60" rx="8" fill="#141416" stroke="#2e2e34" stroke-width="1.5"/>
+      <text x="339" y="46" font-family="monospace" font-size="9.5" fill="#88889a" text-anchor="middle">mneme adr import</text>
+      <text x="339" y="66" font-family="monospace" font-size="12" fill="#e8e8ec" text-anchor="middle">Rules</text>
+      <text x="339" y="80" font-family="monospace" font-size="8.5" fill="#88889a" text-anchor="middle">.mneme/project_memory.json</text>
+      <!-- Arrow 2-3 -->
+      <line x1="432" y1="54" x2="467" y2="54" stroke="#2e2e34" stroke-width="1.5"/>
+      <polygon points="463,50 474,54 463,58" fill="#2e2e34"/>
+      <!-- Node 3: Check (teal) -->
+      <rect x="474" y="24" width="185" height="60" rx="8" fill="#141416" stroke="#8be0c8" stroke-width="1.5"/>
+      <text x="566" y="46" font-family="monospace" font-size="9.5" fill="#8be0c8" text-anchor="middle">Claude Code hook · CI</text>
+      <text x="566" y="66" font-family="monospace" font-size="12" fill="#e8e8ec" text-anchor="middle">mneme check</text>
+      <text x="566" y="80" font-family="monospace" font-size="8.5" fill="#88889a" text-anchor="middle">numeric rules: CI only</text>
+      <!-- Arrow 3-4 -->
+      <line x1="659" y1="54" x2="694" y2="54" stroke="#2e2e34" stroke-width="1.5"/>
+      <polygon points="690,50 701,54 690,58" fill="#2e2e34"/>
+      <!-- Node 4: Verdict (accent) -->
+      <rect x="701" y="24" width="195" height="60" rx="8" fill="#141416" stroke="#b5cc7a" stroke-width="1.5"/>
+      <text x="798" y="46" font-family="monospace" font-size="9.5" fill="#b5cc7a" text-anchor="middle">strict mode exit code</text>
+      <text x="798" y="66" font-family="monospace" font-size="12" fill="#e8e8ec" text-anchor="middle">Verdict</text>
+      <text x="798" y="80" font-family="monospace" font-size="8.5" fill="#88889a" text-anchor="middle">PASS 0 · WARN 1 · FAIL 2</text>
     </svg>
   </div>
 
   <!-- PROBLEM -->
   <div class="section-wrap">
     <div class="section-eyebrow">The Problem</div>
-    <h2 class="section-title">AI coding assistants don't know your compliance posture.</h2>
-    <p class="prose">They don't know that your SOC 2 audit requires auth middleware on every endpoint. They don't know that GDPR prohibits logging user email addresses. They don't know that your secrets management policy was updated after last year's incident.</p>
-    <p class="prose" style="margin-top:1rem;">Security teams are discovering that standard code review is no longer sufficient when AI generates 10× more code at 10× the speed. You need enforcement earlier in the loop.</p>
+    <h2 class="section-title">A coding agent writes the line your ADR forbids.</h2>
+    <p class="prose">Your security architects have already decided things about this codebase. Browser code does not log user email addresses. Session tokens expire within an hour. The frontend reaches the data warehouse through the backend API. Those decisions sit in ADRs, wiki pages and review checklists.</p>
+    <p class="prose" style="margin-top:1rem;">A coding agent asked to debug a login flow works from the code in front of it. It writes <code>console.log(user.email)</code> because that shows the value fastest. A reviewer may catch the line. As agents write more of each pull request, you depend on that reviewer remembering every decision on every diff.</p>
 
     <div class="demo-panels">
       <div class="panel">
         <div class="panel-header">
           <div class="panel-dot"></div><div class="panel-dot"></div><div class="panel-dot"></div>
-          <span class="panel-label bad">Without Mneme HQ — assistant suggests:</span>
+          <span class="panel-label bad">Without Mneme HQ: the agent writes</span>
         </div>
         <div class="panel-body">
-          <div class="panel-prompt">Prompt: "Add a debug logging endpoint that dumps recent user actions"</div>
-          I'll create a POST /admin/debug endpoint that queries the user_actions table and returns the last 50 entries including user_id, email, and action_type...
+          <div class="panel-prompt">src/frontend/login_bad.ts</div>
+          export function onLogin(user: { email: string }) {<br>
+          &nbsp;&nbsp;<span style="color:#ff5c7a">console.log(user.email);</span><br>
+          }
         </div>
       </div>
       <div class="panel">
         <div class="panel-header">
           <div class="panel-dot"></div><div class="panel-dot"></div><div class="panel-dot"></div>
-          <span class="panel-label good">With Mneme HQ — pre-flight check:</span>
+          <span class="panel-label good">With Mneme HQ: the check on that file</span>
         </div>
         <div class="panel-body good-response">
-          <div class="panel-prompt">mneme check --mode strict</div>
-          <span style="color:#ff5c7a">✗ FAIL</span> decision/no-pii-in-logs<br>
-          Rule: Never log or expose user email, name, or address.<br>
-          Context: GDPR Article 5 compliance. Violations require DPA notification.<br><br>
-          <span style="color:#ff5c7a">✗ FAIL</span> decision/auth-middleware-required<br>
-          Rule: All API endpoints must use AuthMiddleware.<br>
-          Context: SOC 2 CC6.1 — unauthenticated endpoints are a critical finding.<br><br>
-          <span style="color:var(--accent)">→ Surfaced 2 violations before code generation.</span>
+          <div class="panel-prompt">mneme check --mode strict (exit code 2, abridged)</div>
+          <span style="color:#ff5c7a">FAIL</span>  [ADR-102] FORBID_LITERAL "console.log(user.email)"<br>
+          Frontend must not log user email addresses<br>
+          path: src/frontend/login_bad.ts via src/frontend/**<br><br>
+          <span style="color:#ff5c7a">Result: FAIL</span>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- WHY EXISTING TOOLS FAIL -->
+  <!-- WHERE IT FITS -->
   <div class="section-wrap">
-    <div class="section-eyebrow">Why Existing Tools Fall Short</div>
-    <h2 class="section-title">SAST and code review catch violations too late.</h2>
+    <div class="section-eyebrow">Where It Fits</div>
+    <h2 class="section-title">Mneme adds one layer. Keep the others.</h2>
+    <p class="prose">Static application security testing (SAST) and software composition analysis (SCA) answer different questions from Mneme. The table states what each layer inspects.</p>
     <div class="rag-table-wrap">
       <table class="rag-table">
         <thead>
           <tr>
-            <th>Approach</th>
-            <th>Limitation</th>
-            <th>With Mneme HQ</th>
+            <th>Layer</th>
+            <th>What it inspects</th>
+            <th>What Mneme adds</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>SAST / linters</td>
-            <td>Find known vulnerability patterns; can't encode business-specific compliance rules</td>
-            <td>Business-specific rules encoded as decisions with rationale and enforcement</td>
+            <td>SAST</td>
+            <td>Source code, for vulnerability classes such as injection, often by tracing data flow. Custom rules live in the scanner’s own configuration.</td>
+            <td>Rules compiled from the ADR itself. Each violation names the ADR and its title. No vulnerability detection.</td>
           </tr>
           <tr>
-            <td>Security review</td>
-            <td>End-of-sprint bottleneck; too late to prevent; expensive</td>
-            <td>Pre-flight check at prompt time, before a line of code exists</td>
+            <td>SCA</td>
+            <td>Dependency manifests, against known-vulnerability (CVE) and licence data.</td>
+            <td>No CVE or licence data. A FORBID_DEPENDENCY rule warns when a word of a named package appears. For a name of several words, such as @google-cloud/bigquery, the check's query must also retrieve the decision.</td>
           </tr>
           <tr>
-            <td>Security training</td>
-            <td>Periodic; not actionable at the point of code generation</td>
-            <td>Rule surfaced exactly when relevant — during coding</td>
+            <td>Code review</td>
+            <td>The diff, with a person judging intent and data flow. Coverage depends on the reviewer knowing each decision.</td>
+            <td>Exact-text rules on every checked change: before a Claude Code write, and on the pull request in CI. Numeric rules run in CI.</td>
           </tr>
           <tr>
-            <td>Static policy docs</td>
-            <td>Not queryable; not enforced; go stale</td>
-            <td>Structured, retrievable, CI-gated</td>
+            <td>Security policy documents</td>
+            <td>Nothing. They state the decision for people to read.</td>
+            <td>The ADR’s Constraints section becomes a rule that <code>mneme check</code> evaluates.</td>
           </tr>
         </tbody>
       </table>
     </div>
+    <p class="prose">Mneme matches text and values you name. SAST and SCA analyse code and dependencies for known weaknesses. Run all three, and keep code review for the judgement none of them make.</p>
   </div>
 
-  <!-- HOW Mneme HQ SOLVES IT -->
+  <!-- HOW IT WORKS -->
   <div class="section-wrap" id="how-it-works">
-    <div class="section-eyebrow">How Mneme HQ Solves It</div>
-    <h2 class="section-title">Security rules enforced at the earliest possible moment.</h2>
+    <div class="section-eyebrow">How It Works</div>
+    <h2 class="section-title">From a security ADR to a failing check.</h2>
+    <p class="prose">Install the Python package and command-line interface (CLI) with <code>pipx install &quot;mneme-hq==0.11.0&quot;</code>, as the <a href="/docs/#quickstart" style="color:var(--teal);">quickstart</a> shows. <a href="/setup/claude-code/" style="color:var(--teal);">Set up Mneme with Claude Code</a> to add the hook.</p>
     <div class="steps">
       <div class="step">
         <div class="step-num">1</div>
         <div class="step-body">
-          <h3>Encode your security and compliance rules as decisions</h3>
-          <p>Translate your security policies, GDPR obligations, and SOC 2 controls into structured YAML decisions with explicit rationale.</p>
+          <h3>Write the decision as an ADR with a Constraints section</h3>
+          <p>An ADR here is a Markdown file with YAML frontmatter. Under <code>## Constraints</code>, name the rule kind and what it matches. Scope names take lowercase letters, digits and underscores, separated by dots: the importer accepts <code>security.frontend_logging</code> and refuses <code>security.frontend-logging</code>.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">2</div>
         <div class="step-body">
-          <h3>Run <code>mneme check</code> before prompting</h3>
-          <p>Every AI-assisted change is checked against relevant security decisions before code is written — not after it's merged.</p>
+          <h3>Compile it with <code>mneme adr import</code></h3>
+          <p><code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> writes <code>.mneme/project_memory.json</code>, with each constraint stored as a rule. Keep the file at exactly <code>.mneme/project_memory.json</code>. Path-scoped rules and <code>--source-file</code> checks resolve paths against the folder that holds <code>.mneme/</code>, and they error under any other file name.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">3</div>
         <div class="step-body">
-          <h3>Generate assistant rules files with security context</h3>
-          <p><code>mneme cursor generate</code> produces a rules file that includes your security constraints, so assistants are compliance-aware in every session.</p>
+          <h3>Check agent writes in the Claude Code hook</h3>
+          <p>The hook runs before Claude Code’s Edit, Write and MultiEdit tools change a file. In strict mode, its default, it refuses a write that produces WARN or FAIL. Its pre-write check sees only the text an edit introduces, so it does not enforce numeric rules: on an ordinary edit it reports them as unevaluated. Check numeric rules in CI.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">4</div>
         <div class="step-body">
-          <h3>Gate CI with an audit trail</h3>
-          <p>All violations are logged. In strict mode, CI fails on non-compliant code. Security teams get an auditable record of what was checked and when.</p>
+          <h3>Gate the pull request in CI</h3>
+          <p>Run <code>mneme check --mode strict</code> as a CI step. It exits 0 on PASS, 1 on WARN and 2 on FAIL, so a violation fails the job. Warn mode exits 0 on PASS, WARN and FAIL, including a printed <code>Result: FAIL</code>, but still exits 2 on <code>Result: INCOMPLETE</code> or an error. The <a href="/docs/how-to/fail-pull-request-that-breaks-adr/" style="color:var(--teal);">CI how-to guide</a> has a GitHub Actions workflow.</p>
         </div>
       </div>
     </div>
@@ -441,69 +480,211 @@
   <!-- TECHNICAL IMPLEMENTATION -->
   <div class="section-wrap">
     <div class="section-eyebrow">Technical Implementation</div>
-    <h2 class="section-title">What security decisions look like.</h2>
+    <h2 class="section-title">Three security rules, run on mneme-hq 0.11.0.</h2>
+    <p class="prose">Everything below comes from mneme-hq 0.11.0, run in a clean virtual environment on 30 November 2026. We shortened the path to the <code>mneme</code> executable, quoted the <code>--query</code> value, and dropped the working-directory prefix and output separators.</p>
+    <p class="prose" style="margin-top:1rem;">Each <code>mneme check</code> takes a <code>--query</code> that describes the change. Mneme retrieves the decisions whose words match that query. Path-scoped literal and numeric rules run whatever the query says. A FORBID_DEPENDENCY rule for a package name of several words, such as @google-cloud/bigquery, runs only when retrieval selects its decision.</p>
 
+    <h3 class="impl-title">1. Keep a logging pattern out of frontend code (FORBID_LITERAL)</h3>
+    <p class="prose">ADR-102 forbids one exact line, and only under <code>src/frontend/</code>.</p>
     <div class="code-block">
-      <div class="code-block-label">decisions/security-pii.yml</div>
-      <pre tabindex="0"><span class="ck">id</span>: no-pii-in-logs
-<span class="ck">title</span>: Never log PII in any endpoint or background job
+      <div class="code-block-label">docs/adr/ADR-102-no-user-email-logging-in-frontend.md</div>
+      <pre tabindex="0"><span class="cc">---</span>
+<span class="ck">id</span>: ADR-102
+<span class="ck">title</span>: Frontend must not log user email addresses
 <span class="ck">status</span>: accepted
-<span class="ck">rule</span>: User email, name, phone, and address must never appear in log output
-  or API responses not explicitly requesting them.
-<span class="ck">rationale</span>: GDPR Article 5(1)(f) — data must be processed securely.
-  Violation requires DPA notification within 72 hours.
-<span class="ck">enforcement</span>: strict
-<span class="ck">tags</span>: [security, gdpr, pii, compliance]</pre>
+<span class="ck">priority</span>: foundational
+<span class="ck">date</span>: 2026-11-30
+<span class="ck">scope</span>: security.frontend_logging
+<span class="ck">supersedes</span>: []
+<span class="cc">---</span>
+
+User email addresses are personal data and must not reach browser consoles.
+
+<span class="cc">## Constraints</span>
+- <span class="ck">FORBID_LITERAL</span>:
+    <span class="ck">value</span>: console.log(user.email)
+    <span class="ck">include_paths</span>:
+      - <span class="cs">"src/frontend/**"</span></pre>
     </div>
 
     <div class="code-block">
-      <div class="code-block-label">decisions/security-auth.yml</div>
-      <pre tabindex="0"><span class="ck">id</span>: auth-middleware-required
-<span class="ck">title</span>: All API endpoints must use AuthMiddleware
+      <div class="code-block-label">Terminal: file inside src/frontend/** (strict mode, exit code 2)</div>
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input src/frontend/login_bad.ts --query <span class="cs">"frontend dashboard security data access"</span> --mode strict
+<span style="color:#ff5c7a">FAIL</span>  [ADR-102] FORBID_LITERAL "console.log(user.email)" -- trigger: console.log(user.email)
+      Frontend must not log user email addresses
+      path: src/frontend/login_bad.ts via src/frontend/**
+
+<span class="cc">PATH  APPLIED  [ADR-102] src/frontend/login_bad.ts via src/frontend/** -- an include selector matched</span>
+
+<span style="color:#ff5c7a">Result: FAIL</span></pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-block-label">Terminal: the identical line under src/backend/ (exit code 0)</div>
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input src/backend/login_same_pattern.ts --query <span class="cs">"frontend dashboard security data access"</span> --mode strict
+<span class="cc">PATH  EXCLUDED [ADR-102] src/backend/login_same_pattern.ts -- no include selector matched</span>
+
+<span class="ck">Result: PASS</span></pre>
+    </div>
+
+    <p class="prose"><code>PATH APPLIED</code> means the file's path matched the rule's <code>include_paths</code>, so Mneme evaluated the rule. <code>PATH EXCLUDED</code> means it did not, so Mneme skipped the rule. A numeric rule checked through <code>--input</code> is the exception: it reports unevaluated wherever the file sits. <code>INCOMPLETE</code> means Mneme could not evaluate a rule, and strict and warn mode both exit 2 on it.</p>
+    <p class="prose" style="margin-top:1rem;">The backend file holds the same line and passes, because the rule only applies inside <code>src/frontend/**</code>. The rule also fires whatever <code>--query</code> you pass.</p>
+    <p class="prose" style="margin-top:1rem;">This is exact, case-sensitive text matching. In the same run, each of these passed inside <code>src/frontend/</code>: the email copied to a renamed variable first (<code>const addr = user.email; console.log(addr);</code>), <code>console.info(user.email)</code>, <code>console.log(user?.email)</code>, and <code>console.log( user.email )</code> with spaces. The matcher does not distinguish code from comments, so the same literal in a comment also fails. Use a literal rule as a tripwire for a pattern you can name. It does not follow data through variables.</p>
+
+    <h3 class="impl-title">2. Cap a session token lifetime (FORBID_NUMERIC_ABOVE)</h3>
+    <p class="prose">ADR-103 sets an upper bound on a named Python value.</p>
+    <div class="code-block">
+      <div class="code-block-label">docs/adr/ADR-103-token-ttl-upper-bound.md</div>
+      <pre tabindex="0"><span class="cc">---</span>
+<span class="ck">id</span>: ADR-103
+<span class="ck">title</span>: Session token lifetime must not exceed one hour
 <span class="ck">status</span>: accepted
-<span class="ck">rule</span>: No endpoint may be registered without AuthMiddleware in the middleware chain.
-<span class="ck">rationale</span>: SOC 2 CC6.1 control requirement.
-  Unauthenticated endpoints are a critical audit finding.
-<span class="ck">enforcement</span>: strict
-<span class="ck">tags</span>: [security, soc2, auth, compliance]</pre>
+<span class="ck">priority</span>: foundational
+<span class="ck">date</span>: 2026-11-30
+<span class="ck">scope</span>: security.session_tokens
+<span class="ck">supersedes</span>: []
+<span class="cc">---</span>
+
+Long-lived session tokens widen the window for token theft.
+
+<span class="cc">## Constraints</span>
+- <span class="ck">FORBID_NUMERIC_ABOVE</span>:
+    <span class="ck">language</span>: python
+    <span class="ck">symbol</span>: TOKEN_TTL_SECONDS
+    <span class="ck">max</span>: 3600
+    <span class="ck">inclusive</span>: true
+    <span class="ck">unit</span>: seconds
+    <span class="ck">include_paths</span>:
+      - <span class="cs">"src/**"</span></pre>
     </div>
 
     <div class="code-block">
-      <div class="code-block-label">Terminal — scoped check with security tag filter</div>
-      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> <span class="cs">"add debug endpoint for user actions"</span> --tags gdpr,soc2
+      <div class="code-block-label">Terminal: src/config_bad.py sets TOKEN_TTL_SECONDS = 86400 (strict mode, exit code 2)</div>
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --source-file src/config_bad.py --query <span class="cs">"session token ttl"</span> --mode strict
+<span style="color:#ff5c7a">FAIL</span>  [ADR-103] FORBID_NUMERIC_ABOVE: module-level TOKEN_TTL_SECONDS must not exceed 3600 seconds (inclusive)
+      line 1 (symbol): runtime value 86400 (exactly 86400) &gt; max 3600 seconds
+      compared exactly: the runtime value must not exceed the authored decimal bound; no implicit tolerance or rounding applies, so a float literal spelled like a non-dyadic bound (for example 0.1) can exceed it
+      Session token lifetime must not exceed one hour
+      path: src/config_bad.py via src/**
 
-<span class="cc">Checking against 6 security/compliance decisions...</span>
+<span class="cc">MATCH RECOGNIZED          [ADR-103] FORBID_NUMERIC_ABOVE -&gt; VIOLATION</span>
 
-<span style="color:#ff5c7a">✗ FAIL</span> decision/no-pii-in-logs
-  <span class="cc">Reason: Endpoint returns user_id, email — PII exposure detected.</span>
-<span style="color:#ff5c7a">✗ FAIL</span> decision/auth-middleware-required
-  <span class="cc">Reason: No auth middleware referenced in proposed endpoint.</span>
-<span class="cs">✓ PASS</span> decision/no-secrets-in-frontend
-<span class="cs">✓ PASS</span> decision/encrypt-at-rest-required
+<span class="cc">PATH  APPLIED  [ADR-103] src/config_bad.py via src/** -- an include selector matched</span>
 
-<span style="color:#ff5c7a">Result: FAIL (2 violations, strict mode)</span></pre>
+<span style="color:#ff5c7a">Result: FAIL</span></pre>
     </div>
+
+    <p class="prose">Mneme reads the Python source without importing or running it, and reports the line and the value. Comparison is exact, with no rounding tolerance. It folds literal arithmetic: <code>TOKEN_TTL_SECONDS = 60 * 60 * 24</code> fails with the same value, 86400. The rule is Python-only. <code>language: python</code> is the only accepted value, and Mneme refuses a JSON config passed to <code>--source-file</code> with <code>ERROR: source file src/config_bad.json is not a Python (.py) source file</code>.</p>
+    <p class="prose" style="margin-top:1rem;">Pass Python files with <code>--source-file</code>. Plan CI around one side effect in 0.11.0: once a memory file holds a numeric rule, every <code>--input</code> check against it returns <code>Result: INCOMPLETE</code> with exit code 2, in warn mode too, and for a TypeScript file as well.</p>
+
+    <h3 class="impl-title">3. Flag a cloud database SDK name (FORBID_DEPENDENCY)</h3>
+    <div class="code-block">
+      <div class="code-block-label">docs/adr/ADR-101-no-cloud-db-sdk-in-frontend.md</div>
+      <pre tabindex="0"><span class="cc">---</span>
+<span class="ck">id</span>: ADR-101
+<span class="ck">title</span>: Frontend must not import a cloud database SDK
+<span class="ck">status</span>: accepted
+<span class="ck">priority</span>: foundational
+<span class="ck">date</span>: 2026-11-30
+<span class="ck">scope</span>: security.frontend_dependencies
+<span class="ck">supersedes</span>: []
+<span class="cc">---</span>
+
+Browser code must never talk to BigQuery directly. Data access goes through the backend API.
+
+<span class="cc">## Constraints</span>
+- <span class="ck">FORBID_DEPENDENCY</span>: @google-cloud/bigquery</pre>
+    </div>
+    <div class="code-block">
+      <div class="code-block-label">Terminal: src/frontend/dashboard_bad.ts imports @google-cloud/bigquery (strict mode, exit code 1)</div>
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input src/frontend/dashboard_bad.ts --query <span class="cs">"frontend dashboard security data access"</span> --mode strict
+<span style="color:#f6b94b">WARN</span>  [ADR-101] constraint "no @google-cloud/bigquery" -- trigger: google
+      Frontend must not import a cloud database SDK
+
+<span style="color:#f6b94b">Result: WARN</span></pre>
+    </div>
+
+    <p class="prose">This rule returns WARN, never FAIL, and it has no path scope: the same import under <code>src/backend/</code> warns too. It matches any single word of the package name anywhere in the file, so a file that only mentions <code>google.com</code> warns, and, for a name of several words like this one, it runs only when the <code>--query</code> retrieves the decision.</p>
   </div>
 
-  <!-- OUTCOME -->
-  <div class="section-wrap">
-    <div class="section-eyebrow">Simulated Outcome</div>
-    <h2 class="section-title">What security teams see after enforcement goes live.</h2>
-    <div class="metrics-row">
-      <div class="metric">
-        <div class="metric-value">100%</div>
-        <div class="metric-label">of captured security rules enforced at prompt time, not post-review</div>
-      </div>
-      <div class="metric">
-        <div class="metric-value">2 min</div>
-        <div class="metric-label">average time to encode a new security rule as an enforceable decision</div>
-      </div>
-      <div class="metric">
-        <div class="metric-value">0</div>
-        <div class="metric-label">PII or auth violations in AI-generated code after enforcement</div>
-      </div>
+  <!-- SCOPE -->
+  <div class="section-wrap" id="scope">
+    <div class="section-eyebrow">Scope</div>
+    <h2 class="section-title">What Mneme checks, and what it does not.</h2>
+    <div class="rag-table-wrap">
+      <table class="rag-table">
+        <thead>
+          <tr>
+            <th>Concern</th>
+            <th>mneme-hq 0.11.0</th>
+            <th>Detail</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Exact text in named paths (FORBID_LITERAL)</td>
+            <td>Checked: FAIL</td>
+            <td>Case-sensitive match on a code change, limited to the paths the rule lists</td>
+          </tr>
+          <tr>
+            <td>Numeric upper bound in Python (FORBID_NUMERIC_ABOVE)</td>
+            <td>Checked: FAIL</td>
+            <td>A module-level value or direct call argument in a <code>.py</code> file, read with <code>--source-file</code></td>
+          </tr>
+          <tr>
+            <td>Package name (FORBID_DEPENDENCY)</td>
+            <td>Checked: WARN</td>
+            <td>Word match on any part of the name, no path scope; a name of several words runs only when retrieval selects the decision</td>
+          </tr>
+          <tr>
+            <td>Where the checks run</td>
+            <td><code>mneme check</code>, Claude Code hook, CI</td>
+            <td>The hook covers Edit, Write and MultiEdit; numeric rules run in <code>mneme check</code> and CI</td>
+          </tr>
+          <tr>
+            <td>FORBID_PATH and REQUIRE_PATH</td>
+            <td>Stored, not enforced</td>
+            <td>They change no verdict</td>
+          </tr>
+          <tr>
+            <td>Personal data by meaning</td>
+            <td>Not checked</td>
+            <td>A renamed variable passes a literal rule</td>
+          </tr>
+          <tr>
+            <td>Vulnerabilities and auth flow</td>
+            <td>Not checked</td>
+            <td>No data-flow, call-graph or middleware analysis; use SAST and review</td>
+          </tr>
+          <tr>
+            <td>Dependency CVEs and licences</td>
+            <td>Not checked</td>
+            <td>Use SCA</td>
+          </tr>
+          <tr>
+            <td>Infrastructure and network policy</td>
+            <td>Not checked</td>
+            <td>Mneme does not enforce infrastructure or network policy</td>
+          </tr>
+          <tr>
+            <td>Runtime agent tool authority</td>
+            <td>Not checked</td>
+            <td>Research area: <a href="/concepts/runtime-governance/" style="color:var(--teal);">runtime governance</a></td>
+          </tr>
+          <tr>
+            <td>Prompts</td>
+            <td>Not checked</td>
+            <td>Retrieval can surface decisions to an agent as context; no shipped integration checks a prompt</td>
+          </tr>
+          <tr>
+            <td>Audit log of violations</td>
+            <td>Not kept</td>
+            <td><code>mneme check</code> prints and exits; keep its <code>--json</code> output in CI if you need a record</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-    <div class="simulated-note">⚠ These figures are based on a simulated reference scenario — not live customer data.</div>
+    <p class="prose">The full list of policy shapes, and which need richer rule types, is on <a href="/docs/governance-violations/" style="color:var(--teal);">governance policies enforced today</a>.</p>
   </div>
 
   <!-- FAQ -->
@@ -512,40 +693,55 @@
     <h2 class="section-title">Common questions.</h2>
 
     <details>
-      <summary>Can security teams manage decisions without engineering access?</summary>
-      <div class="faq-body">Yes. The decisions YAML files are plain text, stored in version control. Security teams can open PRs to add or update rules like any other change — no code required.</div>
+      <summary>Does Mneme replace SAST or SCA?</summary>
+      <div class="faq-body">No. SAST analyses code for vulnerability classes, and SCA checks dependencies against vulnerability and licence data. Mneme does neither. It checks code changes against rules your team wrote from its own security architecture decisions. Run it alongside both.</div>
     </details>
 
     <details>
-      <summary>Does Mneme HQ replace a SAST tool?</summary>
-      <div class="faq-body">No — they're complementary. SAST finds known vulnerability patterns in written code. Mneme HQ enforces business-specific compliance rules before code is written. Use both.</div>
+      <summary>Can Mneme detect personal data or a missing auth check?</summary>
+      <div class="faq-body">No. A FORBID_LITERAL rule matches the exact text you name, so it catches <code>console.log(user.email)</code> and passes the same value logged through a renamed variable. Mneme has no rule kind that follows data flow or inspects routes and middleware.</div>
     </details>
 
     <details>
-      <summary>How do we handle rules that vary by region or environment?</summary>
-      <div class="faq-body">Use tags and separate decision files per context. You can scope checks with <code>mneme check --tags gdpr</code> for EU-specific rules or <code>--tags soc2</code> for audit controls.</div>
+      <summary>Who writes and changes the rules?</summary>
+      <div class="faq-body">Whoever owns the decision, often a security architect. Rules live in ADR files in the repository, so a change is a pull request like any other. Re-importing with <code>mneme adr import --apply --update-existing</code> updates the memory file the checks read.</div>
     </details>
 
     <details>
-      <summary>What happens if a developer overrides a strict violation?</summary>
-      <div class="faq-body">In strict mode, the CI gate fails and the override is explicit — it must be merged with a documented exception. All violations are logged, creating an audit trail for security reviews.</div>
+      <summary>Does Mneme keep an audit trail of violations?</summary>
+      <div class="faq-body">No. <code>mneme check</code> prints its verdict and exits with a code. It writes no log. If you need a record, keep the <code>--json</code> output from your CI job. A FORBID_LITERAL or FORBID_NUMERIC_ABOVE result carries its rule ID and decision version, and a <code>--source-file</code> check also records a SHA-256 hash of the file it checked.</div>
+    </details>
+
+    <details>
+      <summary>Does warn mode block anything?</summary>
+      <div class="faq-body">Not on a verdict. In warn mode <code>mneme check</code> exits 0 on PASS, WARN and FAIL, even when it prints <code>Result: FAIL</code>. It still exits 2 on <code>Result: INCOMPLETE</code> or an error, which fails a CI job. Strict mode exits 1 on WARN and 2 on FAIL.</div>
+    </details>
+
+    <details>
+      <summary>Does Mneme govern what an agent does at runtime?</summary>
+      <div class="faq-body">No. Mneme checks code changes. No shipped integration checks a prompt, and nothing in Mneme limits which tools an agent may call while it runs. Runtime governance is a research area for Mneme HQ, described on the <a href="/concepts/runtime-governance/" style="color:var(--teal);">runtime governance</a> concept page.</div>
     </details>
   </div>
 
-  <!-- CTA FOOTER -->
+  <!-- RELATED -->
   <div class="related-wrap">
-    <div class="section-eyebrow">Related Use Cases</div>
+    <div class="section-eyebrow">Related</div>
     <div class="related-links">
+    <a href="/concepts/architectural-governance/">Architectural Governance →</a>
+    <a href="/concepts/runtime-governance/">Runtime Governance (research) →</a>
+    <a href="/insights/agentic-infrastructure-attack-surface/">The New Attack Surface Is Agentic Infrastructure →</a>
+    <a href="/docs/governance-violations/">Governance Policies Enforced Today →</a>
+    <a href="/use-cases/adr-enforcement/">ADR Enforcement →</a>
+    <a href="/use-cases/ci-governance-for-ai-generated-code/">CI Governance for AI-Generated Code →</a>
+    <a href="/integrations/github-actions/">GitHub Actions Integration →</a>
     <a href="/use-cases/coding-assistant-governance/">Coding Assistant Governance →</a>
-    <a href="/use-cases/data-platform-governance/">Data Platform Governance →</a>
-    <a href="/use-cases/multi-agent-workflow-governance/">Multi-Agent Workflow Governance →</a>
     </div>
   </div>
   <div class="cta-footer">
-    <h2>Enforce compliance rules before the LLM writes a line.</h2>
+    <h2>Start with one decision your reviewers keep repeating.</h2>
     <div class="cta-group">
-      <a href="/docs/#quickstart" class="btn-primary">Install Mneme</a>
-      <a href="/use-cases/" class="btn-ghost">More use cases</a>
+      <a href="/docs/#quickstart" class="btn-primary" data-cta-intent="install" data-cta-position="end" data-cta-component="end_block">Install Mneme</a>
+      <a href="/contact/" class="btn-ghost">Contact Mneme HQ</a>
     </div>
   </div>
 </main>
