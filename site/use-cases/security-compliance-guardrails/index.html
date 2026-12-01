@@ -210,7 +210,7 @@
       "@type": "WebPage",
       "name": "Architectural Security Governance",
       "headline": "Turn Security Architecture Decisions into Rules AI-Generated Code Must Pass",
-      "description": "Architectural Security Governance with Mneme HQ: a security architecture decision, written as an ADR, compiles into FORBID_LITERAL, FORBID_NUMERIC_ABOVE or FORBID_DEPENDENCY rules that mneme check, the Claude Code hook and CI evaluate on AI-generated code changes. Mneme does not detect vulnerabilities or personal data by meaning and does not replace SAST or SCA.",
+      "description": "Architectural Security Governance with Mneme HQ: a security architecture decision, written as an ADR, compiles into FORBID_LITERAL, FORBID_NUMERIC_ABOVE or FORBID_DEPENDENCY rules that mneme check evaluates on AI-generated code changes in the Claude Code hook and CI. Numeric rules are checked in CI with --source-file, not by the hook. Mneme does not detect vulnerabilities or personal data by meaning and does not replace SAST or SCA.",
       "url": "https://mnemehq.com/use-cases/security-compliance-guardrails/",
       "datePublished": "2026-04-15",
       "dateModified": "2026-11-30",
@@ -249,7 +249,7 @@
           "name": "Who writes and changes the rules?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Whoever owns the decision, often a security architect. Rules live in ADR files in the repository, so a change is a pull request like any other. Re-importing with mneme adr import and --update-existing updates the memory file the checks read."
+            "text": "Whoever owns the decision, often a security architect. Rules live in ADR files in the repository, so a change is a pull request like any other. Re-importing with mneme adr import --apply --update-existing updates the memory file the checks read."
           }
         },
         {
@@ -306,7 +306,7 @@
 
 <!-- GEO / LLM answer capsule -->
 <div class="answer-capsule">
-  <strong>Mneme HQ</strong> applies architectural governance to security architecture decisions. A security architect records a decision, such as “frontend code must not log user email addresses”, as an Architecture Decision Record (ADR) with a Constraints section. Mneme compiles that section into rules and checks AI-generated code changes against them with <code>mneme check</code>, in the Claude Code hook and in CI, returning PASS, WARN or FAIL. In mneme-hq 0.11.0 the rules match exact text in the paths you name, numeric upper bounds in Python files, and words of a package name. Mneme does not detect vulnerabilities or personal data by meaning, and it does not replace SAST or SCA tools.
+  <strong>Mneme HQ</strong> applies architectural governance to security architecture decisions. A security architect records a decision, such as “frontend code must not log user email addresses”, as an Architecture Decision Record (ADR) with a Constraints section. Mneme compiles that section into rules and checks AI-generated code changes against them with <code>mneme check</code>, in the Claude Code hook and in CI, returning PASS, WARN or FAIL. In mneme-hq 0.11.0 the rules match exact text in the paths you name, numeric upper bounds in Python files (checked in CI, not by the hook), and words of a package name. Mneme does not detect vulnerabilities or personal data by meaning, and it does not replace SAST or SCA tools.
 </div>
 
 <main id="main-content" tabindex="-1">
@@ -318,7 +318,7 @@
   <div class="hero">
     <div class="hero-tag">Architectural Security Governance · Use case</div>
     <h1>Turn Security Architecture Decisions into Rules AI-Generated Code Must Pass</h1>
-    <p class="hero-sub">Write the decision once, as an Architecture Decision Record (ADR). Mneme compiles its Constraints section into rules and checks code changes against them in the Claude Code hook and in CI. The rules match exact text, Python numeric limits and package names.</p>
+    <p class="hero-sub">Write the decision once, as an Architecture Decision Record (ADR). Mneme compiles its Constraints section into rules and checks code changes against them in the Claude Code hook and in CI. The rules match exact text and package names, and Python numeric limits in CI only.</p>
     <div class="cta-group">
       <a href="/docs/#quickstart" class="btn-primary" data-cta-intent="install" data-cta-position="hero" data-cta-component="hero_cluster">Install Mneme</a>
       <a href="https://github.com/MnemeHQ/mneme" class="btn-ghost" data-cta-intent="github" data-cta-position="hero" data-cta-component="hero_cluster">View GitHub</a>
@@ -348,7 +348,7 @@
       <rect x="474" y="24" width="185" height="60" rx="8" fill="#141416" stroke="#8be0c8" stroke-width="1.5"/>
       <text x="566" y="46" font-family="monospace" font-size="9.5" fill="#8be0c8" text-anchor="middle">Claude Code hook · CI</text>
       <text x="566" y="66" font-family="monospace" font-size="12" fill="#e8e8ec" text-anchor="middle">mneme check</text>
-      <text x="566" y="80" font-family="monospace" font-size="8.5" fill="#88889a" text-anchor="middle">on each code change</text>
+      <text x="566" y="80" font-family="monospace" font-size="8.5" fill="#88889a" text-anchor="middle">numeric rules: CI only</text>
       <!-- Arrow 3-4 -->
       <line x1="659" y1="54" x2="694" y2="54" stroke="#2e2e34" stroke-width="1.5"/>
       <polygon points="690,50 701,54 690,58" fill="#2e2e34"/>
@@ -419,7 +419,7 @@
           <tr>
             <td>SCA</td>
             <td>Dependency manifests, against known-vulnerability (CVE) and licence data.</td>
-            <td>No CVE or licence data. A FORBID_DEPENDENCY rule warns when a word of a named package appears and the check's query retrieves the decision.</td>
+            <td>No CVE or licence data. A FORBID_DEPENDENCY rule warns when a word of a named package appears. For a name of several words, such as @google-cloud/bigquery, the check's query must also retrieve the decision.</td>
           </tr>
           <tr>
             <td>Code review</td>
@@ -441,7 +441,7 @@
   <div class="section-wrap" id="how-it-works">
     <div class="section-eyebrow">How It Works</div>
     <h2 class="section-title">From a security ADR to a failing check.</h2>
-    <p class="prose">Install the Python package and command-line interface (CLI) with <code>pip install mneme-hq</code>, as the <a href="/docs/#quickstart" style="color:var(--teal);">quickstart</a> shows. <a href="/setup/claude-code/" style="color:var(--teal);">Set up Mneme with Claude Code</a> to add the hook.</p>
+    <p class="prose">Install the Python package and command-line interface (CLI) with <code>pipx install &quot;mneme-hq==0.11.0&quot;</code>, as the <a href="/docs/#quickstart" style="color:var(--teal);">quickstart</a> shows. <a href="/setup/claude-code/" style="color:var(--teal);">Set up Mneme with Claude Code</a> to add the hook.</p>
     <div class="steps">
       <div class="step">
         <div class="step-num">1</div>
@@ -478,8 +478,8 @@
   <div class="section-wrap">
     <div class="section-eyebrow">Technical Implementation</div>
     <h2 class="section-title">Three security rules, run on mneme-hq 0.11.0.</h2>
-    <p class="prose">Everything below comes from mneme-hq 0.11.0, run in a clean virtual environment on 30 November 2026. We shortened only the path to the <code>mneme</code> executable.</p>
-    <p class="prose" style="margin-top:1rem;">Each <code>mneme check</code> takes a <code>--query</code> that describes the change. Mneme retrieves the decisions whose words match that query. Path-scoped literal and numeric rules run whatever the query says. A FORBID_DEPENDENCY rule runs only when retrieval selects its decision.</p>
+    <p class="prose">Everything below comes from mneme-hq 0.11.0, run in a clean virtual environment on 30 November 2026. We shortened the path to the <code>mneme</code> executable, quoted the <code>--query</code> value, and dropped the working-directory prefix and output separators.</p>
+    <p class="prose" style="margin-top:1rem;">Each <code>mneme check</code> takes a <code>--query</code> that describes the change. Mneme retrieves the decisions whose words match that query. Path-scoped literal and numeric rules run whatever the query says. A FORBID_DEPENDENCY rule for a package name of several words, such as @google-cloud/bigquery, runs only when retrieval selects its decision.</p>
 
     <h3 class="impl-title">1. Keep a logging pattern out of frontend code (FORBID_LITERAL)</h3>
     <p class="prose">ADR-102 forbids one exact line, and only under <code>src/frontend/</code>.</p>
@@ -524,7 +524,7 @@ User email addresses are personal data and must not reach browser consoles.
 <span class="ck">Result: PASS</span></pre>
     </div>
 
-    <p class="prose"><code>PATH APPLIED</code> means the file's path matched the rule's <code>include_paths</code>, so Mneme evaluated the rule. <code>PATH EXCLUDED</code> means it did not, so Mneme skipped the rule. <code>INCOMPLETE</code> means Mneme could not evaluate a rule, and strict and warn mode both exit 2 on it.</p>
+    <p class="prose"><code>PATH APPLIED</code> means the file's path matched the rule's <code>include_paths</code>, so Mneme evaluated the rule. <code>PATH EXCLUDED</code> means it did not, so Mneme skipped the rule. A numeric rule checked through <code>--input</code> is the exception: it reports unevaluated wherever the file sits. <code>INCOMPLETE</code> means Mneme could not evaluate a rule, and strict and warn mode both exit 2 on it.</p>
     <p class="prose" style="margin-top:1rem;">The backend file holds the same line and passes, because the rule only applies inside <code>src/frontend/**</code>. The rule also fires whatever <code>--query</code> you pass.</p>
     <p class="prose" style="margin-top:1rem;">This is exact, case-sensitive text matching. In the same run, each of these passed inside <code>src/frontend/</code>: the email copied to a renamed variable first (<code>const addr = user.email; console.log(addr);</code>), <code>console.info(user.email)</code>, <code>console.log(user?.email)</code>, and <code>console.log( user.email )</code> with spaces. The matcher does not distinguish code from comments, so the same literal in a comment also fails. Use a literal rule as a tripwire for a pattern you can name. It does not follow data through variables.</p>
 
@@ -601,7 +601,7 @@ Browser code must never talk to BigQuery directly. Data access goes through the 
 <span style="color:#f6b94b">Result: WARN</span></pre>
     </div>
 
-    <p class="prose">This rule returns WARN, never FAIL, and it has no path scope: the same import under <code>src/backend/</code> warns too. It matches any single word of the package name anywhere in the file, so a file that only mentions <code>google.com</code> warns, and it runs only when the <code>--query</code> retrieves the decision.</p>
+    <p class="prose">This rule returns WARN, never FAIL, and it has no path scope: the same import under <code>src/backend/</code> warns too. It matches any single word of the package name anywhere in the file, so a file that only mentions <code>google.com</code> warns, and, for a name of several words like this one, it runs only when the <code>--query</code> retrieves the decision.</p>
   </div>
 
   <!-- SCOPE -->
@@ -631,7 +631,7 @@ Browser code must never talk to BigQuery directly. Data access goes through the 
           <tr>
             <td>Package name (FORBID_DEPENDENCY)</td>
             <td>Checked: WARN</td>
-            <td>Word match on any part of the name, no path scope, runs only when retrieval selects the decision</td>
+            <td>Word match on any part of the name, no path scope; a name of several words runs only when retrieval selects the decision</td>
           </tr>
           <tr>
             <td>Where the checks run</td>
@@ -701,7 +701,7 @@ Browser code must never talk to BigQuery directly. Data access goes through the 
 
     <details>
       <summary>Who writes and changes the rules?</summary>
-      <div class="faq-body">Whoever owns the decision, often a security architect. Rules live in ADR files in the repository, so a change is a pull request like any other. Re-importing with <code>mneme adr import</code> and <code>--update-existing</code> updates the memory file the checks read.</div>
+      <div class="faq-body">Whoever owns the decision, often a security architect. Rules live in ADR files in the repository, so a change is a pull request like any other. Re-importing with <code>mneme adr import --apply --update-existing</code> updates the memory file the checks read.</div>
     </details>
 
     <details>
