@@ -21,12 +21,12 @@
   <meta property="og:image" content="https://mnemehq.com/use-cases/design-system-governance/og-v3.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Design system decisions as checked rules. Exact-text bans in named paths fail on code changes, and component-library imports warn." />
+<meta property="og:image:alt" content="Design system decisions as checked rules. Exact-text bans in named paths fail on code changes, and component-library imports can warn." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Design System Governance | Mneme HQ" />
   <meta name="twitter:description" content="Turn a design system decision into a rule on AI-generated UI code: exact-text bans that fail in named paths, and component-library names that warn." />
   <meta name="twitter:image" content="https://mnemehq.com/use-cases/design-system-governance/og-v3.png" />
-<meta name="twitter:image:alt" content="Design system decisions as checked rules. Exact-text bans in named paths fail on code changes, and component-library imports warn." />
+<meta name="twitter:image:alt" content="Design system decisions as checked rules. Exact-text bans in named paths fail on code changes, and component-library imports can warn." />
   <!-- Consent defaults -->
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'analytics_storage':'granted','ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied'});</script>
 
@@ -210,7 +210,7 @@
         {
           "@type": "Question",
           "name": "Can Mneme require an ARIA attribute or a design-system component?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No. Every rule kind in mneme-hq 0.11.0 forbids something. None requires an attribute, a role or a component to be present. A delete-account modal with no role or aria attributes passed the check in our run." }
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Every rule kind that mneme-hq 0.11.0 enforces forbids something. None requires an attribute, a role or a component to be present. A delete-account modal with no role or aria attributes passed the check in our run." }
         },
         {
           "@type": "Question",
@@ -415,7 +415,7 @@
         <div class="step-num">2</div>
         <div class="step-body">
           <h3>Compile it with <code>mneme adr import</code></h3>
-          <p><code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> writes the rules to the memory file, the JSON file every <code>mneme check</code> reads. Keep that exact name: path-scoped rules resolve paths against the folder that holds <code>.mneme/</code>. The v0.11.0 docs do not say whether to commit the file or rebuild it in CI; Mneme's own repository commits its memory file. The runs below imported once from <code>docs/adr</code> and checked against the result.</p>
+          <p><code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> writes the rules to the memory file, the JSON file every <code>mneme check</code> reads. Keep that exact name: path-scoped rules resolve paths against the folder that holds <code>.mneme/</code>. Mneme's own repository commits its memory file, and the v0.10.0 upgrade notes say to commit or back it up before migrating. The runs below imported once from <code>docs/adr</code> and checked against the result.</p>
         </div>
       </div>
       <div class="step">
@@ -687,7 +687,7 @@ export function DeleteAccount({ onConfirm }) {
           <tr>
             <td>Required attributes, ARIA roles, WCAG</td>
             <td>Not checked</td>
-            <td>No rule kind requires something to be present; use accessibility testing</td>
+            <td>No enforced rule kind requires something to be present; use accessibility testing</td>
           </tr>
           <tr>
             <td>Which component rendered</td>
@@ -702,7 +702,7 @@ export function DeleteAccount({ onConfirm }) {
           <tr>
             <td>Numeric upper bounds (FORBID_NUMERIC_ABOVE)</td>
             <td>Python only</td>
-            <td>Caps a number in a Python file, so it rarely fits frontend code. Once a memory file holds one, every <code>--input</code> check against it returns <code>INCOMPLETE</code> (a rule Mneme could not evaluate) and exits 2, in both modes</td>
+            <td>Caps a number in a Python file, so it rarely fits frontend code. In our runs, once a memory file held one, <code>--input</code> checks on files under its paths returned <code>INCOMPLETE</code> (a rule Mneme could not evaluate) and exited 2, in both modes</td>
           </tr>
           <tr>
             <td>Prompts</td>
@@ -727,7 +727,7 @@ export function DeleteAccount({ onConfirm }) {
 
     <details>
       <summary>Can Mneme require an ARIA attribute or a design-system component?</summary>
-      <div class="faq-body">No. Every rule kind in mneme-hq 0.11.0 forbids something. None requires an attribute, a role or a component to be present. A delete-account modal with no role or aria attributes passed the check in our run.</div>
+      <div class="faq-body">No. Every rule kind that mneme-hq 0.11.0 enforces forbids something. None requires an attribute, a role or a component to be present. A delete-account modal with no role or aria attributes passed the check in our run.</div>
     </details>
 
     <details>
