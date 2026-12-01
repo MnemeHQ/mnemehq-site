@@ -451,7 +451,7 @@
     <ul class="prose" style="margin:0.75rem 0 0 1.25rem;">
       <li><strong>ADR</strong>: a Markdown file in your repository, here in <code>docs/adr/</code>, that records one decision.</li>
       <li><strong>Memory file</strong>: <code>.mneme/project_memory.json</code>, which <code>mneme check</code>, the retrieval commands and the hooks read.</li>
-      <li><strong>Decision</strong>: what <code>mneme adr import</code> writes into the memory file for each ADR in the active set (accepted, and not superseded).</li>
+      <li><strong>Decision</strong>: what <code>mneme adr import</code> writes into the memory file for each ADR. Only decisions in the active set are checked: accepted, not superseded, and, where accepted ADRs share a scope, the one with the highest priority (a priority tie stops the import).</li>
       <li><strong>Rule</strong> (typed rule): a machine-checkable constraint on a decision, such as <code>FORBID_LITERAL</code>, which forbids exact text.</li>
       <li><strong><code>mneme-hook</code></strong>: the command Claude Code calls for Mneme's hooks. PreToolUse runs before a tool changes a file; Stop runs when Claude finishes its turn.</li>
     </ul>
@@ -468,7 +468,7 @@
         <div class="step-num">2</div>
         <div class="step-body">
           <h3>Compile it with <code>mneme adr import</code></h3>
-          <p><code>mneme init</code> creates the memory file. <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> writes each ADR in the active set into it as a decision with its rule. Run it with <code>--dry-run</code> first to preview.</p>
+          <p><code>mneme init</code> creates the memory file. <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> writes each ADR into it as a decision with its rule, and marks which ones are in the active set. Run it with <code>--dry-run</code> first to preview.</p>
         </div>
       </div>
       <div class="step">
@@ -517,7 +517,7 @@ caching, tenant filtering and query review, and AI assistants keep reintroducing
     <span class="ck">include_paths</span>:
       - <span class="cs">"src/handlers/**"</span></pre>
     </div>
-    <p class="prose">The importer keeps only accepted ADRs, so ADR-004 appears below as <code>status=active</code>, part of the active set. The prose says handlers call the repository layer. Mneme cannot check that sentence. The <code>FORBID_LITERAL</code> rule is the part it enforces: the exact text <code>db.execute(</code>, and only under <code>src/handlers/</code>.</p>
+    <p class="prose">Only accepted ADRs can be active, so ADR-004 appears below as <code>status=active</code>, part of the active set. The prose says handlers call the repository layer. Mneme cannot check that sentence. The <code>FORBID_LITERAL</code> rule is the part it enforces: the exact text <code>db.execute(</code>, and only under <code>src/handlers/</code>.</p>
 
     <h3 class="impl-title">2. Compile it</h3>
     <div class="code-block">
