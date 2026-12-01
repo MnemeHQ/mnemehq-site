@@ -186,7 +186,7 @@
         "itemListElement": [
           {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mnemehq.com/"},
           {"@type": "ListItem", "position": 2, "name": "Use cases", "item": "https://mnemehq.com/use-cases/"},
-          {"@type": "ListItem", "position": 3, "name": "ADR Enforcement for AI Coding Agents", "item": "https://mnemehq.com/use-cases/adr-enforcement/"}
+          {"@type": "ListItem", "position": 3, "name": "ADR enforcement", "item": "https://mnemehq.com/use-cases/adr-enforcement/"}
         ]
       },
       {
@@ -195,7 +195,7 @@
         "description": "An ADR is not automatically a guardrail. See which of your architectural decisions are Protected, Mneme-ready, Requires modelling, or Guidance.",
         "url": "https://mnemehq.com/use-cases/adr-enforcement/",
         "datePublished": "2026-09-04",
-        "dateModified": "2026-09-04",
+        "dateModified": "2026-12-01",
         "author": {"@type": "Person", "name": "Theo Valmis", "url": "https://mnemehq.com/founder/"},
         "publisher": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/", "logo": {"@type": "ImageObject", "url": "https://mnemehq.com/logo-v3.png"}},
         "image": "https://mnemehq.com/use-cases/adr-enforcement/og-v2.png",
@@ -253,7 +253,7 @@
       <span class="eyebrow-meta">8 min read &nbsp;&middot;&nbsp; September 2026</span>
     </div>
     <h1>ADR Enforcement for AI Coding Agents</h1>
-    <p class="article-lede">You already have architectural decisions written down. Whether a coding agent can violate them does not depend on how many ADRs you have &mdash; it depends on what state each decision is actually in.</p>
+    <p class="article-lede">You already have architectural decisions written down. Whether a coding agent can violate them does not depend on how many ADRs you have. It depends on what state each decision is actually in.</p>
     <p class="byline">
       By <a href="/founder/">Theo Valmis</a>
       <span class="sep">&middot;</span>
@@ -270,7 +270,7 @@
     <p>The problem is what sits between the document and the change:</p>
 
     <div class="callout">
-      <p><strong>ADR &rarr; human-readable document &rarr; coding agent &rarr; generated change.</strong> Nothing in that chain guarantees a control. The agent may retrieve the decision, or may not. If it retrieves it, it may respect it, or may not. Either way the diff arrives looking reasonable, the tests pass, and the violation is architectural rather than functional &mdash; which is exactly the kind reviewers are worst at catching.</p>
+      <p><strong>ADR &rarr; human-readable document &rarr; coding agent &rarr; generated change.</strong> Nothing in that chain guarantees a control. The agent may retrieve the decision, or may not. If it retrieves it, it may respect it, or may not. Either way the diff arrives looking reasonable and the tests pass, but the violation is architectural rather than functional, which is the kind reviewers are worst at catching.</p>
     </div>
 
     <p>So counting ADRs measures the wrong thing. A repository with forty decision records and no enforcement is not better governed than one with twelve; it simply has more documented intent that an agent can contradict. The useful question is narrower and answerable:</p>
@@ -290,14 +290,14 @@
         <thead><tr><th>Decision</th><th>State</th><th>What it means</th></tr></thead>
         <tbody>
           <tr>
-            <td>&ldquo;Do not use SQLite&rdquo; &mdash; with a deterministic rule already active</td>
+            <td>&ldquo;Do not use SQLite&rdquo;, with a deterministic rule already active</td>
             <td class="s-protected">Protected</td>
-            <td>Enforcement exists now. A violating change is already rejected, and the Audit verified the rule rather than taking the decision&rsquo;s word for it.</td>
+            <td>An active rule exists now, so a change that contains the exact forbidden term fails <code>mneme check</code>, which exits with code 2 in the default strict mode. The match is an exact, case-sensitive token: <code>import sqlite3</code> and <code>SQLite</code> both pass a rule on <code>sqlite</code>. The Audit verified the rule rather than taking the decision&rsquo;s word for it.</td>
           </tr>
           <tr>
-            <td>&ldquo;Do not use Redis&rdquo;</td>
+            <td>&ldquo;No Redis&rdquo;</td>
             <td class="s-ready">Mneme-ready</td>
-            <td>The Audit can reduce this to one concrete supported guardrail &mdash; <code>FORBID_LITERAL redis</code> &mdash; and hands it to you. Available, not yet active.</td>
+            <td>The Audit can reduce this to one concrete supported guardrail, <code>FORBID_LITERAL redis</code>, and hands it to you. Available, not yet active.</td>
           </tr>
           <tr>
             <td>&ldquo;No vector DBs, agent loops, or LiteLLM&rdquo;</td>
@@ -305,7 +305,7 @@
             <td>The intent is genuinely enforceable, but the sentence spans several independent terms. Decomposing it safely is modelling work, and the Audit will not guess.</td>
           </tr>
           <tr>
-            <td>&ldquo;Keep retrieval and enforcement conceptually separate&rdquo;</td>
+            <td>&ldquo;Retrieval and enforcement should stay conceptually separate&rdquo;</td>
             <td class="s-guidance">Guidance</td>
             <td>Real architectural intent that should not become a literal rule. It belongs in review and design conversation, not in a deterministic check.</td>
           </tr>
@@ -332,10 +332,10 @@
 
     <p>It would be easy to be more generous here. A decision like &ldquo;no vector DBs, agent loops, or LiteLLM&rdquo; obviously carries enforceable intent, and a tool that wanted a better-looking number could simply treat each word in it as a forbidden literal.</p>
 
-    <p>That approach was tried, and it failed in a specific and instructive way. Treating the words of a multi-term architectural instruction as independent forbidden literals means the rule fires on any one of them in isolation. The sentence above decomposes into five separate terms &mdash; <code>vector</code>, <code>dbs</code>, <code>agent</code>, <code>loops</code>, <code>litellm</code> &mdash; and several of those can appear innocently in code or documentation. Earlier dogfooding showed that treating them independently produced false positives. The enforcement layer became noise, and noisy enforcement gets switched off.</p>
+    <p>That approach was tried, and it failed in a specific and instructive way. Treating the words of a multi-term architectural instruction as independent forbidden literals means the rule fires on any one of them in isolation. The sentence above decomposes into five separate terms (<code>vector</code>, <code>dbs</code>, <code>agent</code>, <code>loops</code>, <code>litellm</code>), and several of those can appear innocently in code or documentation. Earlier dogfooding showed that treating them independently produced false positives. The enforcement layer became noise, and noisy enforcement gets switched off.</p>
 
     <div class="callout">
-      <p><strong>The design principle.</strong> Mneme does not automatically promote ambiguous multi-term prose into deterministic enforcement. For a single-term anti-pattern, the Audit can formulate a literal guardrail without decomposing the prose. A multi-term decision needs modelling first &mdash; scoping it to the paths it governs, or splitting it into the separate constraints it actually contains.</p>
+      <p><strong>The design principle.</strong> Mneme does not automatically promote ambiguous multi-term prose into deterministic enforcement. For a single-term anti-pattern, the Audit can formulate a literal guardrail without decomposing the prose. A multi-term decision needs modelling first: scoping it to the paths it governs, or splitting it into the separate constraints it actually contains.</p>
     </div>
 
     <p>&ldquo;Requires modelling&rdquo; is therefore not a failure state. It marks a boundary of what can be enforced automatically today, and the useful thing is that the Audit exposes that boundary rather than fabricating a rule to hide it. It is also the reason the Mneme-ready count means something when you see it.</p>
@@ -345,17 +345,17 @@
     <p>ADR enforcement is a narrower claim than it is usually mistaken for. It is not:</p>
 
     <ul>
-      <li><strong>Putting ADRs in a retrieval index.</strong> Retrieval gives an agent the decision. It does not make the agent comply &mdash; see <a href="/compare/rag-vs-governance/">RAG versus governance</a>.</li>
+      <li><strong>Putting ADRs in a retrieval index.</strong> Retrieval gives an agent the decision. It does not make the agent comply. See <a href="/compare/rag-vs-governance/">RAG versus governance</a>.</li>
       <li><strong>Adding decisions to <code>CLAUDE.md</code>.</strong> A rules file tells an agent the rules; it cannot stop the agent breaking them. See <a href="/compare/claude-md/">the CLAUDE.md comparison</a>.</li>
       <li><strong>Reviewing harder.</strong> Review is a human-throughput process and agent output is not throughput-bounded. See <a href="/insights/why-code-review-cannot-scale-with-ai-output/">why code review cannot scale with AI output</a>.</li>
       <li><strong>Generalised drift detection.</strong> The Audit answers whether a decision can be deterministically governed. It does not claim to find every architectural deviation in your history.</li>
     </ul>
 
-    <p>For the fuller account of how agents actually treat decision records &mdash; ignored, advisory, or enforced &mdash; see <a href="/insights/how-ai-coding-agents-use-adrs/">how AI coding agents use ADRs</a>. To watch one decision become an executable constraint, see the <a href="/demo/adr-compiler/">ADR compiler demo</a>.</p>
+    <p>For the fuller account of how agents actually treat decision records (ignored, advisory, or enforced), see <a href="/insights/how-ai-coding-agents-use-adrs/">how AI coding agents use ADRs</a>. To watch one decision become an executable constraint, see the <a href="/demo/adr-compiler/">ADR compiler demo</a>.</p>
 
     <h2>Where this goes</h2>
 
-    <p>The Audit is the diagnostic, not the whole path. It runs against a repository, classifies the decisions it finds, saves a baseline you can return to, and lets you re-audit later and compare against that baseline to see what changed.</p>
+    <p>The Audit is the diagnostic, not the whole path. The hosted Audit at mnemehq.com runs against a repository, classifies the decisions it finds, saves a baseline you can return to, and lets you re-audit later and compare against that baseline to see what changed. The baseline and re-audit belong to the hosted Audit, not to the <code>mneme</code> command line.</p>
 
     <p>From there the direction is deliberate rather than automatic:</p>
 
@@ -395,6 +395,9 @@
       <li><a href="/insights/are-your-adrs-enforceable/">Your ADRs exist. But are they enforceable?</a></li>
       <li><a href="/insights/how-ai-coding-agents-use-adrs/">How AI coding agents use ADRs</a></li>
       <li><a href="/demo/adr-compiler/">ADR compiler demo</a></li>
+      <li><a href="/docs/how-to/adr-to-enforceable-decision/">How to turn an ADR into an enforceable decision</a></li>
+      <li><a href="/concepts/executable-architectural-intent/">Executable architectural intent</a></li>
+      <li><a href="/integrations/adr-import/">ADR import</a></li>
       <li><a href="/use-cases/ci-governance-for-ai-generated-code/">CI governance for AI-generated code</a></li>
       <li><a href="/use-cases/coding-assistant-governance/">Coding assistant governance</a></li>
       <li><a href="/use-cases/ai-assisted-software-migrations/">AI-assisted software migrations</a></li>
