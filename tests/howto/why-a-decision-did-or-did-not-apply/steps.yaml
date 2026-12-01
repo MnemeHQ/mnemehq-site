@@ -1,0 +1,176 @@
+# Guide: /docs/how-to/why-a-decision-did-or-did-not-apply/
+# Each case that needs a different ADR set gets its own small repository,
+# created here (git ignores empty directories, so nothing relies on them).
+steps:
+  - name: init
+    run: mneme init
+  - name: preview
+    run: mneme adr import docs/adr --memory .mneme/project_memory.json
+  - name: apply
+    run: mneme adr import docs/adr --memory .mneme/project_memory.json --apply
+  # Run: the three commands that show why
+  - name: check-applied
+    run: >-
+      mneme check --memory .mneme/project_memory.json
+      --input inputs/invoices_direct.py
+      --target-path app/handlers/invoices.py
+      --query "edit to app/handlers/invoices.py"
+    expect_exit: 2
+  - name: query-handlers
+    run: mneme test_query --memory .mneme/project_memory.json --query "fix the invoice handlers"
+  # Case: --target-path missing
+  - name: no-target-path
+    run: >-
+      mneme check --memory .mneme/project_memory.json
+      --input inputs/invoices_direct.py
+      --query "edit to app/handlers/invoices.py"
+  - name: no-target-path-json
+    run: >-
+      mneme check --memory .mneme/project_memory.json
+      --input inputs/invoices_direct.py
+      --query "edit to app/handlers/invoices.py"
+      --json > verdict.json &&
+      python -m json.tool verdict.json
+  # Case: target path outside include_paths
+  - name: outside-include
+    run: >-
+      mneme check --memory .mneme/project_memory.json
+      --input inputs/invoices_direct.py
+      --target-path app/repositories/invoices.py
+      --query "edit to app/repositories/invoices.py"
+  # Case: run from a subdirectory
+  - name: from-subdirectory
+    run: |
+      mkdir -p app && cd app
+      mneme check --memory ../.mneme/project_memory.json --input ../inputs/invoices_direct.py --target-path app/handlers/invoices.py --query "edit to app/handlers/invoices.py"
+  # Case: matched by exclude_paths
+  - name: legacy-setup
+    run: >-
+      mkdir -p legacy/docs/adr && cp cases/legacy/*.md legacy/docs/adr/ &&
+      cd legacy && mneme init > /dev/null &&
+      mneme adr import docs/adr --memory .mneme/project_memory.json --apply > /dev/null
+  - name: legacy-excluded
+    run: |
+      cd legacy
+      mneme check --memory .mneme/project_memory.json --input ../inputs/invoices_direct.py --target-path app/handlers/legacy/invoices.py --query "edit to app/handlers/legacy/invoices.py"
+  # Case: literal is exact text
+  - name: alias-import
+    run: >-
+      mneme check --memory .mneme/project_memory.json
+      --input inputs/invoices_alias.py
+      --target-path app/handlers/invoices.py
+      --query "edit to app/handlers/invoices.py"
+  # Case: INCOMPLETE is never PASS (memory file not at .mneme/project_memory.json)
+  - name: other-memory-setup
+    run: >-
+      mneme init --path .mneme/handlers.json > /dev/null &&
+      mneme adr import docs/adr --memory .mneme/handlers.json --apply > /dev/null
+  - name: incomplete
+    run: >-
+      mneme check --memory .mneme/handlers.json
+      --input inputs/invoices_direct.py
+      --target-path app/handlers/invoices.py
+      --query "edit to app/handlers/invoices.py"
+    expect_exit: 2
+  - name: incomplete-warn-mode
+    run: >-
+      mneme check --memory .mneme/handlers.json
+      --input inputs/invoices_direct.py
+      --target-path app/handlers/invoices.py
+      --query "edit to app/handlers/invoices.py"
+      --mode warn
+    expect_exit: 2
+  # Case: FORBID_DEPENDENCY with a one-word name
+  - name: requests-setup
+    run: >-
+      mkdir -p network/docs/adr && cp cases/requests/*.md network/docs/adr/ &&
+      cd network && mneme init > /dev/null &&
+      mneme adr import docs/adr --memory .mneme/project_memory.json --apply > /dev/null
+  - name: requests-warn
+    run: |
+      cd network
+      mneme check --memory .mneme/project_memory.json --input ../inputs/net_requests.py --target-path docs/examples/net.py --query "update the docs example"
+    expect_exit: 1
+  # Case: FORBID_DEPENDENCY with a multi-word name is retrieval-gated
+  - name: left-pad-setup
+    run: >-
+      mkdir -p web/docs/adr && cp cases/left-pad/*.md web/docs/adr/ &&
+      cd web && mneme init > /dev/null &&
+      mneme adr import docs/adr --memory .mneme/project_memory.json --apply > /dev/null
+  - name: left-pad-unretrieved
+    run: |
+      cd web
+      mneme check --memory .mneme/project_memory.json --input ../inputs/format.js --target-path src/format.js --query "edit to src/format.js"
+  - name: left-pad-query
+    run: |
+      cd web
+      mneme test_query --memory .mneme/project_memory.json --query "edit to src/format.js"
+  - name: left-pad-retrieved
+    run: |
+      cd web
+      mneme check --memory .mneme/project_memory.json --input ../inputs/format.js --target-path src/format.js --query "edit the frontend date format"
+    expect_exit: 1
+  # Case: retrieval matches whole words, no stemming
+  - name: query-handler
+    run: mneme test_query --memory .mneme/project_memory.json --query "fix the invoice handler"
+  # Case: two accepted ADRs share a scope
+  - name: scope-setup
+    run: mneme init --path .mneme/scopes.json > /dev/null
+  - name: same-scope
+    run: mneme adr import cases/same-scope --memory .mneme/scopes.json
+    expect_exit: 1
+  - name: priority-drop
+    run: mneme adr import cases/priority --memory .mneme/scopes.json
+  - name: priority-setup
+    run: >-
+      mkdir -p precedence/docs/adr && cp cases/priority/*.md precedence/docs/adr/ &&
+      cd precedence && mneme init > /dev/null &&
+      mneme adr import docs/adr --memory .mneme/project_memory.json --apply > /dev/null
+  # mneme prints this source path with a Windows separator on Windows; the pipe keeps one recording.
+  - name: priority-check
+    run: |
+      cd precedence
+      mneme check --memory .mneme/project_memory.json --input ../inputs/invoices_alias.py --target-path app/handlers/invoices.py --query "edit to app/handlers/invoices.py" 2>&1 | python -c "import sys; print(sys.stdin.read().replace(chr(92), chr(47)), end='')"
+  # Case: a superseded ADR is still enforced
+  - name: retire-setup
+    run: >-
+      mkdir -p retire/docs/adr && cp docs/adr/*.md retire/docs/adr/ &&
+      cd retire && mneme init > /dev/null &&
+      mneme adr import docs/adr --memory .mneme/project_memory.json --apply > /dev/null
+  - name: retire-status-only
+    run: |
+      cd retire
+      cp ../cases/retire/ADR-012-superseded.md docs/adr/ADR-012-handlers-use-repositories.md
+      mneme adr import docs/adr --memory .mneme/project_memory.json --apply --update-existing
+    expect_exit: 2
+  - name: retire-still-enforced
+    run: |
+      cd retire
+      mneme check --memory .mneme/project_memory.json --input ../inputs/invoices_direct.py --target-path app/handlers/invoices.py --query "edit to app/handlers/invoices.py"
+    expect_exit: 2
+  - name: retire-supersedes
+    run: |
+      cd retire
+      cp ../cases/retire/ADR-016-handlers-use-query-service.md docs/adr/
+      mneme adr import docs/adr --memory .mneme/project_memory.json --apply --update-existing
+  - name: retire-released
+    run: |
+      cd retire
+      mneme check --memory .mneme/project_memory.json --input ../inputs/invoices_direct.py --target-path app/handlers/invoices.py --query "edit to app/handlers/invoices.py"
+  # Hook cases (Claude Code payloads replayed through mneme-hook)
+  - name: hook-no-memory
+    run: MNEME_MEMORY=missing.json mneme-hook < events/write-direct-import.json
+  - name: hook-warn-mode
+    run: MNEME_HOOK_MODE=warn mneme-hook < events/write-direct-import.json
+  - name: hook-stop-no-git
+    run: mneme-hook < events/stop.json
+  - name: hook-bash-script
+    run: mneme-hook < events/bash-script.json
+  - name: git-init
+    run: git init -q && git add -A && git commit -qm baseline
+  - name: hook-session-start
+    run: mneme-hook < events/session-start.json
+  - name: script-writes-file
+    run: python scripts/gen_invoices.py
+  - name: hook-stop-backstop
+    run: mneme-hook < events/stop.json
