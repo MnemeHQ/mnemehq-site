@@ -260,7 +260,7 @@
 </nav>
 
 <div class="answer-capsule">
-  Design system governance with <strong>Mneme HQ</strong> means writing a design decision as an Architecture Decision Record (ADR) that Mneme compiles into rules. <code>mneme check</code> then tests code changes against those rules, in the Claude Code hook and in CI. A rule can ban exact text in named paths, or warn when a word of a banned package name appears and the query retrieves that rule's ADR.
+  Design system governance with <strong>Mneme HQ</strong> means writing a design decision as an Architecture Decision Record (ADR) that Mneme compiles into rules. <code>mneme check</code> then tests code changes against those rules, in the Claude Code hook and in CI. A rule can ban exact text in named paths, or warn when a word of a banned package name appears. For a name of more than one word, such as @mui/material, that warning runs only when the query retrieves the rule's ADR.
 </div>
 
 <main id="main-content" tabindex="-1">
@@ -272,7 +272,7 @@
   <div class="hero">
     <div class="hero-tag">Design System Governance · Use case</div>
     <h1>Turn Design System Decisions into Exact-Text and Package-Name Rules</h1>
-    <p class="hero-sub">Mneme compiles the Constraints section of a design system Architecture Decision Record (ADR) into two kinds of rule. FORBID_LITERAL fails a check when exact text, such as <code>&lt;button</code>, appears in the paths you name. FORBID_DEPENDENCY warns when a word of a package name appears, if the query retrieves its ADR. Neither understands tokens, accessibility or rendered UI.</p>
+    <p class="hero-sub">Mneme compiles the Constraints section of a design system Architecture Decision Record (ADR) into two kinds of rule. FORBID_LITERAL fails a check when exact text, such as <code>&lt;button</code>, appears in the paths you name. FORBID_DEPENDENCY warns when a word of a package name appears; for a multi-word name such as <code>@mui/material</code>, only if the query retrieves its ADR. Neither understands tokens, accessibility or rendered UI.</p>
     <div class="cta-group">
       <a href="/docs/#quickstart" class="btn-primary" data-cta-intent="install" data-cta-position="hero" data-cta-component="hero_cluster">Install Mneme</a>
       <a href="https://github.com/MnemeHQ/mneme" class="btn-ghost" data-cta-intent="github" data-cta-position="hero" data-cta-component="hero_cluster">View GitHub</a>
@@ -346,7 +346,7 @@
           <span class="panel-label good">With Mneme HQ: the check on that file</span>
         </div>
         <div class="panel-body good-response">
-          <div class="panel-prompt">mneme check --mode strict (exit code 2, lines omitted)</div>
+          <div class="panel-prompt">strict-mode check of that file (exit code 2, lines omitted)</div>
           <span style="color:#ff5c7a">FAIL</span>  [ADR-201] FORBID_LITERAL "&lt;button" -- trigger: &lt;button<br>
           Feature code uses the design-system Button, not raw button elements<br>
           <span style="color:#ff5c7a">FAIL</span>  [ADR-202] FORBID_LITERAL "#ff0000" -- trigger: #ff0000<br>
@@ -408,14 +408,14 @@
         <div class="step-num">1</div>
         <div class="step-body">
           <h3>Write the decision as an ADR with a Constraints section</h3>
-          <p>An ADR here is a Markdown file with YAML frontmatter. Under <code>## Constraints</code>, name the rule kind and what it matches. The frontmatter <code>scope</code>, such as <code>design_system.components</code>, is a label that retrieval matches query words against; it takes lowercase letters, digits and underscores separated by dots, and the importer refuses hyphens. The <code>include_paths</code> list inside a constraint is what limits a rule to certain files.</p>
+          <p>An ADR here is a Markdown file with YAML frontmatter. Under <code>## Constraints</code>, name the rule kind and what it matches. The frontmatter <code>scope</code>, such as <code>design_system.components</code>, is a label that retrieval matches query words against; it takes lowercase letters, digits and underscores separated by dots, and the importer refuses hyphens. Scope also decides precedence: two accepted ADRs with the same scope do not both stay active. The higher priority wins, and a priority tie makes the import refuse to apply, so give each design system decision its own scope. The <code>include_paths</code> list inside a constraint is what limits a rule to certain files.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">2</div>
         <div class="step-body">
           <h3>Compile it with <code>mneme adr import</code></h3>
-          <p><code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> writes the rules to the memory file, the JSON file every <code>mneme check</code> reads. Keep that exact name: path-scoped rules resolve paths against the folder that holds <code>.mneme/</code>. Mneme's own repository commits its memory file, and the v0.10.0 upgrade notes say to commit or back it up before migrating. The runs below imported once from <code>docs/adr</code> and checked against the result.</p>
+          <p>Create the memory file once with <code>mneme init --path .mneme/project_memory.json</code>, which writes an empty memory file; the importer refuses a memory file that does not exist. Then <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> writes the rules to it, the JSON file every <code>mneme check</code> reads. Keep that exact name: path-scoped rules resolve paths against the folder that holds <code>.mneme/</code>. Mneme's own repository commits its memory file, and the v0.10.0 upgrade notes say to commit or back it up before migrating. The runs below imported once from <code>docs/adr</code> and checked against the result.</p>
         </div>
       </div>
       <div class="step">
@@ -449,10 +449,10 @@
   <div class="section-wrap">
     <div class="section-eyebrow">Technical Implementation</div>
     <h2 class="section-title">Three design system rules, run on mneme-hq 0.11.0.</h2>
-    <p class="prose">Everything below comes from mneme-hq 0.11.0, run in a clean virtual environment on 30 November 2026 against a small React fixture. We omitted some lines: the path to the <code>mneme</code> executable, the change into the fixture folder, and the output separators. We did not alter any output text.</p>
+    <p class="prose">Everything below comes from mneme-hq 0.11.0, run in a clean virtual environment on 30 November 2026 against a small React fixture. We omitted some lines: the path to the <code>mneme</code> executable, the change into the fixture folder, and the output separators. We restored the quotes around each <code>--query</code> value, which the run log drops. We did not alter any output text.</p>
 
     <div class="code-block">
-      <div class="code-block-label">Terminal: importing the three ADRs (exit code 0)</div>
+      <div class="code-block-label">Terminal: importing the three ADRs, after mneme init (exit code 0)</div>
       <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme adr import</span> docs/adr --memory .mneme/project_memory.json --apply
 ADR import preview
 ============================================================
@@ -495,7 +495,7 @@ Feature screens render buttons through the shared Button component so focus styl
 
     <div class="code-block">
       <div class="code-block-label">Terminal: the agent's dialog, DeleteAccount_bad.tsx (strict mode, exit code 2)</div>
-      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input src/features/account/DeleteAccount_bad.tsx --query <span class="cs">account settings screen ui component design system</span> --mode strict
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input src/features/account/DeleteAccount_bad.tsx --query <span class="cs">&quot;account settings screen ui component design system&quot;</span> --mode strict
 <span style="color:#ff5c7a">FAIL</span>  [ADR-201] FORBID_LITERAL "&lt;button" -- trigger: &lt;button
       Feature code uses the design-system Button, not raw button elements
       path: src/features/account/DeleteAccount_bad.tsx via src/features/**
@@ -511,7 +511,7 @@ Feature screens render buttons through the shared Button component so focus styl
 
     <div class="code-block">
       <div class="code-block-label">Terminal: the design system's own Button.tsx (exit code 0)</div>
-      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input src/design_system/Button.tsx --query <span class="cs">account settings screen ui component design system</span> --mode strict
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input src/design_system/Button.tsx --query <span class="cs">&quot;account settings screen ui component design system&quot;</span> --mode strict
 <span class="cc">PATH  EXCLUDED [ADR-201] src/design_system/Button.tsx -- no include selector matched</span>
 <span class="cc">PATH  EXCLUDED [ADR-202] src/design_system/Button.tsx -- no include selector matched</span>
 
@@ -533,7 +533,7 @@ export function DeleteAccount({ onConfirm }) {
     <p class="prose">An agent's draft often sits in a scratch file before anyone saves it. Run from the repository root, <code>scratch_delete_bad.tsx</code> is outside <code>src/features/**</code> and passes with both rules excluded. <code>--target-path</code> tells Mneme where the file will live:</p>
     <div class="code-block">
       <div class="code-block-label">Terminal: scratch file judged at its target path (strict mode, exit code 2)</div>
-      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input scratch_delete_bad.tsx --target-path src/features/account/DeleteAccount.tsx --query <span class="cs">account settings screen ui component design system</span> --mode strict
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input scratch_delete_bad.tsx --target-path src/features/account/DeleteAccount.tsx --query <span class="cs">&quot;account settings screen ui component design system&quot;</span> --mode strict
 <span style="color:#ff5c7a">FAIL</span>  [ADR-201] FORBID_LITERAL "&lt;button" -- trigger: &lt;button
       Feature code uses the design-system Button, not raw button elements
       path: src/features/account/DeleteAccount.tsx via src/features/**
@@ -562,7 +562,7 @@ export function DeleteAccount({ onConfirm }) {
     </div>
     <div class="code-block">
       <div class="code-block-label">Terminal: DeleteAccount_upper.tsx (strict mode, exit code 0)</div>
-      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input src/features/account/DeleteAccount_upper.tsx --query <span class="cs">account settings screen ui component design system</span> --mode strict
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input src/features/account/DeleteAccount_upper.tsx --query <span class="cs">&quot;account settings screen ui component design system&quot;</span> --mode strict
 <span class="cc">PATH  APPLIED  [ADR-201] src/features/account/DeleteAccount_upper.tsx via src/features/** -- an include selector matched</span>
 <span class="cc">PATH  APPLIED  [ADR-202] src/features/account/DeleteAccount_upper.tsx via src/features/** -- an include selector matched</span>
 
@@ -598,7 +598,7 @@ export function Settings() {
     </div>
     <div class="code-block">
       <div class="code-block-label">Terminal: Settings_mui.tsx (strict mode, exit code 1)</div>
-      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input src/features/settings/Settings_mui.tsx --query <span class="cs">account settings screen ui component design system</span> --mode strict
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input src/features/settings/Settings_mui.tsx --query <span class="cs">&quot;account settings screen ui component design system&quot;</span> --mode strict
 <span style="color:#f6b94b">WARN</span>  [ADR-203] constraint "no @mui/material" -- trigger: mui
       Do not add a second component library
 
@@ -615,7 +615,7 @@ export const notes = "Settings page refreshed.";</pre>
     </div>
     <div class="code-block">
       <div class="code-block-label">Terminal: Settings_wordmaterial.tsx (strict mode, exit code 1)</div>
-      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input src/features/settings/Settings_wordmaterial.tsx --query <span class="cs">settings material switch</span> --mode strict
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input src/features/settings/Settings_wordmaterial.tsx --query <span class="cs">&quot;settings material switch&quot;</span> --mode strict
 <span style="color:#f6b94b">WARN</span>  [ADR-203] constraint "no @mui/material" -- trigger: material
       Do not add a second component library
 
@@ -702,7 +702,7 @@ export function DeleteAccount({ onConfirm }) {
           <tr>
             <td>Numeric upper bounds (FORBID_NUMERIC_ABOVE)</td>
             <td>Python only</td>
-            <td>Caps a number in a Python file, so it rarely fits frontend code. In our runs, once a memory file held one, <code>--input</code> checks on files under its paths returned <code>INCOMPLETE</code> (a rule Mneme could not evaluate) and exited 2, in both modes</td>
+            <td>Caps a number in a Python file, so it rarely fits frontend code. In our runs, once a memory file held one, <code>--input</code> checks returned <code>INCOMPLETE</code> (a rule Mneme could not evaluate) and exited 2, in both modes; without <code>--target-path</code> this happens for files outside the rule's paths too</td>
           </tr>
           <tr>
             <td>Prompts</td>
