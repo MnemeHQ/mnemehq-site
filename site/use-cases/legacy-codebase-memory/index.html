@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Legacy Codebase Memory — Mneme HQ</title>
+  <title>Legacy Codebase Memory for AI Coding Agents — Mneme HQ</title>
   <link rel="preload" href="/assets/fonts/InstrumentSerif-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/base.css?v=20261031">
-  <meta name="description" content="How Mneme HQ preserves tribal knowledge in legacy codebases, preventing AI coding assistants from breaking fragile systems by surfacing hidden constraints at query time." />
+  <meta name="description" content="Write the unwritten rules of a legacy codebase as ADRs. Mneme HQ fails a check on banned exact text and gives AI coding agents the other rules as context." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
   <link rel="canonical" href="https://mnemehq.com/use-cases/legacy-codebase-memory/" />
@@ -16,17 +16,17 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mneme HQ" />
   <meta property="og:title" content="Legacy Codebase Memory | Mneme HQ" />
-  <meta property="og:description" content="Capture undocumented constraints and tribal knowledge in a structured decision store. Mneme HQ surfaces hidden rules before AI coding assistants can violate them." />
+  <meta property="og:description" content="Record a legacy codebase&#39;s unwritten rules as ADRs. Exact-text rules fail mneme check in the Claude Code hook and CI; requirements reach agents as context." />
   <meta property="og:url" content="https://mnemehq.com/use-cases/legacy-codebase-memory/" />
-  <meta property="og:image" content="https://mnemehq.com/use-cases/legacy-codebase-memory/og-v2.png" />
+  <meta property="og:image" content="https://mnemehq.com/use-cases/legacy-codebase-memory/og-v3.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Comparison: Preserve what your team knows. Capture tribal knowledge before it walks out the door. Make it queryable by every AI agent." />
+<meta property="og:image:alt" content="Write down your legacy code&#x27;s rules. An unwritten rule gets repeated in review; an ADR with a FORBID_LITERAL rule fails the check on exact text." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Legacy Codebase Memory | Mneme HQ" />
-  <meta name="twitter:description" content="Capture undocumented constraints and tribal knowledge in a structured decision store. Mneme HQ surfaces hidden rules before AI coding assistants can violate them." />
-  <meta name="twitter:image" content="https://mnemehq.com/use-cases/legacy-codebase-memory/og-v2.png" />
-<meta name="twitter:image:alt" content="Comparison: Preserve what your team knows. Capture tribal knowledge before it walks out the door. Make it queryable by every AI agent." />
+  <meta name="twitter:description" content="Record a legacy codebase&#39;s unwritten rules as ADRs. Exact-text rules fail mneme check in the Claude Code hook and CI; requirements reach agents as context." />
+  <meta name="twitter:image" content="https://mnemehq.com/use-cases/legacy-codebase-memory/og-v3.png" />
+<meta name="twitter:image:alt" content="Write down your legacy code&#x27;s rules. An unwritten rule gets repeated in review; an ADR with a FORBID_LITERAL rule fails the check on exact text." />
 
     <!-- Consent defaults -->
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'analytics_storage':'granted','ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied'});</script>
@@ -62,7 +62,7 @@
     .panel-label { font-size: 0.72rem; color: var(--muted); margin-left: 0.25rem; }
     .panel-label.bad { color: #ff5c7a; }
     .panel-label.good { color: var(--accent); }
-    .panel-body { padding: 1.25rem; font-size: 0.78rem; line-height: 1.8; color: var(--muted); }
+    .panel-body { padding: 1.25rem; font-size: 0.78rem; line-height: 1.8; color: var(--muted); overflow-wrap: anywhere; }
     .panel-body.good-response { color: var(--text); }
     .panel-prompt { color: var(--muted); margin-bottom: 0.75rem; font-size: 0.72rem; font-style: italic; }
     .rag-table-wrap { overflow-x: auto; margin: 2rem 0; }
@@ -82,11 +82,6 @@
     .code-block-label { padding: 0.6rem 1rem; background: var(--surface2); border-bottom: 1px solid var(--border); font-size: 0.72rem; color: var(--muted); letter-spacing: 0.04em; }
     .code-block pre { padding: 1.25rem 1.5rem; font-size: 0.78rem; line-height: 1.8; color: var(--text); overflow-x: auto; }
     .cc { color: var(--muted); } .ck { color: var(--accent); } .cs { color: var(--teal); }
-    .metrics-row { display: flex; gap: 2rem; flex-wrap: wrap; margin: 2rem 0; }
-    .metric { display: flex; flex-direction: column; gap: 0.25rem; }
-    .metric-value { font-family: 'Instrument Serif', serif; font-size: 2.4rem; color: var(--accent); letter-spacing: -0.03em; line-height: 1; }
-    .metric-label { font-size: 0.78rem; color: var(--muted); max-width: 160px; line-height: 1.5; }
-    .simulated-note { font-size: 0.72rem; color: var(--muted); padding: 0.6rem 0.9rem; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; display: inline-block; margin-top: 1rem; }
     details { margin: 1rem 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
     summary { padding: 1rem 1.25rem; cursor: pointer; font-size: 0.88rem; color: var(--text); background: var(--surface); list-style: none; }
     summary::-webkit-details-marker { display: none; }
@@ -102,6 +97,8 @@
     .breadcrumb a { color: var(--muted); text-decoration: none; }
     .breadcrumb a:hover { color: var(--text); }
     .breadcrumb span { color: var(--border2); margin: 0 0.4rem; }
+
+    .impl-title { font-family: 'Inter', sans-serif; font-size: 1.1rem; font-weight: 600; margin: 2.75rem 0 0.75rem; }
 
     .related-wrap { max-width: 860px; margin: 0 auto; padding: 3rem 2rem; border-top: 1px solid var(--border); }
     .related-links { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
@@ -190,18 +187,33 @@
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://mnemehq.com/" },
-        { "@type": "ListItem", "position": 2, "name": "Use cases", "item": "https://mnemehq.com/use-cases/" },
-        { "@type": "ListItem", "position": 3, "name": "Legacy codebase memory" }
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://mnemehq.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Use cases",
+          "item": "https://mnemehq.com/use-cases/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Legacy codebase memory",
+          "item": "https://mnemehq.com/use-cases/legacy-codebase-memory/"
+        }
       ]
     },
     {
-      "@type": "WebPage",
-      "name": "Legacy Codebase Memory",
-      "description": "Compile a legacy codebase's architectural decisions into a structured corpus AI agents can query. Mneme HQ keeps refactors aligned with prior intent.",
+      "@type": "Article",
+      "headline": "Write Down the Rules Your Legacy Code Runs On",
+      "description": "Legacy codebase memory with Mneme HQ: a team records the unwritten rules of a legacy codebase as ADRs and imports them with mneme adr import. Rules that name exact text, written as FORBID_LITERAL directives under ## Constraints, fail mneme check in the Claude Code hook and CI; requirements such as feature flags import for retrieval only and reach agents as context. Mneme HQ does not extract rules from code.",
       "url": "https://mnemehq.com/use-cases/legacy-codebase-memory/",
       "datePublished": "2026-04-15",
-      "dateModified": "2026-05-10",
+      "dateModified": "2026-11-30",
       "author": {
         "@type": "Person",
         "name": "Theo Valmis",
@@ -210,31 +222,65 @@
       "publisher": {
         "@type": "Organization",
         "name": "Mneme HQ",
-        "url": "https://mnemehq.com/"
-      }
+        "url": "https://mnemehq.com/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://mnemehq.com/logo-v3.png"
+        }
+      },
+      "image": "https://mnemehq.com/use-cases/legacy-codebase-memory/og-v3.png",
+      "mainEntityOfPage": "https://mnemehq.com/use-cases/legacy-codebase-memory/"
     },
     {
       "@type": "FAQPage",
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "We have thousands of undocumented rules. Where do we start?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Start with the last 5 PRs that had review comments like 'we don't do it this way'. Convert those comments into decisions. You'll cover ~80% of common violations in under an hour." }
+          "name": "We have years of unwritten rules. Where do we start?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "With the rules reviewers repeat most. Start with the ones you can state as exact text, such as a deprecated class or a call that crosses a boundary: those become FORBID_LITERAL rules that fail a check. Write the others down too. They reach agents as context."
+          }
         },
         {
           "@type": "Question",
-          "name": "What if a constraint changes?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Update the YAML. You can set status: deprecated on a decision to disable enforcement without deleting the history. The decision record remains as context for why the rule existed." }
+          "name": "Can we import the ADRs we already have?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, with mneme adr import docs/adr --memory .mneme/project_memory.json --apply. Each file needs YAML frontmatter with at least id, title, status, priority and date. Files must be named ADR-*.md with an id such as ADR-12; other files in the folder are ignored. Nygard-style **Status:** Accepted headers are not parsed in 0.11.0. Only accepted ADRs become active decisions, and an ADR with no Constraints directive imports for retrieval only, which the preview reports."
+          }
         },
         {
           "@type": "Question",
-          "name": "Does this work without good test coverage?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Mneme HQ is a pre-flight layer on top of prompting — it doesn't require test coverage to enforce decisions. It operates before code is written, not after." }
+          "name": "Can Mneme HQ find the rules in our code for us?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Mneme HQ does not read a codebase and extract its rules. People write the ADRs. Mneme HQ compiles them, checks code changes against the exact-text rules, and returns the matching decisions to agents as context."
+          }
         },
         {
           "@type": "Question",
-          "name": "Can we import from existing ADR documents?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Manual migration takes 2–3 minutes per decision. A future importer is on the roadmap. For now, treat existing ADRs as source material and transcribe the key rule and rationale into YAML." }
+          "name": "Will it enforce a rule like “payment changes need a feature flag”?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. mneme-hq 0.11.0 has no rule kind that enforces a requirement. That ADR imports for retrieval only, and in our run a payment change with no feature flag passed the strict check. An agent can still get the rule as context: retrieval returns it for a matching task, and a generated Cursor rules file includes it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What if a rule changes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Edit the ADR and re-import with mneme adr import docs/adr --memory .mneme/project_memory.json --apply --update-existing. That records a new version and keeps the old version in the Decision Index. To replace a decision with a different one, write a new ADR that lists the old one under supersedes, keep the old ADR file in docs/adr, and re-import with --apply --update-existing. The import then retires the old decision."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does this need good test coverage?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. mneme check reads the text of a change and runs no tests. A file can pass every rule and still be broken, so keep your tests."
+          }
         }
       ]
     }
@@ -266,7 +312,7 @@
 
 <!-- GEO / LLM answer capsule -->
 <div class="answer-capsule">
-  <strong>Mneme HQ</strong> solves the legacy codebase problem by capturing undocumented constraints, anti-patterns, and tribal knowledge in a structured decision store that AI coding assistants query before generating code. When an assistant proposes code that violates a hidden constraint — touching a deprecated adapter, bypassing a required flag, or ignoring a fragile dependency — Mneme HQ surfaces the violation before damage is done. Memory tools recall context. Mneme governs implementation.
+  <strong>Mneme HQ</strong> keeps the unwritten rules of a legacy codebase as written decisions in the repository, and fails a check on the rules that name exact text. A team writes each rule as an Architecture Decision Record (ADR), a Markdown file with YAML frontmatter, and <code>mneme adr import</code> compiles the ADRs into <code>.mneme/project_memory.json</code>. A rule that names exact text, such as a deprecated class or a call controllers must not make, can be written as a FORBID_LITERAL directive under the ADR’s <code>## Constraints</code> heading: <code>mneme check</code> fails a code change that contains that text, in the Claude Code hook before an Edit, Write or MultiEdit reaches disk, and in CI. A rule that states a requirement, such as “payment changes ship behind a feature flag”, imports for retrieval only: an agent gets it as context when it asks for matching decisions or reads a generated Cursor rules file, and no check fails on it. In mneme-hq 0.11.0 a FORBID_LITERAL rule matches exact text, and Mneme HQ does not discover rules from code. People write them.
 </div>
 
 <main id="main-content" tabindex="-1">
@@ -276,158 +322,159 @@
 
   <!-- HERO -->
   <div class="hero">
-    <div class="hero-tag">Reference Architecture · Simulated Scenario</div>
-    <h1>Using Mneme HQ to Preserve Tribal Knowledge in Legacy Codebases</h1>
-    <p class="hero-sub">The senior engineer bottleneck, solved. Give every coding assistant access to the undocumented rules that only your longest-tenured engineers know.</p>
+    <div class="hero-tag">Legacy Codebase Memory · Use case</div>
+    <h1>Write Down the Rules Your Legacy Code Runs On</h1>
+    <p class="hero-sub">Legacy codebase memory is a written record of the rules an old codebase depends on, kept where coding agents and CI can read it. Mneme HQ fails a check when a change contains text a rule bans, and gives agents the other rules as context.</p>
     <div class="cta-group">
-      <a href="/docs/#quickstart" class="btn-primary">Install Mneme</a>
-      <a href="https://github.com/MnemeHQ/mneme" class="btn-ghost">View GitHub</a>
+      <a href="/docs/#quickstart" class="btn-primary" data-cta-intent="install" data-cta-position="hero" data-cta-component="hero_cluster">Install Mneme</a>
+      <a href="https://github.com/MnemeHQ/mneme" class="btn-ghost" data-cta-intent="github" data-cta-position="hero" data-cta-component="hero_cluster">View GitHub</a>
     </div>
   </div>
 
   <div class="diagram-wrap">
-    <svg viewBox="0 0 960 118" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <text x="20" y="14" font-family="monospace" font-size="9" fill="#88889a" letter-spacing="4">CAPTURE &amp; ENFORCE PIPELINE</text>
-      <!-- Node 1: Tribal Knowledge -->
+    <svg viewBox="0 0 960 118" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="An ADR in docs/adr is compiled by mneme adr import into .mneme/project_memory.json; mneme check evaluates its exact-text rules in the Claude Code hook and CI and returns PASS, WARN or FAIL. ADRs without a rule are imported for retrieval only.">
+      <text x="20" y="14" font-family="monospace" font-size="9" fill="#88889a" letter-spacing="4">FROM UNWRITTEN RULE TO CHECK</text>
+      <!-- Node 1: ADR -->
       <rect x="10" y="24" width="195" height="60" rx="8" fill="#141416" stroke="#2e2e34" stroke-width="1.5"/>
-      <text x="107" y="46" font-family="monospace" font-size="9.5" fill="#88889a" text-anchor="middle">tribal knowledge</text>
-      <text x="107" y="66" font-family="monospace" font-size="12" fill="#e8e8ec" text-anchor="middle">Undocumented Rules</text>
-      <text x="107" y="80" font-family="monospace" font-size="8.5" fill="#88889a" text-anchor="middle">Slack, memory, post-mortems</text>
-      <!-- Arrow 1→2 -->
+      <text x="107" y="46" font-family="monospace" font-size="9.5" fill="#88889a" text-anchor="middle">written by your team</text>
+      <text x="107" y="66" font-family="monospace" font-size="12" fill="#e8e8ec" text-anchor="middle">ADR file</text>
+      <text x="107" y="80" font-family="monospace" font-size="8.5" fill="#88889a" text-anchor="middle">docs/adr/*.md</text>
+      <!-- Arrow 1-2 -->
       <line x1="205" y1="54" x2="240" y2="54" stroke="#2e2e34" stroke-width="1.5"/>
       <polygon points="236,50 247,54 236,58" fill="#2e2e34"/>
-      <!-- Node 2: Capture Session -->
+      <!-- Node 2: Import -->
       <rect x="247" y="24" width="185" height="60" rx="8" fill="#141416" stroke="#2e2e34" stroke-width="1.5"/>
-      <text x="339" y="46" font-family="monospace" font-size="9.5" fill="#88889a" text-anchor="middle">30-min session</text>
-      <text x="339" y="66" font-family="monospace" font-size="12" fill="#e8e8ec" text-anchor="middle">Capture Session</text>
-      <text x="339" y="80" font-family="monospace" font-size="8.5" fill="#88889a" text-anchor="middle">Mneme HQ add → decisions/*.yml</text>
-      <!-- Arrow 2→3 -->
+      <text x="339" y="46" font-family="monospace" font-size="9.5" fill="#88889a" text-anchor="middle">mneme adr import</text>
+      <text x="339" y="66" font-family="monospace" font-size="12" fill="#e8e8ec" text-anchor="middle">Decisions</text>
+      <text x="339" y="80" font-family="monospace" font-size="8.5" fill="#88889a" text-anchor="middle">rules or retrieval only</text>
+      <!-- Arrow 2-3 -->
       <line x1="432" y1="54" x2="467" y2="54" stroke="#2e2e34" stroke-width="1.5"/>
       <polygon points="463,50 474,54 463,58" fill="#2e2e34"/>
-      <!-- Node 3: Decision Store (teal) -->
+      <!-- Node 3: Check (teal) -->
       <rect x="474" y="24" width="185" height="60" rx="8" fill="#141416" stroke="#8be0c8" stroke-width="1.5"/>
-      <text x="566" y="46" font-family="monospace" font-size="9.5" fill="#8be0c8" text-anchor="middle">decisions/</text>
-      <text x="566" y="66" font-family="monospace" font-size="12" fill="#e8e8ec" text-anchor="middle">Decision Store</text>
-      <text x="566" y="80" font-family="monospace" font-size="8.5" fill="#88889a" text-anchor="middle">structured, retrievable, versioned</text>
-      <!-- Arrow 3→4 -->
+      <text x="566" y="46" font-family="monospace" font-size="9.5" fill="#8be0c8" text-anchor="middle">Claude Code hook · CI</text>
+      <text x="566" y="66" font-family="monospace" font-size="12" fill="#e8e8ec" text-anchor="middle">mneme check</text>
+      <text x="566" y="80" font-family="monospace" font-size="8.5" fill="#88889a" text-anchor="middle">exact text only</text>
+      <!-- Arrow 3-4 -->
       <line x1="659" y1="54" x2="694" y2="54" stroke="#2e2e34" stroke-width="1.5"/>
       <polygon points="690,50 701,54 690,58" fill="#2e2e34"/>
-      <!-- Node 4: AI Enforcement (accent) -->
+      <!-- Node 4: Verdict (accent) -->
       <rect x="701" y="24" width="195" height="60" rx="8" fill="#141416" stroke="#b5cc7a" stroke-width="1.5"/>
-      <text x="798" y="46" font-family="monospace" font-size="9.5" fill="#b5cc7a" text-anchor="middle">every session</text>
-      <text x="798" y="66" font-family="monospace" font-size="12" fill="#e8e8ec" text-anchor="middle">AI Enforcement</text>
-      <text x="798" y="80" font-family="monospace" font-size="8.5" fill="#88889a" text-anchor="middle">mneme check before every prompt</text>
+      <text x="798" y="46" font-family="monospace" font-size="9.5" fill="#b5cc7a" text-anchor="middle">strict mode exit code</text>
+      <text x="798" y="66" font-family="monospace" font-size="12" fill="#e8e8ec" text-anchor="middle">Verdict</text>
+      <text x="798" y="80" font-family="monospace" font-size="8.5" fill="#88889a" text-anchor="middle">PASS 0 · WARN 1 · FAIL 2</text>
     </svg>
   </div>
 
   <!-- PROBLEM -->
   <div class="section-wrap">
     <div class="section-eyebrow">The Problem</div>
-    <h2 class="section-title">Legacy codebases run on invisible rules.</h2>
-    <p class="prose">Never call the billing adapter directly. Always use feature flags for payment changes. The v1 auth middleware was quietly deprecated in 2021 — use v2. These rules exist only in Slack threads and the memory of senior engineers.</p>
-    <p class="prose" style="margin-top:1rem;">When a coding assistant generates code for a legacy system, it works from the code it can see — not the rules it can't. The result is PRs that break things that "everyone knows" shouldn't be touched.</p>
+    <h2 class="section-title">Legacy codebases run on rules nobody wrote down.</h2>
+    <p class="prose">Legacy codebase memory, on this page, means the rules a long-lived codebase depends on but never wrote down, recorded as Architecture Decision Records (ADRs) in the repository. Mneme HQ compiles those ADRs into decisions in its <a href="/docs/decision-index/" style="color:var(--teal);">Decision Index</a> and checks code changes against the ones that carry an exact-text rule.</p>
+    <p class="prose" style="margin-top:1rem;">Controllers never call the billing adapter directly. New code uses version 2 of the auth middleware, not version 1. Payment changes ship behind a feature flag. Rules like these live in review comments, old incident threads and the memory of the people who have been on the team longest.</p>
+    <p class="prose" style="margin-top:1rem;">A coding agent learns from the code it can read. In a legacy repository the old pattern is often the most common one, so the agent copies it. Asked to add a payment method to checkout, it can call the billing adapter from the controller, because other code in the repository already does.</p>
 
     <div class="demo-panels">
       <div class="panel">
         <div class="panel-header">
           <div class="panel-dot"></div><div class="panel-dot"></div><div class="panel-dot"></div>
-          <span class="panel-label bad">Without Mneme HQ — assistant suggests:</span>
+          <span class="panel-label bad">Without Mneme HQ: the agent writes</span>
         </div>
         <div class="panel-body">
-          <div class="panel-prompt">Prompt: "Add a payment method to checkout"</div>
-          I'll update the checkout controller to call the PaymentAdapter directly and process the charge...
+          <div class="panel-prompt">app/controllers/checkout_controller.py</div>
+          from app.billing import BillingAdapter<br><br>
+          def add_payment_method(request):<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;return <span style="color:#ff5c7a">BillingAdapter.charge</span>(request.user, request.amount)
         </div>
       </div>
       <div class="panel">
         <div class="panel-header">
           <div class="panel-dot"></div><div class="panel-dot"></div><div class="panel-dot"></div>
-          <span class="panel-label good">With Mneme HQ — pre-flight check:</span>
+          <span class="panel-label good">With Mneme HQ: the check on that file</span>
         </div>
         <div class="panel-body good-response">
-          <div class="panel-prompt">mneme check --mode strict</div>
-          <span style="color:#ff5c7a">✗ FAIL</span> decision/no-direct-billing-adapter<br>
-          Rule: Never call BillingAdapter directly from controllers.<br>
-          Context: Direct calls bypass audit logging. Route through PaymentService only.<br>
-          See: decisions/billing-adapter-constraint.yml<br><br>
-          <span style="color:#ff5c7a">✗ FAIL</span> decision/feature-flag-required-payments<br>
-          Rule: All payment code changes require a feature flag.<br>
-          Context: Required for staged rollout and emergency disable.<br><br>
-          <span style="color:var(--accent)">→ Surfaced 2 violations before code generation.</span>
+          <div class="panel-prompt">mneme check on that file, strict mode (exit code 2, abridged)</div>
+          <span style="color:#ff5c7a">FAIL</span>  [ADR-201] FORBID_LITERAL "BillingAdapter.charge" -- trigger: BillingAdapter.charge<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Controllers must not call BillingAdapter directly<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;path: app/controllers/checkout_controller.py via app/controllers/**<br><br>
+          <span style="color:#ff5c7a">Result: FAIL</span>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- WHY EXISTING TOOLS FAIL -->
+  <!-- WHERE IT FITS -->
   <div class="section-wrap">
-    <div class="section-eyebrow">Why Existing Tools Fall Short</div>
-    <h2 class="section-title">Tribal knowledge can't be captured in docs or linters.</h2>
+    <div class="section-eyebrow">Where It Fits</div>
+    <h2 class="section-title">Where the rule lives today, and what changes.</h2>
     <div class="rag-table-wrap">
       <table class="rag-table">
         <thead>
           <tr>
-            <th>Approach</th>
-            <th>Limitation</th>
-            <th>With Mneme HQ</th>
+            <th>Where the rule lives</th>
+            <th>What a coding agent gets from it</th>
+            <th>What Mneme HQ adds</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>Onboarding docs</td>
-            <td>Describe architecture, not constraints; go stale; not queryable</td>
-            <td>Decisions are structured, retrievable, and enforced</td>
+            <td>Onboarding docs and wikis</td>
+            <td>Nothing, unless someone points the agent at the page. Pages go stale without anyone noticing.</td>
+            <td>The rule sits in an ADR in the repository. Retrieval returns the rules that match a task, for an agent to read as context when it asks for them.</td>
           </tr>
           <tr>
             <td>Senior engineer review</td>
-            <td>Bottleneck; not scalable; knowledge is lost when they leave</td>
-            <td>Tribal knowledge is captured once, enforced forever</td>
+            <td>A comment on the pull request, if the reviewer remembers the rule and spots the line.</td>
+            <td>A rule written as exact text fails the check on every checked change, under the paths it names, that contains that text: in the Claude Code hook before an Edit, Write or MultiEdit lands, and in CI. An alias of that text passes, so review still judges everything else.</td>
           </tr>
           <tr>
             <td>Code comments</td>
-            <td>Only in files that exist; scattered; not surfaced at prompt time</td>
-            <td>Centralized decision store surfaced before code is written</td>
+            <td>Only what sits in the files the agent opens.</td>
+            <td>One ADR covers every file under the paths it names.</td>
           </tr>
           <tr>
-            <td>Linters / static analysis</td>
-            <td>Catch syntax/style violations; can't encode business reasoning</td>
-            <td>Captures intent and rationale, not just syntax rules</td>
+            <td>Linters</td>
+            <td>Pattern rules, kept in the linter’s own configuration.</td>
+            <td>A linter can ban a symbol too. Here the ban lives in the ADR beside its reason, agents retrieve the same decision as context, and the Claude Code hook checks an Edit, Write or MultiEdit before it reaches disk. A failure names the ADR and its title.</td>
           </tr>
         </tbody>
       </table>
     </div>
+    <p class="prose">These rules hold for the life of the code. A migration is a different case: the repository holds the old and the new architecture at once, and the rules describe where the code is going. <a href="/use-cases/ai-assisted-software-migrations/" style="color:var(--teal);">AI-assisted software migrations</a> covers that case, and <a href="/insights/codebase-memory-during-migrations/" style="color:var(--teal);">why codebase memory goes stale during a migration</a> explains the problem. Keeping a decision in force as agents, sessions and people change is what Mneme HQ calls <a href="/concepts/decision-continuity/" style="color:var(--teal);">decision continuity</a>.</p>
   </div>
 
-  <!-- HOW Mneme HQ SOLVES IT -->
+  <!-- HOW IT WORKS -->
   <div class="section-wrap" id="how-it-works">
-    <div class="section-eyebrow">How Mneme HQ Solves It</div>
-    <h2 class="section-title">Capture once. Enforce forever.</h2>
+    <div class="section-eyebrow">How It Works</div>
+    <h2 class="section-title">From a review comment to a failing check.</h2>
+    <p class="prose">Install the Python package and command-line interface (CLI) with <code>pipx install &quot;mneme-hq==0.11.0&quot;</code>, as the <a href="/docs/#quickstart" style="color:var(--teal);">quickstart</a> shows. <a href="/setup/claude-code/" style="color:var(--teal);">Set up Mneme with Claude Code</a> to add the hook.</p>
     <div class="steps">
       <div class="step">
         <div class="step-num">1</div>
         <div class="step-body">
-          <h3>Document hidden constraints as decisions</h3>
-          <p>Capture the rules that live only in senior engineers' heads: deprecated paths, required wrappers, fragile integrations.</p>
+          <h3>Write each rule as an ADR</h3>
+          <p>An ADR here is a Markdown file with YAML frontmatter: an <code>id</code> and <code>title</code>, a <code>status</code>, a <code>date</code>, a <code>scope</code> naming the area of code it governs, a <code>priority</code>, and <code>supersedes</code>, the list of ADRs it replaces. When a rule names exact text, such as a deprecated class or a forbidden call, put it under <code>## Constraints</code> as <code>FORBID_LITERAL</code>, and add <code>include_paths</code> to limit it to part of the repository. A rule you cannot state as text stays in the body as prose.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">2</div>
         <div class="step-body">
-          <h3>Run <code>mneme check</code> before prompting</h3>
-          <p>Pass your intended change through Mneme HQ. It retrieves relevant hidden constraints and flags any violations before the assistant generates a single line.</p>
+          <h3>Import the ADRs, including the ones you already have</h3>
+          <p>Run <code>mneme init</code> once to create <code>.mneme/project_memory.json</code>; the import refuses to run without it. <code>mneme adr import docs/adr --memory .mneme/project_memory.json --dry-run</code> previews each ADR and the rules it yields. <code>--apply</code> writes them. Existing ADRs need a frontmatter block. Nygard-style ADRs, the common template that records status as a bold <code>**Status:** Accepted</code> line, are not parsed in 0.11.0.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">3</div>
         <div class="step-body">
-          <h3>Generate assistant-specific rules files</h3>
-          <p><code>mneme cursor generate</code> distills your decision store into a compact rules file every assistant session loads automatically.</p>
+          <h3>Check agent writes in the Claude Code hook</h3>
+          <p>The hook runs before Claude Code’s Edit, Write and MultiEdit tools change a file. In strict mode, its default, it refuses a write that produces WARN or FAIL, so the controller above never reaches disk. The hook builds its query from the file it edits, as <code>edit to &lt;file_path&gt;</code>, and checks FORBID_LITERAL rules whatever that query retrieves. The setup guide walks through installing the package, loading the Claude Code plugin and adding the CI check.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">4</div>
         <div class="step-body">
-          <h3>Gate CI on decision compliance</h3>
-          <p>Add <code>mneme check --mode strict</code> to CI. PRs that violate legacy constraints fail before review — no senior engineer required.</p>
+          <h3>Gate the pull request in CI</h3>
+          <p>Run <code>mneme check --memory .mneme/project_memory.json --input &lt;file&gt; --query &quot;&lt;what the change does&gt;&quot; --mode strict</code> as a CI step for each file a pull request changes. Strict mode exits 0 on PASS, 1 on WARN and 2 on FAIL, so a violation fails the job. Warn mode reports the verdict and exits 0. The hook checks only the lines an edit introduces, while the CI step checks the whole file, so a pull request that touches a file still containing <code>AuthMiddlewareV1</code> fails CI even if it did not add that line. The <a href="/docs/how-to/fail-pull-request-that-breaks-adr/" style="color:var(--teal);">CI how-to guide</a> has a GitHub Actions workflow.</p>
         </div>
       </div>
     </div>
@@ -436,70 +483,254 @@
   <!-- TECHNICAL IMPLEMENTATION -->
   <div class="section-wrap">
     <div class="section-eyebrow">Technical Implementation</div>
-    <h2 class="section-title">What capturing tribal knowledge looks like.</h2>
+    <h2 class="section-title">Three legacy rules, run on mneme-hq 0.11.0.</h2>
+    <p class="prose">Everything below comes from mneme-hq 0.11.0, run in a clean virtual environment on 30 November 2026. We shortened the path to the <code>mneme</code> executable, quoted the <code>--query</code> value, and dropped the working-directory prefix and output separators. Paths in the output keep the Windows separators of the machine we ran it on. The runs began with <code>mneme init --path .mneme/project_memory.json</code>, which created the memory file; that run is not shown.</p>
 
+    <h3 class="impl-title">1. Write the rules down</h3>
+    <p class="prose">ADR-201 bans one call, and only in controllers.</p>
     <div class="code-block">
-      <div class="code-block-label">decisions/billing-adapter-constraint.yml</div>
-      <pre tabindex="0"><span class="ck">id</span>: no-direct-billing-adapter
-<span class="ck">title</span>: Never call BillingAdapter directly from controllers
+      <div class="code-block-label">docs/adr/ADR-201-billing-adapter-boundary.md</div>
+      <pre tabindex="0"><span class="cc">---</span>
+<span class="ck">id</span>: ADR-201
+<span class="ck">title</span>: Controllers must not call BillingAdapter directly
 <span class="ck">status</span>: accepted
-<span class="ck">rule</span>: All billing operations must go through PaymentService.
-<span class="ck">rationale</span>: Direct calls bypass audit logging required for SOC 2.
-  Discovered after billing incident in Q3 2023. See post-mortem PM-12.
-<span class="ck">enforcement</span>: strict
-<span class="ck">tags</span>: [legacy, billing, audit, anti-pattern]</pre>
+<span class="ck">priority</span>: foundational
+<span class="ck">date</span>: 2026-11-30
+<span class="ck">scope</span>: billing
+<span class="ck">supersedes</span>: []
+<span class="cc">---</span>
+
+BillingAdapter wraps a payment gateway with retry and idempotency quirks that only the billing service handles correctly. Controllers go through BillingService.
+
+<span class="cc">## Constraints</span>
+- <span class="ck">FORBID_LITERAL</span>:
+    <span class="ck">value</span>: BillingAdapter.charge
+    <span class="ck">include_paths</span>:
+      - <span class="cs">"app/controllers/**"</span></pre>
+    </div>
+
+    <p class="prose">ADR-202 bans a deprecated class everywhere.</p>
+    <div class="code-block">
+      <div class="code-block-label">docs/adr/ADR-202-auth-middleware-v2.md</div>
+      <pre tabindex="0"><span class="cc">---</span>
+<span class="ck">id</span>: ADR-202
+<span class="ck">title</span>: Auth middleware v1 is deprecated
+<span class="ck">status</span>: accepted
+<span class="ck">priority</span>: normal
+<span class="ck">date</span>: 2026-11-30
+<span class="ck">scope</span>: auth
+<span class="ck">supersedes</span>: []
+<span class="cc">---</span>
+
+AuthMiddlewareV1 skips session rotation. New code uses AuthMiddlewareV2. Existing v1 call sites are being removed.
+
+<span class="cc">## Constraints</span>
+- <span class="ck">FORBID_LITERAL</span>: AuthMiddlewareV1</pre>
+    </div>
+
+    <p class="prose">ADR-203 states a requirement, so it has no <code>## Constraints</code> section.</p>
+    <div class="code-block">
+      <div class="code-block-label">docs/adr/ADR-203-payment-feature-flags.md</div>
+      <pre tabindex="0"><span class="cc">---</span>
+<span class="ck">id</span>: ADR-203
+<span class="ck">title</span>: Payment changes ship behind a feature flag
+<span class="ck">status</span>: accepted
+<span class="ck">priority</span>: normal
+<span class="ck">date</span>: 2026-11-30
+<span class="ck">scope</span>: release_safety
+<span class="ck">supersedes</span>: []
+<span class="cc">---</span>
+
+Every change to a payment flow ships behind a feature flag so it can be turned off without a deploy.</pre>
+    </div>
+
+    <h3 class="impl-title">2. Import them, and read what the preview says</h3>
+    <div class="code-block">
+      <div class="code-block-label">Terminal: import preview (exit code 1)</div>
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme adr import</span> docs/adr --memory .mneme/project_memory.json --dry-run
+ADR import preview
+============================================================
+
+Active set (3 ADRs):
+  [ADR-201] status=active
+      rule: FORBID_LITERAL BillingAdapter.charge
+        include_paths: app/controllers/**
+  [ADR-202] status=active
+      rule: FORBID_LITERAL AuthMiddlewareV1
+  [ADR-203] status=active
+      (no supported ## Constraints directives)
+
+<span style="color:#f6b94b">Retrieval-only ADR warnings:</span>
+  - ADR-203 yields 0 mechanically enforceable rules; it will be imported for retrieval only. Add an enforceable directive such as FORBID_LITERAL under ## Constraints to make enforcement explicit.</pre>
+    </div>
+    <p class="prose">The preview lists the rules a check can fail and flags ADR-203 as retrieval only. That warning makes the dry run exit 1. The exit code is a signal a CI job can act on, not a failed import: <code>--apply</code> still writes all three decisions and exits 0.</p>
+    <div class="code-block">
+      <div class="code-block-label">Terminal: apply (exit code 0, abridged)</div>
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme adr import</span> docs/adr --memory .mneme/project_memory.json --apply
+Wrote 3 decisions to .mneme\project_memory.json</pre>
+    </div>
+
+    <h3 class="impl-title">3. A controller calls the billing adapter (FORBID_LITERAL with a path)</h3>
+    <p class="prose">Each <code>mneme check</code> takes a <code>--query</code> that describes the change. Retrieval, Mneme HQ’s lookup of decisions by the words they share with that query, decides which decisions an agent sees as context. A FORBID_LITERAL rule is checked whatever the query says.</p>
+    <div class="code-block">
+      <div class="code-block-label">Terminal: the controller from the panel above (strict mode, exit code 2)</div>
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input app/controllers/checkout_controller.py --query <span class="cs">"add a payment method to checkout"</span> --mode strict
+<span style="color:#ff5c7a">FAIL</span>  [ADR-201] FORBID_LITERAL "BillingAdapter.charge" -- trigger: BillingAdapter.charge
+      Controllers must not call BillingAdapter directly
+      path: app/controllers/checkout_controller.py via app/controllers/**
+
+<span class="cc">PATH  APPLIED  [ADR-201] app/controllers/checkout_controller.py via app/controllers/** -- an include selector matched</span>
+
+<span style="color:#ff5c7a">Result: FAIL</span></pre>
     </div>
 
     <div class="code-block">
-      <div class="code-block-label">Terminal — mneme check output</div>
-      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> <span class="cs">"add a payment method to checkout"</span> --mode strict
+      <div class="code-block-label">Terminal: the same call inside app/services/billing_service.py (exit code 0)</div>
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input app/services/billing_service.py --query <span class="cs">"add a payment method to checkout"</span> --mode strict
+<span class="cc">PATH  EXCLUDED [ADR-201] app/services/billing_service.py -- no include selector matched</span>
 
-<span class="cc">Retrieving relevant decisions... (4 matched)</span>
-
-<span class="cs">✓ PASS</span> decision/use-paymentservice-wrapper
-<span class="cs">✓ PASS</span> decision/checkout-idempotency-required
-<span style="color:#ff5c7a">✗ FAIL</span> decision/no-direct-billing-adapter
-  <span class="cc">Reason: Prompt implies direct BillingAdapter call from controller context.</span>
-<span style="color:#ff5c7a">✗ FAIL</span> decision/feature-flag-required-payments
-  <span class="cc">Reason: Payment change detected; feature flag wrapping required.</span>
-
-<span style="color:#ff5c7a">Result: FAIL (2 violations, strict mode)</span></pre>
+<span class="ck">Result: PASS</span></pre>
     </div>
 
+    <p class="prose"><code>PATH APPLIED</code> means the file’s path matched the rule’s <code>include_paths</code>, so Mneme HQ evaluated the rule. <code>PATH EXCLUDED</code> means it did not, so the rule was skipped. The billing service may call the adapter, and the check lets it. In strict mode a check exits 0 on PASS, 1 on WARN and 2 on FAIL. In warn mode it exits 0 on PASS, WARN and FAIL. Both modes exit 2 on an error, or when the check prints <code>Result: INCOMPLETE</code>, which means Mneme HQ could not evaluate a rule.</p>
+    <p class="prose" style="margin-top:1rem;">A controller that calls <code>billing_service.charge</code> instead passed the same check, because the banned text <code>BillingAdapter.charge</code> does not appear in it. ADR-201 matches exact, case-sensitive text, and this controller passed too:</p>
     <div class="code-block">
-      <div class="code-block-label">Bulk capture session — 30 minutes with a senior engineer</div>
-      <pre tabindex="0"><span class="cc"># Interview format: "What should no one ever touch directly?"</span>
-<span class="cc"># Each answer becomes a decision YAML.</span>
+      <div class="code-block-label">app/controllers/refund_controller.py (exit code 0: a near miss)</div>
+      <pre tabindex="0">from app.billing import BillingAdapter
 
-<span class="ck">$ ls decisions/</span>
-billing-adapter-constraint.yml
-v1-auth-deprecated.yml
-feature-flag-payments.yml
-never-delete-user-rows.yml
-sidekiq-queue-naming.yml
-legacy-mailer-wrapper.yml  <span class="cc"># 6 decisions captured in one session</span></pre>
+adapter = BillingAdapter
+
+
+def refund(request):
+    return adapter.charge(request.user, -request.amount)</pre>
     </div>
+    <p class="prose">The text <code>BillingAdapter.charge</code> never appears, so the rule does not fire. A literal rule catches the pattern you can name and does not follow an alias, so a reviewer has to catch this one.</p>
+
+    <h3 class="impl-title">4. A deprecated class in new code (global FORBID_LITERAL)</h3>
+    <div class="code-block">
+      <div class="code-block-label">Terminal: app/middleware/admin_routes.py imports AuthMiddlewareV1 (strict mode, exit code 2)</div>
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input app/middleware/admin_routes.py --query <span class="cs">"admin routes auth"</span> --mode strict
+<span style="color:#ff5c7a">FAIL</span>  [ADR-202] FORBID_LITERAL "AuthMiddlewareV1" -- trigger: AuthMiddlewareV1
+      Auth middleware v1 is deprecated
+      path: app/middleware/admin_routes.py
+
+<span class="cc">PATH  EXCLUDED [ADR-201] app/middleware/admin_routes.py -- no include selector matched</span>
+
+<span style="color:#ff5c7a">Result: FAIL</span></pre>
+    </div>
+    <p class="prose">ADR-202 has no <code>include_paths</code>, so it applies to every file. We ran it again with <code>--query &quot;update the readme&quot;</code>, which shares no words with the ADR. The output and exit code did not change.</p>
+
+    <h3 class="impl-title">5. The feature-flag rule: context, not a check</h3>
+    <p class="prose">ADR-203 never changes a verdict. A checkout controller with no feature flag anywhere passed the strict check above. ADR-203 reaches the agent instead. <code>mneme test_query</code> shows what retrieval returns for a task:</p>
+    <div class="code-block">
+      <div class="code-block-label">Terminal: retrieval for the checkout task (abridged)</div>
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme test_query</span> --memory .mneme/project_memory.json --query <span class="cs">"add a payment method to checkout"</span>
+Query: add a payment method to checkout
+
+All decisions (ranked by score):
+  [ADR-203] score=1.50 matched=decision, rationale
+  [ADR-201] score=0.50 matched=rationale
+  [ADR-202] score=0.00 matched=(no match)
+
+Injected (top 3):
+[Mneme decisions applied]
+
+DECISION [ADR-203]: Payment changes ship behind a feature flag
+  Why:          Every change to a payment flow ships behind a feature flag so it can be turned off without a deploy.
+
+  Scope:        release_safety</pre>
+    </div>
+    <p class="prose"><code>Injected (top 3)</code> is the text an agent receives as context when it asks: up to three decisions that matched the query. In Claude Code, the plugin’s <code>/mneme:context</code> command runs <code>mneme test_query</code>; nothing injects the decisions automatically. Ranking is keyword overlap between the query and each decision’s text. It is deterministic, and it does not match by meaning. For Cursor, <code>mneme cursor generate</code> writes the top decisions for one query into a rules file:</p>
+    <div class="code-block">
+      <div class="code-block-label">Terminal and generated .cursor/rules/mneme.mdc (abridged)</div>
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme cursor generate</span> --memory .mneme/project_memory.json --query <span class="cs">"add a payment method to checkout"</span>
+Written: .cursor\rules\mneme.mdc
+
+<span class="cc">---</span>
+<span class="ck">description</span>: "Mneme decisions for: add a payment method to checkout"
+<span class="ck">globs</span>: "**/*"
+<span class="ck">alwaysApply</span>: false
+<span class="cc">---</span>
+
+# Mneme Project Memory
+
+## Decisions
+
+### [ADR-203] Payment changes ship behind a feature flag
+
+**Why:** Every change to a payment flow ships behind a feature flag so it can be turned off without a deploy.</pre>
+    </div>
+    <p class="prose">The file holds up to three decisions that share words with the query (two here, because ADR-202 scored 0), and covers only that query, so regenerate it when the task changes. A Cursor rules file is guidance for the model. Nothing blocks on it.</p>
   </div>
 
-  <!-- OUTCOME -->
-  <div class="section-wrap">
-    <div class="section-eyebrow">Simulated Outcome</div>
-    <h2 class="section-title">What happens after tribal knowledge is enforced.</h2>
-    <div class="metrics-row">
-      <div class="metric">
-        <div class="metric-value">6</div>
-        <div class="metric-label">undocumented constraints captured in first 30-minute session</div>
-      </div>
-      <div class="metric">
-        <div class="metric-value">100%</div>
-        <div class="metric-label">of captured constraints enforced automatically in CI</div>
-      </div>
-      <div class="metric">
-        <div class="metric-value">~0</div>
-        <div class="metric-label">legacy violation PRs after enforcement goes live</div>
-      </div>
+  <!-- SCOPE -->
+  <div class="section-wrap" id="scope">
+    <div class="section-eyebrow">Scope</div>
+    <h2 class="section-title">What Mneme HQ checks in a legacy codebase, and what it does not.</h2>
+    <div class="rag-table-wrap">
+      <table class="rag-table">
+        <thead>
+          <tr>
+            <th>Concern</th>
+            <th>mneme-hq 0.11.0</th>
+            <th>Detail</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Banned exact text, anywhere (FORBID_LITERAL)</td>
+            <td>Checked: FAIL</td>
+            <td>Case-sensitive match on a checked change, for example a deprecated class name</td>
+          </tr>
+          <tr>
+            <td>Banned exact text in named paths</td>
+            <td>Checked: FAIL</td>
+            <td>Only files under <code>include_paths</code>; other files report <code>PATH EXCLUDED</code></td>
+          </tr>
+          <tr>
+            <td>Aliases and indirect calls</td>
+            <td>Not checked</td>
+            <td><code>adapter = BillingAdapter</code> followed by <code>adapter.charge(...)</code> passes</td>
+          </tr>
+          <tr>
+            <td>Requirements: feature flags, required wrappers, naming conventions</td>
+            <td>Retrieval only</td>
+            <td>Imported as context for agents; no verdict. The import preview warns about each one</td>
+          </tr>
+          <tr>
+            <td>Banned package names (FORBID_DEPENDENCY)</td>
+            <td>Checked: WARN</td>
+            <td>Matches any single word of the name, with no path scope. A name of more than one word is checked only when retrieval selects its decision</td>
+          </tr>
+          <tr>
+            <td>FORBID_PATH and REQUIRE_PATH</td>
+            <td>Stored, not enforced</td>
+            <td>Directives that name file paths an ADR forbids or requires. They are stored and change no verdict</td>
+          </tr>
+          <tr>
+            <td>Finding rules in existing code</td>
+            <td>Not done</td>
+            <td>Mneme HQ does not read a codebase and extract its rules. People write the ADRs</td>
+          </tr>
+          <tr>
+            <td>Two accepted ADRs with the same scope</td>
+            <td>One imports</td>
+            <td>A lower-priority ADR on a taken scope is left out of the active set at import without a warning: the dry run exits 0 and lists only the other ADR. Later checks print a warning that it is unimported; the verdict does not change. Equal priorities stop the import. Give each rule its own scope. Use <code>supersedes</code> only when one ADR replaces the other, because it retires the older one</td>
+          </tr>
+          <tr>
+            <td>Where the checks run</td>
+            <td><code>mneme check</code>, Claude Code hook, CI</td>
+            <td>The hook covers Edit, Write and MultiEdit before the file changes; CI checks the pull request</td>
+          </tr>
+          <tr>
+            <td>Prompts</td>
+            <td>Not checked</td>
+            <td>Retrieval can surface decisions to an agent as context; no shipped integration checks a prompt</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-    <div class="simulated-note">⚠ These figures are based on a simulated reference scenario — not live customer data.</div>
+    <p class="prose">The full list of policy shapes, and which need richer rule types, is on <a href="/docs/governance-violations/" style="color:var(--teal);">governance policies enforced today</a>. The <a href="/integrations/adr-import/" style="color:var(--teal);">ADR import page</a> covers the file format.</p>
   </div>
 
   <!-- FAQ -->
@@ -508,23 +739,33 @@ legacy-mailer-wrapper.yml  <span class="cc"># 6 decisions captured in one sessio
     <h2 class="section-title">Common questions.</h2>
 
     <details>
-      <summary>We have thousands of undocumented rules. Where do we start?</summary>
-      <div class="faq-body">Start with the last 5 PRs that had review comments like "we don't do it this way". Convert those comments into decisions. You'll cover ~80% of common violations in under an hour.</div>
+      <summary>We have years of unwritten rules. Where do we start?</summary>
+      <div class="faq-body">With the rules reviewers repeat most. Start with the ones you can state as exact text, such as a deprecated class or a call that crosses a boundary: those become FORBID_LITERAL rules that fail a check. Write the others down too. They reach agents as context.</div>
     </details>
 
     <details>
-      <summary>What if a constraint changes?</summary>
-      <div class="faq-body">Update the YAML. You can set <code>status: deprecated</code> on a decision to disable enforcement without deleting the history. The decision record remains as context for why the rule existed.</div>
+      <summary>Can we import the ADRs we already have?</summary>
+      <div class="faq-body">Yes, with <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code>. Each file needs YAML frontmatter with at least id, title, status, priority and date. Files must be named ADR-*.md with an id such as ADR-12; other files in the folder are ignored. Nygard-style <code>**Status:** Accepted</code> headers are not parsed in 0.11.0. Only accepted ADRs become active decisions, and an ADR with no Constraints directive imports for retrieval only, which the preview reports.</div>
     </details>
 
     <details>
-      <summary>Does this work without good test coverage?</summary>
-      <div class="faq-body">Yes. Mneme HQ is a pre-flight layer on top of prompting — it doesn't require test coverage to enforce decisions. It operates before code is written, not after.</div>
+      <summary>Can Mneme HQ find the rules in our code for us?</summary>
+      <div class="faq-body">No. Mneme HQ does not read a codebase and extract its rules. People write the ADRs. Mneme HQ compiles them, checks code changes against the exact-text rules, and returns the matching decisions to agents as context.</div>
     </details>
 
     <details>
-      <summary>Can we import from existing ADR documents?</summary>
-      <div class="faq-body">Manual migration takes 2–3 minutes per decision. A future importer is on the roadmap. For now, treat existing ADRs as source material and transcribe the key rule and rationale into YAML.</div>
+      <summary>Will it enforce a rule like “payment changes need a feature flag”?</summary>
+      <div class="faq-body">No. mneme-hq 0.11.0 has no rule kind that enforces a requirement. That ADR imports for retrieval only, and in our run a payment change with no feature flag passed the strict check. An agent can still get the rule as context: retrieval returns it for a matching task, and a generated Cursor rules file includes it.</div>
+    </details>
+
+    <details>
+      <summary>What if a rule changes?</summary>
+      <div class="faq-body">Edit the ADR and re-import with <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply --update-existing</code>. That records a new version and keeps the old version in the Decision Index. To replace a decision with a different one, write a new ADR that lists the old one under <code>supersedes</code>, keep the old ADR file in <code>docs/adr</code>, and re-import with <code>--apply --update-existing</code>. The import then retires the old decision.</div>
+    </details>
+
+    <details>
+      <summary>Does this need good test coverage?</summary>
+      <div class="faq-body">No. <code>mneme check</code> reads the text of a change and runs no tests. A file can pass every rule and still be broken, so keep your tests.</div>
     </details>
   </div>
 
@@ -533,14 +774,14 @@ legacy-mailer-wrapper.yml  <span class="cc"># 6 decisions captured in one sessio
     <div class="section-eyebrow">Related Use Cases</div>
     <div class="related-links">
     <a href="/use-cases/coding-assistant-governance/">Coding Assistant Governance →</a>
-    <a href="/use-cases/security-compliance-guardrails/">Security &amp; Compliance Guardrails →</a>
+    <a href="/use-cases/security-compliance-guardrails/">Architectural security governance →</a>
     <a href="/use-cases/multi-agent-workflow-governance/">Multi-Agent Workflow Governance →</a>
     </div>
   </div>
   <div class="cta-footer">
-    <h2>Stop losing institutional knowledge when engineers leave.</h2>
+    <h2>Write down the first rule your reviewers keep repeating.</h2>
     <div class="cta-group">
-      <a href="/docs/#quickstart" class="btn-primary">Install Mneme</a>
+      <a href="/docs/#quickstart" class="btn-primary" data-cta-intent="install" data-cta-position="end" data-cta-component="end_block">Install Mneme</a>
       <a href="/use-cases/" class="btn-ghost">More use cases</a>
     </div>
   </div>
