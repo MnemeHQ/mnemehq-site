@@ -3,30 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Data Platform Governance — Mneme HQ</title>
+  <title>Data Platform Governance for AI Coding Agents — Mneme HQ</title>
   <link rel="preload" href="/assets/fonts/InstrumentSerif-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/base.css?v=20261031">
-  <meta name="description" content="How Mneme HQ keeps AI assistants aligned with data platform architecture — enforcing warehouse standards, naming conventions, and pipeline constraints before code is written." />
+  <meta name="description" content="Turn a data platform decision into a rule that AI-written dbt models and Spark jobs must pass. Mneme matches exact text in the paths you name. It does not parse SQL." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
   <link rel="canonical" href="https://mnemehq.com/use-cases/data-platform-governance/" />
   <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mneme HQ" />
-  <meta property="og:title" content="Data Platform Governance | Mneme HQ" />
-  <meta property="og:description" content="Keep AI assistants aligned with warehouse standards, naming conventions, and pipeline constraints. Mneme HQ enforces data platform architecture at prompt time." />
+  <meta property="og:title" content="Data Platform Governance for AI Coding Agents | Mneme HQ" />
+  <meta property="og:description" content="Write a data platform decision as an ADR. Mneme fails AI-written dbt or Spark code containing the exact text it forbids, in the Claude Code hook and CI. No SQL parsing." />
   <meta property="og:url" content="https://mnemehq.com/use-cases/data-platform-governance/" />
-  <meta property="og:image" content="https://mnemehq.com/use-cases/data-platform-governance/og-v2.png" />
+  <meta property="og:image" content="https://mnemehq.com/use-cases/data-platform-governance/og-v3.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Comparison: Keep agents inside your data boundaries. Warehouse layer rules, dbt conventions, and pipeline boundaries enforced across every agent." />
+<meta property="og:image:alt" content="Comparison: Data platform decisions as text rules. Exact text in the dbt and Spark paths you name, checked by the Claude Code hook and CI." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Data Platform Governance | Mneme HQ" />
-  <meta name="twitter:description" content="Keep AI assistants aligned with warehouse standards, naming conventions, and pipeline constraints. Mneme HQ enforces data platform architecture at prompt time." />
-  <meta name="twitter:image" content="https://mnemehq.com/use-cases/data-platform-governance/og-v2.png" />
-<meta name="twitter:image:alt" content="Comparison: Keep agents inside your data boundaries. Warehouse layer rules, dbt conventions, and pipeline boundaries enforced across every agent." />
+  <meta name="twitter:title" content="Data Platform Governance for AI Coding Agents | Mneme HQ" />
+  <meta name="twitter:description" content="Write a data platform decision as an ADR. Mneme fails AI-written dbt or Spark code containing the exact text it forbids, in the Claude Code hook and CI. No SQL parsing." />
+  <meta name="twitter:image" content="https://mnemehq.com/use-cases/data-platform-governance/og-v3.png" />
+<meta name="twitter:image:alt" content="Comparison: Data platform decisions as text rules. Exact text in the dbt and Spark paths you name, checked by the Claude Code hook and CI." />
   <!-- Consent defaults -->
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'analytics_storage':'granted','ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied'});</script>
 
@@ -78,11 +78,6 @@
     .code-block-label { padding: 0.6rem 1rem; background: var(--surface2); border-bottom: 1px solid var(--border); font-size: 0.72rem; color: var(--muted); letter-spacing: 0.04em; }
     .code-block pre { padding: 1.25rem 1.5rem; font-size: 0.78rem; line-height: 1.8; color: var(--text); overflow-x: auto; }
     .cc { color: var(--muted); } .ck { color: var(--accent); } .cs { color: var(--teal); }
-    .metrics-row { display: flex; gap: 2rem; flex-wrap: wrap; margin: 2rem 0; }
-    .metric { display: flex; flex-direction: column; gap: 0.25rem; }
-    .metric-value { font-family: 'Instrument Serif', serif; font-size: 2.4rem; color: var(--accent); letter-spacing: -0.03em; line-height: 1; }
-    .metric-label { font-size: 0.78rem; color: var(--muted); max-width: 160px; line-height: 1.5; }
-    .simulated-note { font-size: 0.72rem; color: var(--muted); padding: 0.6rem 0.9rem; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; display: inline-block; margin-top: 1rem; }
     details { margin: 1rem 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
     summary { padding: 1rem 1.25rem; cursor: pointer; font-size: 0.88rem; color: var(--text); background: var(--surface); list-style: none; }
     summary::-webkit-details-marker { display: none; }
@@ -98,6 +93,8 @@
     .breadcrumb a { color: var(--muted); text-decoration: none; }
     .breadcrumb a:hover { color: var(--text); }
     .breadcrumb span { color: var(--border2); margin: 0 0.4rem; }
+
+    .impl-title { font-family: 'Inter', sans-serif; font-size: 1.1rem; font-weight: 600; margin: 2.75rem 0 0.75rem; }
 
     .related-wrap { max-width: 860px; margin: 0 auto; padding: 3rem 2rem; border-top: 1px solid var(--border); }
     .related-links { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
@@ -186,18 +183,33 @@
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://mnemehq.com/" },
-        { "@type": "ListItem", "position": 2, "name": "Use cases", "item": "https://mnemehq.com/use-cases/" },
-        { "@type": "ListItem", "position": 3, "name": "Data platform governance" }
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://mnemehq.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Use cases",
+          "item": "https://mnemehq.com/use-cases/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Data platform governance",
+          "item": "https://mnemehq.com/use-cases/data-platform-governance/"
+        }
       ]
     },
     {
-      "@type": "WebPage",
-      "name": "Data Platform Governance",
-      "description": "Architectural enforcement for data pipelines, ETL, and analytics services. Mneme HQ keeps schemas, ownership, and access patterns consistent across AI-generated changes.",
+      "@type": "Article",
+      "headline": "Turn Data Platform Decisions into Text Rules for AI-Written dbt and Spark Code",
+      "description": "Data Platform Governance with Mneme HQ: a data platform decision, written as an ADR, compiles into FORBID_LITERAL rules that mneme check evaluates on AI-generated dbt models and Spark jobs, in the Claude Code hook and CI. A rule matches exact, case-sensitive text in the paths it names. Mneme does not parse SQL, dbt or Spark and does not check layers, joins, regions, column names, lineage or data contracts. It does not replace dbt tests or warehouse permissions.",
       "url": "https://mnemehq.com/use-cases/data-platform-governance/",
       "datePublished": "2026-04-15",
-      "dateModified": "2026-05-10",
+      "dateModified": "2026-11-30",
       "author": {
         "@type": "Person",
         "name": "Theo Valmis",
@@ -206,31 +218,57 @@
       "publisher": {
         "@type": "Organization",
         "name": "Mneme HQ",
-        "url": "https://mnemehq.com/"
-      }
+        "url": "https://mnemehq.com/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://mnemehq.com/logo-v3.png"
+        }
+      },
+      "image": "https://mnemehq.com/use-cases/data-platform-governance/og-v3.png",
+      "mainEntityOfPage": "https://mnemehq.com/use-cases/data-platform-governance/"
     },
     {
       "@type": "FAQPage",
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "Does this work with dbt, Spark, and SQL-based pipelines?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Mneme HQ operates at the prompt level — it doesn't depend on your specific data tool. Whether you're generating dbt models, Spark jobs, or raw SQL, mneme check runs against the intent before you write any code." }
+          "name": "Does Mneme understand dbt, Spark or SQL?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It matches the exact text a rule names, so a rule written for source('raw' fails that text in a marts model and passes source(\"raw\", source( 'raw' with spaces, and a plain from raw.events. To cover another spelling, add another FORBID_LITERAL constraint to the ADR."
+          }
         },
         {
           "@type": "Question",
-          "name": "Can we enforce regional data isolation rules?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Encode regional constraints as tagged decisions (e.g., --tags gdpr,eu-region) and check with mneme check --tags gdpr to scope enforcement to region-specific rules." }
+          "name": "Can Mneme enforce regional isolation or column naming conventions?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Mneme has no rule kind that inspects joins, datasets or regions, and none that matches a pattern such as snake_case or an _at suffix. It can forbid one exact string in the paths you name."
+          }
         },
         {
           "@type": "Question",
-          "name": "How do we handle schema evolution — rules that change over time?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Update the YAML and set the old decision to status: deprecated. The history is preserved; enforcement is disabled. New rules take effect immediately on the next check." }
+          "name": "Does Mneme replace dbt tests or warehouse permissions?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. dbt tests check the data a model produces, and warehouse grants decide which roles can write to which schemas. Mneme checks the text of a code change against rules your team wrote. Keep all three."
+          }
         },
         {
           "@type": "Question",
-          "name": "Can data engineers without Python experience manage decisions?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Decision files are plain YAML in version control. Any engineer comfortable opening a PR can add or update rules — no Python or programming required." }
+          "name": "Who writes and changes the rules?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Whoever owns the decision, often a data platform lead. Rules live in ADR files in the repository: Markdown with YAML frontmatter, so editing one needs no Python. A change is a pull request like any other. Re-importing with mneme adr import --apply --update-existing updates the memory file the checks read. The decision model explains status, supersession and precedence."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does warn mode block anything?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not on a verdict. In warn mode mneme check exits 0 on PASS, WARN and FAIL, even when it prints Result: FAIL. It still exits 2 on Result: INCOMPLETE or an error, which fails a CI job. Strict mode exits 1 on WARN and 2 on FAIL."
+          }
         }
       ]
     }
@@ -260,7 +298,7 @@
 </nav>
 
 <div class="answer-capsule">
-  <strong>Mneme HQ</strong> keeps AI assistants aligned with data platform architecture by enforcing warehouse standards, naming conventions, and pipeline constraints as structured decisions. When an assistant proposes writing directly to raw tables, bypassing reporting views, or violating regional dataset rules, Mneme HQ flags the violation before any code is written — protecting data platform integrity in AI-assisted environments. Rules files document standards. Mneme enforces them.
+  <strong>Mneme HQ</strong> applies architectural governance to data platform decisions. A data team records a decision, such as &ldquo;marts models must not read raw sources&rdquo;, as an Architecture Decision Record (ADR) with a Constraints section. Mneme compiles that section into rules and checks AI-generated code changes against them with <code>mneme check</code>, in the Claude Code hook and in CI. In mneme-hq 0.11.0 such a rule matches exact, case-sensitive text in the paths you name, so it works the same on a dbt <code>.sql</code> model and a PySpark <code>.py</code> job. Mneme does not parse SQL, dbt or Spark. It knows nothing about tables, layers, schemas, joins, regions, lineage or data contracts, and it does not replace dbt tests or warehouse permissions.
 </div>
 
 <main id="main-content" tabindex="-1">
@@ -268,197 +306,438 @@
     <a href="/">Home</a><span>/</span><a href="/use-cases/">Use cases</a><span>/</span>Data platform governance
   </div>
 
+  <!-- HERO -->
   <div class="hero">
-    <div class="hero-tag">Reference Architecture · Simulated Scenario</div>
-    <h1>Keeping AI Assistants Aligned with Data Platform Architecture</h1>
-    <p class="hero-sub">Enforce warehouse standards, naming conventions, and pipeline constraints — before an AI assistant writes a single query that breaks your data contracts.</p>
+    <div class="hero-tag">Data Platform Governance &middot; Use case</div>
+    <h1>Turn Data Platform Decisions into Text Rules for AI-Written dbt and Spark Code</h1>
+    <p class="hero-sub">Write the decision once, as an Architecture Decision Record (ADR). Mneme fails a dbt model or Spark job that contains the exact text the decision forbids, before a Claude Code write reaches disk and again in CI. It matches text, not SQL meaning.</p>
     <div class="cta-group">
-      <a href="/docs/#quickstart" class="btn-primary">Install Mneme</a>
-      <a href="https://github.com/MnemeHQ/mneme" class="btn-ghost">View GitHub</a>
+      <a href="/docs/#quickstart" class="btn-primary" data-cta-intent="install" data-cta-position="hero" data-cta-component="hero_cluster">Install Mneme</a>
+      <a href="https://github.com/MnemeHQ/mneme" class="btn-ghost" data-cta-intent="github" data-cta-position="hero" data-cta-component="hero_cluster">View GitHub</a>
     </div>
   </div>
 
   <div class="diagram-wrap">
-    <svg viewBox="0 0 960 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <text x="20" y="14" font-family="monospace" font-size="9" fill="#88889a" letter-spacing="4">DATA CONTRACT ENFORCEMENT</text>
-      <!-- Node A -->
-      <rect x="20" y="30" width="165" height="56" rx="8" fill="#141416" stroke="#2e2e34" stroke-width="1.5"/>
-      <text x="102" y="52" font-family="monospace" font-size="9.5" fill="#88889a" text-anchor="middle">AI pipeline</text>
-      <text x="102" y="72" font-family="monospace" font-size="13" fill="#e8e8ec" text-anchor="middle">Prompt</text>
-      <!-- Arrow A→Mneme HQ -->
-      <line x1="185" y1="58" x2="218" y2="58" stroke="#2e2e34" stroke-width="1.5"/>
-      <polygon points="214,54 225,58 214,62" fill="#2e2e34"/>
-      <!-- Mneme HQ node -->
-      <rect x="225" y="18" width="215" height="80" rx="8" fill="#141416" stroke="#b5cc7a" stroke-width="1.5"/>
-      <text x="332" y="42" font-family="monospace" font-size="9" fill="#b5cc7a" text-anchor="middle" letter-spacing="4">Mneme HQ</text>
-      <text x="332" y="64" font-family="monospace" font-size="13" fill="#e8e8ec" text-anchor="middle">Data Contract Check</text>
-      <text x="332" y="82" font-family="monospace" font-size="9" fill="#88889a" text-anchor="middle">mneme check --tags data-platform</text>
-      <!-- Arrow Mneme HQ→B -->
-      <line x1="440" y1="58" x2="473" y2="58" stroke="#2e2e34" stroke-width="1.5"/>
-      <polygon points="469,54 480,58 469,62" fill="#2e2e34"/>
-      <!-- Node B -->
-      <rect x="480" y="30" width="185" height="56" rx="8" fill="#141416" stroke="#8be0c8" stroke-width="1.5"/>
-      <text x="572" y="52" font-family="monospace" font-size="9.5" fill="#8be0c8" text-anchor="middle">layer &amp; schema</text>
-      <text x="572" y="72" font-family="monospace" font-size="13" fill="#e8e8ec" text-anchor="middle">Architecture Rules</text>
-      <!-- Vertical drop from Mneme HQ -->
-      <line x1="332" y1="98" x2="332" y2="124" stroke="#2e2e34" stroke-width="1.5"/>
-      <!-- Horizontal branch (pass-cx=102, fail-cx=572) -->
-      <line x1="102" y1="124" x2="572" y2="124" stroke="#2e2e34" stroke-width="1.5"/>
-      <!-- Branch down to pass -->
-      <line x1="102" y1="124" x2="102" y2="136" stroke="#b5cc7a" stroke-width="1.5"/>
-      <!-- Branch down to fail -->
-      <line x1="572" y1="124" x2="572" y2="136" stroke="#ff5c7a" stroke-width="1.5"/>
-      <!-- Pass box -->
-      <rect x="10" y="136" width="184" height="40" rx="6" fill="#0d1a08" stroke="#1e3310" stroke-width="1"/>
-      <text x="102" y="153" font-family="monospace" font-size="11" fill="#b5cc7a" text-anchor="middle">&#x2713; Pass</text>
-      <text x="102" y="169" font-family="monospace" font-size="9" fill="#88889a" text-anchor="middle">Write to staging.* approved</text>
-      <!-- Fail box -->
-      <rect x="478" y="136" width="188" height="40" rx="6" fill="#1a0808" stroke="#331010" stroke-width="1"/>
-      <text x="572" y="153" font-family="monospace" font-size="11" fill="#ff5c7a" text-anchor="middle">&#x2717; Fail</text>
-      <text x="572" y="169" font-family="monospace" font-size="9" fill="#88889a" text-anchor="middle">raw.* write blocked</text>
+    <svg viewBox="0 0 960 118" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A data platform ADR compiles with mneme adr import into rules; mneme check evaluates them as text on dbt and Spark files in the Claude Code hook and CI, and returns PASS or FAIL.">
+      <text x="20" y="14" font-family="monospace" font-size="9" fill="#88889a" letter-spacing="4">DATA PLATFORM DECISION ENFORCEMENT PATH</text>
+      <!-- Node 1: Data platform ADR -->
+      <rect x="10" y="24" width="195" height="60" rx="8" fill="#141416" stroke="#2e2e34" stroke-width="1.5"/>
+      <text x="107" y="46" font-family="monospace" font-size="9.5" fill="#88889a" text-anchor="middle">data platform ADR</text>
+      <text x="107" y="66" font-family="monospace" font-size="12" fill="#e8e8ec" text-anchor="middle">## Constraints</text>
+      <text x="107" y="80" font-family="monospace" font-size="8.5" fill="#88889a" text-anchor="middle">exact text + include_paths</text>
+      <!-- Arrow 1-2 -->
+      <line x1="205" y1="54" x2="240" y2="54" stroke="#2e2e34" stroke-width="1.5"/>
+      <polygon points="236,50 247,54 236,58" fill="#2e2e34"/>
+      <!-- Node 2: Rules -->
+      <rect x="247" y="24" width="185" height="60" rx="8" fill="#141416" stroke="#2e2e34" stroke-width="1.5"/>
+      <text x="339" y="46" font-family="monospace" font-size="9.5" fill="#88889a" text-anchor="middle">mneme adr import</text>
+      <text x="339" y="66" font-family="monospace" font-size="12" fill="#e8e8ec" text-anchor="middle">Rules</text>
+      <text x="339" y="80" font-family="monospace" font-size="8.5" fill="#88889a" text-anchor="middle">.mneme/project_memory.json</text>
+      <!-- Arrow 2-3 -->
+      <line x1="432" y1="54" x2="467" y2="54" stroke="#2e2e34" stroke-width="1.5"/>
+      <polygon points="463,50 474,54 463,58" fill="#2e2e34"/>
+      <!-- Node 3: Check (teal) -->
+      <rect x="474" y="24" width="185" height="60" rx="8" fill="#141416" stroke="#8be0c8" stroke-width="1.5"/>
+      <text x="566" y="46" font-family="monospace" font-size="9.5" fill="#8be0c8" text-anchor="middle">Claude Code hook &#183; CI</text>
+      <text x="566" y="66" font-family="monospace" font-size="12" fill="#e8e8ec" text-anchor="middle">mneme check</text>
+      <text x="566" y="80" font-family="monospace" font-size="8.5" fill="#88889a" text-anchor="middle">.sql and .py read as text</text>
+      <!-- Arrow 3-4 -->
+      <line x1="659" y1="54" x2="694" y2="54" stroke="#2e2e34" stroke-width="1.5"/>
+      <polygon points="690,50 701,54 690,58" fill="#2e2e34"/>
+      <!-- Node 4: Verdict (accent) -->
+      <rect x="701" y="24" width="195" height="60" rx="8" fill="#141416" stroke="#b5cc7a" stroke-width="1.5"/>
+      <text x="798" y="46" font-family="monospace" font-size="9.5" fill="#b5cc7a" text-anchor="middle">strict mode exit code</text>
+      <text x="798" y="66" font-family="monospace" font-size="12" fill="#e8e8ec" text-anchor="middle">Verdict</text>
+      <text x="798" y="80" font-family="monospace" font-size="8.5" fill="#88889a" text-anchor="middle">PASS 0 &#183; FAIL 2</text>
     </svg>
   </div>
 
+  <!-- PROBLEM -->
   <div class="section-wrap">
     <div class="section-eyebrow">The Problem</div>
-    <h2 class="section-title">AI assistants treat your warehouse like a blank slate.</h2>
-    <p class="prose">Your data platform has hard-won conventions: raw tables are append-only, reporting views are the only read layer, regional datasets must never be joined cross-region, and column naming follows a strict schema. None of that is visible to an AI assistant generating a dbt model or a Spark job.</p>
-    <p class="prose" style="margin-top:1rem;">The result is pipelines that write directly to raw tables, queries that bypass the semantic layer, and naming violations that break downstream consumers — discovered only after data quality alerts fire.</p>
+    <h2 class="section-title">A coding agent reads the raw source your ADR keeps out of marts.</h2>
+    <p class="prose">Your data team has already decided how the warehouse is layered. Staging models select from raw sources and clean them up. Marts models build on staging, so a renamed column or a type fix happens in one place. Only ingestion loads raw tables. Those decisions sit in ADRs, a wiki page or a senior engineer&rsquo;s head.</p>
+    <p class="prose" style="margin-top:1rem;">A coding agent asked for a daily active users model works from the files in front of it. The quickest route is <code>{{ source('raw', 'events') }}</code> straight into a marts model, or a Spark job that saves its result to <code>raw.user_metrics</code>. A reviewer may catch it. dbt tests check the data after the model builds, not which layer the model reads from.</p>
 
     <div class="demo-panels">
       <div class="panel">
         <div class="panel-header">
           <div class="panel-dot"></div><div class="panel-dot"></div><div class="panel-dot"></div>
-          <span class="panel-label bad">Without Mneme HQ — assistant suggests:</span>
+          <span class="panel-label bad">Without Mneme HQ: the agent writes</span>
         </div>
         <div class="panel-body">
-          <div class="panel-prompt">Prompt: "Add daily active users to the analytics pipeline"</div>
-          I'll write a Spark job that reads from raw.events and writes the aggregated DAU count directly to raw.user_metrics for simplicity...
+          <div class="panel-prompt">models/marts/fct_daily_active_users.sql</div>
+          select<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;event_date,<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;count(distinct user_id) as daily_active_users<br>
+          from <span style="color:#ff5c7a">{{ source('raw', 'events') }}</span><br>
+          group by event_date
         </div>
       </div>
       <div class="panel">
         <div class="panel-header">
           <div class="panel-dot"></div><div class="panel-dot"></div><div class="panel-dot"></div>
-          <span class="panel-label good">With Mneme HQ — pre-flight check:</span>
+          <span class="panel-label good">With Mneme HQ: the check on that file</span>
         </div>
         <div class="panel-body good-response">
-          <div class="panel-prompt">mneme check --mode strict</div>
-          <span style="color:#ff5c7a">✗ FAIL</span> decision/no-writes-to-raw-tables<br>
-          Rule: Raw tables are append-only via ingestion pipelines only.<br>
-          Context: Direct writes corrupt audit trail and break CDC.<br><br>
-          <span style="color:#ff5c7a">✗ FAIL</span> decision/use-staging-layer-for-aggregations<br>
-          Rule: All aggregations must land in staging.*, not raw.*<br><br>
-          <span style="color:var(--accent)">→ Surfaced 2 violations before code generation.</span>
+          <div class="panel-prompt">mneme check --mode strict (exit code 2, abridged)</div>
+          <span style="color:#ff5c7a">FAIL</span>  [ADR-201] FORBID_LITERAL "source('raw'"<br>
+          Marts models must not read raw sources<br>
+          path: models/marts/fct_daily_active_users.sql via models/marts/**<br><br>
+          <span style="color:#ff5c7a">Result: FAIL</span>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- WHERE IT FITS -->
   <div class="section-wrap">
-    <div class="section-eyebrow">Why Existing Tools Fall Short</div>
-    <h2 class="section-title">Data contracts and warehouse rules don't live in code.</h2>
+    <div class="section-eyebrow">Where It Fits</div>
+    <h2 class="section-title">Mneme adds one layer. Keep the others.</h2>
+    <p class="prose">dbt tests, a data catalog, warehouse grants and code review each answer a different question. The table states what each one inspects.</p>
     <div class="rag-table-wrap">
       <table class="rag-table">
-        <thead><tr><th>Approach</th><th>Limitation</th><th>With Mneme HQ</th></tr></thead>
+        <thead>
+          <tr>
+            <th>Layer</th>
+            <th>What it inspects</th>
+            <th>What Mneme adds</th>
+          </tr>
+        </thead>
         <tbody>
-          <tr><td>dbt tests</td><td>Catch violations after the pipeline runs; can't prevent bad schema design up front</td><td>Decisions enforced before a model is written</td></tr>
-          <tr><td>Data catalog</td><td>Documents what exists; doesn't prevent AI from ignoring it</td><td>Catalog knowledge encoded as enforceable decisions</td></tr>
-          <tr><td>Schema docs</td><td>Static; not surfaced at prompt time; AI ignores attached context</td><td>Relevant constraints retrieved and checked per prompt</td></tr>
-          <tr><td>Code review</td><td>Catches pipeline mistakes after they're coded; wastes data engineer time</td><td>Pre-flight check before the model exists</td></tr>
+          <tr>
+            <td>dbt tests</td>
+            <td>The data a model produces once it builds: nulls, uniqueness, accepted values, relationships.</td>
+            <td>A check on the text of the model or job, before a Claude Code write reaches disk and on the pull request in CI. It reads no data.</td>
+          </tr>
+          <tr>
+            <td>Data catalog and schema docs</td>
+            <td>What exists in the warehouse: tables, columns, owners, often lineage. An agent sees it only if someone hands it over as context.</td>
+            <td>No catalog, schema or lineage data. The ADR&rsquo;s Constraints section becomes a rule that <code>mneme check</code> evaluates.</td>
+          </tr>
+          <tr>
+            <td>Warehouse grants</td>
+            <td>Which roles can read or write which schemas, enforced by the warehouse when a query runs.</td>
+            <td>No runtime control. A rule flags a forbidden write, such as <code>saveAsTable("raw.</code>, in the code itself. Keep the grant: it also stops the spellings a text rule lets through.</td>
+          </tr>
+          <tr>
+            <td>Code review</td>
+            <td>The diff, with a person judging which layer a model reads and writes. Coverage depends on the reviewer knowing each decision.</td>
+            <td>Exact-text rules on every checked change: before a Claude Code write, and on the pull request in CI.</td>
+          </tr>
         </tbody>
       </table>
     </div>
+    <p class="prose">Mneme matches text you name. dbt tests check the data, and grants decide who can write where. Run all of them, and keep code review for the judgement none of them make.</p>
   </div>
 
+  <!-- HOW IT WORKS -->
   <div class="section-wrap" id="how-it-works">
-    <div class="section-eyebrow">How Mneme HQ Solves It</div>
-    <h2 class="section-title">Data architecture decisions, enforced at prompt time.</h2>
+    <div class="section-eyebrow">How It Works</div>
+    <h2 class="section-title">From a data platform ADR to a failing check.</h2>
+    <p class="prose">Install the Python package and command-line interface (CLI) with <code>pipx install &quot;mneme-hq==0.11.0&quot;</code>, as the <a href="/docs/#quickstart" style="color:var(--teal);">quickstart</a> shows. <a href="/setup/claude-code/" style="color:var(--teal);">Set up Mneme with Claude Code</a> to add the hook.</p>
     <div class="steps">
-      <div class="step"><div class="step-num">1</div><div class="step-body"><h3>Encode warehouse standards as decisions</h3><p>Capture rules like layer boundaries, naming conventions, regional constraints, and anti-patterns in structured YAML.</p></div></div>
-      <div class="step"><div class="step-num">2</div><div class="step-body"><h3>Check before generating pipeline code</h3><p>Run <code>mneme check</code> against your intended change. Mneme HQ retrieves relevant data architecture decisions and flags violations.</p></div></div>
-      <div class="step"><div class="step-num">3</div><div class="step-body"><h3>Generate scoped rules for data tools</h3><p>Mneme HQ can output rules files for tools like Cursor or Claude Code that surface the right constraints when working in dbt, Spark, or SQL files.</p></div></div>
-      <div class="step"><div class="step-num">4</div><div class="step-body"><h3>Gate pipeline PRs in CI</h3><p>Add <code>mneme check --mode strict</code> to your data pipeline CI. Schema violations and layer boundary breaks fail before merge.</p></div></div>
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h3>Write the decision as an ADR with a Constraints section</h3>
+          <p>An ADR here is a Markdown file with YAML frontmatter. Under <code>## Constraints</code>, name the exact text to forbid and the paths where the ban applies. The rule lives in version control next to the code, a narrow form of <a href="/concepts/policy-as-code/" style="color:var(--teal);">policy as code</a>. Scope names take lowercase letters, digits and underscores, separated by dots: the importer accepts <code>data_platform.marts_layer</code> and refuses <code>data-platform.marts-layer</code>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h3>Compile it with <code>mneme adr import</code></h3>
+          <p><code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> writes <code>.mneme/project_memory.json</code>, with each constraint stored as a rule. Keep the file at exactly that path. Path-scoped rules resolve paths against the folder that holds <code>.mneme/</code>, and they error under any other file name.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h3>Check agent writes in the Claude Code hook</h3>
+          <p>The hook runs before Claude Code&rsquo;s Edit, Write and MultiEdit tools change a file. In strict mode, its default, it refuses a write that produces WARN or FAIL. Its pre-write check sees only the text an edit introduces, so a forbidden string already in the file does not block an unrelated edit. CI checks whole files. The how-to guide <a href="/docs/how-to/stop-agent-crossing-architectural-boundary/" style="color:var(--teal);">stop an agent crossing a boundary</a> walks through a blocked write.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h3>Gate the pull request in CI</h3>
+          <p>Run <code>mneme check --mode strict</code> on each changed model and job. It exits 0 on PASS, 1 on WARN and 2 on FAIL, so a violation fails the job. Warn mode exits 0 on PASS, WARN and FAIL, including a printed <code>Result: FAIL</code>, but still exits 2 on <code>Result: INCOMPLETE</code> or an error. If the same memory file also holds a FORBID_NUMERIC_ABOVE rule, every <code>--input</code> check against it returns <code>Result: INCOMPLETE</code>. The <a href="/docs/how-to/fail-pull-request-that-breaks-adr/" style="color:var(--teal);">CI how-to guide</a> has a workflow, and the <a href="/integrations/github-actions/" style="color:var(--teal);">GitHub Actions integration</a> page covers the setup.</p>
+        </div>
+      </div>
     </div>
   </div>
 
+  <!-- TECHNICAL IMPLEMENTATION -->
   <div class="section-wrap">
     <div class="section-eyebrow">Technical Implementation</div>
-    <h2 class="section-title">What data platform decisions look like.</h2>
+    <h2 class="section-title">Two data platform rules, run on mneme-hq 0.11.0.</h2>
+    <p class="prose">Everything below comes from mneme-hq 0.11.0, run in a clean virtual environment on 30 November 2026, against a small dbt project (<code>models/staging</code>, <code>models/marts</code>) and a folder of PySpark jobs (<code>jobs/</code>). We shortened the path to the <code>mneme</code> executable and dropped the working-directory prefix and output separators.</p>
+    <p class="prose" style="margin-top:1rem;">Each <code>mneme check</code> takes a <code>--query</code> that describes the change. Mneme uses it to retrieve the decisions whose words match. Path-scoped literal rules run whatever the query says: the marts violation below also fails with <code>--query &quot;update the readme&quot;</code>.</p>
 
+    <h3 class="impl-title">1. Keep raw sources out of marts models</h3>
+    <p class="prose">ADR-201 forbids the text <code>source('raw'</code>, and only under <code>models/marts/</code>. Staging models may still select from raw sources.</p>
     <div class="code-block">
-      <div class="code-block-label">decisions/warehouse-layer-rules.yml</div>
-      <pre tabindex="0"><span class="ck">id</span>: no-writes-to-raw-tables
-<span class="ck">title</span>: Raw tables are append-only via ingestion pipelines
+      <div class="code-block-label">docs/adr/ADR-201-marts-read-staging-not-raw.md</div>
+      <pre tabindex="0"><span class="cc">---</span>
+<span class="ck">id</span>: ADR-201
+<span class="ck">title</span>: Marts models must not read raw sources
 <span class="ck">status</span>: accepted
-<span class="ck">rule</span>: No pipeline or model may write directly to raw.* tables.
-  All aggregations and transformations must land in staging.* or marts.*
-<span class="ck">rationale</span>: Direct writes break CDC audit trail and corrupt source-of-truth.
-  Enforced after data corruption incident Q2 2024.
-<span class="ck">enforcement</span>: strict
-<span class="ck">tags</span>: [data-platform, warehouse, layers, anti-pattern]</pre>
+<span class="ck">priority</span>: foundational
+<span class="ck">date</span>: 2026-11-30
+<span class="ck">scope</span>: data_platform.marts_layer
+<span class="ck">supersedes</span>: []
+<span class="cc">---</span>
+
+Marts models build on staging models. Only staging models select from raw sources, so renames and type fixes happen in one place.
+
+<span class="cc">## Constraints</span>
+- <span class="ck">FORBID_LITERAL</span>:
+    <span class="ck">value</span>: source('raw'
+    <span class="ck">include_paths</span>:
+      - <span class="cs">"models/marts/**"</span></pre>
     </div>
 
     <div class="code-block">
-      <div class="code-block-label">decisions/naming-conventions.yml</div>
-      <pre tabindex="0"><span class="ck">id</span>: column-naming-snake-case
-<span class="ck">title</span>: All warehouse columns must use snake_case
+      <div class="code-block-label">Terminal: compile both ADRs (exit code 0)</div>
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme adr import</span> docs/adr --memory .mneme/project_memory.json --apply
+ADR import preview
+
+Active set (2 ADRs):
+  [ADR-201] status=active
+      rule: FORBID_LITERAL source('raw'
+        include_paths: models/marts/**
+  [ADR-202] status=active
+      rule: FORBID_LITERAL saveAsTable("raw.
+        include_paths: jobs/**
+
+Wrote 2 decisions to .mneme\project_memory.json</pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-block-label">Terminal: marts model selecting a raw source (strict mode, exit code 2)</div>
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input models/marts/fct_daily_active_users.sql --query <span class="cs">"dbt model daily active users"</span> --mode strict
+<span style="color:#ff5c7a">FAIL</span>  [ADR-201] FORBID_LITERAL "source('raw'" -- trigger: source('raw'
+      Marts models must not read raw sources
+      path: models/marts/fct_daily_active_users.sql via models/marts/**
+
+<span class="cc">PATH  APPLIED  [ADR-201] models/marts/fct_daily_active_users.sql via models/marts/** -- an include selector matched</span>
+<span class="cc">PATH  EXCLUDED [ADR-202] models/marts/fct_daily_active_users.sql -- no include selector matched</span>
+
+<span style="color:#ff5c7a">Result: FAIL</span></pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-block-label">Terminal: staging model with the same source('raw' text (strict mode, exit code 0)</div>
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input models/staging/stg_events.sql --query <span class="cs">"dbt model daily active users"</span> --mode strict
+<span class="cc">PATH  EXCLUDED [ADR-201] models/staging/stg_events.sql -- no include selector matched</span>
+<span class="cc">PATH  EXCLUDED [ADR-202] models/staging/stg_events.sql -- no include selector matched</span>
+
+<span class="ck">Result: PASS</span></pre>
+    </div>
+
+    <p class="prose"><code>PATH APPLIED</code> means the file&rsquo;s path matched the rule&rsquo;s <code>include_paths</code>, so Mneme evaluated the rule. <code>PATH EXCLUDED</code> means it did not, so Mneme skipped the rule. The marts model that uses <code>{{ ref('stg_events') }}</code> instead passes. In warn mode the failing marts model still prints <code>Result: FAIL</code>, but the command exits 0.</p>
+    <p class="prose" style="margin-top:1rem;">This is exact, case-sensitive text matching. In the same run, each of these marts models passed: <code>{{ source(&quot;raw&quot;, &quot;events&quot;) }}</code> with double quotes, <code>{{ source( 'raw', 'events' ) }}</code> with spaces, and a plain <code>from raw.events</code>. Mneme did not parse the SQL or the Jinja. It looked for one string. Use a rule like this as a tripwire for the spelling your project uses, and add a constraint for each other spelling you want to catch.</p>
+
+    <h3 class="impl-title">2. Keep Spark jobs from writing raw tables</h3>
+    <p class="prose">ADR-202 forbids the text <code>saveAsTable(&quot;raw.</code> under <code>jobs/</code>.</p>
+    <div class="code-block">
+      <div class="code-block-label">docs/adr/ADR-202-no-spark-writes-to-raw.md</div>
+      <pre tabindex="0"><span class="cc">---</span>
+<span class="ck">id</span>: ADR-202
+<span class="ck">title</span>: Spark jobs must not write to raw tables
 <span class="ck">status</span>: accepted
-<span class="ck">rule</span>: Column names must be lowercase snake_case. No camelCase, no PascalCase.
-  Event timestamps must end in _at. Dimension keys must end in _id.
-<span class="ck">rationale</span>: Downstream BI tools and dbt macros depend on consistent naming.
-<span class="ck">enforcement</span>: strict
-<span class="ck">tags</span>: [data-platform, naming, conventions]</pre>
+<span class="ck">priority</span>: foundational
+<span class="ck">date</span>: 2026-11-30
+<span class="ck">scope</span>: data_platform.raw_layer
+<span class="ck">supersedes</span>: []
+<span class="cc">---</span>
+
+Raw tables are loaded only by ingestion. Jobs write to staging or marts tables.
+
+<span class="cc">## Constraints</span>
+- <span class="ck">FORBID_LITERAL</span>:
+    <span class="ck">value</span>: saveAsTable("raw.
+    <span class="ck">include_paths</span>:
+      - <span class="cs">"jobs/**"</span></pre>
     </div>
 
     <div class="code-block">
-      <div class="code-block-label">Terminal — checking a dbt model prompt</div>
-      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> <span class="cs">"create a DAU model that reads from raw events"</span> --tags data-platform
+      <div class="code-block-label">Terminal: jobs/daily_active_users.py calls saveAsTable(&quot;raw.user_metrics&quot;) (strict mode, exit code 2)</div>
+      <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input jobs/daily_active_users.py --query <span class="cs">"spark job daily active users"</span> --mode strict
+<span style="color:#ff5c7a">FAIL</span>  [ADR-202] FORBID_LITERAL "saveAsTable("raw." -- trigger: saveAsTable("raw.
+      Spark jobs must not write to raw tables
+      path: jobs/daily_active_users.py via jobs/**
 
-<span class="cc">Checking against 8 data-platform decisions...</span>
+<span class="cc">PATH  APPLIED  [ADR-202] jobs/daily_active_users.py via jobs/** -- an include selector matched</span>
+<span class="cc">PATH  EXCLUDED [ADR-201] jobs/daily_active_users.py -- no include selector matched</span>
 
-<span style="color:#ff5c7a">✗ FAIL</span> decision/no-writes-to-raw-tables
-  <span class="cc">Reason: Model reads from raw.* — should use staging.events source.</span>
-<span style="color:#ff5c7a">✗ FAIL</span> decision/use-staging-layer-for-aggregations
-  <span class="cc">Reason: DAU aggregation should land in marts.*, not raw.*</span>
-<span class="cs">✓ PASS</span> decision/column-naming-snake-case
-<span class="cs">✓ PASS</span> decision/regional-dataset-isolation
-
-<span style="color:#ff5c7a">Result: FAIL (2 violations, strict mode)</span></pre>
+<span style="color:#ff5c7a">Result: FAIL</span></pre>
     </div>
+
+    <p class="prose">The same job saving to <code>marts.daily_active_users</code> passes. So do three jobs that still write to a raw table: one using <code>insertInto(&quot;raw.user_metrics&quot;)</code>, one using single quotes, <code>saveAsTable('raw.user_metrics')</code>, and one that holds the table name in a variable and calls <code>saveAsTable(target)</code>. A warehouse grant that denies the job&rsquo;s role write access to <code>raw</code> catches all three. The text rule catches the spelling you name, earlier, in the code under review.</p>
+    <p class="prose" style="margin-top:1rem;">With <code>--json</code>, the same check prints a <code>mneme.check/v1</code> record whose violation carries a <code>rule_id</code> and a <code>decision_version_id</code>. Mneme writes no log of its own, so keep that output from your CI job if you need a record.</p>
+
+    <h3 class="impl-title">3. The Claude Code hook blocks the write</h3>
+    <p class="prose">We sent the hook the Write events Claude Code would send. It blocked a new marts model that selects <code>{{ source('raw', 'events') }}</code> and exited 2. The file was never written:</p>
+    <div class="code-block">
+      <div class="code-block-label">mneme-hook stderr: Write to models/marts/fct_weekly_active_users.sql (exit code 2)</div>
+      <pre tabindex="0"><span style="color:#ff5c7a">mneme: FAIL - architectural decision violated</span>
+  [ADR-201] FAIL "source('raw'" - trigger: source('raw'
+      Marts models must not read raw sources
+      path: models/marts/fct_weekly_active_users.sql via models/marts/**</pre>
+    </div>
+    <p class="prose">It blocked a Spark job that ends in <code>saveAsTable(&quot;raw.user_metrics&quot;)</code> the same way:</p>
+    <div class="code-block">
+      <div class="code-block-label">mneme-hook stderr: Write to jobs/weekly_active_users.py (exit code 2)</div>
+      <pre tabindex="0"><span style="color:#ff5c7a">mneme: FAIL - architectural decision violated</span>
+  [ADR-202] FAIL "saveAsTable("raw." - trigger: saveAsTable("raw.
+      Spark jobs must not write to raw tables
+      path: jobs/weekly_active_users.py via jobs/**</pre>
+    </div>
+    <p class="prose">The identical SQL written to <code>models/staging/stg_weekly_events.sql</code> went through with exit code 0, as did the marts model rewritten to use <code>{{ ref('stg_events') }}</code>.</p>
   </div>
 
-  <div class="section-wrap">
-    <div class="section-eyebrow">Simulated Outcome</div>
-    <h2 class="section-title">What data teams see after enforcement goes live.</h2>
-    <div class="metrics-row">
-      <div class="metric"><div class="metric-value">100%</div><div class="metric-label">of layer boundary violations caught before pipeline code is written</div></div>
-      <div class="metric"><div class="metric-value">0</div><div class="metric-label">raw table write incidents after decision enforcement</div></div>
-      <div class="metric"><div class="metric-value">~3 min</div><div class="metric-label">to encode a new warehouse standard as an enforceable decision</div></div>
+  <!-- SCOPE -->
+  <div class="section-wrap" id="scope">
+    <div class="section-eyebrow">Scope</div>
+    <h2 class="section-title">What Mneme checks, and what it does not.</h2>
+    <div class="rag-table-wrap">
+      <table class="rag-table">
+        <thead>
+          <tr>
+            <th>Concern</th>
+            <th>mneme-hq 0.11.0</th>
+            <th>Detail</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Exact text in named paths (FORBID_LITERAL)</td>
+            <td>Checked: FAIL</td>
+            <td>Case-sensitive match in a <code>.sql</code>, <code>.py</code> or other text file, limited to the paths the rule lists</td>
+          </tr>
+          <tr>
+            <td>Where the checks run</td>
+            <td><code>mneme check</code>, Claude Code hook, CI</td>
+            <td>The hook covers Edit, Write and MultiEdit</td>
+          </tr>
+          <tr>
+            <td>SQL, Jinja and PySpark meaning</td>
+            <td>Not checked</td>
+            <td>No parsing. <code>from raw.events</code> and <code>insertInto(&quot;raw.</code> passed rules written for other spellings</td>
+          </tr>
+          <tr>
+            <td>Layer boundaries in general</td>
+            <td>Not checked</td>
+            <td>Only the exact strings you forbid, in the paths you name</td>
+          </tr>
+          <tr>
+            <td>Regional isolation and cross-region joins</td>
+            <td>Not checked</td>
+            <td>No join, dataset or region analysis</td>
+          </tr>
+          <tr>
+            <td>Column naming (snake_case, <code>_at</code> and <code>_id</code> suffixes)</td>
+            <td>Not checked</td>
+            <td>No pattern or regular-expression rule kind</td>
+          </tr>
+          <tr>
+            <td>Schema drift and data contracts</td>
+            <td>Not checked</td>
+            <td>Use dbt tests and your warehouse&rsquo;s schema checks</td>
+          </tr>
+          <tr>
+            <td>Lineage and ownership</td>
+            <td>Not checked</td>
+            <td>No catalog or lineage data</td>
+          </tr>
+          <tr>
+            <td>Who can write to a table</td>
+            <td>Not checked</td>
+            <td>Use warehouse grants</td>
+          </tr>
+          <tr>
+            <td>FORBID_PATH and REQUIRE_PATH</td>
+            <td>Stored, not enforced</td>
+            <td>They change no verdict</td>
+          </tr>
+          <tr>
+            <td>Package name (FORBID_DEPENDENCY)</td>
+            <td>Checked: WARN</td>
+            <td>Word match on any part of the name, no path scope; a name of several words runs only when retrieval selects the decision</td>
+          </tr>
+          <tr>
+            <td>Numeric upper bound (FORBID_NUMERIC_ABOVE)</td>
+            <td>Checked in CI: FAIL</td>
+            <td>Python files only, read with <code>--source-file</code>; the hook reports it unevaluated</td>
+          </tr>
+          <tr>
+            <td>Prompts</td>
+            <td>Not checked</td>
+            <td>Retrieval can surface decisions to an agent as context; no shipped integration checks a prompt</td>
+          </tr>
+          <tr>
+            <td>Audit log of violations</td>
+            <td>Not kept</td>
+            <td><code>mneme check</code> prints and exits; keep its <code>--json</code> output in CI if you need a record</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-    <div class="simulated-note">These figures are based on a simulated reference scenario — not live customer data.</div>
+    <p class="prose">The full list of policy shapes, and which need richer rule types, is on <a href="/docs/governance-violations/" style="color:var(--teal);">governance policies enforced today</a>.</p>
   </div>
 
+  <!-- FAQ -->
   <div class="section-wrap">
     <div class="section-eyebrow">FAQ</div>
     <h2 class="section-title">Common questions.</h2>
-    <details><summary>Does this work with dbt, Spark, and SQL-based pipelines?</summary><div class="faq-body">Yes. Mneme HQ operates at the prompt level — it doesn't depend on your specific data tool. Whether you're generating dbt models, Spark jobs, or raw SQL, <code>mneme check</code> runs against the intent before you write any code.</div></details>
-    <details><summary>Can we enforce regional data isolation rules?</summary><div class="faq-body">Yes. Encode regional constraints as tagged decisions (e.g., <code>--tags gdpr,eu-region</code>) and check with <code>mneme check --tags gdpr</code> to scope enforcement to region-specific rules.</div></details>
-    <details><summary>How do we handle schema evolution — rules that change over time?</summary><div class="faq-body">Update the YAML and set the old decision to <code>status: deprecated</code>. The history is preserved; enforcement is disabled. New rules take effect immediately on the next check.</div></details>
-    <details><summary>Can data engineers without Python experience manage decisions?</summary><div class="faq-body">Yes. Decision files are plain YAML in version control. Any engineer comfortable opening a PR can add or update rules — no Python or programming required.</div></details>
+
+    <details>
+      <summary>Does Mneme understand dbt, Spark or SQL?</summary>
+      <div class="faq-body">No. It matches the exact text a rule names, so a rule written for <code>source('raw'</code> fails that text in a marts model and passes <code>source("raw"</code>, <code>source( 'raw'</code> with spaces, and a plain <code>from raw.events</code>. To cover another spelling, add another FORBID_LITERAL constraint to the ADR.</div>
+    </details>
+
+    <details>
+      <summary>Can Mneme enforce regional isolation or column naming conventions?</summary>
+      <div class="faq-body">No. Mneme has no rule kind that inspects joins, datasets or regions, and none that matches a pattern such as snake_case or an <code>_at</code> suffix. It can forbid one exact string in the paths you name.</div>
+    </details>
+
+    <details>
+      <summary>Does Mneme replace dbt tests or warehouse permissions?</summary>
+      <div class="faq-body">No. dbt tests check the data a model produces, and warehouse grants decide which roles can write to which schemas. Mneme checks the text of a code change against rules your team wrote. Keep all three.</div>
+    </details>
+
+    <details>
+      <summary>Who writes and changes the rules?</summary>
+      <div class="faq-body">Whoever owns the decision, often a data platform lead. Rules live in ADR files in the repository: Markdown with YAML frontmatter, so editing one needs no Python. A change is a pull request like any other. Re-importing with <code>mneme adr import --apply --update-existing</code> updates the memory file the checks read. The <a href="/docs/decision-model/" style="color:var(--teal);">decision model</a> explains status, supersession and precedence.</div>
+    </details>
+
+    <details>
+      <summary>Does warn mode block anything?</summary>
+      <div class="faq-body">Not on a verdict. In warn mode <code>mneme check</code> exits 0 on PASS, WARN and FAIL, even when it prints <code>Result: FAIL</code>. It still exits 2 on <code>Result: INCOMPLETE</code> or an error, which fails a CI job. Strict mode exits 1 on WARN and 2 on FAIL.</div>
+    </details>
   </div>
 
+  <!-- RELATED -->
   <div class="related-wrap">
-    <div class="section-eyebrow">Related Use Cases</div>
+    <div class="section-eyebrow">Related</div>
     <div class="related-links">
-    <a href="/use-cases/security-compliance-guardrails/">Security &amp; Compliance Guardrails →</a>
-    <a href="/use-cases/design-system-governance/">Design System Governance →</a>
-    <a href="/use-cases/multi-agent-workflow-governance/">Multi-Agent Workflow Governance →</a>
+    <a href="/concepts/architectural-governance/">Architectural Governance &rarr;</a>
+    <a href="/docs/governance-violations/">Governance Policies Enforced Today &rarr;</a>
+    <a href="/use-cases/adr-enforcement/">ADR Enforcement &rarr;</a>
+    <a href="/use-cases/ci-governance-for-ai-generated-code/">CI Governance for AI-Generated Code &rarr;</a>
+    <a href="/use-cases/security-compliance-guardrails/">Architectural security governance &rarr;</a>
+    <a href="/docs/how-to/fail-pull-request-that-breaks-adr/">Fail a Pull Request That Breaks an ADR &rarr;</a>
+    <a href="/setup/claude-code/">Set Up Mneme with Claude Code &rarr;</a>
+    <a href="/integrations/github-actions/">GitHub Actions Integration &rarr;</a>
+    <a href="/docs/decision-model/">Decision Model &rarr;</a>
     </div>
   </div>
   <div class="cta-footer">
-    <h2>Protect your data platform from AI-generated drift.</h2>
+    <h2>Start with one pattern your reviewers keep flagging.</h2>
     <div class="cta-group">
-      <a href="/docs/#quickstart" class="btn-primary">Install Mneme</a>
+      <a href="/docs/#quickstart" class="btn-primary" data-cta-intent="install" data-cta-position="end" data-cta-component="end_block">Install Mneme</a>
       <a href="/use-cases/" class="btn-ghost">More use cases</a>
     </div>
   </div>
