@@ -220,12 +220,12 @@
         {
           "@type": "Question",
           "name": "Does it work with Tailwind, CSS Modules or styles written in JavaScript?",
-          "acceptedAnswer": { "@type": "Answer", "text": "A literal rule reads the file as text, so the styling approach does not change how it works. It fails when the exact string appears in a file under the rule's paths, comments included. It does not know what a class name or a style object means." }
+          "acceptedAnswer": { "@type": "Answer", "text": "A literal rule reads the file as text, so the styling approach does not change how it works. It fails when the exact string appears in a file under the rule's paths, comments included, unless the text continues it into a longer name: a rule on #ff0000 does not match #ff000080. It does not know what a class name or a style object means." }
         },
         {
           "@type": "Question",
           "name": "Who writes and changes the rules?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Whoever owns the decision, often a design system lead. Rules live in ADR files in the repository, so a change is a pull request like any other. Re-importing with mneme adr import --apply --update-existing updates the memory file the checks read. An ADR marked deprecated or superseded is left out of the active set." }
+          "acceptedAnswer": { "@type": "Answer", "text": "Whoever owns the decision, often a design system lead. Rules live in ADR files in the repository, so a change is a pull request like any other. Re-importing with mneme adr import docs/adr --memory .mneme/project_memory.json --apply --update-existing updates the memory file the checks read. An ADR marked deprecated or superseded is left out of the active set." }
         },
         {
           "@type": "Question",
@@ -260,7 +260,7 @@
 </nav>
 
 <div class="answer-capsule">
-  Design system governance with <strong>Mneme HQ</strong> means writing a design decision as an Architecture Decision Record (ADR) that Mneme compiles into rules. <code>mneme check</code> then tests code changes against those rules, in the Claude Code hook and in CI. A rule can ban exact text in named paths, or warn when a word of a banned package name appears.
+  Design system governance with <strong>Mneme HQ</strong> means writing a design decision as an Architecture Decision Record (ADR) that Mneme compiles into rules. <code>mneme check</code> then tests code changes against those rules, in the Claude Code hook and in CI. A rule can ban exact text in named paths, or warn when a word of a banned package name appears and the query retrieves that rule's ADR.
 </div>
 
 <main id="main-content" tabindex="-1">
@@ -272,7 +272,7 @@
   <div class="hero">
     <div class="hero-tag">Design System Governance · Use case</div>
     <h1>Turn Design System Decisions into Exact-Text and Package-Name Rules</h1>
-    <p class="hero-sub">Mneme compiles the Constraints section of a design system Architecture Decision Record (ADR) into two kinds of rule. FORBID_LITERAL fails a check when exact text, such as <code>&lt;button</code>, appears in the paths you name. FORBID_DEPENDENCY warns when a word of a package name appears. Neither understands tokens, accessibility or rendered UI.</p>
+    <p class="hero-sub">Mneme compiles the Constraints section of a design system Architecture Decision Record (ADR) into two kinds of rule. FORBID_LITERAL fails a check when exact text, such as <code>&lt;button</code>, appears in the paths you name. FORBID_DEPENDENCY warns when a word of a package name appears, if the query retrieves its ADR. Neither understands tokens, accessibility or rendered UI.</p>
     <div class="cta-group">
       <a href="/docs/#quickstart" class="btn-primary" data-cta-intent="install" data-cta-position="hero" data-cta-component="hero_cluster">Install Mneme</a>
       <a href="https://github.com/MnemeHQ/mneme" class="btn-ghost" data-cta-intent="github" data-cta-position="hero" data-cta-component="hero_cluster">View GitHub</a>
@@ -737,12 +737,12 @@ export function DeleteAccount({ onConfirm }) {
 
     <details>
       <summary>Does it work with Tailwind, CSS Modules or styles written in JavaScript?</summary>
-      <div class="faq-body">A literal rule reads the file as text, so the styling approach does not change how it works. It fails when the exact string appears in a file under the rule's paths, comments included. It does not know what a class name or a style object means.</div>
+      <div class="faq-body">A literal rule reads the file as text, so the styling approach does not change how it works. It fails when the exact string appears in a file under the rule's paths, comments included, unless the text continues it into a longer name: a rule on <code>#ff0000</code> does not match <code>#ff000080</code>. It does not know what a class name or a style object means.</div>
     </details>
 
     <details>
       <summary>Who writes and changes the rules?</summary>
-      <div class="faq-body">Whoever owns the decision, often a design system lead. Rules live in ADR files in the repository, so a change is a pull request like any other. Re-importing with <code>mneme adr import --apply --update-existing</code> updates the memory file the checks read. An ADR marked deprecated or superseded is left out of the active set.</div>
+      <div class="faq-body">Whoever owns the decision, often a design system lead. Rules live in ADR files in the repository, so a change is a pull request like any other. Re-importing with <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply --update-existing</code> updates the memory file the checks read. An ADR marked deprecated or superseded is left out of the active set.</div>
     </details>
 
     <details>
