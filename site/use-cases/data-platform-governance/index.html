@@ -96,6 +96,8 @@
 
     .impl-title { font-family: 'Inter', sans-serif; font-size: 1.1rem; font-weight: 600; margin: 2.75rem 0 0.75rem; }
 
+    .impl-title { font-family: 'Inter', sans-serif; font-size: 1.1rem; font-weight: 600; margin: 2.75rem 0 0.75rem; }
+
     .related-wrap { max-width: 860px; margin: 0 auto; padding: 3rem 2rem; border-top: 1px solid var(--border); }
     .related-links { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
     .related-links a { color: var(--accent); font-size: 0.82rem; text-decoration: none; }
@@ -298,7 +300,7 @@
 </nav>
 
 <div class="answer-capsule">
-  <strong>Mneme HQ</strong> applies architectural governance to data platform decisions. A data team records a decision, such as &ldquo;marts models must not read raw sources&rdquo;, as an Architecture Decision Record (ADR) with a Constraints section. Mneme compiles that section into rules and checks AI-generated code changes against them with <code>mneme check</code>, in the Claude Code hook and in CI. In mneme-hq 0.11.0 such a rule matches exact, case-sensitive text in the paths you name, so it works the same on a dbt <code>.sql</code> model and a PySpark <code>.py</code> job. Mneme does not parse SQL, dbt or Spark. It knows nothing about tables, layers, schemas, joins, regions, lineage or data contracts, and it does not replace dbt tests or warehouse permissions.
+  <strong>Mneme HQ</strong> turns data platform decisions into checks on AI-generated code. A data team records a decision, such as &ldquo;marts models must not read raw sources&rdquo;, as an Architecture Decision Record (ADR) with a Constraints section. Mneme compiles that section into rules and checks AI-generated code changes against them with <code>mneme check</code>, in the Claude Code hook and in CI. The rule kind this page uses, FORBID_LITERAL, forbids an exact, case-sensitive piece of text in the file paths you name. Because it only looks for text, a FORBID_LITERAL rule works the same on a dbt <code>.sql</code> model and a PySpark <code>.py</code> job. Mneme does not parse SQL, dbt or Spark. It knows nothing about tables, layers, schemas, joins, regions, lineage or data contracts, and it does not replace dbt tests or warehouse permissions.
 </div>
 
 <main id="main-content" tabindex="-1">
@@ -310,7 +312,7 @@
   <div class="hero">
     <div class="hero-tag">Data Platform Governance &middot; Use case</div>
     <h1>Turn Data Platform Decisions into Text Rules for AI-Written dbt and Spark Code</h1>
-    <p class="hero-sub">Write the decision once, as an Architecture Decision Record (ADR). Mneme fails a dbt model or Spark job that contains the exact text the decision forbids, before a Claude Code write reaches disk and again in CI. It matches text, not SQL meaning.</p>
+    <p class="hero-sub">Write the decision once, as an Architecture Decision Record (ADR). Mneme fails a dbt model or Spark job that contains the exact text the decision forbids, before Claude Code&rsquo;s Edit, Write or MultiEdit tool writes it to disk, and again in CI. It matches text, not SQL meaning.</p>
     <div class="cta-group">
       <a href="/docs/#quickstart" class="btn-primary" data-cta-intent="install" data-cta-position="hero" data-cta-component="hero_cluster">Install Mneme</a>
       <a href="https://github.com/MnemeHQ/mneme" class="btn-ghost" data-cta-intent="github" data-cta-position="hero" data-cta-component="hero_cluster">View GitHub</a>
@@ -318,7 +320,7 @@
   </div>
 
   <div class="diagram-wrap">
-    <svg viewBox="0 0 960 118" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A data platform ADR compiles with mneme adr import into rules; mneme check evaluates them as text on dbt and Spark files in the Claude Code hook and CI, and returns PASS or FAIL.">
+    <svg viewBox="0 0 960 118" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A data platform ADR compiles with mneme adr import into rules; mneme check evaluates them as text on dbt and Spark files in the Claude Code hook and CI, and returns PASS, WARN or FAIL.">
       <text x="20" y="14" font-family="monospace" font-size="9" fill="#88889a" letter-spacing="4">DATA PLATFORM DECISION ENFORCEMENT PATH</text>
       <!-- Node 1: Data platform ADR -->
       <rect x="10" y="24" width="195" height="60" rx="8" fill="#141416" stroke="#2e2e34" stroke-width="1.5"/>
@@ -348,7 +350,7 @@
       <rect x="701" y="24" width="195" height="60" rx="8" fill="#141416" stroke="#b5cc7a" stroke-width="1.5"/>
       <text x="798" y="46" font-family="monospace" font-size="9.5" fill="#b5cc7a" text-anchor="middle">strict mode exit code</text>
       <text x="798" y="66" font-family="monospace" font-size="12" fill="#e8e8ec" text-anchor="middle">Verdict</text>
-      <text x="798" y="80" font-family="monospace" font-size="8.5" fill="#88889a" text-anchor="middle">PASS 0 &#183; FAIL 2</text>
+      <text x="798" y="80" font-family="monospace" font-size="8.5" fill="#88889a" text-anchor="middle">PASS 0 &#183; WARN 1 &#183; FAIL 2</text>
     </svg>
   </div>
 
@@ -380,7 +382,7 @@
           <span class="panel-label good">With Mneme HQ: the check on that file</span>
         </div>
         <div class="panel-body good-response">
-          <div class="panel-prompt">mneme check --mode strict (exit code 2, abridged)</div>
+          <div class="panel-prompt">mneme check … --mode strict (exit code 2, command and output abridged)</div>
           <span style="color:#ff5c7a">FAIL</span>  [ADR-201] FORBID_LITERAL "source('raw'"<br>
           Marts models must not read raw sources<br>
           path: models/marts/fct_daily_active_users.sql via models/marts/**<br><br>
@@ -393,7 +395,7 @@
   <!-- WHERE IT FITS -->
   <div class="section-wrap">
     <div class="section-eyebrow">Where It Fits</div>
-    <h2 class="section-title">Mneme adds one layer. Keep the others.</h2>
+    <h2 class="section-title">What each layer inspects, and what Mneme adds.</h2>
     <p class="prose">dbt tests, a data catalog, warehouse grants and code review each answer a different question. The table states what each one inspects.</p>
     <div class="rag-table-wrap">
       <table class="rag-table">
@@ -408,7 +410,7 @@
           <tr>
             <td>dbt tests</td>
             <td>The data a model produces once it builds: nulls, uniqueness, accepted values, relationships.</td>
-            <td>A check on the text of the model or job, before a Claude Code write reaches disk and on the pull request in CI. It reads no data.</td>
+            <td>A check on the text of the model or job, before Claude Code&rsquo;s Edit, Write or MultiEdit tool writes it to disk and on the pull request in CI. It reads no data.</td>
           </tr>
           <tr>
             <td>Data catalog and schema docs</td>
@@ -423,7 +425,7 @@
           <tr>
             <td>Code review</td>
             <td>The diff, with a person judging which layer a model reads and writes. Coverage depends on the reviewer knowing each decision.</td>
-            <td>Exact-text rules on every checked change: before a Claude Code write, and on the pull request in CI.</td>
+            <td>Exact-text rules on every checked change: before a Claude Code Edit, Write or MultiEdit, and on the pull request in CI.</td>
           </tr>
         </tbody>
       </table>
@@ -448,21 +450,22 @@
         <div class="step-num">2</div>
         <div class="step-body">
           <h3>Compile it with <code>mneme adr import</code></h3>
-          <p><code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> writes <code>.mneme/project_memory.json</code>, with each constraint stored as a rule. Keep the file at exactly that path. Path-scoped rules resolve paths against the folder that holds <code>.mneme/</code>, and they error under any other file name.</p>
+          <p>Create the memory file once with <code>mneme init --path .mneme/project_memory.json</code>; the importer refuses a file that does not exist yet. <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> then writes each constraint into it as a rule. Keep the file at exactly that path. Path-scoped rules resolve paths against the folder that holds <code>.mneme/</code>; under another file name inside <code>.mneme/</code> they report <code>PATH_APPLICABILITY_UNKNOWN</code> and the check returns <code>Result: INCOMPLETE</code>. Put <code>.mneme/</code> at the repository root, the folder that paths such as <code>models/marts/**</code> are read against.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">3</div>
         <div class="step-body">
           <h3>Check agent writes in the Claude Code hook</h3>
-          <p>The hook runs before Claude Code&rsquo;s Edit, Write and MultiEdit tools change a file. In strict mode, its default, it refuses a write that produces WARN or FAIL. Its pre-write check sees only the text an edit introduces, so a forbidden string already in the file does not block an unrelated edit. CI checks whole files. The how-to guide <a href="/docs/how-to/stop-agent-crossing-architectural-boundary/" style="color:var(--teal);">stop an agent crossing a boundary</a> walks through a blocked write.</p>
+          <p>The hook runs before Claude Code&rsquo;s Edit, Write and MultiEdit tools change a file. In strict mode, its default, it refuses a write that produces WARN or FAIL. Its pre-write check sees only the text an edit adds, while CI checks whole files. A forbidden string already in a file therefore passes the hook on an unrelated edit and fails in CI. The how-to guide <a href="/docs/how-to/stop-agent-crossing-architectural-boundary/" style="color:var(--teal);">stop an agent crossing a boundary</a> walks through a blocked write.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">4</div>
         <div class="step-body">
           <h3>Gate the pull request in CI</h3>
-          <p>Run <code>mneme check --mode strict</code> on each changed model and job. It exits 0 on PASS, 1 on WARN and 2 on FAIL, so a violation fails the job. Warn mode exits 0 on PASS, WARN and FAIL, including a printed <code>Result: FAIL</code>, but still exits 2 on <code>Result: INCOMPLETE</code> or an error. If the same memory file also holds a FORBID_NUMERIC_ABOVE rule, every <code>--input</code> check against it returns <code>Result: INCOMPLETE</code>. The <a href="/docs/how-to/fail-pull-request-that-breaks-adr/" style="color:var(--teal);">CI how-to guide</a> has a workflow, and the <a href="/integrations/github-actions/" style="color:var(--teal);">GitHub Actions integration</a> page covers the setup.</p>
+          <p>Run <code>mneme check --memory .mneme/project_memory.json --input &lt;file&gt; --query "&lt;change&gt;" --mode strict</code> on each changed model and job. <code>--query</code> is a short description of the change that Mneme uses to pick which decisions to retrieve. Path-scoped literal rules run whatever it says, so in CI the pull request title or a fixed description such as &ldquo;dbt and Spark changes&rdquo; will do.</p>
+          <p style="margin-top:0.6rem;">Strict mode exits 0 on PASS, 1 on WARN and 2 on FAIL, so a violation fails the job. Warn mode exits 0 on PASS, WARN and FAIL, including a printed <code>Result: FAIL</code>, but still exits 2 on <code>Result: INCOMPLETE</code> or an error. If the same memory file also holds a FORBID_NUMERIC_ABOVE rule (an upper bound on a number in Python code), an <code>--input</code> check without <code>--target-path</code>, or one whose target falls inside that rule&rsquo;s paths, is reported as incomplete and exits 2, even in warn mode. The <a href="/docs/how-to/fail-pull-request-that-breaks-adr/" style="color:var(--teal);">CI how-to guide</a> has a workflow, and the <a href="/integrations/github-actions/" style="color:var(--teal);">GitHub Actions integration</a> page covers the setup.</p>
         </div>
       </div>
     </div>
@@ -473,7 +476,7 @@
     <div class="section-eyebrow">Technical Implementation</div>
     <h2 class="section-title">Two data platform rules, run on mneme-hq 0.11.0.</h2>
     <p class="prose">Everything below comes from mneme-hq 0.11.0, run in a clean virtual environment on 30 November 2026, against a small dbt project (<code>models/staging</code>, <code>models/marts</code>) and a folder of PySpark jobs (<code>jobs/</code>). We shortened the path to the <code>mneme</code> executable and dropped the working-directory prefix and output separators.</p>
-    <p class="prose" style="margin-top:1rem;">Each <code>mneme check</code> takes a <code>--query</code> that describes the change. Mneme uses it to retrieve the decisions whose words match. Path-scoped literal rules run whatever the query says: the marts violation below also fails with <code>--query &quot;update the readme&quot;</code>.</p>
+    <p class="prose" style="margin-top:1rem;">Path-scoped literal rules ignore the <code>--query</code> text: the marts violation below also fails with <code>--query &quot;update the readme&quot;</code>.</p>
 
     <h3 class="impl-title">1. Keep raw sources out of marts models</h3>
     <p class="prose">ADR-201 forbids the text <code>source('raw'</code>, and only under <code>models/marts/</code>. Staging models may still select from raw sources.</p>
@@ -618,9 +621,9 @@ Raw tables are loaded only by ingestion. Jobs write to staging or marts tables.
             <td>Case-sensitive match in a <code>.sql</code>, <code>.py</code> or other text file, limited to the paths the rule lists</td>
           </tr>
           <tr>
-            <td>Where the checks run</td>
-            <td><code>mneme check</code>, Claude Code hook, CI</td>
-            <td>The hook covers Edit, Write and MultiEdit</td>
+            <td>Where checks run</td>
+            <td>Command line, Claude Code hook, CI</td>
+            <td><code>mneme check</code> runs by hand or as a CI step; the hook covers Claude Code&rsquo;s Edit, Write and MultiEdit tools</td>
           </tr>
           <tr>
             <td>SQL, Jinja and PySpark meaning</td>
@@ -660,17 +663,17 @@ Raw tables are loaded only by ingestion. Jobs write to staging or marts tables.
           <tr>
             <td>FORBID_PATH and REQUIRE_PATH</td>
             <td>Stored, not enforced</td>
-            <td>They change no verdict</td>
+            <td>Rules about where files may or must live; they change no verdict</td>
           </tr>
           <tr>
             <td>Package name (FORBID_DEPENDENCY)</td>
             <td>Checked: WARN</td>
-            <td>Word match on any part of the name, no path scope; a name of several words runs only when retrieval selects the decision</td>
+            <td>Flags a named package by a word match on any part of its name, with no path scope; a name of several words runs only when retrieval selects the decision</td>
           </tr>
           <tr>
             <td>Numeric upper bound (FORBID_NUMERIC_ABOVE)</td>
             <td>Checked in CI: FAIL</td>
-            <td>Python files only, read with <code>--source-file</code>; the hook reports it unevaluated</td>
+            <td>Caps a named number in a Python file, read with <code>--source-file</code>; the hook reports it unevaluated</td>
           </tr>
           <tr>
             <td>Prompts</td>
