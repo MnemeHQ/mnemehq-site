@@ -1,0 +1,232 @@
+<!--meta
+{
+  "title": "Why a Decision Did or Didn't Apply · Mneme how-to — Mneme HQ",
+  "description": "Mneme passed a change you expected to fail, or failed one you expected to pass. Read the PATH APPLIED and EXCLUDED lines, the --json applicability record and the ADR import preview to find the cause.",
+  "og_alt": "How to find out why a Mneme decision did or didn't apply: read the path lines, the JSON applicability record and the import preview.",
+  "eyebrow": "How-to guide",
+  "h1": "Find out why a decision did or didn&rsquo;t apply",
+  "h1_plain": "Find out why a decision did or didn't apply",
+  "crumb": "Why a decision did or didn't apply",
+  "minutes": "",
+  "surface": "CLI, Claude Code",
+  "end_up": "the cause of an unexpected PASS, WARN, FAIL or INCOMPLETE, read from Mneme&rsquo;s own output, and the fix for it.",
+  "date": "2026-12-01",
+  "modified": "2026-12-01",
+  "answer": "Run the check again exactly as it ran and read three outputs. The <code>PATH APPLIED</code> and <code>PATH EXCLUDED</code> lines from <code>mneme check</code> show which path each rule was matched against and why. The <code>applicability</code> list in <code>--json</code> records the same thing for a machine. The <code>mneme adr import</code> preview shows which architecture decision records (ADRs) are active decisions. Most surprises are a wrong path, a literal that needs exact text, or an ADR that never became, or never stopped being, active."
+}
+-->
+  <section class="prose-section" id="goal">
+    <h2>Goal</h2>
+    <p>Mneme passed a change you expected to fail, or failed one you expected to pass. Find the cause from Mneme&rsquo;s output instead of guessing. Each row below is a symptom, the command whose output shows the cause, and the fix. The sections under Troubleshooting show the recorded output for each one.</p>
+    <div class="ref-table" style="overflow-x: auto;">
+      <table>
+        <thead>
+          <tr><th>Symptom</th><th>Run this to see the cause</th><th>Fix</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>PASS, and <code>PATH EXCLUDED</code> names the input file&rsquo;s own path</td><td><code>mneme check</code> without <code>--target-path</code></td><td>Pass <code>--target-path</code> with the repository path</td></tr>
+          <tr><td>PASS, and the excluded path is doubled, such as <code>app/app/handlers/</code></td><td><code>mneme check</code> from a subdirectory</td><td>Run from the repository root</td></tr>
+          <tr><td>PASS, and the line says <code>no include selector matched</code></td><td><code>mneme check</code></td><td>Check the path against the rule&rsquo;s <code>include_paths</code></td></tr>
+          <tr><td>PASS, and the line says <code>an exclude selector matched</code></td><td><code>mneme check</code></td><td>Narrow the rule&rsquo;s <code>exclude_paths</code></td></tr>
+          <tr><td>PASS, and the line says <code>PATH APPLIED</code></td><td><code>mneme check</code></td><td>The literal isn&rsquo;t in the file as exact text; add one rule per form</td></tr>
+          <tr><td>INCOMPLETE with <code>PATH_APPLICABILITY_UNKNOWN</code>, exit 2</td><td><code>mneme check</code></td><td>Keep the memory file at <code>.mneme/project_memory.json</code></td></tr>
+          <tr><td>WARN (exit 1) instead of FAIL, on any path</td><td><code>mneme check</code></td><td>The line says <code>constraint "no &hellip;"</code>: a <code>FORBID_DEPENDENCY</code> only warns. Use <code>FORBID_LITERAL</code> with <code>include_paths</code> for a FAIL</td></tr>
+          <tr><td>A dependency rule fires for some queries and not others</td><td><code>mneme test_query</code></td><td>Put the ADR&rsquo;s scope word in the query, or use a one-word name</td></tr>
+          <tr><td>An ADR&rsquo;s rule never fires</td><td><code>mneme adr import</code> preview, and the <code>SILENT_PRECEDENCE_ELIMINATION</code> warning from <code>mneme check</code></td><td>Give each accepted ADR its own scope</td></tr>
+          <tr><td>A superseded ADR still fails changes</td><td><code>mneme check</code> (look for <code>LEDGER_STATUS_MISMATCH</code>)</td><td>Supersede it from a new ADR and re-import</td></tr>
+          <tr><td>Claude Code isn&rsquo;t blocked</td><td><code>mneme-hook</code> with a recorded payload</td><td>Memory file, warn mode, git work tree, or a shell write</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="prose-section" id="prerequisites">
+    <h2>Prerequisites</h2>
+    <ul class="plain">
+      <li>Mneme 0.11.0, installed with <a href="https://pipx.pypa.io/" target="_blank" rel="noopener">pipx</a>:</li>
+    </ul>
+    <pre class="term-block">pipx install "mneme-hq==0.11.0"</pre>
+    <ul class="plain">
+      <li>The ADR-012 example from <a href="/docs/how-to/adr-to-enforceable-decision/">Turn an ADR into an enforceable decision</a>: <code>docs/adr/ADR-012-handlers-use-repositories.md</code>, which forbids <code>from app.db.client import</code> under <code>app/handlers/</code>, and the handler <code>inputs/invoices_direct.py</code> that breaks it. If you&rsquo;re debugging your own decision, put your ADR, file and path wherever this guide uses those.</li>
+      <li>For the hook cases, the setup from <a href="/docs/how-to/stop-agent-crossing-architectural-boundary/">Stop an AI coding agent from crossing an architectural boundary</a>. You can replay them without starting Claude Code.</li>
+    </ul>
+  </section>
+
+  <section class="prose-section" id="configure">
+    <h2>Configure</h2>
+    <p>Start from a memory file that holds ADR-012. If you followed the first guide you have one already; otherwise create it from the repository root:</p>
+    <pre class="term-block" data-fixture="cmd">mneme init
+mneme adr import docs/adr --memory .mneme/project_memory.json --apply</pre>
+    <pre class="term-block" data-fixture="out:apply" data-lines="9-9"></pre>
+    <p>Run every command in this guide from the repository root, the directory that holds <code>.mneme/</code>. One of the causes below is running from somewhere else.</p>
+  </section>
+
+  <section class="prose-section" id="run">
+    <h2>Run</h2>
+    <p>Three commands show most of the causes in this guide; the hook cases have their own replay under Troubleshooting. First, repeat the check that surprised you, with the same <code>--input</code>, <code>--target-path</code> and <code>--query</code> your hook or CI job used:</p>
+    <pre class="term-block" data-fixture="cmd">mneme check --memory .mneme/project_memory.json \
+  --input inputs/invoices_direct.py \
+  --target-path app/handlers/invoices.py \
+  --query "edit to app/handlers/invoices.py"</pre>
+    <p>Second, preview the import. It writes nothing and lists which ADRs are active decisions:</p>
+    <pre class="term-block" data-fixture="cmd">mneme adr import docs/adr --memory .mneme/project_memory.json</pre>
+    <p>Third, if the rule is a <code>FORBID_DEPENDENCY</code> with a name of several words, see whether the query selects its decision:</p>
+    <pre class="term-block" data-fixture="cmd">mneme test_query --memory .mneme/project_memory.json --query "fix the invoice handlers"</pre>
+  </section>
+
+  <section class="prose-section" id="expected-result">
+    <h2>Expected result</h2>
+    <p>The check prints one line per path-scoped rule after any violation. <code>PATH APPLIED</code> means the path matched the rule&rsquo;s selectors, so the rule was checked against the content. <code>PATH EXCLUDED</code> means it didn&rsquo;t, so the rule was skipped. Each line names the path Mneme used, the selector that matched when one did, and the reason:</p>
+    <pre class="term-block" data-fixture="out:check-applied"></pre>
+    <p>The preview lists the active set, the decisions an import would write. An ADR missing from it isn&rsquo;t imported, but a decision imported earlier stays in the memory file and is still checked until a newer ADR supersedes it:</p>
+    <pre class="term-block" data-fixture="out:preview"></pre>
+    <p>The query output ranks every decision and says which fields matched. <code>score=0.00 matched=(no match)</code> means the decision wasn&rsquo;t selected:</p>
+    <pre class="term-block" data-fixture="out:query-handlers" data-lines="1-4"></pre>
+  </section>
+
+  <section class="prose-section" id="evidence">
+    <h2>Evidence</h2>
+    <p>Add <code>--json</code> to keep the same facts as a record. The <code>applicability</code> list has one entry per typed rule, such as a <code>FORBID_LITERAL</code>: <code>path_scoped</code> says whether the rule has path selectors, <code>input_path</code> is the path Mneme matched, <code>outcome</code> is <code>APPLIED</code>, <code>EXCLUDED</code> or <code>UNKNOWN</code>, <code>selector</code> is the pattern that matched, and <code>reason</code> says why. Here the check ran without <code>--target-path</code>:</p>
+    <pre class="term-block" data-fixture="cmd">mneme check --memory .mneme/project_memory.json \
+  --input inputs/invoices_direct.py \
+  --query "edit to app/handlers/invoices.py" \
+  --json &gt; verdict.json &amp;&amp; \
+python -m json.tool verdict.json</pre>
+    <pre class="term-block" data-fixture="out:no-target-path-json"></pre>
+    <p>Attach the record to the bug report or pull request. <code>rule_id</code> and <code>decision_version_id</code> pin down which version of the rule ran.</p>
+  </section>
+
+  <section class="prose-section" id="troubleshooting">
+    <h2>Troubleshooting</h2>
+    <p>Each case below was recorded against mneme-hq 0.11.0. Cases that need a different ADR ran in a separate small repository with its own <code>.mneme/project_memory.json</code>.</p>
+
+    <h3>The check passes, and the excluded path is the input file</h3>
+    <p>You left out <code>--target-path</code>. Mneme then matches the rule against the <code>--input</code> path, <code>inputs/invoices_direct.py</code>, which isn&rsquo;t under <code>app/handlers/</code>:</p>
+    <pre class="term-block" data-fixture="cmd">mneme check --memory .mneme/project_memory.json \
+  --input inputs/invoices_direct.py \
+  --query "edit to app/handlers/invoices.py"</pre>
+    <pre class="term-block" data-fixture="out:no-target-path"></pre>
+    <p>Pass <code>--target-path</code> with the path the content has, or will have, in the repository. CI jobs that check files in place can pass the same path to both flags.</p>
+
+    <h3>The check passes, and the path is doubled</h3>
+    <p>You ran the check from a subdirectory. Mneme resolves <code>--target-path</code> from the current directory and then makes it relative to the repository root, so <code>app/handlers/invoices.py</code> typed inside <code>app/</code> becomes <code>app/app/handlers/invoices.py</code>:</p>
+    <pre class="term-block" data-fixture="out:from-subdirectory"></pre>
+    <p>Run from the repository root. In a script, <code>cd</code> to it first.</p>
+
+    <h3>The check passes with <code>no include selector matched</code></h3>
+    <p>The path is outside the rule&rsquo;s <code>include_paths</code>. ADR-012 covers <code>app/handlers/**</code>, so a repository file isn&rsquo;t checked:</p>
+    <pre class="term-block" data-fixture="out:outside-include"></pre>
+    <p>If the rule should cover that path, add it to <code>include_paths</code> and re-import with <code>--update-existing</code>. A <code>FORBID_LITERAL</code> written on one line, such as <code>- FORBID_LITERAL: eval(</code>, has no <code>include_paths</code> and applies to every file; the structured form must list them.</p>
+
+    <h3>The check passes with <code>an exclude selector matched</code></h3>
+    <p>The path matches the rule&rsquo;s <code>exclude_paths</code>, which win over <code>include_paths</code>. In this repository ADR-012 exempts legacy handlers:</p>
+    <pre class="term-block" data-fixture="file:cases/legacy/ADR-012-handlers-use-repositories.md"></pre>
+    <p>A handler under <code>app/handlers/legacy/</code> passes with the same direct import:</p>
+    <pre class="term-block" data-fixture="out:legacy-excluded"></pre>
+    <p>If the exemption is wider than you meant, narrow the pattern and re-import with <code>--update-existing</code>.</p>
+
+    <h3>The check passes with <code>PATH APPLIED</code></h3>
+    <p>The rule was checked and the text wasn&rsquo;t found. <code>FORBID_LITERAL</code> matches exact, case-sensitive text, so <code>import app.db.client as db</code> doesn&rsquo;t contain <code>from app.db.client import</code>:</p>
+    <pre class="term-block" data-fixture="file:inputs/invoices_alias.py"></pre>
+    <pre class="term-block" data-fixture="out:alias-import"></pre>
+    <p>Add one <code>FORBID_LITERAL</code> per form you need to block, or run an import linter in CI alongside Mneme.</p>
+
+    <h3>The result is INCOMPLETE with <code>PATH_APPLICABILITY_UNKNOWN</code></h3>
+    <p>Mneme couldn&rsquo;t place the path inside the repository, so it couldn&rsquo;t decide whether the rule applies. It reports INCOMPLETE and exits 2 in strict mode, the default; it never turns an evaluation it couldn&rsquo;t finish into a PASS. A common cause: the memory file isn&rsquo;t named <code>.mneme/project_memory.json</code>. Only that name makes the directory above <code>.mneme/</code> the root that paths are resolved against. Here the same ADR was imported into <code>.mneme/handlers.json</code>:</p>
+    <pre class="term-block" data-fixture="out:incomplete"></pre>
+    <p><code>--mode warn</code> doesn&rsquo;t soften it. Warn mode exits 0 on WARN and FAIL, but INCOMPLETE still exits 2:</p>
+    <pre class="term-block" data-fixture="out:incomplete-warn-mode"></pre>
+    <p>Keep the memory file at <code>.mneme/project_memory.json</code> in the repository root, and pass target paths that sit inside that repository.</p>
+
+    <h3>The result is WARN, not FAIL, on a path the rule shouldn&rsquo;t cover</h3>
+    <p>The rule is a <code>FORBID_DEPENDENCY</code>: the output line says <code>constraint "no requests"</code> where a literal rule says <code>FORBID_LITERAL</code>. It returns WARN, never FAIL, and ignores paths. In strict mode WARN exits 1, and the Claude Code hook blocks on it. A one-word name such as <code>requests</code> is checked on every input, so a docs example trips it:</p>
+    <pre class="term-block" data-fixture="file:cases/requests/ADR-014-no-requests.md"></pre>
+    <pre class="term-block" data-fixture="out:requests-warn"></pre>
+    <p>For a FAIL that stays inside chosen paths, write the import as a <code>FORBID_LITERAL</code> with <code>include_paths</code>, such as <code>import requests</code> under <code>app/handlers/**</code>.</p>
+
+    <h3>A dependency rule fires for some queries and not others</h3>
+    <p>The name has several words, like <code>left-pad</code>. Mneme checks a multi-word <code>FORBID_DEPENDENCY</code> only when the query ranks its decision in the top three with a score above zero. It then splits the name into words, and any one word of three letters or longer triggers it. Here is ADR-015, in a repository of its own:</p>
+    <pre class="term-block" data-fixture="file:cases/left-pad/ADR-015-no-left-pad.md"></pre>
+    <p>With the query <code>edit to src/format.js</code>, nothing selects ADR-015, and a file that requires <code>left-pad</code> passes:</p>
+    <pre class="term-block" data-fixture="out:left-pad-query" data-lines="1-4"></pre>
+    <pre class="term-block" data-fixture="out:left-pad-unretrieved"></pre>
+    <p>The query <code>edit the frontend date format</code> contains the scope word <code>frontend</code>, so the same file now warns, triggered by the single word <code>left</code>:</p>
+    <pre class="term-block" data-fixture="out:left-pad-retrieved"></pre>
+    <p>Selection matches whole words of four or more letters, with no stemming. <code>handler</code> doesn&rsquo;t select ADR-012, whose scope is <code>handlers</code>:</p>
+    <pre class="term-block" data-fixture="cmd">mneme test_query --memory .mneme/project_memory.json --query "fix the invoice handler"</pre>
+    <pre class="term-block" data-fixture="out:query-handler" data-lines="1-4"></pre>
+    <p>Make queries name the area being changed, or use a one-word name, which is checked on every input. <a href="/docs/how-to/give-agents-applicable-decisions/">Give coding agents the decisions that apply to a task</a> covers selection in detail.</p>
+
+    <h3>An ADR&rsquo;s rule never fires</h3>
+    <p>Look for the ADR in the import preview&rsquo;s active set. Two accepted ADRs that share a scope can&rsquo;t both be active. With equal priority, the preview reports an active-active contradiction and exits 1, and <code>--apply</code> refuses unless you pass <code>--approve-conflicts</code>, which skips that scope:</p>
+    <pre class="term-block" data-fixture="out:same-scope" data-lines="4-8"></pre>
+    <p>With different priorities, the higher one wins and the other ADR is left out. Here ADR-013 has <code>priority: normal</code>, and the preview doesn&rsquo;t mention it:</p>
+    <pre class="term-block" data-fixture="out:priority-drop"></pre>
+    <p><code>mneme check</code> does. With both ADRs in <code>docs/adr</code>, it prints <code>ADR_UNIMPORTED</code> and <code>SILENT_PRECEDENCE_ELIMINATION</code> warnings for ADR-013 above the <code>Result</code> line:</p>
+    <pre class="term-block" data-fixture="out:priority-check"></pre>
+    <p>If both should apply, give each ADR its own scope; a dotted scope such as <code>handlers.http</code> keeps them apart. If one replaces the other, list the older ADR under <code>supersedes</code> in the newer one.</p>
+
+    <h3>A superseded ADR still fails changes</h3>
+    <p>Changing an ADR&rsquo;s <code>status</code> to <code>superseded</code> doesn&rsquo;t retire its decision. The import refuses the change, because nothing replaces the ADR:</p>
+    <pre class="term-block" data-fixture="out:retire-status-only" data-lines="1-1"></pre>
+    <p>The decision stays in the memory file and is still enforced. The check says so in a <code>LEDGER_STATUS_MISMATCH</code> warning above the <code>Result</code> line:</p>
+    <pre class="term-block" data-fixture="out:retire-still-enforced"></pre>
+    <p>Write the replacement ADR, list the old one under <code>supersedes</code>, keep both files in <code>docs/adr</code>, and re-import with <code>--update-existing</code>:</p>
+    <pre class="term-block" data-fixture="file:cases/retire/ADR-016-handlers-use-query-service.md"></pre>
+    <pre class="term-block" data-fixture="out:retire-supersedes"></pre>
+    <p>ADR-012 is no longer checked, and ADR-016&rsquo;s rule applies instead:</p>
+    <pre class="term-block" data-fixture="out:retire-released"></pre>
+
+    <h3>Claude Code isn&rsquo;t blocked</h3>
+    <p>Replay the hook with a recorded payload, a JSON file shaped like the one Claude Code sends, to see what it does. <a href="/docs/how-to/stop-agent-crossing-architectural-boundary/">Stop an AI coding agent from crossing an architectural boundary</a> has the payload files. Four causes can be replayed; check them in this order:</p>
+    <ul class="plain">
+      <li><strong>No memory file found.</strong> The hook allows the write, prints nothing and exits 0. For a file write it looks for <code>.mneme/project_memory.json</code> in that file&rsquo;s directory and each parent; for shell commands and the end-of-turn check it starts from the session&rsquo;s working directory. Keep the memory file at that name in the repository the agent edits, or set <code>MNEME_MEMORY</code> to its path:</li>
+    </ul>
+    <pre class="term-block" data-fixture="cmd">MNEME_MEMORY=missing.json mneme-hook &lt; events/write-direct-import.json</pre>
+    <pre class="term-block" data-fixture="out:hook-no-memory"></pre>
+    <ul class="plain">
+      <li><strong>Warn mode.</strong> With <code>MNEME_HOOK_MODE=warn</code>, or the plugin&rsquo;s <code>mode</code> option set to warn, the hook answers <code>defer</code> and attaches the violation as the reason. Claude Code ignores that reason, so nobody sees it. Unset the variable and set the plugin&rsquo;s <code>mode</code> option back to strict:</li>
+    </ul>
+    <pre class="term-block" data-fixture="out:hook-warn-mode"></pre>
+    <ul class="plain">
+      <li><strong>Not a git work tree.</strong> The end-of-turn check compares against git, so it is off outside a repository. Checks before each write still run:</li>
+    </ul>
+    <pre class="term-block" data-fixture="out:hook-stop-no-git"></pre>
+    <ul class="plain">
+      <li><strong>A shell write.</strong> The only shell command the hook checks before it runs is a single <code>cat</code> heredoc with a quoted delimiter, such as <code>cat &gt; FILE &lt;&lt;'DELIM'</code> (or <code>&gt;&gt;</code> to append). Any other command, such as a script that writes the file, runs unchecked:</li>
+    </ul>
+    <pre class="term-block" data-fixture="out:hook-bash-script"></pre>
+    <p>Inside a git repository, the end-of-turn check then finds the violation and sends it back to the agent. The file has already been written:</p>
+    <pre class="term-block" data-fixture="out:hook-stop-backstop"></pre>
+  </section>
+
+  <section class="prose-section" id="limits">
+    <h2>Limits</h2>
+    <ul class="bound-list">
+      <li>The output explains which path and selector decided, and which ADRs are active. It doesn&rsquo;t tell you whether the rule says what the ADR means; read the ADR&rsquo;s <code>## Constraints</code> section for that.</li>
+      <li>Only path-scoped rules get <code>PATH</code> lines. A <code>FORBID_LITERAL</code> with no <code>include_paths</code> still gets an <code>applicability</code> entry, with <code>path_scoped: false</code>. A <code>FORBID_DEPENDENCY</code> rule gets neither, because it ignores paths.</li>
+      <li>The hook cases replay recorded payloads through <code>mneme-hook</code>. They show the hook&rsquo;s answer. What Claude Code does with that answer is covered in <a href="/docs/how-to/stop-agent-crossing-architectural-boundary/">Stop an AI coding agent from crossing an architectural boundary</a>.</li>
+      <li>Two behaviours in this guide changed in 0.11.0: two accepted ADRs with the same scope and priority are now reported as a contradiction instead of the one with the newer <code>date</code> winning, and for a file write the hook now looks for the memory file from the edited file&rsquo;s directory instead of the session&rsquo;s working directory. The import has refused a status-only change to superseded since 0.10.0, so the decision stays enforced and the check warns about it.</li>
+    </ul>
+  </section>
+
+  <section class="prose-section" id="next">
+    <h2>Next</h2>
+    <div class="cross-links">
+      <a class="cross-card" href="/docs/how-to/adr-to-enforceable-decision/">
+        <span class="cl-label">How-to</span>
+        <span class="cl-title">Turn an ADR into an enforceable decision</span>
+        <span class="cl-sub">Write the rule and paths that ADR-012 uses.</span>
+      </a>
+      <a class="cross-card" href="/docs/how-to/fail-pull-request-that-breaks-adr/">
+        <span class="cl-label">How-to</span>
+        <span class="cl-title">Fail a pull request that breaks an ADR</span>
+        <span class="cl-sub">Keep a JSON verdict for every changed file.</span>
+      </a>
+      <a class="cross-card" href="/docs/cli/#cmd-check">
+        <span class="cl-label">Reference</span>
+        <span class="cl-title">mneme check</span>
+        <span class="cl-sub">Every flag, verdict and exit code.</span>
+      </a>
+    </div>
+  </section>
