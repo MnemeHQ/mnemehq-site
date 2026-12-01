@@ -230,7 +230,7 @@
         {
           "@type": "Question",
           "name": "What happens to a decision when a component finishes migrating?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Write a new ADR that lists the transitional one under supersedes and re-import it with --update-existing; the old decision becomes superseded and stops being enforced. Changing the status in the old ADR file alone does not remove its decision. The superseded record stays in the Decision Index as the reason the exception existed." }
+          "acceptedAnswer": { "@type": "Answer", "text": "Write a new ADR that lists the transitional one under supersedes and re-import the ADR folder with --apply --update-existing; the old decision becomes superseded and stops being enforced. Changing the status in the old ADR file alone does not remove its decision. The superseded record stays in the Decision Index as the reason the exception existed." }
         },
         {
           "@type": "Question",
@@ -267,7 +267,7 @@
 
 <!-- GEO / LLM answer capsule -->
 <div class="answer-capsule">
-  <strong>Mneme HQ</strong> governs AI-assisted software migrations by separating legacy, transitional, and target architecture into decisions that supported coding agents’ writes are checked against before they land, and again in CI. During a migration a repository contains more examples of the architecture you are leaving than the one you are moving toward, so an agent that infers patterns from the codebase infers the wrong one. Path applicability decides which decision governs which tree. Retrieval tells an agent what exists. Governance tells it what should survive.
+  <strong>Mneme HQ</strong> governs AI-assisted software migrations by separating legacy, transitional, and target architecture into decisions that supported coding agents’ native file writes are checked against before they land, and again in CI. During a migration a repository contains more examples of the architecture you are leaving than the one you are moving toward, so an agent that infers patterns from the codebase infers the wrong one. Path applicability decides which decision governs which tree. Retrieval tells an agent what exists. Governance tells it what should survive.
 </div>
 
 <main id="main-content" tabindex="-1">
@@ -414,7 +414,7 @@ Result: FAIL</pre>
         <div class="step-body">
           <h3>Record each migration role as a scoped decision</h3>
           <p><strong>Legacy</strong> was valid historically and is no longer the model for new work. <strong>Target</strong> is what new and migrated code follows. <strong>Transitional</strong> covers the adapters, dual writes, and compatibility layers that exist only during the cutover. <strong>Forbidden reintroduction</strong> covers the pattern that must not return to a component once it has migrated.</p>
-          <p style="margin-top:0.75rem;">These roles are not lifecycle states. In the <a href="/docs/decision-index/" style="color:var(--teal);">Decision Index</a> each decision has one lifecycle status: active, superseded, deprecated or inactive. An Architecture Decision Record (ADR) with <code>status: accepted</code> becomes an active decision, and only active decisions are enforced. To retire a decision, write a new ADR that lists the old one under <code>supersedes</code> and re-import with <code>--update-existing</code>; the old decision becomes superseded and stops being enforced. Changing an imported ADR’s status alone does not remove its decision. Give each role decision its own <code>scope</code>: when two accepted ADRs share a scope, Mneme keeps the higher-priority one and marks the other inactive.</p>
+          <p style="margin-top:0.75rem;">These roles are not lifecycle states. In the <a href="/docs/decision-index/" style="color:var(--teal);">Decision Index</a> each decision has one lifecycle status: active, superseded, deprecated or inactive. An Architecture Decision Record (ADR) with <code>status: accepted</code> becomes an active decision, and only active decisions are enforced. To retire a decision, write a new ADR that lists the old one under <code>supersedes</code> and re-import with <code>--apply --update-existing</code>; the old decision becomes superseded and stops being enforced. Changing an imported ADR’s status alone does not remove its decision. Give each role decision its own <code>scope</code>: when two accepted ADRs share a scope, Mneme keeps the higher-priority one and marks the other inactive, and if their priorities are equal, <code>--apply</code> refuses the import.</p>
         </div>
       </div>
       <div class="step">
@@ -436,7 +436,7 @@ Result: FAIL</pre>
         <div class="step-body">
           <h3>Gate agent writes and CI on the applicable decision</h3>
           <p>Install the pre-write hook for your agent. It checks native write tools before the file changes: Claude Code Edit, Write and MultiEdit, Codex CLI <code>apply_patch</code>, and native write tools in Kiro CLI 3.0, the command-line version of the Kiro coding agent. Shell writes reach disk first; Claude Code and Codex CLI check them at end of turn. Kiro CLI does not check shell writes; CI catches them.</p>
-          <p style="margin-top:0.75rem;">Then add the<a href="/integrations/github-actions/" style="color:var(--teal);">reference CI workflow</a>, which runs <code>mneme check --mode strict</code> on each changed file with <code>--target-path</code> set to that file's repository path. Without <code>--target-path</code>, a path-scoped rule is resolved against the input file's own name, so a whole-PR diff file matches no include selector and passes. With that gate in place, a pull request that reaches for the superseded pattern in a migrated module fails against the decision that governs its path, whichever agent wrote it. Only strict mode blocks. Warn mode reports each violation and exits zero, which suits a team still shaping its decisions.</p>
+          <p style="margin-top:0.75rem;">Then add the <a href="/integrations/github-actions/" style="color:var(--teal);">reference CI workflow</a>, which runs <code>mneme check --mode strict</code> on each changed file with <code>--target-path</code> set to that file's repository path. Without <code>--target-path</code>, a path-scoped rule is resolved against the input file's own name, so a whole-PR diff file matches no include selector and passes. With that gate in place, a pull request that reaches for the superseded pattern in a migrated module fails against the decision that governs its path, whichever agent wrote it. Only strict mode blocks. Warn mode reports each violation and exits zero, which suits a team still shaping its decisions.</p>
         </div>
       </div>
     </div>
@@ -544,7 +544,7 @@ Result: PASS</pre>
 
     <details>
       <summary>What happens to a decision when a component finishes migrating?</summary>
-      <div class="faq-body">Write a new ADR that lists the transitional one under <code>supersedes</code> and re-import it with <code>--update-existing</code>; the old decision becomes superseded and stops being enforced. Changing the status in the old ADR file alone does not remove its decision. The superseded record stays in the Decision Index as the reason the exception existed.</div>
+      <div class="faq-body">Write a new ADR that lists the transitional one under <code>supersedes</code> and re-import the ADR folder with <code>--apply --update-existing</code>; the old decision becomes superseded and stops being enforced. Changing the status in the old ADR file alone does not remove its decision. The superseded record stays in the Decision Index as the reason the exception existed.</div>
     </details>
 
     <details>
