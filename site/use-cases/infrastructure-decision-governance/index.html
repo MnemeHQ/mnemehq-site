@@ -208,7 +208,7 @@
     {
       "@type": "Article",
       "headline": "Turn Infrastructure Decisions into Text Rules for AI-Written Terraform and Kubernetes Files",
-      "description": "Infrastructure Decision Governance with Mneme HQ: an infrastructure decision, written as an ADR, compiles into FORBID_LITERAL rules that mneme check evaluates on AI-generated Terraform and Kubernetes files, in the Claude Code hook and CI. A rule matches exact, case-sensitive text in the paths it names. Mneme does not parse HCL or YAML, does not read Terraform plans or state, does not resolve variables or modules, does not run at deploy time or at runtime, and does not enforce infrastructure or network policy. It does not replace a policy engine such as Conftest or Checkov.",
+      "description": "Infrastructure Decision Governance with Mneme HQ: an infrastructure decision, written as an ADR, compiles into FORBID_LITERAL rules that mneme check evaluates on AI-generated Terraform and Kubernetes files, in the Claude Code hook and CI. A rule matches exact, case-sensitive text in the paths it names. Mneme does not parse HCL or YAML, does not read Terraform plans or state, does not resolve variables or modules, does not run at deploy time or at runtime, and does not enforce infrastructure or network policy. It does not replace Conftest, Checkov or another policy tool.",
       "url": "https://mnemehq.com/use-cases/infrastructure-decision-governance/",
       "datePublished": "2026-12-01",
       "dateModified": "2026-12-01",
@@ -269,7 +269,7 @@
           "name": "Can Mneme cap a number in a Terraform file?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. FORBID_NUMERIC_ABOVE reads Python files only. The importer refuses any other language, a .tf file given to --source-file is refused, and a numeric rule whose paths cover Terraform files makes every --input check of those files return Result: INCOMPLETE with exit code 2, even in warn mode. Keep numeric rules on Python paths."
+            "text": "No. FORBID_NUMERIC_ABOVE reads Python files only. The importer refuses any other language, a .tf file given to --source-file is refused, and while the memory file holds any numeric rule, an --input check of a Terraform file returns Result: INCOMPLETE with exit code 2, even in warn mode, unless --target-path names the file and the rule's paths do not cover it. Keep numeric rules on Python paths and pass --target-path in CI."
           }
         }
       ]
@@ -390,7 +390,7 @@
   <div class="section-wrap">
     <div class="section-eyebrow">Where It Fits</div>
     <h2 class="section-title">What each layer inspects, and what Mneme adds.</h2>
-    <p class="prose">A policy engine, cloud and cluster controls and code review each answer a different question.</p>
+    <p class="prose">Conftest or Checkov, cloud and cluster controls and code review each answer a different question.</p>
     <div class="rag-table-wrap">
       <table class="rag-table">
         <thead>
@@ -402,9 +402,9 @@
         </thead>
         <tbody>
           <tr>
-            <td>Policy engines (Conftest, Checkov)</td>
+            <td>Conftest and Checkov</td>
             <td>Parsed configuration. Conftest runs Rego policies against formats including HCL and YAML. Checkov scans infrastructure as code for misconfigurations, including Terraform plans and Kubernetes manifests.</td>
-            <td>A narrower, earlier check: exact text your team chose, before Claude Code writes the file and on the pull request. No parsing and no built-in policy library.</td>
+            <td>A narrower, earlier check: exact text your team chose, before Claude Code writes the file and on the pull request. No parsing and no resource model.</td>
           </tr>
           <tr>
             <td>Cloud and cluster controls</td>
@@ -419,7 +419,7 @@
         </tbody>
       </table>
     </div>
-    <p class="prose">Mneme matches text you name, and each failure names the ADR that forbids it. A policy engine evaluates the parsed configuration, and cloud and cluster controls decide what runs. Keep all three.</p>
+    <p class="prose">Mneme matches text you name, and each failure names the ADR that forbids it. Conftest evaluates the parsed configuration, and cloud and cluster controls decide what runs. Keep all three.</p>
   </div>
 
   <!-- HOW IT WORKS -->
@@ -439,7 +439,7 @@
         <div class="step-num">2</div>
         <div class="step-body">
           <h3>Compile it with <code>mneme adr import</code></h3>
-          <p>Create the memory file once with <code>mneme init --path .mneme/project_memory.json</code>, then run <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code>. Keep the file at exactly that path, with <code>.mneme/</code> at the repository root: path-scoped rules resolve paths such as <code>infra/**</code> against the folder that holds it.</p>
+          <p>Create the memory file once with <code>mneme init --path .mneme/project_memory.json</code>, then run <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code>. Keep the file at exactly that path, with <code>.mneme/</code> at the repository root: path-scoped rules resolve paths such as <code>infra/**</code> against the folder that holds <code>.mneme/</code>.</p>
         </div>
       </div>
       <div class="step">
@@ -454,7 +454,7 @@
         <div class="step-body">
           <h3>Gate the pull request in CI</h3>
           <p>Run <code>mneme check --memory .mneme/project_memory.json --input &lt;file&gt; --query "&lt;change&gt;" --mode strict</code> on each changed <code>.tf</code>, <code>.tfvars</code> and manifest file. <code>--query</code> is a short description of the change that Mneme uses to pick which decisions to retrieve. Path-scoped literal rules run whatever it says, so a fixed description such as &ldquo;infrastructure changes&rdquo; will do.</p>
-          <p style="margin-top:0.6rem;">Strict mode exits 0 on PASS, 1 on WARN and 2 on FAIL, so a violation fails the job. Warn mode exits 0 on PASS, WARN and FAIL, including a printed <code>Result: FAIL</code>, but still exits 2 on <code>Result: INCOMPLETE</code> or an error. The <a href="/docs/how-to/fail-pull-request-that-breaks-adr/" style="color:var(--teal);">CI how-to guide</a> has a workflow.</p>
+          <p style="margin-top:0.6rem;">Strict mode exits 0 on PASS, 1 on WARN and 2 on FAIL, so a violation fails the job. Warn mode exits 0 on PASS, WARN and FAIL, including a printed <code>Result: FAIL</code>, but still exits 2 on <code>Result: INCOMPLETE</code> or an error. If the same memory file also holds a FORBID_NUMERIC_ABOVE rule, an <code>--input</code> check without <code>--target-path</code>, or one whose target falls inside that rule&rsquo;s paths, is reported as incomplete and exits 2, even in warn mode. The <a href="/docs/how-to/fail-pull-request-that-breaks-adr/" style="color:var(--teal);">CI how-to guide</a> has a workflow.</p>
         </div>
       </div>
     </div>
@@ -512,7 +512,7 @@ Security group rules in Terraform name a known CIDR range. Public entry goes thr
       <li>the IPv6 form, <code>ipv6_cidr_blocks = [&quot;::/0&quot;]</code></li>
       <li>a module input built with <code>join(&quot;/&quot;, [&quot;0.0.0.0&quot;, &quot;0&quot;])</code></li>
     </ul>
-    <p class="prose" style="margin-top:1rem;">Add <code>envs/**</code> to the rule&rsquo;s paths and a second constraint for <code>::/0</code> to cover the first two. Nothing in Mneme follows a function or a module, so the third needs a policy engine that evaluates the configuration.</p>
+    <p class="prose" style="margin-top:1rem;">Add <code>envs/**</code> to the rule&rsquo;s paths and a second constraint for <code>::/0</code> to cover the first two. Nothing in Mneme follows a function or a module, so no Mneme rule catches the third.</p>
 
     <h3 class="impl-title">2. No public-read buckets, and why spaces matter</h3>
     <p class="prose">ADR-303 first forbade <code>acl = &quot;public-read&quot;</code> under <code>infra/</code>. It failed a bucket ACL written with one space. It passed the same resource in the layout <code>terraform fmt</code> produces, which pads the space before <code>=</code> so a block lines up: <code>acl&nbsp;&nbsp;&nbsp;&nbsp;= &quot;public-read&quot;</code>.</p>
@@ -573,7 +573,7 @@ Security group rules in Terraform name a known CIDR range. Public entry goes thr
 
     <h3 class="impl-title">5. Provider names and numeric limits</h3>
     <p class="prose">A FORBID_DEPENDENCY constraint for <code>digitalocean/digitalocean</code> imported as a plain constraint, <code>no digitalocean/digitalocean</code>. It returned WARN, strict exit 1, on a <code>required_providers</code> block that lists the provider, with the trigger <code>digitalocean</code>. It also warned on a Markdown note under <code>docs/</code> that mentions the word, because this rule kind has no path scope, and it passed the provider block when the query was &ldquo;update the readme&rdquo;. The hook blocked the provider block on its WARN. Use it as a broad word flag.</p>
-    <p class="prose" style="margin-top:1rem;">FORBID_NUMERIC_ABOVE cannot read Terraform. The importer refused <code>language: hcl</code> (&ldquo;must be exactly &#39;python&#39;&rdquo;), and <code>--source-file</code> refused a <code>.tf</code> file. A numeric rule scoped to <code>infra/**</code> made an <code>--input</code> check of a <code>.tf</code> file return <code>Result: INCOMPLETE</code> with exit code 2, in strict and warn mode alike. Keep numeric rules on Python paths, away from infrastructure files.</p>
+    <p class="prose" style="margin-top:1rem;">FORBID_NUMERIC_ABOVE cannot read Terraform. The importer refused <code>language: hcl</code> (&ldquo;must be exactly &#39;python&#39;&rdquo;), and <code>--source-file</code> refused a <code>.tf</code> file. A numeric rule scoped to <code>infra/**</code> made an <code>--input</code> check of a <code>.tf</code> file return <code>Result: INCOMPLETE</code> with exit code 2, in strict and warn mode alike. Scoping the rule elsewhere is not enough: while the memory file holds any numeric rule, an <code>--input</code> check without <code>--target-path</code> returns <code>Result: INCOMPLETE</code> too. Keep numeric rules on Python paths, and when you check infrastructure files pass <code>--target-path</code> with the file&rsquo;s path.</p>
   </div>
 
   <!-- SCOPE -->
@@ -623,7 +623,7 @@ Security group rules in Terraform name a known CIDR range. Public entry goes thr
           <tr>
             <td>Policy-engine coverage</td>
             <td>Not provided</td>
-            <td>No built-in policy library and no resource model; keep Conftest, Checkov or your policy engine</td>
+            <td>No resource model; keep Conftest, Checkov or another policy tool</td>
           </tr>
           <tr>
             <td>Provider or package name (FORBID_DEPENDENCY)</td>
@@ -673,7 +673,7 @@ Security group rules in Terraform name a known CIDR range. Public entry goes thr
 
     <details>
       <summary>Can Mneme cap a number in a Terraform file?</summary>
-      <div class="faq-body">No. FORBID_NUMERIC_ABOVE reads Python files only. The importer refuses any other language, a <code>.tf</code> file given to <code>--source-file</code> is refused, and a numeric rule whose paths cover Terraform files makes every <code>--input</code> check of those files return <code>Result: INCOMPLETE</code> with exit code 2, even in warn mode. Keep numeric rules on Python paths.</div>
+      <div class="faq-body">No. FORBID_NUMERIC_ABOVE reads Python files only. The importer refuses any other language, a <code>.tf</code> file given to <code>--source-file</code> is refused, and while the memory file holds any numeric rule, an <code>--input</code> check of a Terraform file returns <code>Result: INCOMPLETE</code> with exit code 2, even in warn mode, unless <code>--target-path</code> names the file and the rule&rsquo;s paths do not cover it. Keep numeric rules on Python paths and pass <code>--target-path</code> in CI.</div>
     </details>
   </div>
 
