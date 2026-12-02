@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>How AI Coding Agents Use ADRs (Architecture Decision Records) &mdash; Mneme HQ</title>
+  <title>What Is an ADR (Architecture Decision Record)? How AI Agents Use It &mdash; Mneme HQ</title>
   <link rel="preload" href="/assets/fonts/InstrumentSerif-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/base.css?v=20261031">
   <link rel="stylesheet" href="/assets/css/insight-editorial-v2.css">
-  <meta name="description" content="What an ADR (architecture decision record) is, how AI coding agents use ADRs today (ignored, advisory or enforced), and how to make them executable." />
+  <meta name="description" content="What an architecture decision record (ADR) is, with Nygard's template, how AI coding agents use ADRs today (ignored, advisory or enforced), and how to make them enforceable." />
   <meta name="robots" content="index, follow" />
   <meta name="mneme:content-segment" content="developer_evaluation" />
   <meta name="theme-color" content="#0c0c0d" />
@@ -17,16 +17,16 @@
   <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mneme HQ" />
-  <meta property="og:title" content="How AI Coding Agents Use ADRs (Architecture Decision Records)" />
-  <meta property="og:description" content="What an ADR (architecture decision record) is, how AI coding agents use ADRs today (ignored, advisory or enforced), and how to make them executable." />
+  <meta property="og:title" content="What Is an ADR (Architecture Decision Record)? How AI Agents Use It" />
+  <meta property="og:description" content="What an architecture decision record (ADR) is, with Nygard's template, how AI coding agents use ADRs today (ignored, advisory or enforced), and how to make them enforceable." />
   <meta property="og:url" content="https://mnemehq.com/insights/how-ai-coding-agents-use-adrs/" />
   <meta property="og:image" content="https://mnemehq.com/insights/how-ai-coding-agents-use-adrs/og-v2.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="How AI Coding Agents Use ADRs" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="How AI Coding Agents Use ADRs (Architecture Decision Records)" />
-  <meta name="twitter:description" content="What an ADR (architecture decision record) is, how AI coding agents use ADRs today (ignored, advisory or enforced), and how to make them executable." />
+  <meta name="twitter:title" content="What Is an ADR (Architecture Decision Record)? How AI Agents Use It" />
+  <meta name="twitter:description" content="What an architecture decision record (ADR) is, with Nygard's template, how AI coding agents use ADRs today (ignored, advisory or enforced), and how to make them enforceable." />
   <meta name="twitter:image" content="https://mnemehq.com/insights/how-ai-coding-agents-use-adrs/og-v2.png" />
 <meta name="twitter:image:alt" content="How AI Coding Agents Use ADRs" />
   <meta name="author" content="Theo Valmis" />
@@ -78,10 +78,11 @@
     },
     {
       "@type": "TechArticle",
-      "headline": "How AI Coding Agents Use ADRs (Architecture Decision Records)",
-      "description": "What an ADR (architecture decision record) is, how AI coding agents use ADRs today (ignored, advisory or enforced), and how to make them executable.",
+      "headline": "What Is an ADR (Architecture Decision Record)? How AI Coding Agents Use It",
+      "description": "What an architecture decision record (ADR) is, with Nygard's template, how AI coding agents use ADRs today (ignored, advisory or enforced), and how to make them enforceable.",
       "url": "https://mnemehq.com/insights/how-ai-coding-agents-use-adrs/",
       "datePublished": "2026-07-06",
+      "dateModified": "2026-12-02",
       "author": {
         "@type": "Person",
         "name": "Theo Valmis",
@@ -321,7 +322,7 @@
       <span class="eyebrow-dot"></span>
       <span class="eyebrow-meta">10 min read</span>
     </div>
-    <h1>How AI Coding Agents Use ADRs (Architecture Decision Records)</h1>
+    <h1>What Is an ADR (Architecture Decision Record)? How AI Coding Agents Use It</h1>
     <p class="article-lede">An Architecture Decision Record (ADR) is a short document that captures one architectural decision, why it was made, and what it commits the codebase to. For a decade ADRs were written for humans to read. Now the code is increasingly written by AI coding agents, and the question changes: does the agent see the ADR, and if it does, does anything check that the code obeys it? Loading an ADR into a prompt is not the same as enforcing it. This guide walks through how agents actually use ADRs today, and how to move an ADR from a document nobody checks to a constraint a machine does.</p>
     <p class="byline">By <a href="/founder/">Theo Valmis</a><span class="sep">&middot;</span><time datetime="2026-07-06">July 2026</time></p>
   </header>
@@ -331,7 +332,7 @@
     <nav class="toc" aria-label="Table of contents">
       <div class="toc-title">In this article</div>
       <ol>
-        <li><a href="#what-an-adr-is-briefly">What an ADR Is, Briefly</a></li>
+        <li><a href="#what-an-adr-is-briefly">What Is an ADR? Definition and Template</a></li>
         <li><a href="#why-adrs-matter-more-in-the">Why ADRs Matter More in the Agent Era</a></li>
         <li><a href="#the-default-failure-mode">The Default Failure Mode</a></li>
         <li><a href="#the-three-ways-agents-interact-with">The Three Ways Agents Interact With ADRs</a></li>
@@ -342,8 +343,28 @@
       </ol>
     </nav>
 
-    <h2 id="what-an-adr-is-briefly">What an ADR Is, Briefly</h2>
+    <h2 id="what-an-adr-is-briefly">What Is an ADR? Definition and Template</h2>
     <p>An Architecture Decision Record is a short, structured note about a single architectural decision. The format was popularized by Michael Nygard in <a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" target="_blank" rel="noopener">Documenting Architecture Decisions</a>, and it is deliberately minimal: a title, the <em>context</em> (the forces at play), the <em>decision</em> itself stated in plain active voice, and the <em>consequences</em> that follow from it. A status field tracks whether the decision is proposed, accepted, deprecated, or superseded.</p>
+<p>A minimal template in Nygard&rsquo;s original order (title, context, decision, status, consequences). The example decision is illustrative:</p>
+    <pre style="overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1rem 1.25rem;margin:1.5rem 0;font-family:'DM Mono',monospace;font-size:0.8rem;line-height:1.65;color:var(--text);"><code># ADR 7: Background jobs run on the existing worker service
+
+## Context
+We already run a worker service for async work. Two teams have
+started adding their own queues, and job incidents now span three
+systems with different retry behavior.
+
+## Decision
+We will run all background work through the existing worker service.
+New code will not add another queue library or job runner.
+
+## Status
+Accepted
+
+## Consequences
+One place to monitor, retry and scale jobs. A feature that needs a
+different delivery guarantee needs a new ADR that supersedes this one.</code></pre>
+    <p>Nygard wrote the decision in full sentences that start with &ldquo;We will&rdquo;, kept each record to one or two pages, numbered records in sequence and never reused a number. A superseded ADR stays in the folder with its status changed, so the history survives.</p>
+    <p>The format was designed for people. A coding agent can read it as context, but a checker needs two things the template does not carry: the scope the decision applies to (which directories, services or files) and the constraint in a form a program can test, such as a forbidden import or dependency. In Mneme, YAML frontmatter with a <code>scope</code> label and a <code>## Constraints</code> section listing the rule and the paths it covers add both, while the prose stays as the rationale; <a href="/docs/how-to/adr-to-enforceable-decision/">Turn an ADR into an enforceable decision</a> shows the exact fields.</p>
     <p>The point of an ADR is to preserve the reasoning that would otherwise evaporate. Six months after a decision, the code shows <em>what</em> was built but not <em>why</em>, and the person who held the why in their head has moved teams. An ADR is the answer to &ldquo;why is it done this way?&rdquo; written down at the moment the choice was made. Examples are familiar: use PostgreSQL, not a document store; all async work goes through the existing worker service; services never read each other&rsquo;s databases directly.</p>
 
     <aside class="cta-band" aria-label="Try Mneme">

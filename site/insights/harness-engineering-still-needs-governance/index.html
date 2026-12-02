@@ -357,7 +357,7 @@
 
     <p>Three years ago, the prevailing question was how to phrase a prompt. The model was the product, and prompt engineering was the surface where teams competed.</p>
 
-    <p>That framing no longer matches what is being built. OpenAI's recent <a href="https://openai.com/index/harness-engineering/" class="ext" target="_blank" rel="noopener">harness work on Codex</a>, Anthropic's pattern for <a href="https://www.anthropic.com/engineering/managed-agents" class="ext" target="_blank" rel="noopener">long-running managed agents</a>, Cursor's background-agent runtime, Claude Code's session-aware workflow, and the open-source frameworks &mdash; LangGraph, CrewAI, AutoGen &mdash; all converge on the same architectural move: the model is wrapped inside an execution system that handles tools, memory, retries, planning, and continuity.</p>
+    <p>That framing no longer matches what is being built. OpenAI's recent <a href="https://openai.com/index/harness-engineering/" class="ext" target="_blank" rel="noopener">harness work on Codex</a>, Anthropic's pattern for <a href="https://www.anthropic.com/engineering/managed-agents" class="ext" target="_blank" rel="noopener">long-running managed agents</a>, Cursor's background-agent runtime, Claude Code's session-aware workflow, and the open-source frameworks: LangGraph, CrewAI, AutoGen, all converge on the same architectural move: the model is wrapped inside an execution system that handles tools, memory, retries, planning, and continuity.</p>
 
     <p>Single calls have given way to execution loops. Assistants have given way to autonomous workflows. The model is no longer the product boundary. The execution environment is.</p>
 
@@ -374,7 +374,7 @@
 </aside>
 <h2 id="solved">What harness engineering solves</h2>
 
-    <p>It is worth being precise about what the current generation of harnesses solves, because the answer is genuinely impressive. These are the problems prompt engineering could never address and that single-call APIs treated as out of scope.</p>
+    <p>It is worth being precise about what the current generation of harnesses solves, because the answer is genuinely impressive. These are the problems prompt engineering could never address and that single-call APIs treated as out of scope. (For a definition of the layer itself, see <a href="/insights/what-is-harness-engineering/">what harness engineering is</a>.)</p>
 
     <div class="failure-stack">
       <div class="stack-title">Problems harness engineering handles well</div>
@@ -446,7 +446,7 @@ Tools / Memory / Execution / Retries</code></pre>
     <p>The failures look like this:</p>
 
     <ul>
-      <li><strong>An ADR is bypassed.</strong> The repo has a recorded decision &mdash; "do not introduce a runtime ORM" &mdash; that the agent does not read at session start, because the harness does not treat ADRs as first-class inputs. The agent introduces an ORM because it solves the immediate ticket.</li>
+      <li><strong>An ADR is bypassed.</strong> The repo has a recorded decision: "do not introduce a runtime ORM", that the agent does not read at session start, because the harness does not treat ADRs as first-class inputs. The agent introduces an ORM because it solves the immediate ticket.</li>
       <li><strong>A forbidden dependency reappears.</strong> A package was removed for a documented reason. A later session reintroduces it because the prohibition lives only in a stale doc, not in an enforcement hook.</li>
       <li><strong>A governed system is rewritten.</strong> The agent refactors a module that had a specific layering contract. The new version is functionally equivalent and passes tests, but violates the layering rule that was the entire point of the original design.</li>
       <li><strong>Layering boundaries are crossed.</strong> A controller starts calling into a data layer that the architecture forbids it from touching directly. The change is locally sensible, globally corrosive.</li>
@@ -459,7 +459,7 @@ Tools / Memory / Execution / Retries</code></pre>
 
     <p class="pull-quote"><em>Harnesses preserve execution continuity.</em> They do not preserve architectural intent.</p>
 
-    <p>That distinction matters because architectural intent is exactly what a long-running, autonomous workflow erodes by default. Each session makes locally plausible choices. The cumulative effect is drift &mdash; and no progress log, retry policy, or tool router catches drift, because none of them know what the architecture was supposed to be.</p>
+    <p>That distinction matters because architectural intent is exactly what a long-running, autonomous workflow erodes by default. Each session makes locally plausible choices. The cumulative effect is drift, and no progress log, retry policy, or tool router catches drift, because none of them know what the architecture was supposed to be.</p>
 
     <h2 id="observability">Why observability is insufficient</h2>
 
@@ -491,7 +491,7 @@ Tools / Memory / Execution / Retries</code></pre>
       <li><strong>Visibility is not enforcement.</strong> A dashboard surfaces drift after it occurs. It does not block the change that produced the drift.</li>
     </ul>
 
-    <p>Observability is necessary &mdash; you cannot govern what you cannot see &mdash; but it sits on the wrong side of the action. By the time the trace reaches the dashboard, the commit has already happened, the PR may already be merged, the artifact may already be deployed. Governance has to sit <em>in front of</em> the action it constrains, with a deterministic rule about whether to allow it.</p>
+    <p>Observability is necessary; you cannot govern what you cannot see, but it sits on the wrong side of the action. By the time the trace reaches the dashboard, the commit has already happened, the PR may already be merged, the artifact may already be deployed. Governance has to sit <em>in front of</em> the action it constrains, with a deterministic rule about whether to allow it.</p>
 
     <p>The next layer is not better dashboards. It is enforceable contracts.</p>
 
@@ -513,7 +513,7 @@ Tools / Memory / Execution / Retries</code></pre>
         <div class="stack-num">01</div>
         <div class="stack-content">
           <div class="stack-label">Branch names and PR titles</div>
-          <div class="stack-desc">Auto-generated by the harness, often outside the team's branch and title taxonomy. Conventions that exist for a reason &mdash; downstream tooling, release notes, audit traceability &mdash; quietly stop working.</div>
+          <div class="stack-desc">Auto-generated by the harness, often outside the team's branch and title taxonomy. Conventions that exist for a reason, downstream tooling, release notes, audit traceability, quietly stop working.</div>
         </div>
       </div>
 
@@ -529,7 +529,7 @@ Tools / Memory / Execution / Retries</code></pre>
         <div class="stack-num">03</div>
         <div class="stack-content">
           <div class="stack-label">CI metadata and pipeline config</div>
-          <div class="stack-desc">Workflow files, environment definitions, secret references, and runner configurations are written by agents the same way they write code &mdash; but their governance constraints (least privilege, approval gates, allowlists) are stricter and less visible.</div>
+          <div class="stack-desc">Workflow files, environment definitions, secret references, and runner configurations are written by agents the same way they write code, but their governance constraints (least privilege, approval gates, allowlists) are stricter and less visible.</div>
         </div>
       </div>
 
@@ -563,7 +563,7 @@ Tools / Memory / Execution / Retries</code></pre>
 
     <p>This is the part of the problem the industry is barely talking about. A governance layer that enforces ADR compliance in <code>src/</code> but ignores commit messages, PR titles, CI config, and generated docs is governing a fraction of the agent's output. The interesting, expensive failures live exactly at the boundaries the agent crosses on its way to "shipping a change": the branch, the title, the workflow file, the deployment manifest, the release note.</p>
 
-    <p>Repository policies like the one in this codebase &mdash; conventional branch prefixes, squash-merge with curated titles, durable-milestone-only tag policy &mdash; exist precisely because automation artifacts left ungoverned will rot the operational story of the repo. Encoding those policies as ADRs and propagating them into the agent's pre-commit, pre-PR, and CI checks is the only way they survive automation.</p>
+    <p>Repository policies like the one in this codebase: conventional branch prefixes, squash-merge with curated titles, durable-milestone-only tag policy, exist precisely because automation artifacts left ungoverned will rot the operational story of the repo. Encoding those policies as ADRs and propagating them into the agent's pre-commit, pre-PR, and CI checks is the only way they survive automation.</p>
 
     <h2 id="next-layer">The next layer: governance infrastructure</h2>
 
