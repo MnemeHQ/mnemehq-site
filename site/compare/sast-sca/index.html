@@ -329,7 +329,7 @@
             "name": "Can a SAST tool enforce an ADR?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Often, if you write the rule into the tool. Semgrep rules, for example, match code patterns and can be limited to paths. The rule then lives in the scanner’s configuration. In Mneme it lives in the ADR file, a violation prints the ADR’s ID and title, and the Claude Code hook evaluates it before a write."
+              "text": "Yes, when you write the rule into the tool. Semgrep rules, for example, match code patterns and can be limited to paths. The rule then lives in the scanner’s configuration. In Mneme it lives in the ADR file, a violation prints the ADR’s ID and title, and the Claude Code hook evaluates it before a write."
             }
           },
           {
@@ -337,7 +337,7 @@
             "name": "Does Mneme check licences or CVEs?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. A FORBID_DEPENDENCY rule warns when a word of a package name appears in a file. It never fails a check, has no path scope, and knows nothing about the package’s advisories or licence. Use an SCA tool for those."
+              "text": "No. A FORBID_DEPENDENCY rule warns when a word of a package name appears in a file; for a name of several words, the check’s query must also retrieve the decision. It returns WARN, never FAIL, has no path scope, and knows nothing about the package’s advisories or licence. Use an SCA tool for those."
             }
           },
           {
@@ -393,7 +393,7 @@
       <span class="eyebrow-meta">7 min read &nbsp;&middot;&nbsp; Published December 2026</span>
     </div>
     <h1>Mneme HQ vs SAST and SCA Tools</h1>
-    <p class="article-lede">Static application security testing (SAST) and software composition analysis (SCA) tools ask whether code or a package is known to be unsafe. Mneme asks a narrower question: does this change follow the security architecture decisions your team approved? The answers come from different inputs, so the tools sit side by side in the same pipeline.</p>
+    <p class="article-lede">Static application security testing (SAST) and software composition analysis (SCA) tools ask whether code or a package is known to be unsafe. Mneme asks a narrower question: does this change follow the security architecture decisions your team approved? SAST and SCA read code and dependency data against published risks. Mneme reads your architecture decision records. You run all three as separate steps in one pipeline.</p>
     <p class="byline">
       By <a href="/founder/">Theo Valmis</a>
       <span class="sep">&middot;</span>
@@ -405,16 +405,16 @@
 
     <div class="verdict-box">
       <div class="verdict-label">Verdict</div>
-      <p><strong>Mneme does not replace SAST or SCA, and they do not replace it.</strong> SAST analyses source code for security flaws. SCA checks the packages you depend on for known vulnerabilities and licences. Mneme, an open-source tool, compiles rules from your architecture decision records (ADRs) and enforces them on code changes: in the Claude Code hook before a write, and in continuous integration (CI). It matches exact text and named values. It finds no vulnerabilities. Keep your scanners, and add Mneme for the decisions your team wrote down.</p>
+      <p><strong>Mneme sits beside SAST and SCA. It replaces neither.</strong> SAST analyses source code for security flaws. SCA checks the packages you depend on for known vulnerabilities and licences. Mneme, an open-source tool, compiles rules from your architecture decision records (ADRs) and enforces them on code changes: in the Claude Code hook before a write, and in continuous integration (CI). It matches exact text and named values in code changes, and it has no vulnerability rules. Keep your scanners, and add Mneme for the decisions your team wrote down.</p>
     </div>
 
     <h2>Two different questions</h2>
 
-    <p>The Open Worldwide Application Security Project (OWASP) describes source code analysis tools, which it says are <a href="https://community.owasp.org/Source_Code_Analysis_Tools" target="_blank" rel="noopener">also known as SAST tools</a>, as tools that analyse source code or compiled code to help find security flaws. Its page on <a href="https://community.owasp.org/Component_Analysis" target="_blank" rel="noopener">component analysis</a>, commonly called SCA, says it will commonly identify known vulnerabilities in components and can identify each component&rsquo;s licence.</p>
+    <p>The Open Worldwide Application Security Project (OWASP) describes source code analysis tools, which it says are <a href="https://community.owasp.org/Source_Code_Analysis_Tools" target="_blank" rel="noopener">also known as SAST tools</a>, as tools that analyse source code or compiled code to help find security flaws. Its page on <a href="https://community.owasp.org/Component_Analysis" target="_blank" rel="noopener">component analysis</a>, whose software-only subset is commonly called SCA, says it will commonly identify known vulnerabilities in components and can identify each component&rsquo;s licence.</p>
 
-    <p>Both work from shared knowledge of what is unsafe: vulnerability classes such as injection, and advisories against published packages. A finding means the code or a package matches something already known to be risky.</p>
+    <p>Both work from shared knowledge of what is unsafe: vulnerability classes such as injection, and advisories against published packages. A scanner finding says the code or package matches a published risk.</p>
 
-    <p>Mneme works from your team&rsquo;s own decisions. Say an ADR states that frontend code must not log user email addresses. That decision is local to your system, and no advisory database records it. Mneme turns the ADR&rsquo;s Constraints section into a rule, and <code>mneme check</code> returns PASS, WARN or FAIL against it. A finding means the change breaks a decision your team approved.</p>
+    <p>Mneme works from your team&rsquo;s own decisions. Say an ADR states that frontend code must not log user email addresses. That decision is local to your system, and no advisory database records it. <code>mneme adr import</code> compiles the ADR&rsquo;s Constraints section into a rule, and <code>mneme check</code> returns PASS, WARN or FAIL against it. A Mneme finding says the change breaks a decision your team approved.</p>
 
     <h2>Where each layer draws the boundary</h2>
 
@@ -461,6 +461,8 @@
 
     <p>This is the scope of mneme-hq 0.11.0, the current release. The same table, with the runs behind it, is on the <a href="/use-cases/security-compliance-guardrails/" style="color:var(--accent);text-decoration:none;">Architectural Security Governance use case</a>.</p>
 
+    <p>One detail decides which rules run. <code>mneme adr import</code> writes the compiled rules to a memory file, <code>.mneme/project_memory.json</code>. Each <code>mneme check</code> takes a <code>--query</code> that describes the change, and Mneme retrieves the decisions whose words match it. Path-scoped literal and numeric rules run whatever the query says. A dependency rule for a package name of several words runs only when retrieval selects its decision.</p>
+
     <div style="overflow-x:auto;margin:2rem 0;">
     <table class="answer-table scope-table">
       <thead>
@@ -475,12 +477,12 @@
         <tr>
           <td>Numeric upper bound in Python</td>
           <td>Enforced: FAIL</td>
-          <td>FORBID_NUMERIC_ABOVE: a module-level value or direct call argument in a <code>.py</code> file, read with <code>--source-file</code>. It runs in <code>mneme check</code> and CI. The Claude Code hook reports it unevaluated.</td>
+          <td>FORBID_NUMERIC_ABOVE: a module-level value or direct call argument in a <code>.py</code> file, read with <code>--source-file</code>. It runs in <code>mneme check</code> and CI. On an ordinary edit the Claude Code hook reports it unevaluated, so enforce it in CI.</td>
         </tr>
         <tr>
           <td>Package name</td>
           <td>Flagged: WARN</td>
-          <td>FORBID_DEPENDENCY: never FAIL, no path scope, and it matches any single word of the name. A name of several words runs only when the query retrieves its decision.</td>
+          <td>FORBID_DEPENDENCY: returns WARN, never FAIL. Strict mode still exits 1 on WARN, and the strict hook refuses the write. No path scope, and it matches any single word of the name. A name of several words runs only when the query retrieves its decision.</td>
         </tr>
         <tr>
           <td>Where it runs</td>
@@ -523,7 +525,7 @@
 
     <h2>One decision, run on mneme-hq 0.11.0</h2>
 
-    <p>The runs below come from mneme-hq 0.11.0 in a clean virtual environment on 30 November 2026. We shortened the path to the <code>mneme</code> executable, quoted the <code>--query</code> value, and dropped output separators. ADR-102 forbids one exact line, and only under <code>src/frontend/</code>:</p>
+    <p>The runs below come from mneme-hq 0.11.0 in a clean virtual environment on 30 November 2026. We dropped the <code>cd</code> into the fixture repository, shortened the path to the <code>mneme</code> executable, quoted the <code>--query</code> value, and dropped output separators. ADR-102 forbids one exact line, and only under <code>src/frontend/</code>:</p>
 
     <div class="code-block">
       <div class="code-block-label">docs/adr/ADR-102-no-user-email-logging-in-frontend.md (Constraints section)</div>
@@ -562,13 +564,13 @@ PATH  APPLIED  [ADR-102] src/frontend/login_nearmiss.ts via src/frontend/** -- a
 Result: PASS</pre>
     </div>
 
-    <p>The first run fails and names the decision. The second passes because the rule applies only inside <code>src/frontend/**</code>. The third shows the limit: the email reaches the console through a renamed variable, the exact text never appears, and the check passes.</p>
+    <p>The first run fails and names ADR-102. The same line under <code>src/backend/</code> passes, since the rule covers only <code>src/frontend/**</code>. The renamed variable in <code>login_nearmiss.ts</code> also passes: the email still reaches the console, but the exact text never appears.</p>
 
-    <p>Following a value through variables is data-flow analysis, and that is SAST territory. Semgrep&rsquo;s <a href="https://docs.semgrep.dev/writing-rules/data-flow/taint-mode/overview" target="_blank" rel="noopener">taint mode</a>, for example, tracks data from sources you define and reports a finding when it reaches a sink. Mneme has no such rule kind.</p>
+    <p>Following a value through variables is data-flow analysis, which SAST tools do. Semgrep&rsquo;s <a href="https://docs.semgrep.dev/writing-rules/data-flow/taint-mode/overview" target="_blank" rel="noopener">taint mode</a>, for example, tracks data from sources you define and reports a finding when it reaches a sink. Mneme has no such rule kind.</p>
 
     <h2>Where custom SAST rules overlap</h2>
 
-    <p>Some SAST tools accept custom rules, and the overlap is real. A <a href="https://docs.semgrep.dev/writing-rules/rule-syntax" target="_blank" rel="noopener">Semgrep rule</a> is written in YAML, matches code with a <code>pattern</code>, and can be limited to files with a <code>paths:</code> key. You could write the ADR-102 rule there instead.</p>
+    <p>Some SAST tools accept custom rules, so a scanner can enforce ADR-102 too. A <a href="https://docs.semgrep.dev/writing-rules/rule-syntax" target="_blank" rel="noopener">Semgrep rule</a> is written in YAML, matches code with a <code>pattern</code>, and can be limited to files with a <code>paths:</code> key. You could write the ADR-102 rule there instead.</p>
 
     <p>The differences are where the rule lives and when it runs. In Mneme the rule sits in the ADR, next to the reasoning, and changes through the same pull request as the decision. A violation prints the ADR&rsquo;s ID and title. The Claude Code hook evaluates the rule before an Edit, Write or MultiEdit call changes a file, and in strict mode, its default, it refuses a write that produces WARN or FAIL. If your scanner already holds the rule and your team is content with that, Mneme adds little for that rule.</p>
 
@@ -576,25 +578,25 @@ Result: PASS</pre>
 
     <h2>Examples in each category</h2>
 
-    <p>A few tools, described from their own documentation. This is not a ranking.</p>
+    <p>These four tools are described from their own documentation.</p>
 
     <ul>
-      <li><strong>Semgrep (SAST).</strong> Rules in YAML with pattern operators, plus <a href="https://docs.semgrep.dev/writing-rules/data-flow/taint-mode/overview" target="_blank" rel="noopener">taint mode</a> for tracking untrusted data from sources to sinks.</li>
+      <li><strong>Semgrep (SAST).</strong> <a href="https://docs.semgrep.dev/writing-rules/rule-syntax" target="_blank" rel="noopener">Rules in YAML with pattern operators</a>, plus <a href="https://docs.semgrep.dev/writing-rules/data-flow/taint-mode/overview" target="_blank" rel="noopener">taint mode</a> for tracking untrusted data from sources to sinks.</li>
       <li><strong>CodeQL (SAST).</strong> <a href="https://codeql.github.com/docs/codeql-overview/about-codeql/" target="_blank" rel="noopener">A language and toolchain for code analysis</a> that queries a database extracted from a codebase. Its docs say many of its security queries <a href="https://codeql.github.com/docs/writing-codeql-queries/about-data-flow-analysis/" target="_blank" rel="noopener">implement data-flow analysis</a>.</li>
       <li><strong>Dependabot alerts (SCA).</strong> <a href="https://docs.github.com/en/code-security/dependabot/dependabot-alerts/about-dependabot-alerts" target="_blank" rel="noopener">Alerts on vulnerable dependencies</a>, based on advisories in the GitHub Advisory Database.</li>
-      <li><strong>GitHub dependency review (SCA).</strong> Licence and vulnerability information on the dependencies a pull request changes, with an action that can fail the pull request.</li>
+      <li><strong>GitHub dependency review (SCA).</strong> <a href="https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/about-dependency-review" target="_blank" rel="noopener">Licence and vulnerability information on the dependencies a pull request changes</a>, with an action that can fail the pull request.</li>
     </ul>
 
     <h2>Running them together</h2>
 
     <ul>
-      <li><strong>Keep SAST in CI</strong> for vulnerability classes and data flow, including the renamed-variable case above.</li>
+      <li><strong>Keep SAST in CI</strong> for vulnerability classes and data flow. A taint rule that treats <code>user.email</code> as a source and <code>console.log</code> as a sink can follow the renamed variable above, if you write or enable one.</li>
       <li><strong>Keep SCA</strong> for advisories and licences on the packages you pull in.</li>
-      <li><strong>Add Mneme for your decisions.</strong> Write each security decision as an ADR with a Constraints section, import it with <code>mneme adr import</code>, add the Claude Code hook, and run <code>mneme check --mode strict</code> as a CI step. Strict mode exits 0 on PASS, 1 on WARN and 2 on FAIL. The <a href="/docs/how-to/fail-pull-request-that-breaks-adr/" style="color:var(--accent);text-decoration:none;">CI how-to guide</a> has a GitHub Actions workflow.</li>
-      <li><strong>Plan for one side effect.</strong> In 0.11.0, once a memory file holds a numeric rule, every <code>--input</code> check against it returns <code>Result: INCOMPLETE</code> with exit code 2, in warn mode too. Check Python files for numeric rules with <code>--source-file</code>.</li>
+      <li><strong>Add Mneme for your decisions.</strong> Write each security decision as an ADR with a Constraints section, import it with <code>mneme adr import</code>, add the Claude Code hook, and run <code>mneme check --mode strict</code> as a CI step. Strict mode exits 0 on PASS, 1 on WARN and 2 on FAIL. Warn mode exits 0 on any verdict, but still exits 2 on <code>Result: INCOMPLETE</code> or an error. The <a href="/docs/how-to/fail-pull-request-that-breaks-adr/" style="color:var(--accent);text-decoration:none;">CI how-to guide</a> has a GitHub Actions workflow.</li>
+      <li><strong>Numeric rules affect other checks.</strong> In 0.11.0, once a memory file holds a numeric rule, every <code>--input</code> check against it returns <code>Result: INCOMPLETE</code> with exit code 2, in warn mode too. Check Python files for numeric rules with <code>--source-file</code>.</li>
     </ul>
 
-    <p>Mneme has no integration with any SAST or SCA tool. They run as separate steps.</p>
+    <p>Mneme has no integration with SAST or SCA tools.</p>
 
     <div style="overflow-x:auto;">
     <table class="answer-table">
@@ -636,12 +638,12 @@ Result: PASS</pre>
 
       <details class="faq-item">
         <summary>Can a SAST tool enforce an ADR?</summary>
-        <div class="faq-body">Often, if you write the rule into the tool. Semgrep rules, for example, match code patterns and can be limited to paths. The rule then lives in the scanner&rsquo;s configuration. In Mneme it lives in the ADR file, a violation prints the ADR&rsquo;s ID and title, and the Claude Code hook evaluates it before a write.</div>
+        <div class="faq-body">Yes, when you write the rule into the tool. Semgrep rules, for example, match code patterns and can be limited to paths. The rule then lives in the scanner&rsquo;s configuration. In Mneme it lives in the ADR file, a violation prints the ADR&rsquo;s ID and title, and the Claude Code hook evaluates it before a write.</div>
       </details>
 
       <details class="faq-item">
         <summary>Does Mneme check licences or CVEs?</summary>
-        <div class="faq-body">No. A FORBID_DEPENDENCY rule warns when a word of a package name appears in a file. It never fails a check, has no path scope, and knows nothing about the package&rsquo;s advisories or licence. Use an SCA tool for those.</div>
+        <div class="faq-body">No. A FORBID_DEPENDENCY rule warns when a word of a package name appears in a file; for a name of several words, the check&rsquo;s query must also retrieve the decision. It returns WARN, never FAIL, has no path scope, and knows nothing about the package&rsquo;s advisories or licence. Use an SCA tool for those.</div>
       </details>
 
       <details class="faq-item">
