@@ -287,7 +287,7 @@
   <div class="section-wrap" id="rule-kinds">
     <div class="section-eyebrow">What Applies</div>
     <h2 class="section-title">Three rule kinds apply, each with limits.</h2>
-    <p class="prose">A security architect writes the decision as an Architecture Decision Record (ADR): a Markdown file with a Constraints section. <code>mneme adr import</code> compiles the constraints into rules stored in a memory file, <code>.mneme/project_memory.json</code>. <code>mneme check</code> then evaluates code changes against those rules in two places: the Claude Code hook, which runs before Claude Code writes a file, and CI. Each check returns PASS, WARN or FAIL. Strict mode exits non-zero on WARN or FAIL. Warn mode exits 0 on all three, and exits 2 only on an error or when a rule could not be evaluated (INCOMPLETE).</p>
+    <p class="prose">A security architect writes the decision as an Architecture Decision Record (ADR): a Markdown file with a Constraints section. <code>mneme adr import</code> compiles the constraints into rules stored in a memory file, <code>.mneme/project_memory.json</code>. <code>mneme check</code> then evaluates code changes against those rules in two places: the Claude Code hook, which runs before Claude Code’s Edit, Write and MultiEdit tools change a file, and CI. Each check returns PASS, WARN or FAIL. Strict mode exits non-zero on WARN or FAIL. Warn mode exits 0 on all three, and exits 2 only on an error or when a rule could not be evaluated (INCOMPLETE).</p>
     <p class="prose" style="margin-top:1rem;">The examples below are illustrative. Tested runs with real output are on the <a href="/use-cases/security-compliance-guardrails/" style="color:var(--teal);">Architectural Security Governance use case</a>, with the full table of what Mneme checks and does not check. To try it yourself, start with the <a href="/docs/#quickstart" style="color:var(--teal);">quickstart</a>.</p>
     <div class="rag-table-wrap">
       <table class="rag-table">
@@ -302,12 +302,12 @@
           <tr>
             <td>FORBID_LITERAL with <code>include_paths</code></td>
             <td>Forbid <code>logger.info(card_number)</code> in <code>src/payments/**</code>.</td>
-            <td>FAIL, in the Claude Code hook and in CI. Exact, case-sensitive text, so a renamed variable or extra spaces pass. A file outside the listed paths is skipped.</td>
+            <td>FAIL, in the Claude Code hook and in CI. Exact, case-sensitive text, so a renamed variable or extra spaces pass. The rule skips files outside the listed paths.</td>
           </tr>
           <tr>
             <td>FORBID_NUMERIC_ABOVE</td>
             <td><code>TOKEN_TTL_SECONDS</code> must not exceed 3600 in Python files under <code>src/**</code>.</td>
-            <td>FAIL, in CI only, on Python files checked with <code>--source-file</code>. The Claude Code hook does not evaluate it. In 0.11.0, once a numeric rule is in the memory file, checks of other files with <code>--input</code> return INCOMPLETE (exit 2), even in warn mode.</td>
+            <td>FAIL, in CI only, on Python files checked with <code>--source-file</code>. The Claude Code hook does not evaluate it. In 0.11.0, once a numeric rule is in the memory file, every check that uses <code>--input</code> returns INCOMPLETE (exit 2), even in warn mode and for Python files.</td>
           </tr>
           <tr>
             <td>FORBID_DEPENDENCY</td>
