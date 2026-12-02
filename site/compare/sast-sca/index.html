@@ -313,7 +313,7 @@
             "name": "Does Mneme replace SAST or SCA?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. SAST analyses code for security flaws, and SCA checks dependencies against vulnerability and licence data. Mneme does neither. It enforces rules your team compiled from its own architecture decisions, on code changes, in the Claude Code hook and in CI. Run it alongside both."
+              "text": "No. SAST analyses code for security flaws, and SCA checks dependencies against vulnerability and licence data. Mneme does neither. It enforces rules your team compiled from its own architecture decisions, on code changes, in agent hooks such as Claude Code’s and in CI. Run it alongside both."
             }
           },
           {
@@ -405,7 +405,7 @@
 
     <div class="verdict-box">
       <div class="verdict-label">Verdict</div>
-      <p><strong>Mneme sits beside SAST and SCA. It replaces neither.</strong> SAST analyses source code for security flaws. SCA checks the packages you depend on for known vulnerabilities and licences. Mneme, an open-source tool, compiles rules from your architecture decision records (ADRs) and enforces them on code changes: in the Claude Code hook before a write, and in continuous integration (CI). It matches exact text and named values in code changes, and it has no vulnerability rules. Keep your scanners, and add Mneme for the decisions your team wrote down.</p>
+      <p><strong>Mneme sits beside SAST and SCA. It replaces neither.</strong> SAST analyses source code for security flaws. SCA checks the packages you depend on for known vulnerabilities and licences. Mneme, an open-source tool, compiles rules from your architecture decision records (ADRs) and enforces them on code changes: in agent hooks, such as the one for Claude Code, before a write, and in continuous integration (CI). It matches exact text and named values in code changes, and it has no vulnerability rules. Keep your scanners, and add Mneme for the decisions your team wrote down.</p>
     </div>
 
     <h2>Two different questions</h2>
@@ -472,7 +472,7 @@
         <tr>
           <td>Exact text in named paths</td>
           <td>Enforced: FAIL</td>
-          <td>FORBID_LITERAL: a case-sensitive match on a code change, limited to the paths the rule lists with <code>include_paths</code>. It runs whatever <code>--query</code> says.</td>
+          <td>FORBID_LITERAL: a case-sensitive match on a code change, limited to the paths the rule lists with <code>include_paths</code>, or applied to every path when it lists none. It runs whatever <code>--query</code> says.</td>
         </tr>
         <tr>
           <td>Numeric upper bound in Python</td>
@@ -482,12 +482,12 @@
         <tr>
           <td>Package name</td>
           <td>Flagged: WARN</td>
-          <td>FORBID_DEPENDENCY: returns WARN, never FAIL. Strict mode still exits 1 on WARN, and the strict hook refuses the write. No path scope, and it matches any single word of the name. A name of several words runs only when the query retrieves its decision.</td>
+          <td>FORBID_DEPENDENCY: returns WARN, never FAIL. Strict mode still exits 1 on WARN, and the strict Claude Code hook refuses the write. No path scope, and it matches any single word of the name. A name of several words runs only when the query retrieves its decision.</td>
         </tr>
         <tr>
           <td>Where it runs</td>
-          <td><code>mneme check</code>, Claude Code hook, CI</td>
-          <td>The hook covers Claude Code&rsquo;s Edit, Write and MultiEdit tools.</td>
+          <td><code>mneme check</code>, agent hooks, CI</td>
+          <td>Hooks check native writes before they land: Claude Code&rsquo;s Edit, Write and MultiEdit, Codex CLI&rsquo;s <code>apply_patch</code>, and Kiro CLI 3.0&rsquo;s write and append tools. The runs on this page use <code>mneme check</code>; the Claude Code hook is the one the security use case documents.</td>
         </tr>
         <tr>
           <td>Vulnerabilities, taint and data flow</td>
@@ -566,7 +566,7 @@ Result: PASS</pre>
 
     <p>The first run fails and names ADR-102. The same line under <code>src/backend/</code> passes, since the rule covers only <code>src/frontend/**</code>. The renamed variable in <code>login_nearmiss.ts</code> also passes: the email still reaches the console, but the exact text never appears.</p>
 
-    <p>Following a value through variables is data-flow analysis, which SAST tools do. Semgrep&rsquo;s <a href="https://docs.semgrep.dev/writing-rules/data-flow/taint-mode/overview" target="_blank" rel="noopener">taint mode</a>, for example, tracks data from sources you define and reports a finding when it reaches a sink. Mneme has no such rule kind.</p>
+    <p>Following a value through variables is data-flow analysis, which many SAST tools offer once a rule defines the source and sink. Semgrep&rsquo;s <a href="https://docs.semgrep.dev/writing-rules/data-flow/taint-mode/overview" target="_blank" rel="noopener">taint mode</a>, for example, tracks data from sources you define and reports a finding when it reaches a sink. Mneme has no such rule kind.</p>
 
     <h2>Where custom SAST rules overlap</h2>
 
@@ -593,7 +593,7 @@ Result: PASS</pre>
       <li><strong>Keep SAST in CI</strong> for vulnerability classes and data flow. A taint rule that treats <code>user.email</code> as a source and <code>console.log</code> as a sink can follow the renamed variable above, if you write or enable one.</li>
       <li><strong>Keep SCA</strong> for advisories and licences on the packages you pull in.</li>
       <li><strong>Add Mneme for your decisions.</strong> Write each security decision as an ADR with a Constraints section, import it with <code>mneme adr import</code>, add the Claude Code hook, and run <code>mneme check --mode strict</code> as a CI step. Strict mode exits 0 on PASS, 1 on WARN and 2 on FAIL. Warn mode exits 0 on any verdict, but still exits 2 on <code>Result: INCOMPLETE</code> or an error. The <a href="/docs/how-to/fail-pull-request-that-breaks-adr/" style="color:var(--accent);text-decoration:none;">CI how-to guide</a> has a GitHub Actions workflow.</li>
-      <li><strong>Numeric rules affect other checks.</strong> In 0.11.0, once a memory file holds a numeric rule, every <code>--input</code> check against it returns <code>Result: INCOMPLETE</code> with exit code 2, in warn mode too. Check Python files for numeric rules with <code>--source-file</code>.</li>
+      <li><strong>Numeric rules affect other checks.</strong> In 0.11.0, once a memory file holds a numeric rule, every <code>--input</code> check against it exits 2 and reports the evaluation incomplete (<code>Result: INCOMPLETE</code>, or <code>Result: FAIL (evaluation incomplete)</code> when another rule fails), in warn mode too, wherever the file sits. Check Python files for numeric rules with <code>--source-file</code>.</li>
     </ul>
 
     <p>Mneme has no integration with SAST or SCA tools.</p>
@@ -628,7 +628,7 @@ Result: PASS</pre>
     <div class="faq-list">
       <details class="faq-item">
         <summary>Does Mneme replace SAST or SCA?</summary>
-        <div class="faq-body">No. SAST analyses code for security flaws, and SCA checks dependencies against vulnerability and licence data. Mneme does neither. It enforces rules your team compiled from its own architecture decisions, on code changes, in the Claude Code hook and in CI. Run it alongside both.</div>
+        <div class="faq-body">No. SAST analyses code for security flaws, and SCA checks dependencies against vulnerability and licence data. Mneme does neither. It enforces rules your team compiled from its own architecture decisions, on code changes, in agent hooks such as Claude Code&rsquo;s and in CI. Run it alongside both.</div>
       </details>
 
       <details class="faq-item">
@@ -671,7 +671,7 @@ Result: PASS</pre>
 
     <div class="cta-block">
       <h3>Enforce the security decisions your team wrote down</h3>
-      <p>Rules compiled from your ADRs, enforced in the Claude Code hook and in CI, next to the scanners you already run. Open source, MIT licence.</p>
+      <p>Rules compiled from your ADRs, enforced in agent hooks and in CI, next to the scanners you already run. Open source, MIT licence.</p>
       <a href="/docs/#quickstart" class="btn-primary" data-cta-intent="install" data-cta-position="end" data-cta-component="end_block" style="margin-right:0.5rem;">Install Mneme &rarr;</a>
       <a href="https://github.com/MnemeHQ/mneme" class="btn-primary" data-cta-intent="github" data-cta-position="end" data-cta-component="end_block" style="background:transparent;border:1px solid var(--border2);color:var(--text);">View on GitHub →</a>
       <a href="/use-cases/security-compliance-guardrails/" class="cta-secondary">Read: Architectural Security Governance for AI Code &rarr;</a>
