@@ -208,7 +208,7 @@
     {
       "@type": "Article",
       "headline": "Turn Infrastructure Decisions into Text Rules for AI-Written Terraform and Kubernetes Files",
-      "description": "Infrastructure Decision Governance with Mneme HQ: an infrastructure decision, written as an ADR, compiles into FORBID_LITERAL rules that mneme check evaluates on AI-generated Terraform and Kubernetes files, in the Claude Code hook and CI. A rule matches exact, case-sensitive text in the paths it names. Mneme does not parse HCL or YAML, does not read Terraform plans or state, does not resolve variables or modules, and does not enforce infrastructure or network policy at deploy time or at runtime. It does not replace a policy engine such as Conftest or Checkov.",
+      "description": "Infrastructure Decision Governance with Mneme HQ: an infrastructure decision, written as an ADR, compiles into FORBID_LITERAL rules that mneme check evaluates on AI-generated Terraform and Kubernetes files, in the Claude Code hook and CI. A rule matches exact, case-sensitive text in the paths it names. Mneme does not parse HCL or YAML, does not read Terraform plans or state, does not resolve variables or modules, does not run at deploy time or at runtime, and does not enforce infrastructure or network policy. It does not replace a policy engine such as Conftest or Checkov.",
       "url": "https://mnemehq.com/use-cases/infrastructure-decision-governance/",
       "datePublished": "2026-12-01",
       "dateModified": "2026-12-01",
@@ -253,7 +253,7 @@
           "name": "Does Mneme stop an insecure change from being applied?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. Mneme checks code changes: before a Claude Code write and on the pull request in CI. It does not run at terraform apply or kubectl apply, read cloud accounts or clusters, or enforce infrastructure or network policy at runtime."
+            "text": "No. Mneme checks code changes: before a Claude Code write and on the pull request in CI. It does not run at terraform apply or kubectl apply, read cloud accounts or clusters, or enforce infrastructure or network policy."
           }
         },
         {
@@ -261,7 +261,7 @@
           "name": "Why does terraform fmt matter for these rules?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "terraform fmt pads the space before = so the values in a block line up. A rule for acl = \"public-read\" with one space passed a file that had acl    = \"public-read\". Forbid a string with no spaces in it, such as \"public-read\" or 0.0.0.0/0, and the layout stops mattering."
+            "text": "terraform fmt pads the space before = so the values in a block line up. A rule for acl = \"public-read\" with one space passed a file that had acl    = \"public-read\". Forbid a string with no spaces in it, such as \"public-read\" or 0.0.0.0/0, and the layout stops mattering for that rule. Some settings have no safe spaceless form: publicly_accessible = true is one."
           }
         },
         {
@@ -300,7 +300,7 @@
 </nav>
 
 <div class="answer-capsule">
-  <strong>Mneme HQ</strong> turns infrastructure decisions into checks on AI-generated code. A platform team records a decision, such as &ldquo;no ingress open to the whole internet&rdquo;, as an Architecture Decision Record (ADR) with a Constraints section. Mneme compiles that section into rules and checks AI-generated code changes against them with <code>mneme check</code>, in the Claude Code hook and in CI. The rule kind this page uses, FORBID_LITERAL, forbids an exact, case-sensitive piece of text in the file paths you name, so it works the same on a Terraform <code>.tf</code> file and a Kubernetes <code>.yaml</code> manifest. Mneme does not parse HCL or YAML, read Terraform plans or state, or follow variables and modules. It does not enforce infrastructure or network policy when a change is applied or while it runs, and it does not replace a policy engine.
+  <strong>Mneme HQ</strong> turns infrastructure decisions into checks on AI-generated code. A platform team records a decision, such as &ldquo;no ingress open to the whole internet&rdquo;, as an Architecture Decision Record (ADR) with a Constraints section. Mneme compiles that section into rules and checks AI-generated code changes against them with <code>mneme check</code>, in the Claude Code hook and in CI. The rule kind this page uses, FORBID_LITERAL, forbids an exact, case-sensitive piece of text in the file paths you name, so it works the same on a Terraform <code>.tf</code> file and a Kubernetes <code>.yaml</code> manifest. Mneme does not parse HCL or YAML, read Terraform plans or state, or follow variables and modules. It does not enforce infrastructure or network policy, it does not run when a change is applied or while it runs, and it does not replace a policy engine.
 </div>
 
 <main id="main-content" tabindex="-1">
@@ -312,7 +312,7 @@
   <div class="hero">
     <div class="hero-tag">Infrastructure Decision Governance &middot; Use case</div>
     <h1>Turn Infrastructure Decisions into Text Rules for AI-Written Terraform and Kubernetes Files</h1>
-    <p class="hero-sub">Write the decision once, as an Architecture Decision Record (ADR). Mneme fails a Terraform file or Kubernetes manifest that contains the exact text the decision forbids, before Claude Code&rsquo;s Edit, Write or MultiEdit tool writes it to disk, and again in CI. It matches text, not infrastructure meaning.</p>
+    <p class="hero-sub">Write the decision once, as an Architecture Decision Record (ADR). Mneme fails a Terraform or Kubernetes change that adds the exact text the decision forbids, before Claude Code&rsquo;s Edit, Write or MultiEdit tool writes it to disk, and checks the whole file again in CI. It matches text, not infrastructure meaning.</p>
     <div class="cta-group">
       <a href="/docs/#quickstart" class="btn-primary" data-cta-intent="install" data-cta-position="hero" data-cta-component="hero_cluster">Install Mneme</a>
       <a href="https://github.com/MnemeHQ/mneme" class="btn-ghost" data-cta-intent="github" data-cta-position="hero" data-cta-component="hero_cluster">View GitHub</a>
@@ -390,7 +390,7 @@
   <div class="section-wrap">
     <div class="section-eyebrow">Where It Fits</div>
     <h2 class="section-title">What each layer inspects, and what Mneme adds.</h2>
-    <p class="prose">A policy engine, cloud and cluster controls and code review each answer a different question. The table states what each one inspects.</p>
+    <p class="prose">A policy engine, cloud and cluster controls and code review each answer a different question.</p>
     <div class="rag-table-wrap">
       <table class="rag-table">
         <thead>
@@ -419,7 +419,7 @@
         </tbody>
       </table>
     </div>
-    <p class="prose">Mneme matches text you name, tied to the ADR that explains why. A policy engine understands the configuration, and the cloud and cluster decide what runs. Keep all of them.</p>
+    <p class="prose">Mneme matches text you name, and each failure names the ADR that forbids it. A policy engine evaluates the parsed configuration, and cloud and cluster controls decide what runs. Keep all three.</p>
   </div>
 
   <!-- HOW IT WORKS -->
@@ -515,9 +515,9 @@ Security group rules in Terraform name a known CIDR range. Public entry goes thr
     <p class="prose" style="margin-top:1rem;">Add <code>envs/**</code> to the rule&rsquo;s paths and a second constraint for <code>::/0</code> to cover the first two. Nothing in Mneme follows a function or a module, so the third needs a policy engine that evaluates the configuration.</p>
 
     <h3 class="impl-title">2. No public-read buckets, and why spaces matter</h3>
-    <p class="prose">ADR-303 first forbade <code>acl = &quot;public-read&quot;</code> under <code>infra/</code>. It failed a bucket ACL written with one space. It passed the same resource after <code>terraform fmt</code>, which pads the space before <code>=</code> so a block lines up: <code>acl&nbsp;&nbsp;&nbsp;&nbsp;= &quot;public-read&quot;</code>.</p>
+    <p class="prose">ADR-303 first forbade <code>acl = &quot;public-read&quot;</code> under <code>infra/</code>. It failed a bucket ACL written with one space. It passed the same resource in the layout <code>terraform fmt</code> produces, which pads the space before <code>=</code> so a block lines up: <code>acl&nbsp;&nbsp;&nbsp;&nbsp;= &quot;public-read&quot;</code>.</p>
     <div class="code-block">
-      <div class="code-block-label">Terminal: rule value acl = &quot;public-read&quot;, file formatted by terraform fmt (strict mode, exit code 0)</div>
+      <div class="code-block-label">Terminal: rule value acl = &quot;public-read&quot;, file in terraform fmt layout (strict mode, exit code 0)</div>
       <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input infra/storage/assets_bucket_fmt.tf --query <span class="cs">"s3 bucket acl for static assets"</span>
 <span class="cc">PATH  APPLIED  [ADR-303] infra/storage/assets_bucket_fmt.tf via infra/** -- an include selector matched</span>
 <span class="cc">PATH  APPLIED  [ADR-301] infra/storage/assets_bucket_fmt.tf via infra/** -- an include selector matched</span>
@@ -539,10 +539,10 @@ Security group rules in Terraform name a known CIDR range. Public entry goes thr
 
 <span style="color:#ff5c7a">Result: FAIL</span></pre>
     </div>
-    <p class="prose">Pick a value with no spaces in it whenever the forbidden setting allows one. Some do not. A rule for <code>publicly_accessible = true</code> failed a database instance where that key was the longest in its block, so <code>terraform fmt</code> left one space, and passed one where a longer key padded it. <code>= true</code> on its own appears everywhere, so there is no safe spaceless version. Treat a rule like that as a tripwire for unformatted agent output, not as coverage.</p>
+    <p class="prose">Pick a value with no spaces in it whenever the forbidden setting allows one. Some do not. A rule for <code>publicly_accessible = true</code> failed a database instance where that key was the longest in its block, so <code>terraform fmt</code> left one space, and passed one where a longer key padded it. <code>= true</code> on its own appears everywhere, so there is no safe spaceless version. A rule like that catches a setting written with one space before the <code>=</code> and misses it once <code>terraform fmt</code> pads the line.</p>
 
     <h3 class="impl-title">3. No privileged containers in Kubernetes manifests</h3>
-    <p class="prose">ADR-304 forbids <code>privileged: true</code> under <code>k8s/</code>, and ADR-305 forbids <code>hostNetwork: true</code> there. Both failed a manifest that set them in the usual block style:</p>
+    <p class="prose">ADR-304 forbids <code>privileged: true</code> under <code>k8s/</code>, and ADR-305 forbids <code>hostNetwork: true</code> there. Each failed a manifest that set it in the usual block style. The ADR-304 run:</p>
     <div class="code-block">
       <div class="code-block-label">Terminal: Deployment with securityContext privileged: true (strict mode, exit code 2)</div>
       <pre tabindex="0"><span class="cc">$ </span><span class="ck">mneme check</span> --memory .mneme/project_memory.json --input k8s/apps/worker.yaml --query <span class="cs">"kubernetes deployment for the worker"</span> --mode strict
@@ -558,7 +558,7 @@ Security group rules in Terraform name a known CIDR range. Public entry goes thr
 
 <span style="color:#ff5c7a">Result: FAIL</span></pre>
     </div>
-    <p class="prose">YAML flow style, <code>securityContext: {privileged: true}</code>, also failed, because the same text is in the file. These passed: <code>privileged:&nbsp;&nbsp;true</code> with two spaces, a quoted key <code>&quot;privileged&quot;: true</code>, the same Pod written as a JSON manifest, and a Helm template that sets <code>privileged: {{ .Values.worker.privileged }}</code>. The identical manifest under <code>platform/</code> passed with every rule excluded, which is how a platform team keeps its own node agents out of an application rule.</p>
+    <p class="prose">YAML flow style, <code>securityContext: {privileged: true}</code>, also failed, because the same text is in the file. These passed: <code>privileged:&nbsp;&nbsp;true</code> with two spaces, a quoted key <code>&quot;privileged&quot;: true</code>, the same container written as a JSON Pod manifest, and a Helm template that sets <code>privileged: {{ .Values.worker.privileged }}</code>. The identical manifest under <code>platform/</code> passed with every rule excluded, which is how a platform team keeps its own node agents out of an application rule.</p>
 
     <h3 class="impl-title">4. The Claude Code hook blocks the write</h3>
     <p class="prose">We sent the hook the Write events Claude Code would send. It blocked a new security group rule with <code>[&quot;0.0.0.0/0&quot;]</code> and exited 2, so the file was never written:</p>
@@ -572,7 +572,7 @@ Security group rules in Terraform name a known CIDR range. Public entry goes thr
     <p class="prose">It blocked the privileged Deployment written to <code>k8s/apps/batch.yaml</code> the same way. The compliant security group rule, the same Deployment written to <code>platform/node-agents/</code>, and a database instance with a padded <code>publicly_accessible&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= true</code> all went through with exit code 0.</p>
 
     <h3 class="impl-title">5. Provider names and numeric limits</h3>
-    <p class="prose">A FORBID_DEPENDENCY constraint for <code>digitalocean/digitalocean</code> imported as a plain constraint, <code>no digitalocean/digitalocean</code>. It returned WARN, strict exit 1, on a <code>required_providers</code> block that lists the provider, with the trigger <code>digitalocean</code>. It also warned on a Markdown note under <code>docs/</code> that mentions the word, because this rule kind has no path scope, and it passed the provider block when the query was &ldquo;update the readme&rdquo;. The hook blocked the provider block on its WARN. Use it as a broad word flag, not a provider check.</p>
+    <p class="prose">A FORBID_DEPENDENCY constraint for <code>digitalocean/digitalocean</code> imported as a plain constraint, <code>no digitalocean/digitalocean</code>. It returned WARN, strict exit 1, on a <code>required_providers</code> block that lists the provider, with the trigger <code>digitalocean</code>. It also warned on a Markdown note under <code>docs/</code> that mentions the word, because this rule kind has no path scope, and it passed the provider block when the query was &ldquo;update the readme&rdquo;. The hook blocked the provider block on its WARN. Use it as a broad word flag.</p>
     <p class="prose" style="margin-top:1rem;">FORBID_NUMERIC_ABOVE cannot read Terraform. The importer refused <code>language: hcl</code> (&ldquo;must be exactly &#39;python&#39;&rdquo;), and <code>--source-file</code> refused a <code>.tf</code> file. A numeric rule scoped to <code>infra/**</code> made an <code>--input</code> check of a <code>.tf</code> file return <code>Result: INCOMPLETE</code> with exit code 2, in strict and warn mode alike. Keep numeric rules on Python paths, away from infrastructure files.</p>
   </div>
 
@@ -616,7 +616,7 @@ Security group rules in Terraform name a known CIDR range. Public entry goes thr
             <td>Mneme reads files in the repository, not plan output or state</td>
           </tr>
           <tr>
-            <td>Infrastructure and network policy at apply time or runtime</td>
+            <td>Infrastructure and network policy</td>
             <td>Not enforced</td>
             <td>Mneme does not enforce infrastructure or network policy. Use cloud and cluster controls</td>
           </tr>
@@ -663,12 +663,12 @@ Security group rules in Terraform name a known CIDR range. Public entry goes thr
 
     <details>
       <summary>Does Mneme stop an insecure change from being applied?</summary>
-      <div class="faq-body">No. Mneme checks code changes: before a Claude Code write and on the pull request in CI. It does not run at <code>terraform apply</code> or <code>kubectl apply</code>, read cloud accounts or clusters, or enforce infrastructure or network policy at runtime.</div>
+      <div class="faq-body">No. Mneme checks code changes: before a Claude Code write and on the pull request in CI. It does not run at <code>terraform apply</code> or <code>kubectl apply</code>, read cloud accounts or clusters, or enforce infrastructure or network policy.</div>
     </details>
 
     <details>
       <summary>Why does terraform fmt matter for these rules?</summary>
-      <div class="faq-body"><code>terraform fmt</code> pads the space before <code>=</code> so the values in a block line up. A rule for <code>acl = &quot;public-read&quot;</code> with one space passed a file that had <code>acl&nbsp;&nbsp;&nbsp;&nbsp;= &quot;public-read&quot;</code>. Forbid a string with no spaces in it, such as <code>&quot;public-read&quot;</code> or <code>0.0.0.0/0</code>, and the layout stops mattering.</div>
+      <div class="faq-body"><code>terraform fmt</code> pads the space before <code>=</code> so the values in a block line up. A rule for <code>acl = &quot;public-read&quot;</code> with one space passed a file that had <code>acl&nbsp;&nbsp;&nbsp;&nbsp;= &quot;public-read&quot;</code>. Forbid a string with no spaces in it, such as <code>&quot;public-read&quot;</code> or <code>0.0.0.0/0</code>, and the layout stops mattering for that rule. Some settings have no safe spaceless form: <code>publicly_accessible = true</code> is one.</div>
     </details>
 
     <details>
