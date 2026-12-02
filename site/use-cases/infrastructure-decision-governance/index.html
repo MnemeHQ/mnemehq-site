@@ -269,7 +269,7 @@
           "name": "Can Mneme cap a number in a Terraform file?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. FORBID_NUMERIC_ABOVE reads Python files only. The importer refuses any other language, a .tf file given to --source-file is refused, and while the memory file holds any numeric rule, an --input check of a Terraform file returns Result: INCOMPLETE with exit code 2, even in warn mode, unless --target-path names the file and the rule's paths do not cover it. Keep numeric rules on Python paths and pass --target-path in CI."
+            "text": "No. FORBID_NUMERIC_ABOVE reads Python files only. The importer refuses any other language, a .tf file given to --source-file is refused, and while the memory file holds any numeric rule, an --input check of a Terraform file is reported as incomplete and exits 2, even in warn mode, unless --target-path names the file and the rule's paths do not cover it. Keep numeric rules on Python paths and pass --target-path in CI."
           }
         }
       ]
@@ -505,7 +505,7 @@ Security group rules in Terraform name a known CIDR range. Public entry goes thr
 <span style="color:#ff5c7a">Result: FAIL</span></pre>
     </div>
 
-    <p class="prose"><code>PATH APPLIED</code> means the file&rsquo;s path matched the rule&rsquo;s <code>include_paths</code>, so Mneme evaluated the rule. <code>PATH EXCLUDED</code> means it did not, so Mneme skipped the rule. The same rule with <code>[&quot;10.20.0.0/16&quot;]</code> passes, and a runbook under <code>docs/</code> that quotes <code>0.0.0.0/0</code> passes with every rule excluded. In warn mode the failing file still prints <code>Result: FAIL</code>, but the command exits 0.</p>
+    <p class="prose"><code>PATH APPLIED</code> means the file&rsquo;s path matched the rule&rsquo;s <code>include_paths</code>, so Mneme evaluated the rule. <code>PATH EXCLUDED</code> means it did not, so Mneme skipped the rule. The same rule with <code>[&quot;10.20.0.0/16&quot;]</code> passes, and a runbook under <code>docs/</code> that quotes <code>0.0.0.0/0</code> passes with every path-scoped rule excluded. In warn mode the failing file still prints <code>Result: FAIL</code>, but the command exits 0.</p>
     <p class="prose" style="margin-top:1rem;">This is exact text matching, and Terraform offers many ways to reach the same address. In the same run, each of these passed:</p>
     <ul class="prose" style="margin:0.75rem 0 0 1.25rem;">
       <li><code>cidr_blocks = [var.ssh_ingress_cidr]</code>, with <code>&quot;0.0.0.0/0&quot;</code> set in <code>envs/prod.tfvars</code>, a path outside <code>infra/**</code></li>
@@ -558,7 +558,7 @@ Security group rules in Terraform name a known CIDR range. Public entry goes thr
 
 <span style="color:#ff5c7a">Result: FAIL</span></pre>
     </div>
-    <p class="prose">YAML flow style, <code>securityContext: {privileged: true}</code>, also failed, because the same text is in the file. These passed: <code>privileged:&nbsp;&nbsp;true</code> with two spaces, a quoted key <code>&quot;privileged&quot;: true</code>, the same container written as a JSON Pod manifest, and a Helm template that sets <code>privileged: {{ .Values.worker.privileged }}</code>. The identical manifest under <code>platform/</code> passed with every rule excluded, which is how a platform team keeps its own node agents out of an application rule.</p>
+    <p class="prose">YAML flow style, <code>securityContext: {privileged: true}</code>, also failed, because the same text is in the file. These passed: <code>privileged:&nbsp;&nbsp;true</code> with two spaces, a quoted key <code>&quot;privileged&quot;: true</code>, the same container written as a JSON Pod manifest, and a Helm template that sets <code>privileged: {{ .Values.worker.privileged }}</code>. The identical manifest under <code>platform/</code> passed with every path-scoped rule excluded, which is how a platform team keeps its own node agents out of an application rule.</p>
 
     <h3 class="impl-title">4. The Claude Code hook blocks the write</h3>
     <p class="prose">We sent the hook the Write events Claude Code would send. It blocked a new security group rule with <code>[&quot;0.0.0.0/0&quot;]</code> and exited 2, so the file was never written:</p>
@@ -573,7 +573,7 @@ Security group rules in Terraform name a known CIDR range. Public entry goes thr
 
     <h3 class="impl-title">5. Provider names and numeric limits</h3>
     <p class="prose">A FORBID_DEPENDENCY constraint for <code>digitalocean/digitalocean</code> imported as a plain constraint, <code>no digitalocean/digitalocean</code>. It returned WARN, strict exit 1, on a <code>required_providers</code> block that lists the provider, with the trigger <code>digitalocean</code>. It also warned on a Markdown note under <code>docs/</code> that mentions the word, because this rule kind has no path scope, and it passed the provider block when the query was &ldquo;update the readme&rdquo;. The hook blocked the provider block on its WARN. Use it as a broad word flag.</p>
-    <p class="prose" style="margin-top:1rem;">FORBID_NUMERIC_ABOVE cannot read Terraform. The importer refused <code>language: hcl</code> (&ldquo;must be exactly &#39;python&#39;&rdquo;), and <code>--source-file</code> refused a <code>.tf</code> file. A numeric rule scoped to <code>infra/**</code> made an <code>--input</code> check of a <code>.tf</code> file return <code>Result: INCOMPLETE</code> with exit code 2, in strict and warn mode alike. Scoping the rule elsewhere is not enough: while the memory file holds any numeric rule, an <code>--input</code> check without <code>--target-path</code> returns <code>Result: INCOMPLETE</code> too. Keep numeric rules on Python paths, and when you check infrastructure files pass <code>--target-path</code> with the file&rsquo;s path.</p>
+    <p class="prose" style="margin-top:1rem;">FORBID_NUMERIC_ABOVE cannot read Terraform. The importer refused <code>language: hcl</code> (&ldquo;must be exactly &#39;python&#39;&rdquo;), and <code>--source-file</code> refused a <code>.tf</code> file. A numeric rule scoped to <code>infra/**</code> made an <code>--input</code> check of a <code>.tf</code> file return <code>Result: INCOMPLETE</code> with exit code 2, in strict and warn mode alike. Scoping the rule elsewhere is not enough: while the memory file holds any numeric rule, an <code>--input</code> check without <code>--target-path</code> is reported as incomplete and exits 2 too. Keep numeric rules on Python paths, and when you check infrastructure files pass <code>--target-path</code> with the file&rsquo;s path.</p>
   </div>
 
   <!-- SCOPE -->
@@ -673,7 +673,7 @@ Security group rules in Terraform name a known CIDR range. Public entry goes thr
 
     <details>
       <summary>Can Mneme cap a number in a Terraform file?</summary>
-      <div class="faq-body">No. FORBID_NUMERIC_ABOVE reads Python files only. The importer refuses any other language, a <code>.tf</code> file given to <code>--source-file</code> is refused, and while the memory file holds any numeric rule, an <code>--input</code> check of a Terraform file returns <code>Result: INCOMPLETE</code> with exit code 2, even in warn mode, unless <code>--target-path</code> names the file and the rule&rsquo;s paths do not cover it. Keep numeric rules on Python paths and pass <code>--target-path</code> in CI.</div>
+      <div class="faq-body">No. FORBID_NUMERIC_ABOVE reads Python files only. The importer refuses any other language, a <code>.tf</code> file given to <code>--source-file</code> is refused, and while the memory file holds any numeric rule, an <code>--input</code> check of a Terraform file is reported as incomplete and exits 2, even in warn mode, unless <code>--target-path</code> names the file and the rule&rsquo;s paths do not cover it. Keep numeric rules on Python paths and pass <code>--target-path</code> in CI.</div>
     </details>
   </div>
 
