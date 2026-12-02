@@ -249,7 +249,7 @@
           {"@type": "Question", "name": "Can I keep my CLAUDE.md and use Mneme HQ?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, and most teams do. CLAUDE.md stays as the human-readable intent surface that onboards engineers and gives the model narrative context. Mneme holds the subset of decisions that must actually be enforced, as typed entries with scope and precedence. The instructions file explains; Mneme enforces. They operate on different layers and do not conflict."}},
           {"@type": "Question", "name": "Does Mneme HQ replace CLAUDE.md?", "acceptedAnswer": {"@type": "Answer", "text": "No. It is complementary, not a replacement. A CLAUDE.md is good at narrative onboarding and soft conventions; it is bad at guaranteeing a rule holds. Mneme does not try to be a prose doc. It takes the load-bearing rules out of the file and makes them deterministic and blocking, while CLAUDE.md keeps doing what prose does well."}},
           {"@type": "Question", "name": "Why does CLAUDE.md stop working as it grows?", "acceptedAnswer": {"@type": "Answer", "text": "An instructions file is advisory context competing for attention in the model's window. As it grows past a screen or two, the model starts skipping rules, applying them inconsistently, or letting later sessions drift from earlier intent. The rules are still correct; they are just no longer reliably applied. Enforcement that runs at edit time does not have this failure mode."}},
-          {"@type": "Question", "name": "Does this apply to AGENTS.md and Copilot instructions too?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. CLAUDE.md, AGENTS.md, .cursorrules, and .github/copilot-instructions are the same pattern: a per-tool markdown file injected as advisory context. Each is tied to one tool and each is non-binding. Mneme is the tool-agnostic enforcement layer underneath all of them, so the same decision governs every agent and every editor that touches the repo."}}
+          {"@type": "Question", "name": "Does this apply to AGENTS.md and Copilot instructions too?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. CLAUDE.md, AGENTS.md, .cursorrules, and .github/copilot-instructions are the same pattern: a markdown file injected as advisory context. Most are tied to one tool, AGENTS.md is read by several, and none is binding. Mneme is the tool-agnostic enforcement layer underneath all of them, so the same decision governs every agent and every editor that touches the repo."}}
         ]
       }
     ]
@@ -295,7 +295,7 @@
       <span class="eyebrow-meta">6 min read &nbsp;&middot;&nbsp; June 2026</span>
     </div>
     <h1>Mneme HQ vs CLAUDE.md (Project Instructions)</h1>
-    <p class="article-lede">A <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">CLAUDE.md</code> tells the model how your project works. Mneme HQ makes the rules that matter actually hold. They are not competitors &mdash; they are two layers of the same workflow, and most teams end up running both.</p>
+    <p class="article-lede">A <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">CLAUDE.md</code> tells the model how your project works. Mneme HQ makes the rules that matter actually hold. They are not competitors; they are two layers of the same workflow, and most teams end up running both.</p>
     <p class="byline">
       By <a href="/founder/">Theo Valmis</a>
       <span class="sep">&middot;</span>
@@ -307,7 +307,7 @@
 
   <div class="article-body">
 
-    <p>If you use Claude Code, you almost certainly have a <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">CLAUDE.md</code>. It is the file Claude reads at the start of a session to learn your conventions: the framework you use, the patterns you prefer, the things you have asked it not to do. The same pattern shows up everywhere now &mdash; <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">AGENTS.md</code>, <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.cursorrules</code>, <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.github/copilot-instructions.md</code>. One markdown file, injected as context, telling the model how to behave.</p>
+    <p>If you use Claude Code, you almost certainly have a <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">CLAUDE.md</code>. It is the file Claude reads at the start of a session to learn your conventions: the framework you use, the patterns you prefer, the things you have asked it not to do. The same pattern shows up everywhere now: <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">AGENTS.md</code>, <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.cursorrules</code>, <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.github/copilot-instructions.md</code>. One markdown file, injected as context, telling the model how to behave.</p>
 
     <p>This is a genuinely useful workflow, and Mneme is not here to take it away. The question this page answers is narrower and more practical: <strong>what does an instructions file do well, where does it quietly stop working, and what do you add when "the model should follow this" becomes "the model must"?</strong></p>
 
@@ -316,12 +316,12 @@
     <ul>
       <li>A single markdown file at the repo root (or a small set of them), written in prose</li>
       <li>Injected into the model's context at the start of a session as system-prompt preamble</li>
-      <li>Authored by hand &mdash; no schema, no typed fields, no scope, no status</li>
-      <li>Tool-specific: <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">CLAUDE.md</code> for Claude Code, <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.cursorrules</code> for Cursor, and so on &mdash; each tool reads its own</li>
+      <li>Authored by hand: no schema, no typed fields, no scope, no status</li>
+      <li>Tool-specific: <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">CLAUDE.md</code> for Claude Code, <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.cursorrules</code> for Cursor, and so on; each tool reads its own</li>
       <li>Advisory: the model receives the text as guidance and may still generate something that contradicts it</li>
     </ul>
 
-    <p>For a small repo with a short file and a single developer, that is often all you need. The model reads the conventions, mostly follows them, and you move on. The trouble starts at scale &mdash; and it is worth being precise about why, because it is not a quality problem you can fix by writing the file better. We unpacked the full mechanism in <a href="/insights/why-claude-md-stops-scaling/" style="color:var(--accent);text-decoration:none;">why CLAUDE.md stops scaling</a>.</p>
+    <p>For a small repo with a short file and a single developer, that is often all you need. The model reads the conventions, mostly follows them, and you move on. The trouble starts at scale, and it is worth being precise about why, because it is not a quality problem you can fix by writing the file better. We unpacked the full mechanism in <a href="/insights/why-claude-md-stops-scaling/" style="color:var(--accent);text-decoration:none;">why CLAUDE.md stops scaling</a>.</p>
 
     <h2>What Mneme HQ does differently</h2>
 
@@ -357,7 +357,7 @@
         </tr>
         <tr>
           <td>Behavior as it grows</td>
-          <td>Degrades &mdash; context dilution, skipped rules</td>
+          <td>Degrades: context dilution, skipped rules</td>
           <td>Retrieval surfaces only the relevant decisions</td>
         </tr>
         <tr>
@@ -372,7 +372,7 @@
         </tr>
         <tr>
           <td>Audit</td>
-          <td>"The model read it" &mdash; unprovable</td>
+          <td>"The model read it": unprovable</td>
           <td>Provenance: which decision blocked which edit, and why</td>
         </tr>
         <tr>
@@ -390,9 +390,9 @@
 
     <h2>They overlap on purpose</h2>
 
-    <p>This is the part teams get wrong when they frame it as a choice. CLAUDE.md and Mneme are not two answers to one question &mdash; they are two layers of one workflow, and the healthiest setup keeps both.</p>
+    <p>This is the part teams get wrong when they frame it as a choice. CLAUDE.md and Mneme are not two answers to one question; they are two layers of one workflow, and the healthiest setup keeps both.</p>
 
-    <p>Think of your <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">CLAUDE.md</code> as the README the model reads: narrative context, onboarding, soft preferences, the "how we think about this codebase" that genuinely helps an agent do better work. It is good at that, and a typed decision corpus would be a worse place to put it. Then take the handful of rules in that file that are actually load-bearing &mdash; the ones where a violation is a bug, not a style nit &mdash; and promote them into Mneme decisions, where they get scope, precedence, and a hook that blocks the edit if it breaks them.</p>
+    <p>Think of your <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">CLAUDE.md</code> as the README the model reads: narrative context, onboarding, soft preferences, the "how we think about this codebase" that genuinely helps an agent do better work. It is good at that, and a typed decision corpus would be a worse place to put it. Then take the handful of rules in that file that are actually load-bearing, the ones where a violation is a bug, not a style nit, and promote them into Mneme decisions, where they get scope, precedence, and a hook that blocks the edit if it breaks them.</p>
 
     <div class="callout">
       <p><strong>Keep the prose. Promote the rules.</strong> The CLAUDE.md stays as the human-and-model-readable intent surface. The subset that must never be violated moves into Mneme, where "must" is a guarantee rather than a hope. Nothing is deleted; the load-bearing rules just stop depending on the model paying attention.</p>
@@ -402,20 +402,20 @@
 
     <ul>
       <li>You are a solo developer, or a small team that all work the same way</li>
-      <li>The file is short &mdash; it still fits comfortably in context without crowding out the task</li>
+      <li>The file is short: it still fits comfortably in context without crowding out the task</li>
       <li>Your conventions apply uniformly to the whole repo, with no per-directory exceptions</li>
-      <li>Advisory is acceptable &mdash; you have not yet shipped a violation because the model ignored a rule</li>
+      <li>Advisory is acceptable: you have not yet shipped a violation because the model ignored a rule</li>
       <li>No agents run outside an interactive editor session (no CI agents, no async runs)</li>
     </ul>
 
     <h2>When you have outgrown the file</h2>
 
     <ul>
-      <li><strong>The file has grown and the model started missing things.</strong> This is the most common trigger, and it is structural, not a wording problem &mdash; see <a href="/insights/why-claude-md-stops-scaling/" style="color:var(--accent);text-decoration:none;">why CLAUDE.md stops scaling</a>.</li>
+      <li><strong>The file has grown and the model started missing things.</strong> This is the most common trigger, and it is structural, not a wording problem; see <a href="/insights/why-claude-md-stops-scaling/" style="color:var(--accent);text-decoration:none;">why CLAUDE.md stops scaling</a>.</li>
       <li><strong>A rule has to block, not suggest.</strong> "Never call the payments API directly from the UI layer" is not a preference. If it can be ignored, it will eventually be ignored.</li>
       <li><strong>Different areas need different rules.</strong> A flat file cannot say "strict here, relaxed there." Glob-scoped decisions can.</li>
       <li><strong>You run more than one tool or agent.</strong> Keeping <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">CLAUDE.md</code>, <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.cursorrules</code>, and a Copilot file in sync by hand is a losing game. One corpus governs all of them.</li>
-      <li><strong>Rules conflict.</strong> Org policy vs team exception vs personal preference &mdash; without precedence, the model arbitrates. Mneme resolves it deterministically.</li>
+      <li><strong>Rules conflict.</strong> Org policy vs team exception vs personal preference: without precedence, the model arbitrates. Mneme resolves it deterministically.</li>
       <li><strong>You need to prove it held.</strong> Compliance and incident review need "this decision blocked this edit," not "we wrote it down and hoped."</li>
     </ul>
 
@@ -431,7 +431,7 @@
 
     <p>The CLAUDE.md gets shorter and clearer (the enforcement-grade rules have moved out), and the rules that matter now actually hold across every tool and every session.</p>
 
-    <h2>Decision matrix &mdash; choose in 30 seconds</h2>
+    <h2>Decision matrix: choose in 30 seconds</h2>
 
     <p>If most of these are true, <strong>a CLAUDE.md alone is fine</strong>:</p>
     <ul>
@@ -446,20 +446,20 @@
       <li>The file has grown past a screen and the model has started skipping parts of it.</li>
       <li>At least one rule must block a diff rather than be a suggestion.</li>
       <li>Different parts of the codebase need different constraints.</li>
-      <li>You run Claude Code, Cursor, Copilot, or a CI agent &mdash; more than one instruction surface to keep in sync.</li>
+      <li>You run Claude Code, Cursor, Copilot, or a CI agent: more than one instruction surface to keep in sync.</li>
       <li>You need an audit trail of which decision governed which change.</li>
     </ul>
 
     <h2>A note on Claude Code Memory specifically</h2>
 
-    <p>This page is about the instructions <em>file</em> as a cross-tool workflow artifact. If your question is specifically about Claude Code's built-in memory feature &mdash; how it persists across sessions and where it stops &mdash; the <a href="/compare/claude-code-memory/" style="color:var(--accent);text-decoration:none;">Mneme HQ vs Claude Code Memory</a> comparison covers that angle directly. For the per-repo rules-file equivalent in Cursor, see <a href="/compare/cursor-rules/" style="color:var(--accent);text-decoration:none;">Mneme HQ vs Cursor Rules</a>.</p>
+    <p>This page is about the instructions <em>file</em> as a cross-tool workflow artifact. If your question is specifically about Claude Code's built-in memory feature (how it persists across sessions and where it stops), the <a href="/compare/claude-code-memory/" style="color:var(--accent);text-decoration:none;">Mneme HQ vs Claude Code Memory</a> comparison covers that angle directly. For the per-repo rules-file equivalent in Cursor, see <a href="/compare/cursor-rules/" style="color:var(--accent);text-decoration:none;">Mneme HQ vs Cursor Rules</a>. For the cross-agent file that Claude Code also reads when a repository has no CLAUDE.md, see <a href="/compare/agents-md/" style="color:var(--accent);text-decoration:none;">AGENTS.md: what it is and what it can&rsquo;t enforce</a>.</p>
 
     <h2>FAQ</h2>
 
     <div class="faq-list">
       <details class="faq-item">
         <summary>Can I keep my CLAUDE.md and use Mneme HQ?</summary>
-        <div class="faq-body">Yes, and most teams do. CLAUDE.md stays as the human-readable intent surface that onboards engineers and gives the model narrative context. Mneme holds the subset of decisions that must actually be enforced, as typed entries with scope and precedence. The instructions file explains; Mneme enforces. They operate on different layers and do not conflict &mdash; see the <a href="/integrations/claude-code/">Claude Code integration guide</a>.</div>
+        <div class="faq-body">Yes, and most teams do. CLAUDE.md stays as the human-readable intent surface that onboards engineers and gives the model narrative context. Mneme holds the subset of decisions that must actually be enforced, as typed entries with scope and precedence. The instructions file explains; Mneme enforces. They operate on different layers and do not conflict; see the <a href="/integrations/claude-code/">Claude Code integration guide</a>.</div>
       </details>
 
       <details class="faq-item">
@@ -469,12 +469,12 @@
 
       <details class="faq-item">
         <summary>Why does CLAUDE.md stop working as it grows?</summary>
-        <div class="faq-body">An instructions file is advisory context competing for attention in the model's window. As it grows past a screen or two, the model starts skipping rules, applying them inconsistently, or letting later sessions drift from earlier intent. The rules are still correct; they are just no longer reliably applied. Enforcement that runs at edit time does not have this failure mode &mdash; the full argument is in <a href="/insights/why-claude-md-stops-scaling/">why CLAUDE.md stops scaling</a>.</div>
+        <div class="faq-body">An instructions file is advisory context competing for attention in the model's window. As it grows past a screen or two, the model starts skipping rules, applying them inconsistently, or letting later sessions drift from earlier intent. The rules are still correct; they are just no longer reliably applied. Enforcement that runs at edit time does not have this failure mode; the full argument is in <a href="/insights/why-claude-md-stops-scaling/">why CLAUDE.md stops scaling</a>.</div>
       </details>
 
       <details class="faq-item">
         <summary>Does this apply to AGENTS.md and Copilot instructions too?</summary>
-        <div class="faq-body">Yes. CLAUDE.md, AGENTS.md, <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.cursorrules</code>, and <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.github/copilot-instructions</code> are the same pattern: a per-tool markdown file injected as advisory context. Each is tied to one tool and each is non-binding. Mneme is the tool-agnostic enforcement layer underneath all of them, so the same decision governs every agent and every editor that touches the repo &mdash; the architectural argument is on the <a href="/insights/architectural-governance-across-heterogeneous-ai-coding-agents/">heterogeneous-agents article</a>.</div>
+        <div class="faq-body">Yes. CLAUDE.md, AGENTS.md, <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.cursorrules</code>, and <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.github/copilot-instructions</code> are the same pattern: a markdown file injected as advisory context. Most are tied to one tool, AGENTS.md is read by several, and none is binding. Mneme is the tool-agnostic enforcement layer underneath all of them, so the same decision governs every agent and every editor that touches the repo; the architectural argument is on the <a href="/insights/architectural-governance-across-heterogeneous-ai-coding-agents/">heterogeneous-agents article</a>.</div>
       </details>
     </div>
 
@@ -484,8 +484,8 @@
     <div class="related-panel-label" id="related-panel-label">Related governance concepts</div>
     <ul class="related-list">
       <li><a href="/concepts/governance-before-generation/"><div class="rel-title">Governance before generation</div><p class="rel-desc">Enforce architectural constraints before the model produces output, not after it ships.</p></a></li>
-      <li><a href="/concepts/deterministic-enforcement/"><div class="rel-title">Deterministic enforcement</div><p class="rel-desc">Same input, same verdict, every time — the property an advisory file cannot offer.</p></a></li>
-      <li><a href="/concepts/precedence-semantics/"><div class="rel-title">Precedence semantics</div><p class="rel-desc">Ordered rules that resolve overlapping decisions deterministically — supersession, scope, recency.</p></a></li>
+      <li><a href="/concepts/deterministic-enforcement/"><div class="rel-title">Deterministic enforcement</div><p class="rel-desc">Same input, same verdict, every time: the property an advisory file cannot offer.</p></a></li>
+      <li><a href="/concepts/precedence-semantics/"><div class="rel-title">Precedence semantics</div><p class="rel-desc">Ordered rules that resolve overlapping decisions deterministically: supersession, scope, recency.</p></a></li>
       <li><a href="/concepts/governance-infrastructure/"><div class="rel-title">Governance infrastructure</div><p class="rel-desc">The platform layer that encodes, distributes, versions, and enforces decisions across agents and CI.</p></a></li>
     </ul>
   </aside>
@@ -501,7 +501,7 @@
       <a href="https://github.com/MnemeHQ/mneme" class="btn-primary" data-cta-intent="github" data-cta-position="end" data-cta-component="end_block" style="background:transparent;border:1px solid var(--border2);color:var(--text);">View on GitHub →</a>
       <a href="/pilot/" class="cta-secondary" data-cta-intent="pilot" data-cta-position="end" data-cta-component="end_block">Evaluating for your team? Request a pilot &rarr;</a>
       <a href="/insights/why-claude-md-stops-scaling/" class="cta-secondary">Read: Why CLAUDE.md Stops Scaling →</a>
-      <a href="/integrations/claude-code/" style="display:block;margin-top:0.5rem;font-size:0.82rem;color:var(--muted);text-decoration:none;">Mneme + Claude Code — integration guide →</a>
+      <a href="/integrations/claude-code/" style="display:block;margin-top:0.5rem;font-size:0.82rem;color:var(--muted);text-decoration:none;">Mneme + Claude Code: integration guide →</a>
     </div>
   </footer>
 </article>

@@ -3,29 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Why Context Alone Doesn't Prevent Architectural Drift &mdash; Mneme HQ</title>
+  <title>Context Engineering: What It Is and Why It Doesn't Prevent Drift &mdash; Mneme HQ</title>
   <link rel="preload" href="/assets/fonts/InstrumentSerif-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/base.css?v=20261031">
   <link rel="stylesheet" href="/assets/css/insight-editorial-v2.css">
-  <meta name="description" content="Context engineering improves recall. It does not enforce architectural constraints. The missing layer between orchestration and verification is governance." />
+  <meta name="description" content="What context engineering is, what it solves, and why it does not stop architectural drift: context improves recall, governance enforces constraints." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
   <link rel="canonical" href="https://mnemehq.com/insights/why-context-alone-doesnt-prevent-architectural-drift/" />
   <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mneme HQ" />
-  <meta property="og:title" content="Why Context Alone Doesn&rsquo;t Prevent Architectural Drift" />
-  <meta property="og:description" content="Context engineering improves recall. It does not enforce architectural constraints. The missing layer between orchestration and verification is governance." />
+  <meta property="og:title" content="Context Engineering: What It Is and Why It Doesn&rsquo;t Prevent Drift" />
+  <meta property="og:description" content="What context engineering is, what it solves, and why it does not stop architectural drift: context improves recall, governance enforces constraints." />
   <meta property="og:url" content="https://mnemehq.com/insights/why-context-alone-doesnt-prevent-architectural-drift/" />
   <meta property="og:image" content="https://mnemehq.com/insights/why-context-alone-doesnt-prevent-architectural-drift/og-v2.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="Context alone doesn’t prevent drift." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Why Context Alone Doesn&rsquo;t Prevent Architectural Drift" />
-  <meta name="twitter:description" content="Context engineering improves recall. It does not enforce architectural constraints. The missing layer between orchestration and verification is governance." />
+  <meta name="twitter:title" content="Context Engineering: What It Is and Why It Doesn&rsquo;t Prevent Drift" />
+  <meta name="twitter:description" content="What context engineering is, what it solves, and why it does not stop architectural drift: context improves recall, governance enforces constraints." />
   <meta name="twitter:image" content="https://mnemehq.com/insights/why-context-alone-doesnt-prevent-architectural-drift/og-v2.png" />
 <meta name="twitter:image:alt" content="Context alone doesn’t prevent drift." />
   <meta name="author" content="Theo Valmis" />
@@ -56,10 +56,11 @@
       },
       {
         "@type": "TechArticle",
-        "headline": "Why Context Alone Doesn't Prevent Architectural Drift",
-        "description": "Context engineering improves recall. It does not enforce architectural constraints. The missing layer between orchestration and verification is governance.",
+        "headline": "Context Engineering vs Governance: Why Context Alone Doesn't Prevent Architectural Drift",
+        "description": "What context engineering is, what it solves, and why it does not stop architectural drift: context improves recall, governance enforces constraints.",
         "url": "https://mnemehq.com/insights/why-context-alone-doesnt-prevent-architectural-drift/",
         "datePublished": "2026-05-20",
+        "dateModified": "2026-12-02",
         "author": {"@type": "Person", "name": "Theo Valmis", "url": "https://mnemehq.com/founder/"},
         "publisher": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/"}
       }
@@ -289,8 +290,8 @@
       <span class="eyebrow-dot"></span>
       <span class="eyebrow-meta">12 min read</span>
     </div>
-    <h1>Why Context Alone Doesn&rsquo;t Prevent Architectural Drift</h1>
-    <p class="article-lede">Context engineering improves recall. It does not enforce architectural constraints. Better retrieval, larger windows, and richer memory layers help agents remember more &mdash; but architectural drift is usually not caused by forgetting. It is caused by local optimization, inconsistent enforcement, and the absence of deterministic architectural constraints. The missing layer is governance.</p>
+    <h1>Context Engineering vs Governance: Why Context Alone Doesn&rsquo;t Prevent Architectural Drift</h1>
+    <p class="article-lede">Context engineering is the practice of choosing what an AI model sees at each step of its work. It improves recall: the model has the right information available. It does not enforce architectural constraints. Better retrieval, larger windows, and richer memory layers help agents remember more, but architectural drift, code gradually departing from the design decisions a team agreed on, is usually not caused by forgetting. It is caused by local optimization, inconsistent enforcement, and the absence of deterministic architectural constraints. The missing layer is governance.</p>
     <p class="byline">By <a href="/founder/">Theo Valmis</a><span class="sep">&middot;</span><time datetime="2026-05-20">May 2026</time></p>
   </header>
 
@@ -299,22 +300,27 @@
     <nav class="toc" aria-label="Table of contents">
       <div class="toc-title">In this article</div>
       <ol>
+        <li><a href="#what-is-context-engineering">What is context engineering?</a></li>
         <li><a href="#the-industry-is-solving-the-wrong">The industry is solving the wrong half of the problem</a></li>
-        <li><a href="#what-context-engineering-actually-solves">What context engineering actually solves</a></li>
+        <li><a href="#what-context-engineering-actually-solves">What context engineering solves</a></li>
         <li><a href="#why-drift-still-happens">Why drift still happens</a></li>
         <li><a href="#the-missing-layer-architectural-governance">The missing layer: architectural governance</a></li>
         <li><a href="#why-orchestration-makes-this-worse">Why orchestration makes this worse</a></li>
-        <li><a href="#what-systems-actually-need">What systems actually need</a></li>
+        <li><a href="#what-systems-actually-need">What systems need</a></li>
         <li><a href="#practical-implementation-patterns">Practical implementation patterns</a></li>
         <li><a href="#conclusion">Conclusion</a></li>
         <li><a href="#faq-heading">Frequently asked questions</a></li>
       </ol>
     </nav>
 
+    <h2 id="what-is-context-engineering">What is context engineering?</h2>
+    <p>Context engineering is the practice of deciding what an AI model sees at each step of its work: the system prompt, instruction files such as <code>CLAUDE.md</code> or <code>AGENTS.md</code>, tool definitions, retrieved documents, memory and the message history so far. Anthropic&rsquo;s engineers describe it as &ldquo;the set of strategies for curating and maintaining the optimal set of tokens&rdquo; during inference, in <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener">Effective context engineering for AI agents</a> (September 2025). Prompt engineering is about how the instructions are worded. Context engineering covers everything that enters the window, and for an agent it repeats on every step, because each tool call adds to what the model sees next.</p>
+    <p>Context engineering decides what the agent knows. It does not decide what the agent is allowed to change. Drift happens when an agent has the right rule in context but nothing stops it from breaking it.</p>
+
     <h2 id="the-industry-is-solving-the-wrong">The industry is solving the wrong half of the problem</h2>
-    <p>The infrastructure conversation in AI-assisted development has converged on a clear direction: larger context windows, persistent memory layers, retrieval pipelines, agent handoffs, orchestration runtimes, and long-running sessions. These are real advances, and they solve a real problem &mdash; agents forgetting things.</p>
+    <p>The infrastructure conversation in AI-assisted development has converged on a clear direction: larger context windows, persistent memory layers, retrieval pipelines, agent handoffs, orchestration runtimes, and long-running sessions. These are real advances, and they solve a real problem: agents forgetting things.</p>
     <p>But teams adopting these systems still encounter architectural inconsistency. Duplicated abstractions. Bypassed repository patterns. Policy violations that context retrieval did not prevent. Review queues that grow faster than governance can keep pace.</p>
-    <p>The problem is not that context engineering fails. The problem is that it was never designed to solve what architectural drift actually is.</p>
+    <p>The problem is not that context engineering fails. The problem is that it was never designed to solve what architectural drift is.</p>
     <div class="callout"><p><strong>Better recall does not guarantee architectural correctness.</strong> These are different problems, and they need different infrastructure.</p></div>
 
     <aside class="cta-band" aria-label="Try Mneme">
@@ -326,9 +332,9 @@
     <a href="/demo/" class="cta-btn-outline" data-cta-intent="demo" data-cta-position="mid" data-cta-component="cta_band">Run the 2-minute demo</a>
   </div>
 </aside>
-<h2 id="what-context-engineering-actually-solves">What context engineering actually solves</h2>
+<h2 id="what-context-engineering-actually-solves">What context engineering solves</h2>
     <p>Context engineering is a genuine capability advance. Retrieval pipelines surface the right information at the right moment. Persistent memory layers reduce repeated instruction. Session continuity gives agents historical awareness. Cross-agent coordination becomes tractable when context is shared.</p>
-    <p>These improvements produce measurable benefits: fewer local hallucinations, better task continuity, reduced prompt repetition, and improved coherence across long-running sessions. That is the right problem to solve if recall is your bottleneck.</p>
+    <p>These improvements produce measurable benefits: fewer local hallucinations, better task continuity, reduced prompt repetition, and improved coherence across long-running sessions. That is the right problem to solve if recall is what holds your agents back.</p>
     <p>But context engineering answers the question: <em>did the agent have access to the right information?</em> It does not answer: <em>was the agent constrained from violating the architecture?</em> Those are different questions, and retrieval infrastructure can only answer the first one.</p>
 
     <h2 id="why-drift-still-happens">Why drift still happens</h2>
@@ -336,7 +342,7 @@
 
     <h3>A. Local optimization drift</h3>
     <p>Agents optimize for task completion, passing tests, taking the shortest path, and following nearby examples. These are rational local objectives. They are not architectural objectives.</p>
-    <p>An agent with perfect context can still introduce a new HTTP client, duplicate an abstraction, or bypass a repository layer &mdash; because the context described the preferred pattern but did not deterministically constrain the deviation. The agent saw the right information and optimized locally anyway.</p>
+    <p>An agent with perfect context can still introduce a new HTTP client, duplicate an abstraction, or bypass a repository layer, because the context described the preferred pattern but did not deterministically constrain the deviation. The agent saw the right information and optimized locally anyway.</p>
 
     <h3>B. Context dilution over time</h3>
     <p>Long-running sessions accumulate noise. Stale intent, conflicting instructions, partial decisions, and superseded guidance all enter the context window as sessions extend. Architectural constraints become statistically weaker as context grows.</p>
@@ -347,8 +353,8 @@
     <p>This is the governance propagation problem: architectural decisions need to travel with the workflow, not just exist in the initiating agent&rsquo;s context window.</p>
 
     <h3>D. Retrieval is not enforcement</h3>
-    <p>A retrieved architecture decision record can still be ignored. It can be outweighed by a more recent instruction, overridden by a local optimization, diluted by noise, or simply contradicted by a different part of the context window.</p>
-    <p>RAG surfaces information. Information is not constraint. Governance determines whether violations are allowed to proceed &mdash; and that is a binary enforcement question, not a retrieval quality question.</p>
+    <p>A retrieved architecture decision record can still be ignored. It can be outweighed by a more recent instruction, overridden by a local optimization, diluted by noise, or contradicted by a different part of the context window.</p>
+    <p>Retrieval-augmented generation (RAG) surfaces information. Information is not constraint. Governance determines whether violations are allowed to proceed, and that is a binary enforcement question, not a retrieval quality question.</p>
 
     <h2 id="the-missing-layer-architectural-governance">The missing layer: architectural governance</h2>
     <p>Context engineering and architectural governance are different infrastructure layers. They solve different problems and they fail in different ways.</p>
@@ -386,7 +392,7 @@
         <rect x="175" y="350" width="350" height="42" rx="8" class="diag-box-active"/>
         <text x="350" y="375" text-anchor="middle" class="diag-text diag-accent-text">Verification</text>
       </svg>
-      <p class="diag-caption">The missing tier &mdash; governance sits between orchestration and verification</p>
+      <p class="diag-caption">The missing tier: governance sits between orchestration and verification</p>
     </div>
 
     <div class="yt-facade" data-video-id="fseagcnHzhU" data-title="Why Context Alone Doesn&#x27;t Prevent Architectural Drift" role="button" tabindex="0" aria-label="Play video: Why Context Alone Doesn&#x27;t Prevent Architectural Drift">
@@ -419,19 +425,19 @@
         <rect x="175" y="280" width="350" height="42" rx="8" class="diag-box-teal"/>
         <text x="350" y="305" text-anchor="middle" class="diag-text diag-teal-text">Review Queue / Rework</text>
       </svg>
-      <p class="diag-caption">Context was present &mdash; governance was absent</p>
+      <p class="diag-caption">Context was present; governance was absent</p>
     </div>
 
-    <p>Human review queues grow faster than governance can be applied manually. The answer is not faster review &mdash; it is enforcement at the point of generation.</p>
+    <p>Human review queues grow faster than governance can be applied manually. The answer is not faster review; it is enforcement at the point of generation.</p>
 
-    <h2 id="what-systems-actually-need">What systems actually need</h2>
+    <h2 id="what-systems-actually-need">What systems need</h2>
     <p>The infrastructure gap is not about better memory or longer context windows. Systems operating at agent velocity need a different class of infrastructure:</p>
     <ul>
-      <li><strong>Executable architectural intent</strong> &mdash; decisions encoded as machine-evaluable constraints, not documentation</li>
-      <li><strong>Provenance-aware enforcement</strong> &mdash; every verdict traceable to the originating architectural decision</li>
-      <li><strong>Deterministic validation</strong> &mdash; same constraint, same codebase state, same verdict, every run</li>
-      <li><strong>Governance propagation</strong> &mdash; constraints that travel with the workflow across agents, tools, and CI</li>
-      <li><strong>Verification contracts</strong> &mdash; predefined checks that run automatically before any output reaches the codebase</li>
+      <li><strong>Executable architectural intent</strong>: decisions encoded as machine-evaluable constraints, not documentation</li>
+      <li><strong>Provenance-aware enforcement</strong>: every verdict traceable to the originating architectural decision</li>
+      <li><strong>Deterministic validation</strong>: same constraint, same codebase state, same verdict, every run</li>
+      <li><strong>Governance propagation</strong>: constraints that travel with the workflow across agents, tools, and CI</li>
+      <li><strong>Verification contracts</strong>: predefined checks that run automatically before any output reaches the codebase</li>
     </ul>
     <div class="callout"><p><strong>The future is not agents with larger memories.</strong> It is systems with enforceable architectural integrity.</p></div>
 
@@ -463,16 +469,16 @@
     </div>
 
     <ul>
-      <li><strong>ADR-driven governance</strong> &mdash; compile architecture decision records into machine-evaluable constraint records</li>
-      <li><strong>Pre-execution validation</strong> &mdash; check constraints before tool calls modify the codebase</li>
-      <li><strong>CI architectural gates</strong> &mdash; every PR runs against the compiled constraint set before merge</li>
-      <li><strong>Scope-aware enforcement</strong> &mdash; constraints apply to specific file patterns, not the whole repo indiscriminately</li>
-      <li><strong>Policy propagation</strong> &mdash; constraints shared across every agent on the codebase, not per-session</li>
-      <li><strong>Provenance traces</strong> &mdash; every enforcement verdict is traceable to its originating decision</li>
+      <li><strong>Decision-record governance</strong>: compile architecture decision records (ADRs) into machine-evaluable constraint records</li>
+      <li><strong>Pre-execution validation</strong>: check constraints before tool calls modify the codebase</li>
+      <li><strong>CI architectural gates</strong>: every PR runs against the compiled constraint set before merge</li>
+      <li><strong>Scope-aware enforcement</strong>: constraints apply to specific file patterns, not the whole repo indiscriminately</li>
+      <li><strong>Policy propagation</strong>: constraints shared across every agent on the codebase, not per-session</li>
+      <li><strong>Provenance traces</strong>: every enforcement verdict is traceable to its originating decision</li>
     </ul>
 
     <h2 id="conclusion">Conclusion</h2>
-    <p>Context engineering is becoming foundational infrastructure for AI-assisted development. Larger windows, persistent memory, and retrieval pipelines are not optional &mdash; they are table stakes for operating at agent velocity.</p>
+    <p>Context engineering is becoming foundational infrastructure for AI-assisted development. Larger windows, persistent memory, and retrieval pipelines are not optional; they are table stakes for operating at agent velocity.</p>
     <p>But recall alone does not preserve architecture. As orchestration complexity grows, systems will increasingly require governance layers that make architectural intent enforceable, portable, and verifiable across every execution surface.</p>
     <div class="callout"><p><strong>The next evolution after context engineering is architectural governance.</strong></p></div>
 
@@ -491,19 +497,19 @@
     <h2 id="faq-heading" style="margin-bottom:1.5rem;">Frequently asked questions</h2>
     <details style="border:1px solid var(--border);border-radius:8px;margin-bottom:0.75rem;overflow:hidden;">
       <summary style="padding:1rem 1.25rem;cursor:pointer;font-weight:500;color:var(--text);list-style:none;display:flex;justify-content:space-between;align-items:center;">What is architectural drift in AI-assisted development?<span style="color:var(--accent);font-size:1.2rem;flex-shrink:0;margin-left:1rem;">+</span></summary>
-      <div style="padding:0 1.25rem 1.25rem;color:var(--muted);font-size:0.88rem;line-height:1.8;">Architectural drift is the gradual accumulation of deviations from the architectural decisions that define how a system should be built. In AI-assisted development, drift accelerates because agents optimize for local objectives &mdash; task completion, passing tests, shortest path &mdash; without the architectural constraint context that would prevent each local optimization from compounding into system-wide inconsistency.</div>
+      <div style="padding:0 1.25rem 1.25rem;color:var(--muted);font-size:0.88rem;line-height:1.8;">Architectural drift is the gradual accumulation of deviations from the architectural decisions that define how a system should be built. In AI-assisted development, drift accelerates because agents optimize for local objectives: task completion, passing tests, shortest path, without the architectural constraint context that would prevent each local optimization from compounding into system-wide inconsistency.</div>
     </details>
     <details style="border:1px solid var(--border);border-radius:8px;margin-bottom:0.75rem;overflow:hidden;">
       <summary style="padding:1rem 1.25rem;cursor:pointer;font-weight:500;color:var(--text);list-style:none;display:flex;justify-content:space-between;align-items:center;">Why doesn&rsquo;t context engineering prevent drift?<span style="color:var(--accent);font-size:1.2rem;flex-shrink:0;margin-left:1rem;">+</span></summary>
-      <div style="padding:0 1.25rem 1.25rem;color:var(--muted);font-size:0.88rem;line-height:1.8;">Context engineering solves the recall problem &mdash; making sure the agent has access to the right information. But drift is not primarily a recall problem. Agents can have perfect context and still violate architectural constraints through local optimization, context dilution, delegation handoffs, or the absence of deterministic enforcement. Retrieval surfaces information; governance determines whether violations are allowed.</div>
+      <div style="padding:0 1.25rem 1.25rem;color:var(--muted);font-size:0.88rem;line-height:1.8;">Context engineering solves the recall problem, making sure the agent has access to the right information. But drift is not primarily a recall problem. Agents can have perfect context and still violate architectural constraints through local optimization, context dilution, delegation handoffs, or the absence of deterministic enforcement. Retrieval surfaces information; governance determines whether violations are allowed.</div>
     </details>
     <details style="border:1px solid var(--border);border-radius:8px;margin-bottom:0.75rem;overflow:hidden;">
       <summary style="padding:1rem 1.25rem;cursor:pointer;font-weight:500;color:var(--text);list-style:none;display:flex;justify-content:space-between;align-items:center;">How is governance different from retrieval?<span style="color:var(--accent);font-size:1.2rem;flex-shrink:0;margin-left:1rem;">+</span></summary>
-      <div style="padding:0 1.25rem 1.25rem;color:var(--muted);font-size:0.88rem;line-height:1.8;">Retrieval makes information available. Governance makes constraints enforced. A retrieved architecture decision record can still be ignored, overridden, or diluted by conflicting context. A governance constraint produces a binary verdict &mdash; either the output complies with the architectural intent or it is blocked. Same constraint, same codebase state, same verdict, every run.</div>
+      <div style="padding:0 1.25rem 1.25rem;color:var(--muted);font-size:0.88rem;line-height:1.8;">Retrieval makes information available. Governance makes constraints enforced. A retrieved architecture decision record can still be ignored, overridden, or diluted by conflicting context. A governance constraint produces a binary verdict: either the output complies with the architectural intent or it is blocked. Same constraint, same codebase state, same verdict, every run.</div>
     </details>
     <details style="border:1px solid var(--border);border-radius:8px;overflow:hidden;">
       <summary style="padding:1rem 1.25rem;cursor:pointer;font-weight:500;color:var(--text);list-style:none;display:flex;justify-content:space-between;align-items:center;">Is this anti-context engineering?<span style="color:var(--accent);font-size:1.2rem;flex-shrink:0;margin-left:1rem;">+</span></summary>
-      <div style="padding:0 1.25rem 1.25rem;color:var(--muted);font-size:0.88rem;line-height:1.8;">No. Context engineering and governance are complementary layers. Larger windows, persistent memory, and retrieval pipelines reduce recall failures. Governance and verification reduce constraint violations. Both are necessary. The argument here is not that context engineering is insufficient in some absolute sense &mdash; it is that context engineering was never designed to solve the constraint enforcement problem, and treating it as if it does leaves architectural drift unaddressed.</div>
+      <div style="padding:0 1.25rem 1.25rem;color:var(--muted);font-size:0.88rem;line-height:1.8;">No. Context engineering and governance are complementary layers. Larger windows, persistent memory, and retrieval pipelines reduce recall failures. Governance and verification reduce constraint violations. Both are necessary. The argument here is not that context engineering is insufficient in some absolute sense; it is that context engineering was never designed to solve the constraint enforcement problem, and treating it as if it does leaves architectural drift unaddressed.</div>
     </details>
   </section>
 
@@ -524,7 +530,7 @@
       <li><a href="/insights/how-to-maintain-architectural-intent-with-ai-coding-agents/"><div class="rel-title">How to Maintain Architectural Intent with AI Coding Agents</div><p class="rel-desc">The practical loop: record, retrieve, check, reject, return, before the pull request.</p></a></li>
       <li><a href="/insights/topics/architectural-intent/"><div class="rel-title">Maintaining Architectural Intent in Agent-First Workflows</div><p class="rel-desc">The topic hub gathering the full cluster on keeping architectural intent enforced.</p></a></li>
       <li><a href="/insights/ai-coding-agent-guardrails/"><div class="rel-title">AI Coding Agent Guardrails</div><p class="rel-desc">A field guide to which guardrail layers hold and which quietly fail.</p></a></li>
-      <li><a href="/insights/how-ai-coding-agents-use-adrs/"><div class="rel-title">How AI Coding Agents Use ADRs (Architecture Decision Records)</div><p class="rel-desc">An ADR records one architectural decision, its context, and its consequences. Here is how AI coding agents actually interact with ADRs today &mdash; ignored, advisory, or enforced &mdash; and how to make them executable.</p></a></li>
+      <li><a href="/insights/how-ai-coding-agents-use-adrs/"><div class="rel-title">How AI Coding Agents Use ADRs (Architecture Decision Records)</div><p class="rel-desc">An ADR records one architectural decision, its context, and its consequences. Here is how AI coding agents actually interact with ADRs today: ignored, advisory, or enforced, and how to make them executable.</p></a></li>
       <li><a href="/insights/memory-is-not-governance/"><div class="rel-title">Memory Is Not Governance</div><p class="rel-desc">Context persistence cannot enforce architectural invariants. Recall is not constraint.</p></a></li>
       <li><a href="/insights/why-rag-fails-for-architectural-governance/"><div class="rel-title">Why RAG Fails for Architectural Governance</div><p class="rel-desc">Retrieval surfaces information. It does not enforce constraints. The failure modes are different.</p></a></li>
       <li><a href="/insights/why-prompt-memory-fails-at-scale/"><div class="rel-title">Why Prompt Memory Fails at Scale</div><p class="rel-desc">As sessions grow, prompt-based context cannot maintain deterministic architectural constraint priority.</p></a></li>
