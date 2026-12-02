@@ -71,15 +71,20 @@
             "name": "What is runtime governance?",
             "acceptedAnswer": {"@type": "Answer", "text": "Runtime governance is the enforcement of architectural, operational, and policy constraints across long-running autonomous execution environments. It ensures that persistent agents remain aligned with system invariants as they execute, mutate state, coordinate workflows, and operate across infrastructure surfaces over time."}
           },
+            {
+              "@type": "Question",
+              "name": "Does Mneme do runtime governance?",
+              "acceptedAnswer": {"@type": "Answer", "text": "No. Runtime governance is research for Mneme. As of mneme-hq 0.11.0, Mneme checks code changes against typed rules written into a team's decisions, through mneme check, the Claude Code pre-write hook and CI. It does not check what an agent does while it runs, and it does not enforce network, identity and access (IAM), deployment or tool-call policy."}
+            },
           {
             "@type": "Question",
             "name": "How is runtime governance different from architectural governance?",
-            "acceptedAnswer": {"@type": "Answer", "text": "Architectural governance defines which constraints exist and must hold. Runtime governance enforces those constraints continuously across an agent's execution — at every tool call, every state mutation, every remediation loop — not only at PR time or deploy time."}
+            "acceptedAnswer": {"@type": "Answer", "text": "Architectural governance defines which constraints exist and must hold. Runtime governance enforces those constraints continuously across an agent's execution: at every tool call, every state mutation, every remediation loop, not only at PR time or deploy time."}
           },
           {
             "@type": "Question",
             "name": "What is a runtime invariant?",
-            "acceptedAnswer": {"@type": "Answer", "text": "A runtime invariant is a constraint that must hold continuously across an agent's execution: forbidden dependencies stay forbidden, service boundaries stay intact, deployment restrictions apply at every action, data access policies hold for every query. Invariants are runtime-time rules the system enforces, not paragraphs the human remembers."}
+            "acceptedAnswer": {"@type": "Answer", "text": "A runtime invariant is a constraint that must hold continuously across an agent's execution: forbidden dependencies stay forbidden, service boundaries stay intact, deployment restrictions apply at every action, data access policies hold for every query. Invariants are rules a system checks while it runs, not paragraphs a person has to remember."}
           },
           {
             "@type": "Question",
@@ -238,7 +243,7 @@
 
 <main id="main-content" tabindex="-1">
 <div class="answer-capsule">
-  <strong>Runtime governance is the enforcement of architectural, operational, and policy constraints across long-running autonomous execution environments.</strong> It keeps persistent agents aligned with system invariants as they execute, mutate state, coordinate workflows, and operate across infrastructure over time. As agents gain persistent runtimes and deployment authority, governance shifts from a review-time concern to a runtime systems concern.
+  <strong>Runtime governance is the enforcement of architectural, operational, and policy constraints across long-running autonomous execution environments.</strong> It keeps persistent agents aligned with system invariants as they execute, mutate state, coordinate workflows, and operate across infrastructure over time. As agents gain persistent runtimes and deployment authority, governance shifts from a review-time concern to a runtime systems concern. This page describes research: Mneme checks the code an agent writes, not what the agent does while it runs.
 </div>
 
 <nav class="breadcrumb-nav" aria-label="Breadcrumb">
@@ -257,7 +262,7 @@
       <span class="eyebrow-meta">8 min read</span>
     </div>
     <h1>Runtime Governance</h1>
-    <p class="article-lede">As AI agents gain persistent execution environments, filesystem access, long-running state, orchestration autonomy, and deployment authority, governance shifts from a review-time concern to a runtime systems concern. Runtime governance is the discipline of keeping that shift survivable.</p>
+    <p class="article-lede">As AI agents gain persistent execution environments, filesystem access, long-running state, orchestration autonomy, and deployment authority, governance shifts from a review-time concern to a runtime systems concern. Runtime governance is the practice of keeping agents inside a team&rsquo;s rules while they run.</p>
   </header>
 
   <div class="article-body">
@@ -266,6 +271,8 @@
       <div class="def-label">Definition</div>
       <p><strong>Runtime governance</strong> is the enforcement of architectural, operational, and policy constraints across long-running autonomous execution environments. It ensures that persistent agents remain aligned with system invariants as they execute, mutate state, coordinate workflows, and operate across infrastructure surfaces over time.</p>
     </div>
+
+    <div class="callout"><p><strong>Status: research.</strong> This page describes a discipline, not a Mneme feature. Mneme does not govern what an agent does while it runs. As of mneme-hq 0.11.0 it checks code changes against the typed rules written into your decisions, through <code>mneme check</code>, the Claude Code hook and CI: forbidden exact text returns FAIL and a forbidden dependency name returns WARN. A numeric limit on Python source is decided only by a whole-file audit, <code>mneme check --source-file</code>. It does not enforce network, identity and access (IAM), deployment or tool-call policy.</p></div>
 
     <div class="callout"><p><strong>Execution environments increase agent capability.</strong> They also increase the persistence and compounding effect of governance failures.</p></div>
 
@@ -284,8 +291,8 @@
       <li>Long-running orchestration</li>
       <li>Infrastructure-native agents</li>
     </ul>
-    <p>The direction is visible across the ecosystem &mdash; Google Managed Agents, OpenAI&rsquo;s containerized execution, Anthropic&rsquo;s tool-use environments, long-running agent harnesses, cloud-hosted agent runtimes. The runtime layer is becoming a product.</p>
-    <p>What the runtime layer does not provide is a place to put architectural intent. That is what runtime governance is for.</p>
+    <p>Cloud and model vendors now offer hosted agents, containerized execution, tool-use environments and long-running agent harnesses. The runtime layer is becoming a product.</p>
+    <p>What the runtime layer does not provide is a place to record a team&rsquo;s architecture decisions and check each action against them. That is the gap runtime governance names.</p>
 
     <h2>Runtime surfaces</h2>
     <p>Governance now has to apply across every surface a persistent agent can touch:</p>
@@ -301,7 +308,7 @@
       <li>Tool injection</li>
       <li>Infrastructure APIs</li>
     </ul>
-    <p>Each of these is an <a href="/concepts/execution-surfaces/">execution surface</a>. Each is a place architectural constraints can fail to propagate. The job of runtime governance is to make sure the same compiled invariants reach all of them.</p>
+    <p>Each of these is an <a href="/concepts/execution-surfaces/">execution surface</a>. Each is a place architectural constraints can fail to propagate. The job of runtime governance is to apply the same rules, written once from a team&rsquo;s decisions, on every one of them.</p>
 
     <h2>Why review-based governance fails for persistent agents</h2>
     <p>PR review assumes governance happens after generation, applied to a finished artifact, by a human.</p>
@@ -312,34 +319,34 @@
       <li>Execute continuously</li>
       <li>Mutate continuously</li>
     </ul>
-    <p>Human review becomes downstream observation rather than active governance. The agent has already acted before review starts; review can document the deviation, but it cannot prevent it.</p>
+    <p>Human review becomes downstream observation rather than active governance. Review can still block a merge, but by then the agent may already have run commands, changed state or deployed. Review sees the code, not those actions.</p>
     <div class="callout"><p><strong>Review-based governance does not scale to persistent execution systems.</strong></p></div>
 
     <h2>Runtime invariants</h2>
     <p>The right primitive is the <strong>invariant</strong>: a constraint that must hold continuously across the agent&rsquo;s execution, not just be true at one merge point.</p>
     <table class="comparison-table">
-      <thead><tr><th>Invariant</th><th>What it constrains</th></tr></thead>
+      <thead><tr><th>Invariant</th><th>What it constrains</th><th>Mneme today (0.11.0)</th></tr></thead>
       <tbody>
-        <tr><td>Forbidden dependencies</td><td>Disallowed libraries cannot enter the workspace, even mid-session</td></tr>
-        <tr><td>Deployment restrictions</td><td>Production actions only inside approved boundaries</td></tr>
-        <tr><td>Architectural boundaries</td><td>Service, module, and layer separation persists across files visited hours apart</td></tr>
-        <tr><td>Infra policy constraints</td><td>Network, IAM, and resource rules enforced at every tool call</td></tr>
-        <tr><td>Data access policies</td><td>Every query checked, not only the ones that reach review</td></tr>
-        <tr><td>Remediation constraints</td><td>Auto-fixes cannot themselves violate another invariant</td></tr>
-        <tr><td>Operational guardrails</td><td>Rate, blast radius, and rollback discipline applied per action</td></tr>
-        <tr><td>Execution scopes</td><td>Bounds on what the agent is even allowed to attempt</td></tr>
+        <tr><td>Forbidden dependencies</td><td>Disallowed libraries cannot enter the workspace, even mid-session</td><td>Partly: a dependency rule returns WARN, not FAIL, when a code change names the library</td></tr>
+        <tr><td>Deployment restrictions</td><td>Production actions only inside approved boundaries</td><td>No</td></tr>
+        <tr><td>Architectural boundaries</td><td>Service, module, and layer separation persists across files visited hours apart</td><td>Partly: an exact-text rule, such as a banned import string, returns FAIL wherever the rule applies: every file, or only the paths you name</td></tr>
+        <tr><td>Infra policy constraints</td><td>Network, IAM, and resource rules enforced at every tool call</td><td>No</td></tr>
+        <tr><td>Data access policies</td><td>Every query checked, not only the ones that reach review</td><td>No</td></tr>
+        <tr><td>Remediation constraints</td><td>Auto-fixes cannot themselves violate another invariant</td><td>Partly: an auto-fix that edits code gets the same checks when it goes through the Claude Code hook, <code>mneme check</code> or CI</td></tr>
+        <tr><td>Operational guardrails</td><td>Rate, blast radius, and rollback discipline applied per action</td><td>No</td></tr>
+        <tr><td>Execution scopes</td><td>Bounds on what the agent is even allowed to attempt</td><td>No</td></tr>
       </tbody>
     </table>
-    <p>Invariants compose with <a href="/concepts/verification-contracts/">verification contracts</a> &mdash; predefined checks that prove the invariant held across the run. The invariant defines what must be true. The contract is how the system proves it.</p>
+    <p>Invariants compose with <a href="/concepts/verification-contracts/">verification contracts</a>, predefined checks that prove the invariant held across the run. The invariant defines what must be true. The contract is how the system proves it.</p>
 
     <h2>Provenance and runtime state</h2>
     <p>Long-running systems require more than per-action checks. They require a durable trace of why the system behaved a certain way over time.</p>
     <ul>
-      <li><strong>Execution provenance</strong> &mdash; what was attempted, what succeeded, what was blocked</li>
-      <li><strong>Remediation provenance</strong> &mdash; what triggered an auto-fix and which invariants gated it</li>
-      <li><strong>Decision provenance</strong> &mdash; which ADR or constraint produced the verdict at each step</li>
-      <li><strong>State transition lineage</strong> &mdash; how runtime state moved from one shape to another</li>
-      <li><strong>Explainable enforcement traces</strong> &mdash; every verdict traceable to the decision that drove it</li>
+      <li><strong>Execution provenance</strong>: what was attempted, what succeeded, what was blocked</li>
+      <li><strong>Remediation provenance</strong>: what triggered an auto-fix and which invariants gated it</li>
+      <li><strong>Decision provenance</strong>: which architecture decision record (ADR) or constraint produced the verdict at each step</li>
+      <li><strong>State transition lineage</strong>: how runtime state moved from one shape to another</li>
+      <li><strong>Explainable enforcement traces</strong>: every verdict traceable to the decision that drove it</li>
     </ul>
     <p>Without provenance, organisations lose visibility into why autonomous systems behaved a certain way over time. With it, runtime governance is auditable, not just operational.</p>
 
@@ -349,13 +356,13 @@
       <div class="layer-row"><div class="layer-name">Model layer</div><div class="layer-job">Reasoning and generation</div></div>
       <div class="layer-row"><div class="layer-name">Runtime layer</div><div class="layer-job">Execution environments, orchestration, persistence</div></div>
       <div class="layer-row"><div class="layer-name">Tool layer</div><div class="layer-job">APIs, MCP, integrations, external systems</div></div>
-      <div class="layer-row accent"><div class="layer-name">Governance layer</div><div class="layer-job">Architectural invariants, provenance, policy propagation &mdash; runtime governance lives here</div></div>
+      <div class="layer-row accent"><div class="layer-name">Governance layer</div><div class="layer-job">Architectural invariants, provenance, policy propagation: runtime governance lives here</div></div>
       <div class="layer-row"><div class="layer-name">Verification layer</div><div class="layer-job">Runtime validation, enforcement traces, constraint evaluation</div></div>
       <div class="layer-row"><div class="layer-name">Execution environment</div><div class="layer-job">Filesystem, network, APIs, deployments</div></div>
     </div>
 
     <h2>Relationship to existing concepts</h2>
-    <p>Runtime governance is the runtime-era extension of the concepts already in this ontology:</p>
+    <p>Runtime governance extends these concepts, defined elsewhere on this site, to long-running execution:</p>
     <ul>
       <li>It is a specialization of <a href="/concepts/governance-infrastructure/">governance infrastructure</a> for long-running execution.</li>
       <li>It depends on <a href="/concepts/governance-propagation/">governance propagation</a> to reach every execution surface.</li>
@@ -366,8 +373,7 @@
     </ul>
 
     <h2>A closing framing</h2>
-    <p>The first generation of AI systems optimized reasoning. The next generation is optimizing execution. The generation after that will optimize governance across persistent execution environments.</p>
-    <div class="callout-teal"><p><strong>Continuity without invariants creates drift.</strong> Memory without provenance creates plausible but ungrounded decisions. Authority without verification creates silent state divergence. Runtime governance is what closes those gaps.</p></div>
+    <p>Agent runtimes are shipping now. For Mneme, controls that keep a running agent inside a team&rsquo;s decisions are still research. Today Mneme checks code changes against the typed rules in a team&rsquo;s decisions, through the Claude Code pre-write hook, <code>mneme check</code> and CI.</p>
 
   </div><!-- /.article-body -->
 
@@ -378,12 +384,16 @@
       <div style="padding:0 1.25rem 1.25rem;color:var(--muted);font-size:0.88rem;line-height:1.8;">Runtime governance is the enforcement of architectural, operational, and policy constraints across long-running autonomous execution environments. It ensures that persistent agents remain aligned with system invariants as they execute, mutate state, coordinate workflows, and operate across infrastructure surfaces over time.</div>
     </details>
     <details style="border:1px solid var(--border);border-radius:8px;margin-bottom:0.75rem;overflow:hidden;">
+      <summary style="padding:1rem 1.25rem;cursor:pointer;font-weight:500;color:var(--text);list-style:none;display:flex;justify-content:space-between;align-items:center;">Does Mneme do runtime governance?<span style="color:var(--accent);font-size:1.2rem;flex-shrink:0;margin-left:1rem;">+</span></summary>
+      <div style="padding:0 1.25rem 1.25rem;color:var(--muted);font-size:0.88rem;line-height:1.8;">No. Runtime governance is research for Mneme. As of mneme-hq 0.11.0, Mneme checks code changes against typed rules written into a team&rsquo;s decisions, through <code>mneme check</code>, the Claude Code pre-write hook and CI. It does not check what an agent does while it runs, and it does not enforce network, identity and access (IAM), deployment or tool-call policy.</div>
+    </details>
+    <details style="border:1px solid var(--border);border-radius:8px;margin-bottom:0.75rem;overflow:hidden;">
       <summary style="padding:1rem 1.25rem;cursor:pointer;font-weight:500;color:var(--text);list-style:none;display:flex;justify-content:space-between;align-items:center;">How is runtime governance different from architectural governance?<span style="color:var(--accent);font-size:1.2rem;flex-shrink:0;margin-left:1rem;">+</span></summary>
-      <div style="padding:0 1.25rem 1.25rem;color:var(--muted);font-size:0.88rem;line-height:1.8;">Architectural governance defines which constraints exist and must hold. Runtime governance enforces those constraints continuously across an agent&rsquo;s execution &mdash; at every tool call, every state mutation, every remediation loop &mdash; not only at PR time or deploy time.</div>
+      <div style="padding:0 1.25rem 1.25rem;color:var(--muted);font-size:0.88rem;line-height:1.8;">Architectural governance defines which constraints exist and must hold. Runtime governance enforces those constraints continuously across an agent&rsquo;s execution: at every tool call, every state mutation, every remediation loop, not only at PR time or deploy time.</div>
     </details>
     <details style="border:1px solid var(--border);border-radius:8px;margin-bottom:0.75rem;overflow:hidden;">
       <summary style="padding:1rem 1.25rem;cursor:pointer;font-weight:500;color:var(--text);list-style:none;display:flex;justify-content:space-between;align-items:center;">What is a runtime invariant?<span style="color:var(--accent);font-size:1.2rem;flex-shrink:0;margin-left:1rem;">+</span></summary>
-      <div style="padding:0 1.25rem 1.25rem;color:var(--muted);font-size:0.88rem;line-height:1.8;">A runtime invariant is a constraint that must hold continuously across an agent&rsquo;s execution: forbidden dependencies stay forbidden, service boundaries stay intact, deployment restrictions apply at every action, data access policies hold for every query. Invariants are runtime-time rules the system enforces, not paragraphs the human remembers.</div>
+      <div style="padding:0 1.25rem 1.25rem;color:var(--muted);font-size:0.88rem;line-height:1.8;">A runtime invariant is a constraint that must hold continuously across an agent&rsquo;s execution: forbidden dependencies stay forbidden, service boundaries stay intact, deployment restrictions apply at every action, data access policies hold for every query. Invariants are rules a system checks while it runs, not paragraphs a person has to remember.</div>
     </details>
     <details style="border:1px solid var(--border);border-radius:8px;margin-bottom:0.75rem;overflow:hidden;">
       <summary style="padding:1rem 1.25rem;cursor:pointer;font-weight:500;color:var(--text);list-style:none;display:flex;justify-content:space-between;align-items:center;">Why does runtime governance matter for persistent agents?<span style="color:var(--accent);font-size:1.2rem;flex-shrink:0;margin-left:1rem;">+</span></summary>
@@ -401,7 +411,7 @@
       <li><a href="/concepts/governance-infrastructure/"><div class="rel-title">Governance Infrastructure</div><p class="rel-desc">The platform layer this concept specializes for long-running execution.</p></a></li>
       <li><a href="/concepts/governance-propagation/"><div class="rel-title">Governance Propagation</div><p class="rel-desc">The same compiled constraints fan out to every agent, tool, and runtime surface.</p></a></li>
       <li><a href="/concepts/verification-contracts/"><div class="rel-title">Verification Contracts</div><p class="rel-desc">The predefined checks that prove invariants held across the run.</p></a></li>
-      <li><a href="/concepts/execution-surfaces/"><div class="rel-title">Execution Surfaces</div><p class="rel-desc">Every boundary an agent can touch &mdash; each one a place runtime governance must reach.</p></a></li>
+      <li><a href="/concepts/execution-surfaces/"><div class="rel-title">Execution Surfaces</div><p class="rel-desc">Every boundary an agent can touch: each one a place runtime governance must reach.</p></a></li>
       <li><a href="/concepts/governance-before-generation/"><div class="rel-title">Governance Before Generation</div><p class="rel-desc">The upstream-of-generation discipline that runtime governance continues through execution.</p></a></li>
       <li><a href="/concepts/architectural-drift/"><div class="rel-title">Architectural Drift</div><p class="rel-desc">What the absence of runtime governance produces at runtime velocity.</p></a></li>
     </ul>
@@ -410,7 +420,7 @@
   <aside class="related-panel" aria-labelledby="related-essays-label" style="margin-top:1.5rem;padding-top:0;border-top:none;">
     <div class="related-panel-label" id="related-essays-label">Related operational essays</div>
     <ul class="related-list">
-      <li><a href="/insights/agent-runtime-governance/"><div class="rel-title">Agent Runtime Governance: The Next AI Infrastructure Layer</div><p class="rel-desc">The market-context companion piece &mdash; what Google Managed Agents signals about where this layer sits.</p></a></li>
+      <li><a href="/insights/agent-runtime-governance/"><div class="rel-title">Agent Runtime Governance: The Next AI Infrastructure Layer</div><p class="rel-desc">The market-context companion piece: what Google Managed Agents signals about where this layer sits.</p></a></li>
       <li><a href="/insights/long-running-agents-need-governance/"><div class="rel-title">Long-Running Agents Need Governance</div><p class="rel-desc">Why autonomy plus persistence plus memory is exactly where invariants compound.</p></a></li>
       <li><a href="/insights/governance-perimeter-is-moving-to-the-endpoint/"><div class="rel-title">The Governance Perimeter Is Moving to the Endpoint</div><p class="rel-desc">As runtimes spread, governance must follow the action, not the policy team.</p></a></li>
     </ul>
@@ -419,10 +429,10 @@
   <footer class="article-footer">
     <a href="/concepts/" class="back-link">&larr; Back to Concepts</a>
     <div class="cta-block">
-      <h3>Runtime governance, repo-native</h3>
-      <p>Mneme compiles ADRs and architectural constraints into deterministic verdicts that travel with the repo &mdash; reachable from every agent, every tool, every long-running execution surface. Open source.</p>
+      <h3>What Mneme does today</h3>
+      <p>Mneme checks code changes against the typed rules you write into your ADRs and returns a PASS, WARN or FAIL verdict from <code>mneme check</code>, the Claude Code hook or CI. It checks the code an agent writes, not the actions it takes while running. Open source.</p>
       <a href="https://github.com/MnemeHQ/mneme" class="cta-btn-outline">View on GitHub &rarr;</a>
-    <p style="margin-top:2.5rem;"><a class="cta-link" href="/demo/" data-cta-intent="demo" data-cta-position="end" data-cta-component="concept_link">See this enforced in the 2-minute demo &rarr;</a></p>
+    <p style="margin-top:2.5rem;"><a class="cta-link" href="/demo/" data-cta-intent="demo" data-cta-position="end" data-cta-component="concept_link">See a code-change check in the 2-minute demo &rarr;</a></p>
 </div>
   </footer>
 </article>
