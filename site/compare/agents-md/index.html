@@ -311,7 +311,7 @@
           "name": "Does Claude Code read AGENTS.md?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes, when the repository has no CLAUDE.md. If both files exist, Claude Code reads CLAUDE.md only, so teams that want one source add an @AGENTS.md import line to their CLAUDE.md."
+            "text": "Yes, by default when the repository has no CLAUDE.md. If both files exist, Claude Code reads CLAUDE.md only unless you change its Project instructions setting, so teams that want one source add an @AGENTS.md import line to their CLAUDE.md."
           }
         },
         {
@@ -327,7 +327,7 @@
           "name": "Does Mneme HQ read my AGENTS.md?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Not in mneme-hq 0.11.0. Mneme reads architecture decision records that carry a typed constraint and checks changes against them. Keep your AGENTS.md for guidance, and move the rules that must hold into ADRs."
+            "text": "Not in the current release. Mneme reads architecture decision records that carry a typed constraint and checks changes against them. Keep your AGENTS.md for guidance, and move the rules that must hold into ADRs."
           }
         }
       ]
@@ -400,7 +400,7 @@
 
     <ul>
       <li><strong>Codex</strong> (OpenAI) reads a global file from <code>~/.codex</code>, then at most one file per directory from the project root down to the working directory. It joins them in that order, so files nearer the working directory come later and override earlier guidance. An <code>AGENTS.override.md</code> in a directory replaces that directory&rsquo;s <code>AGENTS.md</code>, and Codex stops adding files once the total reaches 32 KiB by default (<a href="https://learn.chatgpt.com/docs/agent-configuration/agents-md" target="_blank" rel="noopener">Codex AGENTS.md guide</a>).</li>
-      <li><strong>Claude Code</strong> reads <code>AGENTS.md</code> as its project instructions when the repository has no <code>CLAUDE.md</code>. When both exist, it reads only <code>CLAUDE.md</code>, unless that file imports the other with an <code>@AGENTS.md</code> line (<a href="https://code.claude.com/docs/en/memory" target="_blank" rel="noopener">Claude Code memory docs</a>). The <a href="/compare/claude-md/">CLAUDE.md comparison</a> covers that file.</li>
+      <li><strong>Claude Code</strong> by default reads <code>AGENTS.md</code> as its project instructions when the repository has no <code>CLAUDE.md</code> or <code>CLAUDE.local.md</code>. When both exist, it reads only <code>CLAUDE.md</code> by default, unless that file imports the other with an <code>@AGENTS.md</code> line or a setting loads both (<a href="https://code.claude.com/docs/en/memory" target="_blank" rel="noopener">Claude Code memory docs</a>). The <a href="/compare/claude-md/">CLAUDE.md comparison</a> covers that file.</li>
     </ul>
 
     <h2 id="what-belongs-in-agents-md">What belongs in AGENTS.md</h2>
@@ -431,7 +431,7 @@
 
     <p>Treat the file like code that needs upkeep. In the study described next, 73.8% of committed AI configuration artifacts were committed once and never changed again.</p>
 
-    <h2 id="does-it-help">Does a committed AGENTS.md help? What one study found</h2>
+    <h2 id="does-it-help">Does a committed instructions file help? What one study found</h2>
 
     <p>The clearest evidence so far is observational. <a href="https://arxiv.org/abs/2608.25241" target="_blank" rel="noopener">A Few Pages of Markdown: Committed AI Configuration and Lower Quality Cost after Coding-Agent Adoption</a>, by Yegor Denisov-Blanch, Shyam Agarwal and colleagues at Stanford University, Carnegie Mellon University and Grid Dynamics, appears in the proceedings of the 2026 IEEE/ACM International Conference on Automated Software Engineering (ASE 2026). It introduces RAMP (Repository AI Maturity Profile), a four-level model that grades a repository by the AI configuration it commits, and follows 509 repositories that adopted coding agents.</p>
 
@@ -446,7 +446,7 @@
     <ul>
       <li><strong>It is advisory.</strong> The agent reads the file as context and can still write code that breaks it. Anthropic says this plainly about Claude Code&rsquo;s own instruction files: they are context, not enforced configuration.</li>
       <li><strong>Conflicts are left to the model.</strong> Nesting decides which file is read last. Two lines that contradict each other, or an organization rule and a team exception, are weighed by the model each time.</li>
-      <li><strong>Rules have no lifecycle.</strong> A line in the file has no status, owner or link to the rule it replaced. When a decision changes, someone edits the prose and hopes every copy was found.</li>
+      <li><strong>Rules have no status or history.</strong> You can&rsquo;t tell whether a line is current, who owns it, or what it replaced. When a decision changes, someone edits the prose and hopes every copy was found.</li>
       <li><strong>There is no evidence.</strong> Nothing records which rule applied to which change, or that a change was checked at all. The most anyone can say is that the agent had the file.</li>
       <li><strong>Each tool reads it differently.</strong> Size caps, override files, fallback names, or no reading at all when a <code>CLAUDE.md</code> is present. The same file can give two agents different context.</li>
     </ul>
@@ -457,7 +457,7 @@
 
     <h2 id="how-mneme-differs">How Mneme HQ differs</h2>
 
-    <p>Mneme HQ works on a different object. In the released version, mneme-hq 0.11.0, it does not read or write <code>AGENTS.md</code>. It reads architecture decision records (ADRs) that carry a typed constraint, and checks proposed changes against them.</p>
+    <p>Mneme HQ checks something else: architecture decision records, not <code>AGENTS.md</code>. It is an open-source tool that checks code changes against those records before supported agent writes and in CI. An architecture decision record (ADR) is a short written record of one design decision. Mneme reads ADRs that carry a typed rule (forbid a string in given paths, forbid a dependency, or cap a number) and checks each proposed change against them. Everything below describes the released version, mneme-hq 0.11.0, which does not read or write <code>AGENTS.md</code>.</p>
 
     <div style="overflow-x:auto;margin:2rem 0;">
     <table class="comparison-table">
@@ -465,7 +465,7 @@
         <tr>
           <th>Dimension</th>
           <th>AGENTS.md</th>
-          <th>Mneme HQ (mneme-hq 0.11.0)</th>
+          <th>Mneme HQ</th>
         </tr>
       </thead>
       <tbody>
@@ -482,17 +482,17 @@
         <tr>
           <td>Rule kinds</td>
           <td>Any sentence</td>
-          <td><code>FORBID_LITERAL</code>, <code>FORBID_DEPENDENCY</code>, <code>FORBID_NUMERIC_ABOVE</code></td>
+          <td><code>FORBID_LITERAL</code>, <code>FORBID_DEPENDENCY</code>, and <code>FORBID_NUMERIC_ABOVE</code> (Python, decided by a whole-file <code>mneme check --source-file</code> audit)</td>
         </tr>
         <tr>
           <td>Where a rule applies</td>
-          <td>Decided by file placement</td>
-          <td>Path globs per rule (<code>include_paths</code>)</td>
+          <td>Applies to the folder the file sits in</td>
+          <td>Optional path globs on literal rules (<code>include_paths</code>); dependency rules apply to the whole repository</td>
         </tr>
         <tr>
           <td>Lifecycle</td>
           <td>Git history of prose</td>
-          <td>ADR status and <code>supersedes</code>; only accepted ADRs are checked</td>
+          <td>ADR status and <code>supersedes</code>; only ADRs accepted at import are checked, and a decision is retired by a new ADR that supersedes it</td>
         </tr>
         <tr>
           <td>Before the write</td>
@@ -507,21 +507,21 @@
         <tr>
           <td>Evidence</td>
           <td>None</td>
-          <td>A verdict that names the decision; <code>mneme check --json</code> records the rule and decision version</td>
+          <td>A violation names the decision it broke; <code>mneme check --json</code> records the rule ID and decision version</td>
         </tr>
       </tbody>
     </table>
     </div>
 
-    <p>Two limits apply. In Codex CLI, edits made through shell commands are audited when the session stops, not blocked before they run; <code>apply_patch</code> edits are checked first (<a href="/integrations/codex-cli/">Codex CLI integration</a>). And a constraint matches what it names, such as exact text in files under given paths or a dependency; it does not judge whether code follows the spirit of a decision.</p>
+    <p>Two limits apply. The pre-write check covers each agent&rsquo;s native write tools: Edit, Write and MultiEdit in <a href="/integrations/claude-code/">Claude Code</a>, <code>apply_patch</code> in <a href="/integrations/codex-cli/">Codex CLI</a>. Most shell-command writes reach disk first and are checked when the agent ends its turn. And a check only catches what it is told to look for, such as a banned string in certain folders or a banned dependency. It cannot tell whether code matches the intent of a decision.</p>
 
     <h2 id="coexist">How they coexist</h2>
 
     <ol>
       <li>Keep <code>AGENTS.md</code> for what agents should know: commands, layout, style, workflow.</li>
       <li>Find the lines where a violation would be a bug rather than a style nit. &ldquo;Handlers never import the database client&rdquo; in the example above is one.</li>
-      <li>Write each of those as an ADR with a <code>## Constraints</code> section and import it. <a href="/docs/how-to/adr-to-enforceable-decision/">Turn an ADR into an enforceable decision</a> walks through that exact rule with output from mneme-hq 0.11.0.</li>
-      <li>Run <code>mneme check</code> in CI, and enable the hook for the agent you use (<a href="/integrations/claude-code/">Claude Code</a> or <a href="/integrations/codex-cli/">Codex CLI</a>) so the check runs before the write.</li>
+      <li>Write each of those as an ADR with a <code>## Constraints</code> section and import it. <a href="/docs/how-to/adr-to-enforceable-decision/">Turn an ADR into an enforceable decision</a> walks through that exact rule with recorded output.</li>
+      <li>Run <code>mneme check</code> in CI, and enable the hook for the agent you use (<a href="/integrations/claude-code/">Claude Code</a> or <a href="/integrations/codex-cli/">Codex CLI</a>) so the check runs before native file edits and at the end of each turn.</li>
       <li>Leave the sentence in <code>AGENTS.md</code> as well, with a pointer to the ADR. The agent learns the rule before it starts, and the check catches the change if it breaks the rule anyway.</li>
     </ol>
 
@@ -558,7 +558,7 @@
 
       <details class="faq-item">
         <summary>Does Claude Code read AGENTS.md?</summary>
-        <div class="faq-body">Yes, when the repository has no <code>CLAUDE.md</code>. If both files exist, Claude Code reads <code>CLAUDE.md</code> only, so teams that want one source add an <code>@AGENTS.md</code> import line to their <code>CLAUDE.md</code>.</div>
+        <div class="faq-body">Yes, by default when the repository has no <code>CLAUDE.md</code>. If both files exist, Claude Code reads <code>CLAUDE.md</code> only unless you change its Project instructions setting, so teams that want one source add an <code>@AGENTS.md</code> import line to their <code>CLAUDE.md</code>.</div>
       </details>
 
       <details class="faq-item">
@@ -568,7 +568,7 @@
 
       <details class="faq-item">
         <summary>Does Mneme HQ read my AGENTS.md?</summary>
-        <div class="faq-body">Not in mneme-hq 0.11.0. Mneme reads architecture decision records that carry a typed constraint and checks changes against them. Keep your <code>AGENTS.md</code> for guidance, and move the rules that must hold into ADRs.</div>
+        <div class="faq-body">Not in the current release. Mneme reads architecture decision records that carry a typed constraint and checks changes against them. Keep your <code>AGENTS.md</code> for guidance, and move the rules that must hold into ADRs.</div>
       </details>
     </div>
 

@@ -383,6 +383,7 @@
       <div class="toc-title">In this article</div>
       <ol>
         <li><a href="#what-belongs-in-claude-md">What belongs in CLAUDE.md</a></li>
+        <li><a href="#how-the-file-grows">How the file grows</a></li>
         <li><a href="#why-claude-md-works-and-why">Why CLAUDE.md works, and why that matters</a></li>
         <li><a href="#the-instruction-surface-ceiling">The instruction-surface ceiling</a></li>
         <li><a href="#five-failure-modes">Five failure modes</a></li>
@@ -392,14 +393,6 @@
         <li><a href="#what-comes-next">What comes next</a></li>
       </ol>
     </nav>
-
-    <p>Every engineering team that adopts an AI coding assistant goes through the same evolution. The first sessions are inconsistent. Naming conventions get ignored. Service boundaries blur. Approved dependencies get substituted. The team writes down the rules.</p>
-
-    <p>A CLAUDE.md file in the repo root. A few coding conventions. Architecture notes. Testing expectations. The AI reads them. The sessions improve.</p>
-
-    <p>For a solo developer on a six-month-old codebase, this works well enough to feel like a solution. Then the file grows. More rules. More edge cases. More exceptions. More workflows. Anti-patterns. Deployment procedures. Team-specific carve-outs.</p>
-
-    <p>Eventually something shifts. The team is no longer maintaining instructions. It is maintaining a governance system, one built on a text file, with no enforcement layer, no precedence engine, and no decision provenance. <strong>Presence of instructions is not equivalent to enforcement.</strong> That gap is invisible at small scale. It becomes structural at large scale.</p>
 
     <h2 id="what-belongs-in-claude-md">What belongs in CLAUDE.md</h2>
 
@@ -413,7 +406,7 @@
       <li><strong>Organization:</strong> a managed policy file installed by IT, such as <code>/etc/claude-code/CLAUDE.md</code> on Linux.</li>
       <li><strong>Subdirectories:</strong> a CLAUDE.md lower in the tree loads when Claude reads or edits a file in that directory. Files in the working directory and the directories above it load at launch.</li>
     </ul>
-    <p>The files are concatenated, not merged by priority: a more specific file is read later, but nothing makes it win. The <code>.claude/</code> folder can also hold a <code>rules/</code> directory of topic files, which can be scoped to file paths so they load only when Claude works on matching files. If the repository has an <code>AGENTS.md</code> and no CLAUDE.md, Claude Code reads the AGENTS.md instead; <a href="/compare/agents-md/">what AGENTS.md is and where it stops</a> covers that file.</p>
+    <p>Claude Code reads all the files one after another. A more specific file comes later but does not override earlier ones. The <code>.claude/</code> folder can also hold a <code>rules/</code> directory of topic files, which can be scoped to file paths so they load only when Claude works on matching files. By default, if the repository has an <code>AGENTS.md</code> and no CLAUDE.md, Claude Code reads the AGENTS.md instead; <a href="/compare/agents-md/">what AGENTS.md is and where it stops</a> covers that file.</p>
 
     <p><strong>What to put in it.</strong> Facts Claude should hold in every session: build and test commands, coding conventions, project layout, architectural decisions and &ldquo;always do X&rdquo; rules. Anthropic&rsquo;s rule of thumb is to add an entry when Claude makes the same mistake a second time, or when you type a correction you already typed last session. Write each one so it can be checked: &ldquo;Run <code>npm test</code> before committing&rdquo;, not &ldquo;Test your changes&rdquo;. Running <code>/init</code> in a session generates a starting file from the codebase. A short example (illustrative):</p>
 
@@ -433,9 +426,19 @@
 - 2-space indentation
 - Handlers never import the database client directly</code></pre>
 
-    <p><strong>What to keep out.</strong> Multi-step procedures and instructions that only matter for one part of the codebase; the docs send those to skills and path-scoped rules. Personal preferences belong in <code>CLAUDE.local.md</code> or <code>~/.claude/CLAUDE.md</code>, not the shared file. The docs also recommend keeping each file under 200 lines, because longer files use more context and reduce adherence, and removing contradictions, because Claude may pick one of two conflicting instructions arbitrarily.</p>
+    <p><strong>What to keep out.</strong> Multi-step procedures and instructions that only matter for one part of the codebase; the docs send those to skills (instructions Claude loads only when you invoke them or a task calls for them) and path-scoped rules (rule files that load only when Claude works on matching paths). Personal preferences belong in <code>CLAUDE.local.md</code> or <code>~/.claude/CLAUDE.md</code>, not the shared file. The docs also recommend keeping each file under 200 lines, because longer files use more context and reduce adherence, and removing contradictions, because Claude may pick one of two conflicting instructions arbitrarily.</p>
 
     <p>The last line of that example is the kind of rule this article is about. The file states it. Nothing in the file makes it hold.</p>
+
+    <h2 id="how-the-file-grows">How the file grows</h2>
+
+    <p>Every engineering team that adopts an AI coding assistant goes through the same evolution. The first sessions are inconsistent. Naming conventions get ignored. Service boundaries blur. Approved dependencies get substituted. The team writes down the rules.</p>
+
+    <p>A CLAUDE.md file in the repo root. A few coding conventions. Architecture notes. Testing expectations. The AI reads them. The sessions improve.</p>
+
+    <p>For a solo developer on a six-month-old codebase, this works well enough to feel like a solution. Then the file grows. More rules. More edge cases. More exceptions. More workflows. Anti-patterns. Deployment procedures. Team-specific carve-outs.</p>
+
+    <p>Eventually something shifts. The team is no longer maintaining instructions. It is maintaining a governance system, the set of rules that decide which code is allowed, on top of a text file. Nothing blocks a change that breaks a rule, nothing decides which instruction wins when two conflict, and nothing records where each rule came from or why. <strong>Presence of instructions is not equivalent to enforcement.</strong> That gap is invisible at small scale. It becomes structural at large scale.</p>
 
     <h2 id="why-claude-md-works-and-why">Why CLAUDE.md works, and why that matters</h2>
 
