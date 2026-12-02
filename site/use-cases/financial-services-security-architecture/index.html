@@ -210,7 +210,7 @@
     {
       "@type": "Article",
       "name": "Financial services security architecture",
-      "headline": "Keep Financial Services Security Decisions in Code AI Agents Write",
+      "headline": "Check Financial Services Security Decisions in Code AI Agents Write",
       "description": "Architectural Security Governance in financial services: security architecture decisions written as ADRs compile into FORBID_LITERAL, FORBID_NUMERIC_ABOVE or FORBID_DEPENDENCY rules that mneme check evaluates on AI-generated code changes. A placeholder page with no case study. Mneme does not certify compliance, detect personal data by meaning, or enforce infrastructure or runtime policy.",
       "url": "https://mnemehq.com/use-cases/financial-services-security-architecture/",
       "datePublished": "2026-12-01",
@@ -267,8 +267,8 @@
   <!-- HERO -->
   <div class="hero">
     <div class="hero-tag">Architectural Security Governance · Financial services</div>
-    <h1>Keep Financial Services Security Decisions in Code AI Agents Write</h1>
-    <p class="hero-sub">Banks, insurers and payments teams already make security architecture decisions about their code. This page says which shipped Mneme rule kinds can hold those decisions when a coding agent writes the change, and where each one stops.</p>
+    <h1>Check Financial Services Security Decisions in Code AI Agents Write</h1>
+    <p class="hero-sub">Banks, insurers and payments teams already make security architecture decisions about their code. Three shipped Mneme rule kinds can check some of those decisions when a coding agent writes the change. Each has limits, listed below.</p>
     <div class="cta-group">
       <a href="/pilot/" class="btn-primary" data-cta-intent="pilot" data-cta-position="hero" data-cta-component="hero_cluster">Request a pilot</a>
       <a href="/use-cases/security-compliance-guardrails/" class="btn-ghost">See the security use case</a>
@@ -279,15 +279,16 @@
   <div class="section-wrap">
     <div class="section-eyebrow">The Problem</div>
     <h2 class="section-title">An agent writes the line the security architecture forbids.</h2>
-    <p class="prose">Security architects in financial services make decisions about how code handles data. Card numbers never reach a log line. Payment code calls the processor through one approved client library. Session tokens expire within an hour. Some of these decisions answer to frameworks such as the Payment Card Industry Data Security Standard (PCI DSS) or the EU Digital Operational Resilience Act (DORA). That is why they matter; it is not something Mneme satisfies.</p>
-    <p class="prose" style="margin-top:1rem;">A coding agent asked to fix a failing payment test works from the code and the prompt in front of it. It does not read the security architecture record. If it adds a debug line that logs the card number, the decision holds only if a reviewer spots that line in that diff.</p>
+    <p class="prose">Security architects in financial services make decisions about how code handles data. Card numbers never reach a log line, and payment code calls the processor through one approved client library. Session tokens expire within an hour. Some of these decisions answer to frameworks such as the Payment Card Industry Data Security Standard (PCI DSS) or the EU Digital Operational Resilience Act (DORA). Mneme does not satisfy those frameworks.</p>
+    <p class="prose" style="margin-top:1rem;">A coding agent asked to fix a failing payment test works from the code and the prompt in front of it. It does not read the security architecture record. If it adds a debug line that logs the card number, only a reviewer who spots that line in the diff stops it.</p>
   </div>
 
   <!-- RULE KINDS -->
   <div class="section-wrap" id="rule-kinds">
     <div class="section-eyebrow">What Applies</div>
-    <h2 class="section-title">Three shipped rule kinds, with their limits.</h2>
-    <p class="prose">A security architect writes the decision as an Architecture Decision Record (ADR) with a Constraints section. <code>mneme adr import</code> compiles it into rules, and <code>mneme check</code> evaluates code changes against them in the Claude Code hook and in CI. The examples below are illustrations for this industry. The tested runs, with real output, are on the <a href="/use-cases/security-compliance-guardrails/" style="color:var(--teal);">Architectural Security Governance use case</a>, along with the full table of what Mneme checks and does not check.</p>
+    <h2 class="section-title">Three rule kinds apply, each with limits.</h2>
+    <p class="prose">A security architect writes the decision as an Architecture Decision Record (ADR): a Markdown file with a Constraints section. <code>mneme adr import</code> compiles the constraints into rules stored in a memory file, <code>.mneme/project_memory.json</code>. <code>mneme check</code> then evaluates code changes against those rules in two places: the Claude Code hook, which runs before Claude Code writes a file, and CI. Each check returns PASS, WARN or FAIL. Strict mode exits non-zero on WARN or FAIL. Warn mode exits 0 on all three, and exits 2 only on an error or when a rule could not be evaluated (INCOMPLETE).</p>
+    <p class="prose" style="margin-top:1rem;">The examples below are illustrative. Tested runs with real output are on the <a href="/use-cases/security-compliance-guardrails/" style="color:var(--teal);">Architectural Security Governance use case</a>, with the full table of what Mneme checks and does not check. To try it yourself, start with the <a href="/docs/#quickstart" style="color:var(--teal);">quickstart</a>.</p>
     <div class="rag-table-wrap">
       <table class="rag-table">
         <thead>
@@ -301,22 +302,21 @@
           <tr>
             <td>FORBID_LITERAL with <code>include_paths</code></td>
             <td>Forbid <code>logger.info(card_number)</code> in <code>src/payments/**</code>.</td>
-            <td>FAIL, in the Claude Code hook and in CI. Exact, case-sensitive text: a renamed variable or extra spaces pass. Outside the listed paths the rule does not apply. It runs whatever <code>--query</code> the check passes.</td>
+            <td>FAIL, in the Claude Code hook and in CI. Exact, case-sensitive text, so a renamed variable or extra spaces pass. A file outside the listed paths is skipped.</td>
           </tr>
           <tr>
             <td>FORBID_NUMERIC_ABOVE</td>
             <td><code>TOKEN_TTL_SECONDS</code> must not exceed 3600 in Python files under <code>src/**</code>.</td>
-            <td>FAIL, in CI only, on Python files passed with <code>--source-file</code>. The hook reports the rule unevaluated. Once a numeric rule is in the memory file, every <code>--input</code> check returns INCOMPLETE and exits 2, in warn mode too.</td>
+            <td>FAIL, in CI only, on Python files checked with <code>--source-file</code>. The Claude Code hook does not evaluate it. In 0.11.0, once a numeric rule is in the memory file, checks of other files with <code>--input</code> return INCOMPLETE (exit 2), even in warn mode.</td>
           </tr>
           <tr>
             <td>FORBID_DEPENDENCY</td>
             <td>Flag <code>requests</code> where the team mandates an internal HTTP client for calls to the payment processor.</td>
-            <td>WARN only, never FAIL, and no path scope. It matches any single word of the name anywhere in the file, so a comment that mentions requests also warns. A package name of several words is checked only when the check’s <code>--query</code> retrieves the decision.</td>
+            <td>WARN only, never FAIL, and no path scope. It matches any single word of the name anywhere in the file, so a comment that mentions requests also warns. A one-word name like this one is checked on every file.</td>
           </tr>
         </tbody>
       </table>
     </div>
-    <p class="prose">FORBID_PATH and REQUIRE_PATH rules are stored but change no verdict, so do not rely on them to keep code out of a directory.</p>
   </div>
 
   <!-- NO CASE STUDY -->
@@ -352,7 +352,7 @@
     </div>
   </div>
   <div class="cta-footer">
-    <h2>Running AI agents in a financial services codebase? Talk to us.</h2>
+    <h2>Pilot Mneme in your financial services codebase.</h2>
     <div class="cta-group">
       <a href="/pilot/" class="btn-primary" data-cta-intent="pilot" data-cta-position="end" data-cta-component="end_block">Request a pilot</a>
       <a href="/contact/" class="btn-ghost">Contact Mneme HQ</a>

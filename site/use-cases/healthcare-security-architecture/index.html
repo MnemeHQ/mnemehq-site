@@ -210,7 +210,7 @@
     {
       "@type": "Article",
       "name": "Healthcare security architecture",
-      "headline": "Keep Healthcare Security Decisions in Code AI Agents Write",
+      "headline": "Check Healthcare Security Decisions in Code AI Agents Write",
       "description": "Architectural Security Governance in healthcare: security architecture decisions written as ADRs compile into FORBID_LITERAL, FORBID_NUMERIC_ABOVE or FORBID_DEPENDENCY rules that mneme check evaluates on AI-generated code changes. A placeholder page with no case study. Mneme does not certify compliance, detect patient data by meaning, or enforce infrastructure or runtime policy.",
       "url": "https://mnemehq.com/use-cases/healthcare-security-architecture/",
       "datePublished": "2026-12-01",
@@ -267,8 +267,8 @@
   <!-- HERO -->
   <div class="hero">
     <div class="hero-tag">Architectural Security Governance · Healthcare</div>
-    <h1>Keep Healthcare Security Decisions in Code AI Agents Write</h1>
-    <p class="hero-sub">Teams building clinical, patient-facing and medical device software already make security architecture decisions about their code. This page says which shipped Mneme rule kinds can hold those decisions when a coding agent writes the change, and where each one stops.</p>
+    <h1>Check Healthcare Security Decisions in Code AI Agents Write</h1>
+    <p class="hero-sub">Teams building clinical, patient-facing and medical device software already make security architecture decisions about their code. Three shipped Mneme rule kinds can check some of those decisions when a coding agent writes the change. Each has limits, listed below.</p>
     <div class="cta-group">
       <a href="/pilot/" class="btn-primary" data-cta-intent="pilot" data-cta-position="hero" data-cta-component="hero_cluster">Request a pilot</a>
       <a href="/use-cases/security-compliance-guardrails/" class="btn-ghost">See the security use case</a>
@@ -279,15 +279,16 @@
   <div class="section-wrap">
     <div class="section-eyebrow">The Problem</div>
     <h2 class="section-title">An agent writes the call the security architecture forbids.</h2>
-    <p class="prose">Security architects in healthcare make decisions about how code handles patient data. Clinical services never log a patient record. Browser code reaches the data warehouse only through the backend API. Idle sessions time out after fifteen minutes. Some of these decisions answer to frameworks such as the US Health Insurance Portability and Accountability Act (HIPAA) or the International Electrotechnical Commission (IEC) standard 62304 for medical device software. That is why they matter; it is not something Mneme satisfies.</p>
-    <p class="prose" style="margin-top:1rem;">A coding agent asked to debug an appointment service works from the code and the prompt in front of it. It does not read the security architecture record. If it adds a line that logs the whole patient object, the decision holds only if a reviewer spots that line in that diff.</p>
+    <p class="prose">Security architects in healthcare make decisions about how code handles patient data. Clinical services never log a patient record, and browser code reaches the data warehouse only through the backend API. Idle sessions time out after fifteen minutes. Some of these decisions answer to frameworks such as the US Health Insurance Portability and Accountability Act (HIPAA) or the International Electrotechnical Commission (IEC) standard 62304 for medical device software. Mneme does not satisfy those frameworks.</p>
+    <p class="prose" style="margin-top:1rem;">A coding agent asked to debug an appointment service works from the code and the prompt in front of it. It does not read the security architecture record. If it adds a line that logs the whole patient object, only a reviewer who spots that line in the diff stops it.</p>
   </div>
 
   <!-- RULE KINDS -->
   <div class="section-wrap" id="rule-kinds">
     <div class="section-eyebrow">What Applies</div>
-    <h2 class="section-title">Three shipped rule kinds, with their limits.</h2>
-    <p class="prose">A security architect writes the decision as an Architecture Decision Record (ADR) with a Constraints section. <code>mneme adr import</code> compiles it into rules, and <code>mneme check</code> evaluates code changes against them in the Claude Code hook and in CI. The examples below are illustrations for this industry. The tested runs, with real output, are on the <a href="/use-cases/security-compliance-guardrails/" style="color:var(--teal);">Architectural Security Governance use case</a>, along with the full table of what Mneme checks and does not check.</p>
+    <h2 class="section-title">Three rule kinds apply, each with limits.</h2>
+    <p class="prose">A security architect writes the decision as an Architecture Decision Record (ADR): a Markdown file with a Constraints section. <code>mneme adr import</code> compiles the constraints into rules stored in a memory file, <code>.mneme/project_memory.json</code>. <code>mneme check</code> then evaluates code changes against those rules in two places: the Claude Code hook, which runs before Claude Code writes a file, and CI. Each check returns PASS, WARN or FAIL. Strict mode exits non-zero on WARN or FAIL. Warn mode exits 0 on all three, and exits 2 only on an error or when a rule could not be evaluated (INCOMPLETE).</p>
+    <p class="prose" style="margin-top:1rem;">The examples below are illustrative. Tested runs with real output are on the <a href="/use-cases/security-compliance-guardrails/" style="color:var(--teal);">Architectural Security Governance use case</a>, with the full table of what Mneme checks and does not check. To try it yourself, start with the <a href="/docs/#quickstart" style="color:var(--teal);">quickstart</a>.</p>
     <div class="rag-table-wrap">
       <table class="rag-table">
         <thead>
@@ -301,22 +302,21 @@
           <tr>
             <td>FORBID_LITERAL with <code>include_paths</code></td>
             <td>Forbid <code>log.info(patient)</code> in <code>services/clinical/**</code>.</td>
-            <td>FAIL, in the Claude Code hook and in CI. Exact, case-sensitive text: <code>log.info(p)</code> after <code>p = patient</code> passes. Outside the listed paths the rule does not apply. It runs whatever <code>--query</code> the check passes.</td>
+            <td>FAIL, in the Claude Code hook and in CI. Exact, case-sensitive text, so <code>log.info(p)</code> after <code>p = patient</code> passes. A file outside the listed paths is skipped.</td>
           </tr>
           <tr>
             <td>FORBID_NUMERIC_ABOVE</td>
             <td><code>SESSION_IDLE_TIMEOUT_SECONDS</code> must not exceed 900 in Python files under <code>src/**</code>.</td>
-            <td>FAIL, in CI only, on Python files passed with <code>--source-file</code>. The hook reports the rule unevaluated. Once a numeric rule is in the memory file, every <code>--input</code> check returns INCOMPLETE and exits 2, in warn mode too.</td>
+            <td>FAIL, in CI only, on Python files checked with <code>--source-file</code>. The Claude Code hook does not evaluate it. In 0.11.0, once a numeric rule is in the memory file, checks of other files with <code>--input</code> return INCOMPLETE (exit 2), even in warn mode.</td>
           </tr>
           <tr>
             <td>FORBID_DEPENDENCY</td>
             <td>Flag <code>@google-cloud/bigquery</code>, because browser code must reach the data warehouse through the backend API.</td>
-            <td>WARN only, never FAIL, and no path scope, so the same import in backend code warns too. It matches any single word of the name, so a file that mentions google.com warns. For a name of several words like this one, it is checked only when the check’s <code>--query</code> retrieves the decision.</td>
+            <td>WARN only, never FAIL, and no path scope, so the same import in backend code warns too. It matches any single word of the name, so a file that mentions google.com warns. Because this name splits into several words, it is checked only when the change description passed to <code>--query</code> retrieves this decision.</td>
           </tr>
         </tbody>
       </table>
     </div>
-    <p class="prose">FORBID_PATH and REQUIRE_PATH rules are stored but change no verdict, so do not rely on them to keep code out of a directory.</p>
   </div>
 
   <!-- NO CASE STUDY -->
@@ -352,7 +352,7 @@
     </div>
   </div>
   <div class="cta-footer">
-    <h2>Running AI agents in a healthcare codebase? Talk to us.</h2>
+    <h2>Pilot Mneme in your healthcare codebase.</h2>
     <div class="cta-group">
       <a href="/pilot/" class="btn-primary" data-cta-intent="pilot" data-cta-position="end" data-cta-component="end_block">Request a pilot</a>
       <a href="/contact/" class="btn-ghost">Contact Mneme HQ</a>
