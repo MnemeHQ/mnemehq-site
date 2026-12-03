@@ -37,7 +37,7 @@ and page views remain funnel signals rather than GA4 key events.
 ```js
 {
   event: 'cta_click',
-  cta_intent: 'install|demo|pilot|github|quickstart|first_check|setup|evidence|benchmark|contribute|audit|start_audit|compare|docs|use_case|concept|integration|adr_check',
+  cta_intent: 'install|demo|pilot|github|quickstart|first_check|setup|evidence|benchmark|contribute|audit|start_audit|compare|docs|use_case|concept|integration|adr_check|contact|book_call',
   cta_position: 'nav|hero|mid|end',
   cta_component: 'hero_cluster|install_module|cta_band|end_block|nav|concept_link|pricing_card|context|inline_link',
   cta_destination: '<href>',
@@ -399,6 +399,18 @@ sequence itself still requires a production GA4 session.
       session over three weeks; the decision rule and the plan live in
       `mneme-growth-ops/docs/plans/2026-10-29-adr-and-instructions-checker-tools.md`.
       The pages' contextual CTAs (including the 48 Wave 1 links) are unchanged
+- [x] 2026-12-03 — `cta_intent=contact` added for "Talk to us" links to
+      `/contact/`. First use: the Enterprise card on `/pricing/`
+      (`cta_position=mid`, `cta_component=pricing_card`). The value passes
+      through `DLV - cta_intent` as a string; no container change is needed.
+      The pricing end block's pilot and GitHub buttons are now tagged too
+      (`cta_position=end`, `cta_component=end_block`)
+- [x] 2026-12-03 — `cta_intent=book_call` added for "Book a 30-minute call"
+      links to the founder's public Google Calendar appointment page, on
+      `/pricing/` and beside the `/pilot/` form (`cta_position=mid`,
+      `cta_component=cta_band`). GA4 records
+      the click only; Google Calendar does not report completed bookings back,
+      so count bookings from the calendar itself
 - [x] 2026-10-30 — scroll depth: container version 9 adds 25% and 75% to
       `scroll_depth`. Trigger `Scroll - 50%` is renamed `Scroll - 25/50/75%`
       and fires at 25, 50 and 75; `Scroll - 90%` is unchanged; tag
