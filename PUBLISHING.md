@@ -376,6 +376,78 @@ change.
 
 ---
 
+## Commercial pages
+
+*Source: owner and ChatGPT review, 2026-12-03 ("Website Commercial Clarity and Conversion"). ADR-001
+in MnemeHQ/mneme governs the category; nothing here changes it.*
+
+Commercial pages are the homepage, `/pricing/`, `/pilot/`, enterprise pages, `/use-cases/` pages and
+`/for/` persona pages. Their reader is deciding whether Mneme is worth a next step. Most of them
+arrive without the vocabulary the rest of the site uses, so these pages carry the strictest
+plain-language rules on the site. The rules below add to the house rules elsewhere in this file
+(the house voice that `scripts/lint_prose.py` enforces, including its banned words and no em dashes as connective tissue, and the terminology lock with its amendments) and
+never relax them. Where an entry under [Conceptual authority and editorial
+discipline](#conceptual-authority-and-editorial-discipline) is stricter, it wins.
+
+**[ED] Each surface has one job.**
+
+| Surface | Its job |
+|---|---|
+| Commercial pages | Sell the outcome: what changes for the team, and the next step |
+| Product pages (`/how-it-works/`, `/architecture/`, `/demo/`, `/audit/`) | Explain the mechanism |
+| Docs, how-to and setup pages | Explain the implementation |
+| Insights, concepts and research | Build authority |
+
+A commercial page that starts explaining the mechanism in depth links to the product page instead.
+
+**[ED] Writing rules for commercial pages.**
+
+1. **Problem before mechanism.** Open each page, and each major section, with the reader's problem
+   in their words. Say how Mneme works only after the reader knows why it matters.
+2. **One main message per section.** If a section needs two headings to describe it, split it.
+3. **Explain each concept once, then link.** Define a term at first use in one plain sentence and
+   link to the page that owns it. Do not define it again further down the page.
+4. **Claims match verified, shipped capability.** Every claim about Mneme passes the claim audit
+   under [Pre-merge review gates](#pre-merge-review-gates-all-content) and names only what the
+   released version does. Outcome language is allowed where ADR-001's claim levels allow it;
+   integrations, enforcement paths, rule types and versions stay literal.
+5. **Research is labelled as research.** Runtime, infrastructure and other work that is not
+   shipped carries a visible "research" or "in development" label, never a feature claim.
+6. **Every section ends with a relevant next action.** A link or button that fits what the
+   section just said: try it, see the demo, start a pilot, talk to us. One coral primary action per
+   view, per the site-ux skill.
+7. **State a limit once.** When something is not available (for example, Enterprise is not for
+   sale today), say it once, plainly, where the reader meets it. Repeating it turns the page into a
+   list of what the reader cannot have.
+
+**[ED] Terminology on commercial pages.**
+
+| Term | Role | Rule on commercial pages |
+|---|---|---|
+| "the decision and control layer for agentic software development" | Category (ADR-001) | Verbatim. Do not paraphrase, shorten or swap in another category |
+| Decision Governance | Outcome | Name it as the result a team gets, never as the category or a product name ("decision governance" in running prose) |
+| Decision Engineering | Discipline (2026-11-26 entry) | Introduce briefly and link `/concepts/decision-engineering/`, only on pages where the 2026-11-26 entry allows the term, with its scope qualifier. It never appears on the homepage, pricing, product or audit pages; putting it there needs an ADR-001 amendment and an update to that entry first |
+| architectural drift | The customer problem | Lead with it. Define it once in plain words ("code that slowly stops following the decisions your team made") |
+| "epistemic governance", "decision applicability", "canonical decision identity" | Internal and research vocabulary | Do not use. Say what the reader gets instead (see the rewrite table) |
+
+**[ED] Plain-language rewrites.** Use the right-hand column on commercial pages. The left-hand terms
+stay correct on concept, docs and research pages.
+
+| Instead of | Write |
+|---|---|
+| decision corpus | the decisions your team has recorded (never "rules file" or "memory store") |
+| decision applicability | which decisions apply to this change |
+| canonical decision identity, evidence identity | a record of which decision each verdict came from |
+| effective resolution, precedence semantics | when two decisions disagree, which one wins |
+| governance propagation | every agent and CI job enforces the same decisions |
+| enforcement path | where Mneme enforces a decision: the agent hook, `mneme check`, CI |
+| verification contract | a written test of whether a decision still holds (keep "verification contract" as the link text) |
+| pre-action enforcement | Mneme stops the change before the file is written (only where that path ships) |
+| epistemic governance | how a team knows which decisions are current and who made them |
+| prove compliance | show which decision each verdict came from |
+
+---
+
 ## Persona / buyer pages (`/for/<role>/`)
 
 *Source: ADR-008. Historical rationale in the core ADR record.*
