@@ -108,6 +108,19 @@ inflating `outbound_link_clicked` and corrupting landing-page attribution.
 Suppressing at the source keeps BigQuery clean as well as GA4, which a GA4-side
 data filter would not.
 
+That guard only stops the site's own `dataLayer` events. GTM itself still loaded on
+dev hosts, so GA4 Enhanced Measurement (`page_view`, `scroll`, `form_start`) kept
+reaching production: 269 localhost and 127.0.0.1 events in the 30 days to
+2026-12-01. A full copy of the site served on `mail.mnemehq.com` added 213 more.
+Since 2026-12-03 every page's GTM bootstrap runs only when
+`location.hostname === 'mnemehq.com'` and the protocol is `https:`, the same rule
+the Audit app applies in `audit/frontend/src/analytics.ts`. New pages inherit it
+from `templates/article.html`. A page that copies the GTM snippet must keep the
+`if(location.hostname==='mnemehq.com'&&location.protocol==='https:')` prefix.
+
+Analysis queries still filter `page_location` to `^https://mnemehq\.com/`,
+because the export before 2026-12-03 contains the other hosts.
+
 ### Pilot form
 
 All pilot events include `page_type=pilot` and `form_id=pilot-form`.
