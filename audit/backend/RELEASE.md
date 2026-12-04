@@ -34,8 +34,11 @@ container build as a whole is not: the `python:3.12-slim` base image, the apt
 packages and `pip install --upgrade pip` still float.
 
 CI (`audit-release-check.yml`) runs two jobs. The unconstrained job installs the
-floor and tests the newest resolution, so new releases are exercised early. The
-locked job installs the production resolution, proves the environment matches it
+floor and tests the newest resolution on every push to `main`, daily on schedule
+and on manual dispatch, so new releases are exercised early. On pull requests it
+installs the production resolution instead, so an upstream release cannot fail a
+PR's checks (the scheduled insight publisher refuses a PR with a failing check).
+The locked job installs the production resolution, proves the environment matches it
 exactly (`scripts/check_audit_lock.py --installed`), and runs the same contracts.
 
 ### Upgrading the Mneme engine (or any dependency) in production

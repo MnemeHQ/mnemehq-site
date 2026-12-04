@@ -117,6 +117,10 @@ Since 2026-12-03 every page's GTM bootstrap runs only when
 the Audit app applies in `audit/frontend/src/analytics.ts`. New pages inherit it
 from `templates/article.html`. A page that copies the GTM snippet must keep the
 `if(location.hostname==='mnemehq.com'&&location.protocol==='https:')` prefix.
+`scripts/check_gtm_guard.py` fails on any `site/**/*.html` page or the article
+template that loads GTM without it (CI: `gtm-guard-check.yml`), and its `--fix`
+mode inserts the prefix. The scheduled insight publisher applies `--fix` to the
+article it rebuilds, so an article queued before 2026-12-03 ships guarded.
 
 Analysis queries still filter `page_location` to `^https://mnemehq\.com/`,
 because the export before 2026-12-03 contains the other hosts.

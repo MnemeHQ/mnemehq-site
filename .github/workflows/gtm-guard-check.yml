@@ -1,0 +1,43 @@
+name: GTM production-host guard check
+
+# Every page's GTM bootstrap must run only on https://mnemehq.com (#383), so GA4
+# records no traffic from localhost or copies of the site on other hosts. A page
+# built from the article template before #383 carries the bare loader; this check
+# fails on it. The scheduled publisher applies the guard and runs the same check.
+#
+# Validator: scripts/check_gtm_guard.py (fix with --fix)
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'site/**/*.html'
+      - 'templates/article.html'
+      - 'scripts/check_gtm_guard.py'
+      - '.github/workflows/gtm-guard-check.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'site/**/*.html'
+      - 'templates/article.html'
+      - 'scripts/check_gtm_guard.py'
+      - '.github/workflows/gtm-guard-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-gtm-guard:
+    name: Verify GTM loads only on the production host
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run GTM guard check
+        run: python scripts/check_gtm_guard.py
