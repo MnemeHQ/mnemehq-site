@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mneme HQ &mdash; Architectural Drift Prevention for the Agentic AI SDLC</title>
+  <title>Mneme HQ: Architecture Guardrails for AI Coding Agents</title>
   <link rel="preload" href="/assets/fonts/InstrumentSerif-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/fonts.css">
-  <meta name="description" content="Mneme is the open-source decision and control layer for agentic software development. Architecture is the first decision domain: approved ADRs and engineering standards become agent context and deterministic guide, warn, or block verdicts across AI coding agents, repositories, and CI workflows, with every verdict traced to its source." />
+  <meta name="description" content="Mneme checks AI agents' code against your architecture rules. It blocks breaking edits in supported agents and fails CI on pull requests that break a rule." />
   <meta name="google-site-verification" content="eW7iETj7y-Ni_T0RYKR0cvBXhaz3y4NfEfHSwXbMlNQ" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
@@ -18,7 +18,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Mneme HQ" />
   <meta property="og:title" content="The decision and control layer for agentic software development | Mneme HQ" />
-  <meta property="og:description" content="Mneme turns approved engineering decisions into agent context, deterministic guardrails, and inspectable enforcement results. Architecture comes first: prevent architectural drift before AI-generated code ships." />
+  <meta property="og:description" content="Mneme checks AI coding agents' changes against your team's architecture decisions, blocks rule-breaking edits in supported agents, and fails the CI check on pull requests that break a rule. Open source, MIT licensed." />
   <meta property="og:url" content="https://mnemehq.com/" />
   <meta property="og:image" content="https://mnemehq.com/og-v3.png" />
 <meta property="og:image:width" content="1200" />
@@ -27,7 +27,7 @@
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="The decision and control layer for agentic software development | Mneme HQ" />
-  <meta name="twitter:description" content="Mneme turns approved engineering decisions into agent context, deterministic guardrails, and inspectable enforcement results. Architecture comes first: prevent architectural drift before AI-generated code ships." />
+  <meta name="twitter:description" content="Mneme checks AI coding agents' changes against your team's architecture decisions, blocks rule-breaking edits in supported agents, and fails the CI check on pull requests that break a rule. Open source, MIT licensed." />
   <meta name="twitter:image" content="https://mnemehq.com/og-v3.png" />
 <meta name="twitter:image:alt" content="The decision and control layer for agentic software development" />
 
@@ -65,7 +65,7 @@
       min-height: 100vh;
     }
 
-    /* ── NAV ── */
+    /* ── NAV (shared chrome; the homepage does not link base.css) ── */
     nav {
       display: flex;
       justify-content: space-between;
@@ -78,17 +78,14 @@
       backdrop-filter: blur(12px);
       z-index: 100;
     }
-    .logo {
-      display: flex;
-      align-items: center;
-      text-decoration: none;
-    }
-    .nav-links {
-      display: flex;
-      gap: 1.5rem;
-      align-items: center;
-    }
+    .logo { display: flex; align-items: center; min-height: 44px; text-decoration: none; }
+    .nav-links { display: flex; gap: 1.5rem; align-items: center; }
     .nav-links a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
       color: var(--muted);
       text-decoration: none;
       font-size: 0.82rem;
@@ -96,811 +93,99 @@
       transition: color 0.15s;
     }
     .nav-links a:hover { color: var(--text); }
+    .nav-links a.active { color: var(--accent); }
+    .home-v2 .btn-nav-cta { min-height: 44px; }
 
-    /* ── BUTTONS ── */
-    .btn-primary {
-      display: inline-block;
-      background: var(--action, #ea735e);
-      color: #0c0c0d;
-      padding: 0.75rem 1.75rem;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      font-weight: 500;
-      font-family: 'DM Mono', monospace;
-      text-decoration: none;
-      transition: background 0.15s;
-    }
-    .btn-primary:hover { background: var(--action-dim, #c95a46); }
-    .btn-ghost {
-      display: inline-block;
-      background: transparent;
-      border: 1px solid var(--border2);
-      color: var(--text);
-      padding: 0.75rem 1.75rem;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      font-family: 'DM Mono', monospace;
-      text-decoration: none;
-      transition: border-color 0.15s, color 0.15s;
-    }
-    .btn-ghost:hover { border-color: var(--teal); color: var(--teal); }
-
-    /* ── HERO ── */
-    .hero {
-      max-width: 800px;
-      margin: 0 auto;
-      padding: 7rem 2rem 5rem;
-      text-align: center;
-    }
-    .hero-tag {
-      display: inline-block;
-      background: rgba(181, 204, 122,0.07);
-      border: 1px solid rgba(181, 204, 122,0.22);
-      color: var(--accent);
-      font-size: 0.72rem;
-      font-family: 'DM Mono', monospace;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 0.3rem 0.9rem;
-      border-radius: 999px;
-      margin-bottom: 2rem;
-    }
-    .hero h1 {
-      font-family: 'Instrument Serif', serif;
-      font-size: clamp(2.2rem, 5.5vw, 3.5rem);
-      font-weight: 400;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-      margin-bottom: 1.25rem;
-      color: var(--text);
-    }
-    .hero-sub {
-      font-size: 1.2rem;
-      color: var(--muted);
-      max-width: 520px;
-      margin: 0 auto 1.25rem;
-      font-family: 'Inter', sans-serif;
-    }
-    .hero-bullets {
-      list-style: none;
-      margin: 0 auto 1.25rem;
-      max-width: 480px;
-      text-align: left;
-      display: flex;
-      flex-direction: column;
-      gap: 0.55rem;
-    }
-    .hero-bullets li {
-      font-size: 0.88rem;
-      color: var(--text);
-      padding-left: 1.4rem;
-      position: relative;
-      line-height: 1.5;
-    }
-    .hero-bullets li::before {
-      content: '✓';
-      position: absolute;
-      left: 0;
-      color: var(--accent);
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-    .hero-support {
-      font-size: 0.82rem;
-      color: var(--teal);
-      max-width: 500px;
-      margin: 0 auto 2.75rem;
-      font-family: 'Inter', sans-serif;
-    }
-    .cta-group {
-      display: flex;
-      gap: 0.75rem;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
-    /* ── SECTION SHARED ── */
-    .section-wrap {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 5rem 2rem;
-      border-top: 1px solid var(--border);
-    }
-    .section-eyebrow {
-      font-size: 0.72rem;
-      font-family: 'DM Mono', monospace;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--quiet, #88889a);
-      margin-bottom: 0.75rem;
-    }
-    .section-title {
-      font-family: 'Inter', sans-serif;
-      font-size: clamp(1.6rem, 3vw, 2.2rem);
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      margin-bottom: 2.5rem;
-      color: var(--text);
-    }
-
-    /* ── BEFORE/AFTER DEMO ── */
-    .demo-panels {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.25rem;
-      margin-bottom: 1.5rem;
-    }
-    @media (max-width: 640px) {
-      .demo-panels { grid-template-columns: 1fr; }
-    }
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    .panel-header {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.65rem 1rem;
-      background: var(--surface2);
-      border-bottom: 1px solid var(--border);
-    }
-    .panel-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border2); }
-    .panel-label {
-      font-size: 0.72rem;
-      font-family: 'DM Mono', monospace;
-      color: var(--muted);
-      margin-left: 0.25rem;
-    }
-    .panel-label.bad { color: #ff5c7a; }
-    .panel-label.good { color: var(--accent); }
-    .panel-body {
-      padding: 1.25rem;
-      font-family: 'DM Mono', monospace;
-      font-size: 0.78rem;
-      line-height: 1.75;
-      color: var(--muted);
-    }
-    .panel-body.good-response { color: var(--text); }
-    .panel-prompt {
-      color: var(--muted);
-      margin-bottom: 0.75rem;
-      font-size: 0.72rem;
-      font-style: italic;
-    }
-
-    .alignment-block {
-      background: var(--surface);
-      border: 1px solid rgba(181, 204, 122,0.18);
-      border-radius: 10px;
-      padding: 1.25rem 1.5rem;
-      font-family: 'DM Mono', monospace;
-      font-size: 0.78rem;
-      line-height: 1.9;
-    }
-    .align-ok { color: var(--accent); }
-    .align-rule { color: var(--text); }
-    .align-score { color: var(--teal); padding-top: 0.4rem; border-top: 1px solid var(--border); margin-top: 0.4rem; }
-    .demo-link {
-      display: inline-block;
-      margin-top: 1.5rem;
-      color: var(--accent);
-      font-family: 'DM Mono', monospace;
-      font-size: 0.82rem;
-      text-decoration: none;
-      border-bottom: 1px solid rgba(181, 204, 122,0.3);
-      padding-bottom: 0.1rem;
-      transition: color 0.15s, border-color 0.15s;
-    }
-    .demo-link:hover { color: var(--teal); border-color: var(--teal); }
-
-    /* ── HOW IT WORKS ── */
-    .pipeline-block {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 1rem 1.5rem;
-      font-family: 'DM Mono', monospace;
-      font-size: 0.78rem;
-      color: var(--teal);
-      margin-bottom: 2.5rem;
-      white-space: normal;
-      line-height: 1.9;
-      word-break: break-word;
-    }
-    .steps { display: flex; flex-direction: column; gap: 1.5rem; }
-    .step { display: flex; gap: 1.25rem; align-items: flex-start; }
-    .step-num {
-      flex-shrink: 0;
-      width: 32px;
-      height: 32px;
-      border: 1px solid rgba(181, 204, 122,0.28);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.75rem;
-      font-family: 'DM Mono', monospace;
-      color: var(--accent);
-    }
-    .step-body h4 {
-      font-family: 'Inter', sans-serif;
-      font-size: 1.05rem;
-      font-weight: 600;
-      margin-bottom: 0.3rem;
-      color: var(--text);
-    }
-    .step-body p { font-size: 0.82rem; color: var(--muted); }
-
-    /* ── RAG TABLE ── */
-    .rag-table-wrap {
-      overflow-x: auto;
-    }
-    .rag-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-family: 'DM Mono', monospace;
-      font-size: 0.82rem;
-    }
-    .rag-table th {
-      text-align: left;
-      padding: 0.75rem 1rem;
-      border-bottom: 1px solid var(--border2);
-      color: var(--muted);
-      font-weight: 500;
-    }
-    .rag-table th:first-child { width: 18%; }
-    .rag-table td {
-      padding: 0.9rem 1rem;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-    .rag-table td:first-child { color: var(--muted); }
-    .rag-table td:nth-child(2) { color: var(--text); }
-    .rag-table td:nth-child(3) { color: var(--teal); }
-    .rag-table tr:last-child td { border-bottom: none; }
-    .rag-table td[rowspan] { border-bottom: none; }
-
-    /* ── WORKS WITH ── */
-    .works-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 1rem;
-    }
-    .works-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.5rem 1.25rem;
-      transition: border-color 0.15s;
-    }
-    .works-card:hover { border-color: rgba(181, 204, 122,0.28); }
-    .works-card h3 {
-      font-family: 'Inter', sans-serif;
-      font-size: 1rem;
-      font-weight: 600;
-      margin-bottom: 0.4rem;
-      color: var(--text);
-    }
-    .works-card p { font-size: 0.78rem; color: var(--muted); line-height: 1.6; }
-
-    /* ── GET STARTED ── */
-    .code-blocks { display: flex; flex-direction: column; gap: 1.25rem; }
-    .code-block {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    .code-block-label {
-      padding: 0.6rem 1rem;
-      background: var(--surface2);
-      border-bottom: 1px solid var(--border);
-      font-size: 0.72rem;
-      font-family: 'DM Mono', monospace;
-      color: var(--muted);
-      letter-spacing: 0.04em;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .copy-btn {
-      background: transparent;
-      border: 1px solid var(--border2);
-      color: var(--muted);
-      font-family: 'DM Mono', monospace;
-      font-size: 0.7rem;
-      letter-spacing: 0.04em;
-      padding: 0.25rem 0.65rem;
-      border-radius: 5px;
-      cursor: pointer;
-      transition: border-color 0.15s, color 0.15s;
-    }
-    .copy-btn:hover { border-color: var(--teal); color: var(--teal); }
-    .copy-btn.copied { border-color: var(--accent); color: var(--accent); }
-    .code-block pre {
-      padding: 1.25rem 1.5rem;
-      font-family: 'DM Mono', monospace;
-      font-size: 0.78rem;
-      line-height: 1.8;
-      color: var(--text);
-      overflow-x: auto;
-    }
-    .cc { color: var(--muted); }
-    .ck { color: var(--accent); }
-    .cs { color: var(--teal); }
-    .cp { color: var(--muted); }
-
-    /* ── BENCHMARK PROOF ── */
-    .bench-stat-row {
-      display: flex;
-      align-items: baseline;
-      gap: 1rem;
-      margin-bottom: 2.5rem;
-    }
-    .bench-stat {
-      font-family: 'Instrument Serif', serif;
-      font-size: clamp(3rem, 8vw, 5rem);
-      font-weight: 400;
-      color: var(--accent);
-      letter-spacing: -0.03em;
-      line-height: 1;
-    }
-    .bench-stat-label {
-      font-size: 0.82rem;
-      color: var(--muted);
-      font-family: 'DM Mono', monospace;
-      line-height: 1.5;
-    }
-    .bench-categories {
-      display: flex;
-      gap: 1.5rem;
-      flex-wrap: wrap;
-      margin-bottom: 2.5rem;
-    }
-    .bench-cat {
-      font-size: 0.78rem;
-      font-family: 'DM Mono', monospace;
-      color: var(--teal);
-    }
-    .bench-cat span { color: var(--muted); }
-    .bench-scenarios {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      margin-bottom: 2.5rem;
-    }
-    .bench-scenario-item {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      font-size: 0.82rem;
-      font-family: 'DM Mono', monospace;
-      color: var(--muted);
-    }
-    .bench-pass-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      flex-shrink: 0;
-    }
-    .case-studies {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.25rem;
-      margin-bottom: 1.5rem;
-    }
-    @media (max-width: 680px) {
-      .case-studies { grid-template-columns: 1fr; }
-    }
-    .problem-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.5rem;
-      max-width: 900px;
-      margin: 0 auto 1rem;
-    }
-    @media (max-width: 680px) {
-      .problem-grid { grid-template-columns: 1fr; }
-    }
-    .problem-card {
-      background: rgba(255,255,255,0.045);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 10px;
-      padding: 1.5rem;
-      transition: border-color 0.15s, transform 0.15s;
-    }
-    .problem-card:hover { border-color: rgba(181, 204, 122,0.28); transform: translateY(-2px); }
-
-    /* Category positioning block */
-    .category-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1rem;
-      margin-top: 2rem;
-    }
-    @media (max-width: 680px) {
-      .category-grid { grid-template-columns: 1fr; }
-    }
-    .category-card {
-      background: rgba(255,255,255,0.035);
-      border: 1px solid rgba(255,255,255,0.10);
-      border-left: 3px solid var(--accent);
-      border-radius: 8px;
-      padding: 1.4rem 1.5rem;
-    }
-    .category-card .cat-other {
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-family: 'DM Mono', monospace;
-      margin-bottom: 0.4rem;
-    }
-    .category-card .cat-mneme {
-      font-size: 1.02rem;
-      color: var(--text);
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-    .category-stack {
-      margin-top: 2.5rem;
-      padding: 1.5rem 1.75rem;
-      background: rgba(139,224,200,0.04);
-      border: 1px solid rgba(139,224,200,0.18);
-      border-radius: 10px;
-    }
-    .category-stack h4 {
-      font-size: 0.72rem;
-      font-family: 'DM Mono', monospace;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--teal);
-      margin-bottom: 0.9rem;
-      font-weight: 500;
-    }
-    .stack-row {
-      display: flex;
-      gap: 1rem;
-      align-items: baseline;
-      padding: 0.55rem 0;
-      font-size: 0.92rem;
-      color: var(--text);
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-    }
-    .stack-row:last-child { border-bottom: none; }
-    .stack-stage {
-      flex: 0 0 220px;
-      color: var(--muted);
-      font-family: 'DM Mono', monospace;
-      font-size: 0.78rem;
-    }
-    .stack-stage.is-mneme { color: var(--accent); }
-    .stack-tool { color: var(--text); }
-
-    /* FAQ */
-    .faq-list { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1.5rem; }
-    .faq-item {
-      background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(255,255,255,0.10);
-      border-radius: 10px;
-      padding: 1.1rem 1.4rem;
-    }
-    .faq-item summary {
-      cursor: pointer;
-      list-style: none;
-      font-size: 1rem;
-      font-weight: 500;
-      color: var(--text);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
-    }
-    .faq-item summary::-webkit-details-marker { display: none; }
-    .faq-item summary::after {
-      content: "+";
-      color: var(--accent);
-      font-family: 'DM Mono', monospace;
-      font-size: 1.2rem;
-      transition: transform 0.2s;
-    }
-    .faq-item[open] summary::after { content: "−"; }
-    .faq-item p {
-      margin-top: 0.85rem;
-      color: var(--muted);
-      font-size: 0.95rem;
-      line-height: 1.65;
-    }
-    .steps-2col {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.25rem 3rem;
-      margin-bottom: 3rem;
-    }
-    @media (max-width: 680px) {
-      .steps-2col { grid-template-columns: 1fr; gap: 1.25rem; }
-    }
-    .rag-subsection {
-      border-top: 1px solid var(--border);
-      padding-top: 2.5rem;
-    }
-    .case-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      transition: border-color 0.15s;
-    }
-    .case-card:hover { border-color: rgba(181, 204, 122,0.28); }
-    .case-card-header {
-      padding: 1rem 1.25rem 0.75rem;
-      border-bottom: 1px solid var(--border);
-    }
-    .case-card-eyebrow {
-      font-size: 0.68rem;
-      font-family: 'DM Mono', monospace;
-      color: var(--quiet, #88889a);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 0.3rem;
-    }
-    .case-card-title {
-      font-family: 'Instrument Serif', serif;
-      font-size: 1rem;
-      font-weight: 400;
-      color: var(--text);
-    }
-    .case-card-body {
-      padding: 1rem 1.25rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-    .case-row {
-      font-size: 0.77rem;
-      font-family: 'DM Mono', monospace;
-      line-height: 1.65;
-    }
-    .case-row-label {
-      color: var(--muted);
-      margin-bottom: 0.2rem;
-    }
-    .case-row-bad { color: #ff5c7a; }
-    .case-row-good { color: var(--accent); }
-    .bench-note {
-      font-size: 0.75rem;
-      font-family: 'DM Mono', monospace;
-      color: var(--muted);
-      padding: 0.75rem 1rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-    }
-
-    /* ── ROADMAP TEASER ── */
-    .roadmap-phases {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1rem;
-      margin-bottom: 2rem;
-    }
-    @media (max-width: 680px) {
-      .roadmap-phases { grid-template-columns: 1fr; }
-    }
-    .roadmap-phase {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.5rem 1.5rem 1.25rem;
-      transition: border-color 0.15s;
-    }
-    .roadmap-phase:hover { border-color: rgba(181, 204, 122,0.22); }
-    .roadmap-phase.active { border-color: rgba(181, 204, 122,0.28); }
-    .roadmap-phase.active:hover { border-color: rgba(181, 204, 122,0.44); }
-    .phase-tag {
-      font-size: 0.68rem;
-      font-family: 'DM Mono', monospace;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 0.5rem;
-    }
-    .roadmap-phase.active .phase-tag { color: var(--accent); }
-    .phase-name {
-      font-family: 'Inter', sans-serif;
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 0.35rem;
-    }
-    .phase-desc {
-      font-size: 0.78rem;
-      color: var(--muted);
-      line-height: 1.6;
-    }
-
-    /* ── CTA FOOTER ── */
-    .cta-footer {
-      border-top: 1px solid var(--border);
-      text-align: center;
-      padding: 6rem 2rem;
-    }
-    .cta-footer h2 {
-      font-family: 'Inter', sans-serif;
-      font-size: clamp(1.6rem, 3vw, 2.4rem);
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      margin-bottom: 2rem;
-      color: var(--text);
-    }
-
-    /* ── FOOTER ── */
-    footer {
-      border-top: 1px solid var(--border);
-      text-align: center;
-      padding: 1.5rem 2rem;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-    footer a { color: var(--muted); text-decoration: none; }
-    footer a:hover { color: var(--text); }
-    .answer-capsule { max-width: 820px; margin: 0 auto; padding: 1.5rem 2rem; background: var(--surface); border-bottom: 1px solid rgba(181, 204, 122,0.18); font-size: 0.88rem; color: var(--muted); line-height: 1.8; }
-    .answer-capsule strong { color: var(--accent); }
-
-    
-    /* ── HAMBURGER ── */
+    /* ── HAMBURGER (44px target) ── */
     .nav-hamburger {
       display: none;
       background: none;
       border: 1px solid var(--border2);
       color: var(--text);
-      width: 36px;
-      height: 36px;
-      border-radius: 6px;
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
       cursor: pointer;
-      align-items: center;
-      justify-content: center;
       padding: 0;
       flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.15s, background 0.15s;
     }
+    .nav-hamburger:hover { border-color: var(--accent); }
+    .nav-hamburger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .nav-hamburger span {
+      display: block;
+      width: 18px;
+      height: 2px;
+      background: currentColor;
+      border-radius: 1px;
+      transition: transform 0.25s ease, opacity 0.18s ease;
+      transform-origin: center;
+    }
+    .nav-hamburger[aria-expanded="true"] span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+    .nav-hamburger[aria-expanded="true"] span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .nav-hamburger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
 
-    @media (max-width: 640px) {
-      html, body { overflow-x: clip; }
-      nav { padding: 1rem 1.25rem; }
+    @media (max-width: 900px) {
+      body.menu-open { overflow: hidden; }
+      nav, nav.site-nav { padding: .6rem 1.15rem; }
       .nav-hamburger { display: flex; }
       .nav-links {
-        display: none;
+        display: flex !important;
+        flex-direction: column;
+        align-items: stretch;
         position: absolute;
         top: 100%;
         left: 0;
         right: 0;
-        flex-direction: column;
         gap: 0;
         background: rgba(12,12,13,0.98);
-        backdrop-filter: blur(12px);
         border-bottom: 1px solid var(--border);
-        padding: 0.5rem 1.25rem 1.25rem;
+        padding: 0 1.25rem;
         z-index: 99;
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        visibility: hidden;
+        transition: max-height 0.28s ease, opacity 0.2s ease, padding 0.28s ease, visibility 0s linear 0.28s;
       }
-      .nav-links.open { display: flex; }
+      .nav-links.open {
+        max-height: 80vh;
+        opacity: 1;
+        visibility: visible;
+        padding: 0.5rem 1.25rem 1.25rem;
+        transition: max-height 0.32s ease, opacity 0.25s ease, padding 0.32s ease, visibility 0s;
+        overflow-y: auto;
+      }
       .nav-links a:not(.btn-nav-cta) {
-        display: block;
+        display: flex;
+        justify-content: flex-start;
         color: var(--text);
-        font-size: 0.88rem;
-        padding: 0.7rem 0;
+        font-size: 0.92rem;
         border-bottom: 1px solid var(--border);
       }
-      .nav-links .btn-nav-cta { margin-top: 1rem; text-align: center; display: block; }
-      .hero { padding: 4rem 1.25rem 3.5rem; }
-      .section-wrap { padding: 3rem 1.25rem; }
-      .alignment-block > div { grid-template-columns: 1fr !important; }
-      .alignment-block > div > div + div { margin-top: 1.25rem; }
+      .nav-links a:not(.btn-nav-cta):last-of-type { border-bottom: none; }
+      .nav-links .btn-nav-cta { margin-top: 1rem; text-align: center; display: flex; }
     }
-/* === Nav upgrade (injected, overrides existing) === */
-.nav-hamburger {
-  display: none;
-  background: none;
-  border: 1px solid var(--border2);
-  color: var(--text);
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
-  cursor: pointer;
-  padding: 0;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 4px;
-  transition: border-color 0.15s, background 0.15s;
-}
-.nav-hamburger:hover { border-color: var(--accent); }
-.nav-hamburger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.nav-hamburger span {
-  display: block;
-  width: 18px;
-  height: 2px;
-  background: currentColor;
-  border-radius: 1px;
-  transition: transform 0.25s ease, opacity 0.18s ease;
-  transform-origin: center;
-}
-.nav-hamburger[aria-expanded="true"] span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
-.nav-hamburger[aria-expanded="true"] span:nth-child(2) { opacity: 0; transform: scaleX(0); }
-.nav-hamburger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+    @media (max-width: 768px) { nav { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }
 
-@media (max-width: 900px) {
-  html, body { overflow-x: clip; }
-  body.menu-open { overflow: hidden; }
-  nav, nav.site-nav { padding: 1rem 1.25rem; }
-  .nav-hamburger { display: flex; }
-  .nav-links {
-    display: flex !important;
-    flex-direction: column;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    gap: 0;
-    background: rgba(12,12,13,0.98);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border);
-    padding: 0 1.25rem;
-    z-index: 99;
-    max-height: 0;
-    overflow: hidden;
-    opacity: 0;
-    visibility: hidden;
-    transition: max-height 0.28s ease, opacity 0.2s ease, padding 0.28s ease, visibility 0s linear 0.28s;
-  }
-  .nav-links.open {
-    max-height: 80vh;
-    opacity: 1;
-    visibility: visible;
-    padding: 0.5rem 1.25rem 1.25rem;
-    transition: max-height 0.32s ease, opacity 0.25s ease, padding 0.32s ease, visibility 0s;
-    overflow-y: auto;
-  }
-  .nav-links a:not(.btn-nav-cta) {
-    display: block;
-    color: var(--text);
-    font-size: 0.92rem;
-    padding: 0.85rem 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .nav-links a:not(.btn-nav-cta):last-of-type { border-bottom: none; }
-  .nav-links .btn-nav-cta { margin-top: 1rem; text-align: center; display: block; }
-}
-  
-    @media (max-width: 768px) { nav, .mobile-menu { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }
-      .nav-links a.active { color: var(--accent); }
-  
+    /* ── FOOTER (shared snippet markup) ── */
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--text); }
+
     @media (prefers-reduced-motion: reduce) {
-          html { scroll-behavior: auto !important; }
-          *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
-        }
-  
+      html { scroll-behavior: auto !important; }
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+
     .skip-link { position: absolute; left: -9999px; top: 0; z-index: 1000; background: var(--accent, #b5cc7a); color: #0c0c0d; padding: 0.6rem 1.1rem; border-radius: 0 0 6px 0; font-family: 'DM Mono', monospace; font-size: 0.8rem; text-decoration: none; }
-        .skip-link:focus { left: 0; }
-    /* Why a decision layer: three-step problem band */
-    .hm-problem { background: #0b0d0d; }
-    .hm-problem-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 2.4rem 0 0; padding: 0; list-style: none; border: 1px solid var(--border); background: var(--border); }
-    .hm-problem-steps li { display: grid; align-content: start; gap: .6rem; padding: 1.6rem 1.5rem; background: #0b0d0d; }
-    .hm-problem-steps span { color: var(--coral-soft); font-family: var(--mono); font-size: .66rem; letter-spacing: .14em; }
-    .hm-problem-steps strong { color: var(--text); font-size: 1.02rem; font-weight: 500; line-height: 1.4; }
-    .hm-problem-steps p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.65; }
-    .hm-problem-why { max-width: 760px; margin: 0 0 1.6rem; color: var(--muted); font-size: clamp(1.05rem, 1.6vw, 1.25rem); line-height: 1.6; }
-    .hm-problem-why strong { color: var(--text); font-weight: 500; }
-    .hm-problem-why a { color: var(--coral-soft); text-decoration: none; white-space: nowrap; }
-    .hm-problem-why a:hover { text-decoration: underline; }
-    .hm-problem-first { max-width: 760px; margin-top: 2.6rem; padding-top: 2rem; border-top: 1px solid var(--border); }
-    .hm-problem-first h3 { margin: 0 0 .7rem; font-family: var(--serif); font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 400; letter-spacing: -.02em; line-height: 1.1; }
-    .hm-problem-first p { margin: 0 0 1.1rem; color: var(--muted); font-size: 1rem; line-height: 1.7; }
-    @media (max-width: 900px) { .hm-problem-steps { grid-template-columns: 1fr; } }
+    .skip-link:focus { left: 0; }
   </style>
   <link rel="stylesheet" href="/assets/css/home-v2.css?v=14">
+  <link rel="stylesheet" href="/assets/css/home-v3.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -911,23 +196,21 @@
       "name": "Mneme HQ",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Linux, macOS, Windows",
-      "description": "Mneme HQ is the decision and control layer for agentic software development. It turns approved engineering decisions into agent context, deterministic guide, warn, or block verdicts, and inspectable enforcement results across AI coding agents, repositories, and CI workflows. Architecture is the first decision domain: approved ADRs and engineering standards are enforced before or during code changes.",
+      "description": "Mneme HQ is the decision and control layer for agentic software development. It checks changes from AI coding agents against the architecture decisions a team has recorded and returns a PASS, WARN or FAIL verdict, and each warning or failure names the decision behind it. It blocks rule-breaking file edits in supported agents and fails the CI check on pull requests that break a rule.",
       "url": "https://mnemehq.com/",
       "downloadUrl": "https://github.com/MnemeHQ/mneme",
       "isAccessibleForFree": true,
+      "license": "https://opensource.org/licenses/MIT",
       "featureList": [
-        "Architectural intent enforcement for AI coding agents",
-        "Approved ADR and engineering-standard corpus",
-        "Task-scoped deterministic decision retrieval",
-        "Guide, warn, or block verdicts with source provenance",
-        "Claude Code hook and CI enforcement workflows",
-        "Reproducible open-source benchmark"
+        "Checks AI coding agent changes against recorded architecture decisions",
+        "PASS, WARN or FAIL verdicts; warnings and failures name the source decision",
+        "Agent hooks and adapters for Claude Code, Codex CLI, Kiro CLI and Google Antigravity",
+        "mneme check command and GitHub Actions or GitLab CI gates",
+        "Import of existing ADRs"
       ],
       "about": [
         { "@type": "Thing", "name": "Engineering decisions" },
         { "@type": "Thing", "name": "Architectural drift prevention" },
-        { "@type": "Thing", "name": "AI SDLC" },
-        { "@type": "Thing", "name": "Architectural intent enforcement" },
         { "@type": "Thing", "name": "Architectural Decision Records" }
       ],
       "subjectOf": { "@id": "https://mnemehq.com/concepts/architectural-drift-prevention/" },
@@ -944,7 +227,7 @@
       "name": "Mneme HQ",
       "url": "https://mnemehq.com/",
       "logo": "https://mnemehq.com/logo-v3.png",
-      "description": "Mneme HQ builds the decision and control layer for agentic software development, starting with architectural drift prevention: deterministic guide, warn, and block enforcement of approved architectural decisions for AI coding agents.",
+      "description": "Mneme HQ builds the decision and control layer for agentic software development, starting with architectural drift prevention for AI coding agents.",
       "sameAs": [
         "https://github.com/MnemeHQ/mneme",
         "https://www.linkedin.com/company/mnemehq",
@@ -973,43 +256,22 @@
       "publisher": { "@id": "https://mnemehq.com/#organization" }
     },
     {
-      "@type": "ItemList",
-      "@id": "https://mnemehq.com/#support-levels",
-      "name": "Mneme HQ support levels for AI coding agents and CI surfaces",
-      "itemListOrder": "https://schema.org/ItemListOrderDescending",
-      "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Native", "description": "Mneme CLI, the Claude Code hook, and the Claude Agent SDK hooks are natively supported." },
-        { "@type": "ListItem", "position": 2, "name": "Tested workflow", "description": "Cursor rules export and the GitHub Actions gate are tested workflows." },
-        { "@type": "ListItem", "position": 3, "name": "Designed to support", "description": "GitHub Copilot, OpenCode, GitLab CI, and JetBrains are designed to support." },
-        { "@type": "ListItem", "position": 4, "name": "Planned", "description": "Additional orchestration and workflow surfaces are planned." }
-      ]
-    },
-    {
       "@type": "FAQPage",
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "What is Mneme HQ?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Mneme is the open-source decision and control layer for agentic software development. It turns approved engineering decisions into agent context, deterministic guide, warn, or block verdicts, and inspectable enforcement results across AI coding agents, repositories, and CI workflows. Architecture is the first decision domain: Mneme prevents architectural drift by checking changes against approved ADRs and engineering standards before incompatible code lands, with every verdict traced to its source."
-          }
+          "name": "What is Mneme?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Mneme is the decision and control layer for agentic software development. It checks changes from AI coding agents against the architecture decisions your team has recorded, and every block or warning names the decision behind it. It is open source under the MIT License." }
         },
         {
           "@type": "Question",
-          "name": "When does Mneme enforce architectural decisions?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Mneme can apply relevant decisions before an agent writes code, during file changes through supported hooks, and in CI before a change merges. Each guide, warn, or block verdict identifies the governing source and permitted next action."
-          }
+          "name": "Which tools does Mneme work with?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Claude Code, Codex CLI, Kiro CLI and Google Antigravity through hooks or adapters, any repository through mneme check, and GitHub Actions or GitLab CI as a merge gate. The integrations page gives the support level for each tool." }
         },
         {
           "@type": "Question",
-          "name": "How is Mneme different from context, auditing, and code review tools?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Context systems help agents understand. Auditing tools show how agents behaved. Code review evaluates completed output. Mneme enforces the approved engineering intent the agent must follow, while linking every verdict to its source. It does not replace your coding agent, CI system, or code review; it supplies the approved decisions that supported agents and CI gates check changes against."
-          }
+          "name": "What does Mneme cost?",
+          "acceptedAnswer": { "@type": "Answer", "text": "The open-source package is free under the MIT License, and the guided pilot is free for qualified teams. Enterprise is not built or sold today." }
         }
       ]
     }
@@ -1044,329 +306,115 @@
 
 <main id="main-content" tabindex="-1">
 
-  <!-- HERO: one problem, one solution, one system -->
-  <section class="hm-hero hm-hero-minimal" aria-labelledby="home-title">
+  <!-- HERO: install first, then one example verdict -->
+  <section class="hm-hero hm-hero-minimal hm3-hero" aria-labelledby="home-title">
     <div class="hm-hero-inner">
       <div class="hm-hero-copy">
         <div class="hm-kicker">The decision and control layer for agentic software development</div>
-        <h1 id="home-title"><span>Architecture</span><span>that holds.</span></h1>
-        <p class="hm-hero-deck">AI writes the code. Your architecture still decides what ships.</p>
+        <h1 id="home-title">AI writes the code. Your architecture sets the rules.</h1>
+        <p class="hm3-sub">Mneme checks your coding agents' changes against your team's architecture decision records (ADRs). It blocks rule-breaking file edits in supported agents, and fails the CI check on pull requests that break a rule.</p>
         <div class="hm-actions">
-          <a class="hm-btn hm-btn-primary" href="#install" data-cta-intent="install" data-cta-position="hero" data-cta-component="hero_cluster">Install Mneme</a>
+          <a class="hm-btn hm-btn-primary" href="/setup/" data-cta-intent="install" data-cta-position="hero" data-cta-component="hero_cluster">Install Mneme</a>
+          <a class="hm-btn" href="/demo/architectural-drift/" data-cta-intent="demo" data-cta-position="hero" data-cta-component="hero_cluster">See Mneme block a violation</a>
         </div>
-
-        <div class="hm-backed" aria-label="Programme support">
-          <span>Supported by</span>
-          <a href="https://cloud.google.com/startup" target="_blank" rel="noopener">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>Google for Startups</a>
-          <a href="https://www.microsoft.com/en-us/startups" target="_blank" rel="noopener">
-            <svg width="12" height="12" viewBox="0 0 23 23" fill="currentColor" aria-hidden="true"><path d="M0 0h11v11H0z"/><path d="M12 0h11v11H12z"/><path d="M0 12h11v11H0z"/><path d="M12 12h11v11H12z"/></svg>Microsoft for Startups</a>
-          <a href="https://claude.com/programs/startups" target="_blank" rel="noopener">Claude for Startups</a>
-          <span class="hm-backed-oss">MIT licensed · open source</span>
+        <div class="hm3-cmd" id="install" aria-label="Install command">
+          <code>pip install "mneme-hq>=0.11.0"</code>
+          <button type="button" data-code-copy
+                  onclick="navigator.clipboard.writeText('pip install &quot;mneme-hq>=0.11.0&quot;');this.textContent='Copied';setTimeout(()=>this.textContent='Copy',1600);">Copy</button>
         </div>
+        <p class="hm3-meta">Open source · MIT licensed</p>
       </div>
 
-      <figure class="hm-hero-figure">
-        <img src="/assets/images/photo-decision-wall.webp" width="1200" height="774"
-             alt="Two people arranging a wall of hand-drawn application screens into one system"
-             fetchpriority="high" decoding="async">
-        <figcaption>Architecture is decided by people. Mneme carries those decisions into supported coding agents and evaluates changes deterministically at the earliest boundary each integration exposes.</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <!-- Visible canonical entity answer -->
-  <aside class="hm-definition" aria-labelledby="what-mneme-does">
-    <div class="hm-shell hm-definition-inner">
-      <div class="hm-definition-label" id="what-mneme-does">What Mneme does</div>
-      <p><strong>Mneme turns approved engineering decisions into agent context, deterministic guardrails, and inspectable enforcement results.</strong> Architecture is the first decision domain: every proposed change is checked against your approved ADRs and standards and returns a guide, warn, or block verdict tied to the decision that produced it.</p>
-      <div class="hm-definition-links" aria-label="Learn more about Mneme">
-        <a href="/docs/how-enforcement-works/">Product</a>
-        <a href="/architecture/">Architecture</a>
-        <a href="/demo/">Evidence</a>
-      </div>
-    </div>
-  </aside>
-
-  <!-- WHY A DECISION LAYER -->
-  <section class="hm-section hm-problem" aria-labelledby="problem-title">
-    <div class="hm-shell">
-      <div class="hm-section-label">Why a decision layer</div>
-      <p class="hm-problem-why"><strong>Software factories scale code generation.</strong> Mneme helps ensure the engineering decisions still decide what ships. <a href="/insights/software-factory-governance-layer/">Why the factory needs a decision layer &rarr;</a></p>
-      <h2 class="hm-title" id="problem-title">Your decisions already exist.</h2>
-      <ol class="hm-problem-steps">
-        <li><span>01</span><strong>They live in ADRs, standards, and review policies.</strong><p>Architecture decisions, platform rules, and review conventions your team has already approved.</p></li>
-        <li><span>02</span><strong>Agents do not consistently carry them.</strong><p>Context is fragmented across sessions, tools, and repositories, so each agent works from a different partial picture.</p></li>
-        <li><span>03</span><strong>Mneme makes them operational.</strong><p>It determines which decisions apply to a change, exposes them to agents, enforces what can be enforced deterministically, and returns a verdict tied to the source decision.</p></li>
-      </ol>
-      <p class="hm-lede">Mneme does not replace your coding agent, CI system, or code review. It supplies the approved decisions that supported agents and CI gates check changes against.</p>
-      <div class="hm-problem-first">
-        <div class="hm-section-label">Architecture first</div>
-        <h3>Architectural drift prevention</h3>
-        <p>Prevent AI-generated changes from violating the architectural decisions your team has already made. Architecture is the first decision domain; the model is designed to extend to broader engineering policy.</p>
-        <a class="hm-text-link" href="/concepts/architectural-drift-prevention/">What architectural drift prevention means &rarr;</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ONE FLAGSHIP SCENARIO -->
-  <section class="hm-section hm-scenario" id="flagship-scenario" aria-labelledby="scenario-title">
-    <div class="hm-shell">
-      <div class="hm-section-label">One decision · one action · one defensible verdict</div>
-      <h2 class="hm-title" id="scenario-title">The code can work and still violate the system.</h2>
-      <div class="hm-scenario-flow">
-        <article class="hm-paper-card">
-          <div class="hm-path-tag" style="margin-bottom:.5rem;">01 &middot; The decision</div>
-          <div class="hm-paper-meta"><span>ADR-017</span><span>Approved · Platform team</span></div>
-          <h3>Keep data access behind the service boundary.</h3>
-          <p>Frontend surfaces may request analytics through the backend service. They must not instantiate data-platform clients directly.</p>
-          <div class="hm-paper-rule">FORBID_LITERAL "@google-cloud/bigquery"<br>IN frontend/**<br>THEN FAIL</div>
-          <div class="hm-paper-sign">decision owned · reviewed</div>
-        </article>
-
-        <div class="hm-flow-arrow" aria-hidden="true">→</div>
-
-        <article class="hm-system-card">
-          <h3>02 &middot; The proposed change</h3>
-          <code class="hm-code"><span class="comment">// frontend/checkout.ts</span>
-<span class="bad">import { BigQuery }</span>
+      <figure class="hm-verdict" aria-label="Example: Mneme blocks a change that breaks ADR-017">
+        <div class="hm-verdict-cap"><span>Example verdict</span><span>ADR-017</span></div>
+        <div class="hm-vband hm-vband-decision">
+          <div class="hm-vhead"><span class="hm-vtag">Decision</span><span class="hm-vmeta">Accepted</span></div>
+          <p class="hm-vtext">Keep data access behind the service boundary.</p>
+        </div>
+        <div class="hm-vband hm-vband-change">
+          <div class="hm-vhead"><span class="hm-vtag">Agent's change</span><span class="hm-vmeta">frontend/checkout.ts</span></div>
+<pre class="hm-vcode"><span class="bad">import { BigQuery }</span>
 <span class="bad">  from '@google-cloud/bigquery';</span>
-
-export async function
-trackCheckout(event) {
-  <span class="bad">const bq = new BigQuery();</span>
-  return bq.insert(event);
-}</code>
-          <div class="hm-result-remedy">Task context: add checkout analytics<br>Changed surface: frontend route</div>
-        </article>
-
-        <div class="hm-flow-arrow" aria-hidden="true">→</div>
-
-        <article class="hm-system-card">
-          <h3>03 &middot; The verdict</h3>
-          <div class="hm-result">
-            <strong>BLOCKED</strong>
-            <p>ADR-017 forbids a data-platform client in the frontend checkout service.</p>
-            <p class="hm-result-stake"><span>Had it shipped</span> Warehouse credentials bundled into the browser, and a customer-data path nobody reviewed.</p>
-          </div>
-          <div class="hm-result-remedy">REMEDIATION<br>Call the approved backend analytics service instead.<br><br>SOURCE<br>ADR-017 · Data access boundary</div>
-        </article>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- INSTALL: first rung of the ladder -->
-  <aside class="hm-install" id="install" aria-label="Install Mneme">
-    <div class="hm-shell hm-install-stack">
-      <div class="hm-install-inner">
-        <span class="hm-install-label">CLI</span>
-        <code class="hm-install-cmd" id="install-cmd">pip install "mneme-hq>=0.11.0"</code>
-        <button class="hm-install-copy" type="button" data-code-copy
-                onclick="navigator.clipboard.writeText('pip install &quot;mneme-hq>=0.11.0&quot;');this.textContent='Copied';setTimeout(()=>this.textContent='Copy',1600);">Copy</button>
-        <a class="hm-install-alt" href="/docs/#quickstart" data-cta-intent="quickstart" data-cta-position="mid" data-cta-component="install_module">Quickstart &rarr;</a>
-      </div>
-      <a class="hm-agent-compact" href="/docs/#agent-assisted-setup" data-cta-intent="agent_setup" data-cta-position="mid" data-cta-component="install_module">
-        <span class="hm-install-label">Agent setup</span>
-        <span class="hm-agent-compact-copy">Using Claude Code, Codex, or another coding agent?</span>
-        <span class="hm-agent-compact-action">Open setup prompt &rarr;</span>
-      </a>
-    </div>
-  </aside>
-
-  <!-- ACTIVATION -->
-  <section class="hm-section hm-activation" id="get-started" aria-labelledby="activation-title">
-    <div class="hm-shell">
-      <div class="hm-section-label">Enforcement loop</div>
-      <h2 class="hm-title" id="activation-title">Proof, then a real boundary.</h2>
-
-      <div class="hm-activation-grid">
-        <article class="hm-path hm-path-primary">
-          <div class="hm-path-tag">Recommended · 2-minute proof</div>
-          <h3>See Mneme catch drift.</h3>
-          <p>One proposed change, one deterministic verdict. No setup required.</p>
-          <ol class="hm-proof-steps" aria-label="Demo flow">
-            <li><span>01</span><strong>Propose a change</strong></li>
-            <li><span>02</span><strong>Match the decision</strong></li>
-            <li><span>03</span><strong>Return evidence</strong></li>
-          </ol>
-          <div class="hm-proof-verdict"><strong>WARN · ADR-005</strong><span>Traceable · reproducible</span></div>
-          <a class="hm-path-cta" href="/demo/">Demo</a>
-        </article>
-
-        <article class="hm-path hm-path-secondary">
-          <div class="hm-path-tag">When the proof is clear</div>
-          <h3>Test one boundary from your system.</h3>
-          <ul class="hm-boundary-list">
-            <li><span>Decision</span><strong>One current ADR</strong></li>
-            <li><span>Change</span><strong>One representative diff</strong></li>
-            <li><span>Evidence</span><strong>One sourced verdict</strong></li>
-          </ul>
-          <a class="hm-path-cta" href="/docs/">Quickstart</a>
-        </article>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- HOMEPAGE -> CONTENT FLOW -->
-  <aside class="hm-reading" aria-labelledby="reading-title">
-    <div class="hm-shell hm-reading-inner">
-      <h2 class="hm-reading-label" id="reading-title">Start reading</h2>
-      <ul class="hm-reading-list">
-        <li><a href="/insights/ai-native-engineering-intent-debt/"><span>Intent debt</span><strong>The intent debt behind AI-generated code</strong></a></li>
-        <li><a href="/insights/ai-coding-agent-guardrails/"><span>Guardrails</span><strong>A field guide to what actually holds</strong></a></li>
-        <li><a href="/insights/enforce-engineering-standards-across-ai-assisted-teams/"><span>Standards</span><strong>Enforcing standards across AI-assisted teams</strong></a></li>
-      </ul>
-      <a class="hm-text-link" href="/insights/">All insights →</a>
-    </div>
-  </aside>
-
-  <!-- TEAM PATH + HUMAN EDGE -->
-  <section class="hm-section hm-team" id="for-teams" aria-labelledby="team-title">
-    <div class="hm-shell hm-team-grid">
-      <div class="hm-team-mask" aria-hidden="true">
-        <span class="hm-human-strip"></span>
-        <span class="hm-human-strip"></span>
-        <span class="hm-human-strip"></span>
-      </div>
-      <div class="hm-team-copy">
-        <div class="hm-section-label">For teams</div>
-        <h2 class="hm-title" id="team-title">Architecture is a human decision. Enforcement should preserve that authority.</h2>
-        <p class="hm-lede">A Mneme pilot turns one real set of architectural decisions into an enforceable workflow across the agents and repositories your team already uses. Start with one boundary, one repository, and evidence everyone can inspect.</p>
-        <p class="hm-team-quote">People decide. Mneme makes the decision operational. Evidence proves it held.</p>
-        <p class="hm-team-note" style="margin:1.5rem 0 0;color:#a9aca8;font-size:0.95rem;line-height:1.6;"><strong style="color:var(--text);font-weight:500;">Open Source, available today:</strong> free under the MIT License, run in each repository. <strong style="color:var(--text);font-weight:500;">Enterprise direction:</strong> governing decisions across teams and systems. It is not built or sold. <a href="/pricing/" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">Compare Open Source and Enterprise</a></p>
-        <div class="hm-actions">
-          <a class="hm-btn hm-btn-primary" href="/pilot/" data-cta-intent="pilot" data-cta-position="mid" data-cta-component="cta_band">Request a pilot</a>
-          <a class="hm-btn" href="/for/">See the team rollout path</a>
+<span class="bad">const bq = new BigQuery();</span></pre>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- THREE-QUESTION FAQ -->
-  <section class="hm-section hm-faq" id="faq" aria-labelledby="faq-title">
-    <div class="hm-shell hm-faq-grid">
-      <div>
-        <div class="hm-section-label">Frequently asked</div>
-        <h2 class="hm-title" id="faq-title">Three direct answers.</h2>
-      </div>
-      <div class="hm-faq-list">
-        <details class="hm-faq-item faq-item" open>
-          <summary>What is Mneme HQ?</summary>
-          <p>Mneme is the open-source decision and control layer for agentic software development. It turns approved engineering decisions into agent context, deterministic guide, warn, or block verdicts, and inspectable enforcement results across AI coding agents, repositories, and CI workflows. Architecture is the first decision domain: Mneme prevents architectural drift by checking changes against approved ADRs and engineering standards before incompatible code lands, with every verdict traced to its source.</p>
-        </details>
-        <details class="hm-faq-item faq-item">
-          <summary>When does Mneme enforce architectural decisions?</summary>
-          <p>Mneme can apply relevant decisions before an agent writes code, during file changes through supported hooks, and in CI before a change merges. Each guide, warn, or block verdict identifies the governing source and permitted next action.</p>
-        </details>
-        <details class="hm-faq-item faq-item">
-          <summary>How is Mneme different from context, auditing, and code review tools?</summary>
-          <p>Context systems help agents understand. Auditing tools show how agents behaved. Code review evaluates completed output. Mneme enforces the approved engineering intent the agent must follow, while linking every verdict to its source. It does not replace your coding agent, CI system, or code review; it supplies the approved decisions that supported agents and CI gates check changes against.</p>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <!-- Editorial credibility, distinct from programme support -->
-  <aside class="hm-publications" aria-labelledby="home-publications-label">
-    <div class="hm-shell hm-publications-inner">
-      <span class="hm-publications-label" id="home-publications-label">Published &amp; contributed</span>
-      <div class="hm-publication-links">
-        <a class="hm-publication-mark" href="https://www.oreilly.com/radar/architectural-guardrails-for-ai-generated-code/" target="_blank" rel="noopener" aria-label="O'Reilly Radar, authored article">
-          <img src="/assets/images/publications/oreilly.svg" alt="O'Reilly" width="198" height="36">
-          <span>Authored article</span>
-        </a>
-        <a class="hm-publication-mark" href="/insights/kodekloud-definitive-guide-ai-for-devops/" aria-label="KodeKloud, contributed expert perspective">
-          <img src="/assets/images/publications/kodekloud.svg" alt="KodeKloud" width="186" height="54">
-          <span>Contributed perspective</span>
-        </a>
-      </div>
-      <a class="hm-publications-more" href="/about/#publications">View publications &rarr;</a>
-    </div>
-  </aside>
-
-  <!-- CRAWLABLE PATHWAYS -->
-  <section class="hm-section hm-pathways" aria-labelledby="explore-title">
-    <div class="hm-shell">
-      <div class="hm-section-label">Explore</div>
-      <figure class="hm-explore-figure">
-        <img src="/assets/images/photo-decisions-table.webp" width="1200" height="634" loading="lazy" decoding="async"
-             alt="A table covered in written decisions, one held in the hand and picked out in colour">
+        <div class="hm-vband hm-vband-verdict">
+          <div class="hm-vhead"><span class="hm-vchip">FAIL · blocked</span></div>
+          <p class="hm-vtext">Rule: no <code>@google-cloud/bigquery</code> in <code>frontend/**</code>.</p>
+          <p class="hm-vsource">Source: ADR-017, data access boundary.</p>
+        </div>
       </figure>
-      <h2 class="hm-title" id="explore-title">One clear home for every layer of the story.</h2>
-      <div class="hm-pathway-grid">
-        <a class="hm-pathway" href="/docs/how-enforcement-works/"><span>Product</span><strong>How Mneme works</strong></a>
-        <a class="hm-pathway" href="/architecture/"><span>Architecture</span><strong>Decision and enforcement pipeline</strong></a>
-        <a class="hm-pathway" href="/integrations/"><span>Integrations</span><strong>Authoritative support matrix</strong></a>
-        <a class="hm-pathway" href="/compare/"><span>Comparisons</span><strong>Where each tool belongs</strong></a>
-        <a class="hm-pathway" href="/demo/"><span>Demos</span><strong>Runnable product evidence</strong></a>
-        <a class="hm-pathway" href="/benchmark/"><span>Evidence</span><strong>Benchmark and methodology</strong></a>
-      </div>
     </div>
   </section>
 
-  <!-- VERIFIED COMPATIBILITY + WORKS WITH -->
-  <section class="hm-compatibility" aria-labelledby="compatibility-title">
+  <!-- OUTCOMES -->
+  <section class="hm3-section" aria-labelledby="outcomes-title">
     <div class="hm-shell">
-      <div class="hm-compat-head">
-        <div>
-          <div class="hm-section-label">Verified compatibility</div>
-          <h2 id="compatibility-title">One decision corpus. Honest support levels.</h2>
-        </div>
-        <a class="hm-text-link" href="/integrations/">View the authoritative integration matrix →</a>
-      </div>
-      <dl class="hm-compat-grid">
-        <div class="hm-compat-tier">
-          <dt class="hm-tier-name">Native</dt>
-          <dd class="hm-tier-tools">Mneme CLI<br>Claude Code hook<br>Claude Agent SDK hooks<br>Google Antigravity adapter<br>Codex CLI adapter<br>Kiro hook (CLI 3.0)</dd>
-        </div>
-        <div class="hm-compat-tier">
-          <dt class="hm-tier-name">Tested workflow</dt>
-          <dd class="hm-tier-tools">Cursor rules export<br>GitHub Actions gate<br>GitLab CI gate<br>Paperclip (via Claude Code)</dd>
-        </div>
-        <div class="hm-compat-tier">
-          <dt class="hm-tier-name">Designed to support</dt>
-          <dd class="hm-tier-tools">GitHub Copilot<br>JetBrains · VS Code · Warp</dd>
-        </div>
-        <div class="hm-compat-tier">
-          <dt class="hm-tier-name">In progress</dt>
-          <dd class="hm-tier-tools">Deep Agents middleware POC<br>OpenCode terminal CLI (experimental)</dd>
-        </div>
-      </dl>
-      <div class="hm-logo-row">
-        <span class="hm-logo-label">Works with</span>
-        <a class="hm-logo-pill" href="/integrations/claude-code/"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>Claude Code</a>
-        <a class="hm-logo-pill" href="/integrations/claude-agent-sdk/"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>Agent SDK</a>
-        <a class="hm-logo-pill" href="/integrations/cursor/"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23"/></svg>Cursor</a>
-        <a class="hm-logo-pill" href="/integrations/github-actions/"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.16c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.27-1.69-1.27-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.76 2.69 1.25 3.34.96.1-.74.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18.92-.26 1.91-.39 2.89-.39.98 0 1.97.13 2.89.39 2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.12 3.04.73.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.26 5.68.41.35.78 1.05.78 2.12v3.15c0 .31.21.67.8.55C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5z"/></svg>GitHub Actions</a>
-        <a class="hm-logo-pill" href="/integrations/copilot/"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.922 16.997C23.061 18.492 18.063 22.02 12 22.02 5.937 22.02.939 18.492.078 16.997A.641.641 0 0 1 0 16.741v-2.869a.883.883 0 0 1 .053-.22c.372-.935 1.347-2.292 2.605-2.656.167-.429.414-1.055.644-1.517a10.098 10.098 0 0 1-.052-1.086c0-1.331.282-2.499 1.132-3.368.397-.406.89-.717 1.474-.952C7.255 2.937 9.248 1.98 11.978 1.98c2.731 0 4.767.957 6.166 2.093.584.235 1.077.546 1.474.952.85.869 1.132 2.037 1.132 3.368 0 .368-.014.733-.052 1.086.23.462.477 1.088.644 1.517 1.258.364 2.233 1.721 2.605 2.656a.841.841 0 0 1 .053.22v2.869a.641.641 0 0 1-.078.256Zm-11.75-5.992h-.344a4.359 4.359 0 0 1-.355.508c-.77.947-1.918 1.492-3.508 1.492-1.725 0-2.989-.359-3.782-1.259a2.137 2.137 0 0 1-.085-.104L4 11.746v6.585c1.435.779 4.514 2.179 8 2.179 3.486 0 6.565-1.4 8-2.179v-6.585l-.098-.104s-.033.045-.085.104c-.793.9-2.057 1.259-3.782 1.259-1.59 0-2.738-.545-3.508-1.492a4.359 4.359 0 0 1-.355-.508Zm2.328 3.25c.549 0 1 .451 1 1v2c0 .549-.451 1-1 1-.549 0-1-.451-1-1v-2c0-.549.451-1 1-1Zm-5 0c.549 0 1 .451 1 1v2c0 .549-.451 1-1 1-.549 0-1-.451-1-1v-2c0-.549.451-1 1-1Zm3.313-6.185c.136 1.057.403 1.913.878 2.497.442.544 1.134.938 2.344.938 1.573 0 2.292-.337 2.657-.751.384-.435.558-1.15.558-2.361 0-1.14-.243-1.847-.705-2.319-.477-.488-1.319-.862-2.824-1.025-1.487-.161-2.192.138-2.533.529-.269.307-.437.808-.438 1.578v.021c0 .265.021.562.063.893Zm-1.626 0c.042-.331.063-.628.063-.894v-.02c-.001-.77-.169-1.271-.438-1.578-.341-.391-1.046-.69-2.533-.529-1.505.163-2.347.537-2.824 1.025-.462.472-.705 1.179-.705 2.319 0 1.211.175 1.926.558 2.361.365.414 1.084.751 2.657.751 1.21 0 1.902-.394 2.344-.938.475-.584.742-1.44.878-2.497Z"/></svg>GitHub Copilot</a>
-        <span class="hm-logo-pill"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.55 5.067c-1.2038-.002-2.1806.973-2.1806 2.1765v4.8676c0 .972-.8035 1.7594-1.7597 1.7594-.568 0-1.1352-.286-1.4718-.7659l-4.9713-7.1003c-.4125-.5896-1.0837-.941-1.8103-.941-1.1334 0-2.1533.9635-2.1533 2.153v4.8957c0 .972-.7969 1.7594-1.7596 1.7594-.57 0-1.1363-.286-1.4728-.7658L.4076 5.1598C.2822 4.9798 0 5.0688 0 5.2882v4.2452c0 .2147.0656.4228.1884.599l5.4748 7.8183c.3234.462.8006.8052 1.3509.9298 1.3771.313 2.6446-.747 2.6446-2.0977v-4.893c0-.972.7875-1.7593 1.7596-1.7593h.003a1.798 1.798 0 0 1 1.4718.7658l4.9723 7.0994c.4135.5905 1.05.941 1.8093.941 1.1587 0 2.1515-.9645 2.1515-2.153v-4.8948c0-.972.7875-1.7594 1.7596-1.7594h.194a.22.22 0 0 0 .2204-.2202v-4.622a.22.22 0 0 0-.2203-.2203Z"/></svg>Windsurf</span>
-        <span class="hm-logo-pill"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>OpenAI</span>
-        <span class="hm-logo-pill">Aider</span>
-        <a class="hm-logo-pill" href="/integrations/antigravity/"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg>Google Antigravity</a>
-        <a class="hm-logo-more" href="/works-with/">+ more →</a>
+      <div class="hm-section-label">What changes for your team</div>
+      <h2 class="hm3-title" id="outcomes-title">Agents follow the decisions you already made.</h2>
+      <p class="hm3-lede">Architectural drift is code that slowly stops following your decisions. Coding agents speed it up: a new session knows nothing of your ADRs unless a tool supplies them.</p>
+      <ol class="hm3-grid">
+        <li><span class="layer-num">01</span><strong>Prevent drift</strong><p>A change that breaks one of your decisions' rules is blocked or flagged before it merges.</p></li>
+        <li><span class="layer-num">02</span><strong>Reduce rework</strong><p>Agents can look up the decisions that apply to a task before they write, not after review.</p></li>
+        <li><span class="layer-num">03</span><strong>See where each verdict came from</strong><p>Every block or warning names the decision behind it, so reviewers can check the reason.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS: beat band -->
+  <section class="hm3-section hm3-band" id="how-it-works" aria-labelledby="how-title">
+    <div class="hm-shell">
+      <div class="hm-section-label">How it works</div>
+      <h2 class="hm3-title" id="how-title">Three steps, inside your existing tools.</h2>
+      <ol class="hm3-grid">
+        <li><span class="layer-num">01</span><strong>Record your decisions</strong><p>Write ADRs, or import the ones you have after adding a short header to each. A decision can carry a rule Mneme checks.</p></li>
+        <li><span class="layer-num">02</span><strong>Connect agents and CI</strong><p>Mneme runs as a hook inside supported agents, as <code>mneme check</code>, and as a CI gate. Its <a href="/docs/mcp/">Model Context Protocol (MCP) server</a> lets agents look up recorded decisions, including the ones whose scope matches the files they are changing.</p></li>
+        <li><span class="layer-num">03</span><strong>Get a verdict on each change</strong><p>Pass, warn or fail. A supported agent's hook blocks the edit, and a CI check fails. A warning or failure names the decision it came from.</p></li>
+      </ol>
+      <a class="hm3-more" href="/docs/how-enforcement-works/">How enforcement works &rarr;</a>
+    </div>
+  </section>
+
+  <!-- EVIDENCE: one line each -->
+  <section class="hm3-section" aria-labelledby="evidence-title">
+    <div class="hm-shell">
+      <div class="hm-section-label">Evidence</div>
+      <h2 class="hm3-title" id="evidence-title">Check it yourself.</h2>
+      <ul class="hm3-proof">
+        <li><a href="/demo/architectural-drift/" data-cta-intent="demo" data-cta-position="mid" data-cta-component="evidence_list"><span>Demo</span><p>Watch Mneme block a change that breaks a decision, then pass the fixed retry.</p><em>Run it &rarr;</em></a></li>
+        <li><a href="/audit/" data-cta-intent="audit" data-cta-position="mid" data-cta-component="evidence_list"><span>Audit</span><p>See which of your architecture decisions are protected from AI-generated drift.</p><em>Run it &rarr;</em></a></li>
+        <li><a href="https://www.oreilly.com/radar/architectural-guardrails-for-ai-generated-code/" target="_blank" rel="noopener"><span>O'Reilly</span><p>Our founder's article in O'Reilly Radar on architectural guardrails for AI-generated code.</p><em>Read it &rarr;</em></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAQ (mirrors the FAQPage JSON-LD) -->
+  <section class="hm3-section" id="faq" aria-labelledby="faq-title">
+    <div class="hm-shell">
+      <div class="hm-section-label">Questions</div>
+      <h2 class="hm3-title" id="faq-title">Common questions.</h2>
+      <div class="hm3-faq">
+        <details><summary>What is Mneme?</summary><p>Mneme is the decision and control layer for agentic software development. It checks changes from AI coding agents against the architecture decisions your team has recorded, and every block or warning names the decision behind it. It is open source under the MIT License.</p></details>
+        <details><summary>Which tools does Mneme work with?</summary><p>Claude Code, Codex CLI, Kiro CLI and Google Antigravity through hooks or adapters, any repository through <code>mneme check</code>, and GitHub Actions or GitLab CI as a merge gate. <a href="/integrations/">See the support level for each tool</a>.</p></details>
+        <details><summary>What does Mneme cost?</summary><p>The open-source package is free under the MIT License, and the guided pilot is free for qualified teams. Enterprise is not built or sold today. <a href="/pricing/">See pricing</a>.</p></details>
       </div>
     </div>
   </section>
 
-  <!-- INSTALL, second pass: after the tools, before the pilot close -->
-  <aside class="hm-install hm-install-slim" aria-label="Install Mneme">
-    <div class="hm-shell hm-install-inner">
-      <span class="hm-install-label">Install</span>
-      <code class="hm-install-cmd">pip install "mneme-hq>=0.11.0"</code>
-      <button class="hm-install-copy" type="button" data-code-copy
-              onclick="navigator.clipboard.writeText('pip install &quot;mneme-hq>=0.11.0&quot;');this.textContent='Copied';setTimeout(()=>this.textContent='Copy',1600);">Copy</button>
-    </div>
-  </aside>
+  <!-- ONE IMAGE, above the closing section -->
+  <figure class="hm3-photo">
+    <img src="/assets/images/photo-decisions-table.webp" width="1200" height="634" loading="lazy" decoding="async"
+         alt="A table covered in written decisions, one held in the hand and picked out in colour">
+  </figure>
 
-  <section class="hm-final" aria-labelledby="final-title">
+  <!-- CLOSING: pilot and call -->
+  <section class="hm-final hm3-final" aria-labelledby="final-title">
     <div class="hm-shell">
       <div class="hm-section-label">Architecture that holds</div>
-      <h2 id="final-title">Give your coding agents the decisions your team already made.</h2>
+      <h2 id="final-title">Start with one repository.</h2>
+      <p class="hm3-lede">The guided pilot is free for qualified teams. We turn three to five of your decisions into checks and run them in warn mode first, where they report but do not block, until you are ready.</p>
       <div class="hm-actions">
-        <a class="hm-btn hm-btn-primary" href="/audit/" data-cta-intent="audit" data-cta-position="end" data-cta-component="end_block">Run Architecture Audit</a>
-        <a class="hm-btn" href="/pilot/" data-cta-intent="pilot" data-cta-position="end" data-cta-component="end_block">Request a pilot</a>
+        <a class="hm-btn hm-btn-primary" href="/pilot/" data-cta-intent="pilot" data-cta-position="end" data-cta-component="end_block">Request a pilot</a>
+        <a class="hm-btn" href="https://calendar.app.google/fAtdfXWW1WWpJWYe7" data-cta-intent="book_call" data-cta-position="end" data-cta-component="end_block">Book a 30-minute call</a>
       </div>
     </div>
   </section>
