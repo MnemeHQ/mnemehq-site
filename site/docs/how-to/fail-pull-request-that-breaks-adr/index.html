@@ -88,7 +88,7 @@
       },
       "inLanguage": "en",
       "datePublished": "2026-10-05",
-      "dateModified": "2026-10-15",
+      "dateModified": "2026-12-01",
       "image": {
         "@type": "ImageObject",
         "@id": "https://mnemehq.com/docs/how-to/fail-pull-request-that-breaks-adr/#primaryimage",
@@ -298,6 +298,7 @@
           <li><a href="/docs/how-to/stop-agent-crossing-architectural-boundary/">Stop an agent crossing a boundary</a></li>
           <li><a href="/docs/how-to/give-agents-applicable-decisions/">Decisions for a task</a></li>
           <li><a href="/docs/how-to/fail-pull-request-that-breaks-adr/" aria-current="page">Fail a PR that breaks an ADR</a></li>
+          <li><a href="/docs/how-to/why-a-decision-did-or-did-not-apply/">Why a decision did or didn't apply</a></li>
           <li><a href="/docs/protection-activation/">Protection activation</a></li>
           <li><a href="/docs/decision-proposals/">Decision proposals</a></li>
         </ul>
@@ -339,7 +340,7 @@
   <div class="section-eyebrow">How-to guide</div>
   <h1>Fail a pull request that breaks an ADR</h1>
   <p class="lede">Add a GitHub Actions workflow that runs <code>mneme check</code> on every added or modified text file in a pull request. A file that breaks an architecture decision record (ADR) makes the check fail, and a required status check then blocks the merge. The workflow also fails if someone edited an ADR without re-importing it.</p>
-  <p class="howto-meta byline">Tested with mneme-hq 0.11.0 &middot; Updated <time datetime="2026-10-15">Oct 15, 2026</time> &middot; By <a href="/founder/">Theo Valmis</a> &middot; GitHub Actions</p>
+  <p class="howto-meta byline">Tested with mneme-hq 0.11.0 &middot; Updated <time datetime="2026-12-01">Dec 1, 2026</time> &middot; By <a href="/founder/">Theo Valmis</a> &middot; GitHub Actions</p>
   <p class="end-up"><strong>You&rsquo;ll end up with:</strong> a pull request check that fails when a change adds a direct database import under <code>app/handlers/</code>, plus a JSON verdict for each changed file.</p>
   <nav class="howto-toc" aria-label="On this page">
     <span class="howto-toc-label">On this page</span>
@@ -561,6 +562,7 @@ skip    app/static/logo.png (binary)</pre>
 
   <section class="prose-section" id="troubleshooting">
     <h2>Troubleshooting</h2>
+    <p>Check passed or failed when you expected the opposite? <a href="/docs/how-to/why-a-decision-did-or-did-not-apply/">Find out why a decision did or didn&rsquo;t apply</a> lists each cause, the command that shows it, and the fix.</p>
     <h3>The memory check fails after an ADR edit</h3>
     <p>The ADR changed but the committed memory file didn't, so <code>git diff --exit-code</code> exits 1. Re-import locally and commit the result. If it fails on every pull request, check the ADRs&rsquo; line endings: the memory file records a hash of each ADR&rsquo;s bytes, so add <code>docs/adr/*.md text eol=lf</code> to <code>.gitattributes</code>.</p>
     <div class="howto-code howto-code--command">

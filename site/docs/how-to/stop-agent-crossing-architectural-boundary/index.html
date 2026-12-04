@@ -88,7 +88,7 @@
       },
       "inLanguage": "en",
       "datePublished": "2026-10-04",
-      "dateModified": "2026-10-15",
+      "dateModified": "2026-12-01",
       "image": {
         "@type": "ImageObject",
         "@id": "https://mnemehq.com/docs/how-to/stop-agent-crossing-architectural-boundary/#primaryimage",
@@ -298,6 +298,7 @@
           <li><a href="/docs/how-to/stop-agent-crossing-architectural-boundary/" aria-current="page">Stop an agent crossing a boundary</a></li>
           <li><a href="/docs/how-to/give-agents-applicable-decisions/">Decisions for a task</a></li>
           <li><a href="/docs/how-to/fail-pull-request-that-breaks-adr/">Fail a PR that breaks an ADR</a></li>
+          <li><a href="/docs/how-to/why-a-decision-did-or-did-not-apply/">Why a decision did or didn't apply</a></li>
           <li><a href="/docs/protection-activation/">Protection activation</a></li>
           <li><a href="/docs/decision-proposals/">Decision proposals</a></li>
         </ul>
@@ -339,7 +340,7 @@
   <div class="section-eyebrow">How-to guide</div>
   <h1>Stop an AI coding agent from crossing an architectural boundary</h1>
   <p class="lede">Load the Mneme plugin in Claude Code. Its hook, a command Claude Code runs before the agent edits a file, checks each change against your recorded decisions and blocks a violation, so the file doesn&rsquo;t change and the agent sees why. Shell writes it can&rsquo;t check in advance are caught when the agent finishes its turn.</p>
-  <p class="howto-meta byline">Tested with mneme-hq 0.11.0 &middot; Updated <time datetime="2026-10-15">Oct 15, 2026</time> &middot; By <a href="/founder/">Theo Valmis</a> &middot; Claude Code</p>
+  <p class="howto-meta byline">Tested with mneme-hq 0.11.0 &middot; Updated <time datetime="2026-12-01">Dec 1, 2026</time> &middot; By <a href="/founder/">Theo Valmis</a> &middot; Claude Code</p>
   <p class="end-up"><strong>You&rsquo;ll end up with:</strong> Claude Code refusing to write a direct database import under <code>app/handlers/</code>, with the broken decision named in the feedback the agent receives.</p>
   <nav class="howto-toc" aria-label="On this page">
     <span class="howto-toc-label">On this page</span>
@@ -524,8 +525,9 @@ mneme-hook &lt; events/stop.json</pre>
 
   <section class="prose-section" id="troubleshooting">
     <h2>Troubleshooting</h2>
+    <p>Check passed or failed when you expected the opposite? <a href="/docs/how-to/why-a-decision-did-or-did-not-apply/">Find out why a decision did or didn&rsquo;t apply</a> lists each cause, the command that shows it, and the fix.</p>
     <h3>Nothing is ever blocked, and the hook prints nothing</h3>
-    <p>The hook didn't find a memory file. It looks for <code>.mneme/project_memory.json</code> in the session's working directory and each parent directory, or at the path in <code>MNEME_MEMORY</code>. With no memory file it allows every change silently:</p>
+    <p>The hook didn't find a memory file. For a file write it looks for <code>.mneme/project_memory.json</code> in that file's directory and each parent; for shell commands and the end-of-turn check it starts from the session's working directory. <code>MNEME_MEMORY</code> overrides both. With no memory file it allows every change silently:</p>
     <div class="howto-code howto-code--command">
   <div class="howto-code-head"><span class="howto-code-label">Command</span><button type="button" class="howto-copy" data-howto-copy data-code-copy data-copy-text="how-to command" data-label="Copy command" aria-live="polite">Copy command</button></div>
   <pre class="term-block" data-fixture="cmd">MNEME_MEMORY=missing.json mneme-hook &lt; events/write-direct-import.json</pre>
@@ -534,7 +536,7 @@ mneme-hook &lt; events/stop.json</pre>
   <div class="howto-code-head"><span class="howto-code-label">Recorded output</span></div>
   <pre class="term-block" data-fixture="out:no-memory-file"></pre>
 </div>
-    <p>Start Claude Code from the repository root, or set <code>MNEME_MEMORY</code>.</p>
+    <p>Keep <code>.mneme/project_memory.json</code> in the repository the agent edits and start Claude Code from its root, or set <code>MNEME_MEMORY</code>.</p>
 
     <h3><code>not inside a git work tree</code></h3>
     <div class="howto-code howto-code--output">

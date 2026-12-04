@@ -37,6 +37,7 @@ DOCS: list[tuple[str, list[tuple[str, str]]]] = [
         ("how-to/stop-agent-crossing-architectural-boundary", "Stop an agent crossing a boundary"),
         ("how-to/give-agents-applicable-decisions", "Decisions for a task"),
         ("how-to/fail-pull-request-that-breaks-adr", "Fail a PR that breaks an ADR"),
+        ("how-to/why-a-decision-did-or-did-not-apply", "Why a decision did or didn't apply"),
         ("protection-activation", "Protection activation"),
         ("decision-proposals", "Decision proposals"),
     ]),
