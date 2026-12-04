@@ -109,3 +109,44 @@ html, body, body.home-v2 { overflow-x: clip; }
 
 /* inline code in the verdict line stays in proportion to the serif text */
 .hm-vtext code { font-family: var(--mono); font-size: .72em; color: var(--text); }
+
+/* ── The problem in numbers: third-party figures, numerals in DM Mono, muted source line ── */
+.hm3-numbers { padding: 2.6rem 0 2.8rem; border-top: 1px solid var(--border); }
+.hm3-numbers .hm-section-label { margin: 0 0 1.2rem; font-weight: 400; }
+.hm3-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); background: var(--border); }
+.hm3-stats a { display: flex; flex-direction: column; gap: .45rem; height: 100%; min-height: 44px; padding: 1.2rem 1.25rem; background: var(--bg); color: var(--text); text-decoration: none; transition: background .15s; }
+.hm3-stats a:hover { background: var(--surface); }
+.hm3-stats a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.hm3-stats strong { font-family: var(--mono); font-size: clamp(1.6rem, 2.4vw, 2rem); font-weight: 500; letter-spacing: -.02em; color: var(--text); line-height: 1.1; }
+.hm3-stats strong small { font-size: .55em; color: var(--quiet); }
+.hm3-stats p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.55; }
+.hm3-stats span { margin-top: auto; color: var(--quiet); font-family: var(--mono); font-size: .64rem; letter-spacing: .04em; line-height: 1.5; }
+
+/* ── How it works flow (propagation primitive from diagrams-v2.css, tuned for one source) ── */
+.hm3-flow { margin: 2rem 0 0; }
+.hm3-flow .mneme-diagram--propagation { background: var(--bg); border-color: var(--border2); }
+.hm3-flow .pipeline { grid-template-columns: minmax(0, 300px); justify-content: center; }
+.hm3-flow .consumers { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.hm3-flow .consumers::before { left: 16.6%; right: 16.6%; }
+.hm3-flow .n-title { font-size: .95rem; }
+.hm3-flow .n-sub { font-size: .7rem; }
+.hm3-flow .equiv { font-size: .8rem; letter-spacing: .08em; }
+.hm3-flow .equiv small { font-size: .72rem; letter-spacing: 0; line-height: 1.5; }
+.hm3-links { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin: .4rem 0 0; }
+
+@media (max-width: 900px) {
+  .hm3-stats { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .hm3-numbers { padding: 2rem 0 2.2rem; }
+  .hm3-stats a { padding: 1rem 1.05rem; gap: .35rem; }
+  .hm3-stats strong { font-size: 1.45rem; }
+  .hm3-flow { margin-top: 1.4rem; }
+  .hm3-flow .mneme-diagram--propagation { padding: 1rem; }
+  .hm3-flow .pipeline { grid-template-columns: 1fr; }
+  /* stack the three places vertically, as the primitive does on phones */
+  .hm3-flow .consumers { grid-template-columns: 1fr; gap: 8px; }
+  .hm3-flow .node { text-align: left; padding: .7rem .9rem; }
+  /* the primitive hides the fan-out bars on phones; keep a short connector between rows */
+  .hm3-flow .bus { height: 22px; }
+}

@@ -185,6 +185,7 @@
     .skip-link:focus { left: 0; }
   </style>
   <link rel="stylesheet" href="/assets/css/home-v2.css?v=14">
+  <link rel="stylesheet" href="/assets/css/diagrams-v2.css">
   <link rel="stylesheet" href="/assets/css/home-v3.css">
 <script type="application/ld+json">
 {
@@ -346,6 +347,18 @@
     </div>
   </section>
 
+  <!-- THE PROBLEM IN NUMBERS: third-party figures, each linked to the insight that cites it -->
+  <section class="hm3-numbers" aria-labelledby="numbers-title">
+    <div class="hm-shell">
+      <h2 class="hm-section-label" id="numbers-title">The problem in numbers</h2>
+      <ul class="hm3-stats">
+        <li><a href="/insights/ai-throughput-is-not-engineering-throughput/"><strong>240% <small>vs</small> 30%</strong><p>With autonomous agents, developers' commits rose 240%; releases rose only 30%.</p><span>NBER Working Paper 35275 · 500,000+ GitHub developers</span></a></li>
+        <li><a href="/insights/ai-coding-productivity-gains-rework/"><strong>+54% <small>·</small> +861%</strong><p>Under high AI adoption, bugs per developer rose 54% and code churn 861%.</p><span>Faros AI 2026 · 22,000 developers, 4,000+ teams</span></a></li>
+        <li><a href="/insights/ai-code-comprehension-gap/"><strong>89% <small>→</small> 68%</strong><p>Pull requests per developer doubled; the share with any human review fell from 89% to 68%.</p><span>One company · 802 developers · 196,212 PRs</span></a></li>
+      </ul>
+    </div>
+  </section>
+
   <!-- OUTCOMES -->
   <section class="hm3-section" aria-labelledby="outcomes-title">
     <div class="hm-shell">
@@ -360,17 +373,43 @@
     </div>
   </section>
 
-  <!-- HOW IT WORKS: beat band -->
+  <!-- HOW IT WORKS: beat band with the propagation diagram primitive (diagrams-v2.css) -->
   <section class="hm3-section hm3-band" id="how-it-works" aria-labelledby="how-title">
     <div class="hm-shell">
       <div class="hm-section-label">How it works</div>
-      <h2 class="hm3-title" id="how-title">Three steps, inside your existing tools.</h2>
-      <ol class="hm3-grid">
-        <li><span class="layer-num">01</span><strong>Record your decisions</strong><p>Write ADRs, or import the ones you have after adding a short header to each. A decision can carry a rule Mneme checks.</p></li>
-        <li><span class="layer-num">02</span><strong>Connect agents and CI</strong><p>Mneme runs as a hook inside supported agents, as <code>mneme check</code>, and as a CI gate. Its <a href="/docs/mcp/">Model Context Protocol (MCP) server</a> lets agents look up recorded decisions, including the ones whose scope matches the files they are changing.</p></li>
-        <li><span class="layer-num">03</span><strong>Get a verdict on each change</strong><p>Pass, warn or fail. A supported agent's hook blocks the edit, and a CI check fails. A warning or failure names the decision it came from.</p></li>
-      </ol>
-      <a class="hm3-more" href="/docs/how-enforcement-works/">How enforcement works &rarr;</a>
+      <h2 class="hm3-title" id="how-title">One decision, checked where agents work.</h2>
+      <figure class="hm3-flow">
+        <div class="mneme-diagram mneme-diagram--propagation" role="img" aria-labelledby="how-title flow-desc">
+          <p id="flow-desc" class="mneme-diagram__sr-desc">Your decision reaches the agent hook, the Model Context Protocol (MCP) server and the CI gate. Only the hook and the CI gate return a verdict.</p>
+          <div class="pipeline">
+            <div class="node node--source">
+              <div class="n-eyebrow">ADR</div>
+              <div class="n-title">Your decision</div>
+              <div class="n-sub">with a rule Mneme checks</div>
+            </div>
+          </div>
+          <div class="bus" aria-hidden="true"></div>
+          <div class="consumers">
+            <div class="consumer node node--active">
+              <div class="n-title">Agent hook</div>
+              <div class="n-sub">blocks rule-breaking file edits</div>
+            </div>
+            <div class="consumer node">
+              <div class="n-title">MCP server</div>
+              <div class="n-sub">decision lookup, no verdict</div>
+            </div>
+            <div class="consumer node node--gate">
+              <div class="n-title">CI gate</div>
+              <div class="n-sub">fails pull requests that break a rule</div>
+            </div>
+          </div>
+          <div class="equiv">
+            PASS · WARN · FAIL
+            <small>A warning or failure names its decision.</small>
+          </div>
+        </div>
+      </figure>
+      <p class="hm3-links"><a class="hm3-more" href="/docs/how-enforcement-works/">How enforcement works &rarr;</a> <a class="hm3-more" href="/docs/mcp/">MCP server &rarr;</a></p>
     </div>
   </section>
 
