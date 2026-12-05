@@ -254,7 +254,7 @@
     .pricing-card:hover { border-color: var(--border2); }
     .pricing-card.featured { border-color: rgba(181, 204, 122, 0.4); background: linear-gradient(180deg, rgba(181, 204, 122, 0.03) 0%, var(--surface) 100%); }
 
-    .card-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #0c0c0d; font-family: 'DM Mono', monospace; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 0.25rem 0.75rem; border-radius: 999px; }
+    .card-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #0c0c0d; font-family: 'DM Mono', monospace; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 0.25rem 0.75rem; border-radius: 999px; white-space: nowrap; }
     .card-tier { font-family: 'DM Mono', monospace; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.75rem; }
     .card-title { font-family: 'Inter', sans-serif; font-size: 1.35rem; font-weight: 600; margin-bottom: 0.75rem; color: var(--text); }
     .card-price { display: flex; align-items: baseline; gap: 0.4rem; margin: 1rem 0 1.25rem; }
@@ -310,6 +310,22 @@
     .pricing-table.boundary-table td:nth-child(2) { color: var(--text); }
     .section-header p a, .table-note a, .boundary-table a { color: var(--accent); text-decoration: none; }
     .table-note { font-size: 0.85rem; color: var(--muted); margin-top: 1rem; line-height: 1.6; }
+
+    .card-alt { margin-top: 1.1rem; text-align: center; font-size: 0.84rem; line-height: 1.6; } .card-alt .cta-link { display: inline; }
+    @media (max-width: 640px) {
+      .pricing-card { padding: 2rem 1.4rem; }
+      .pricing-card.featured { padding-top: 2.6rem; }
+      .table-wrap { overflow: visible; border: 0; background: none; border-radius: 0; }
+      .pricing-table.boundary-table { min-width: 0; }
+      .boundary-table thead { display: none; }
+      .boundary-table tbody, .boundary-table tr { display: block; }
+      .boundary-table tr { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 0.85rem; padding: 0.35rem 0 0.5rem; }
+      .pricing-table.boundary-table th[scope="row"] { display: block; width: auto; padding: 0.9rem 1.15rem 0.35rem; border: 0; font-size: 0.98rem; font-weight: 600; color: var(--text); }
+      .pricing-table.boundary-table td { display: block; padding: 0.55rem 1.15rem 0.6rem; border: 0; }
+      .boundary-table td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 0.3rem; font-family: 'DM Mono', monospace; font-size: 0.66rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+      .boundary-table td[data-label="Enterprise"]::before { color: var(--muted); }
+      .boundary-table td[data-label="Enterprise"] { border-top: 1px dashed var(--border); margin: 0.2rem 1.15rem 0; padding-left: 0; padding-right: 0; }
+    }
 
     /* FAQ Section */
     .faq-section { max-width: 780px; margin: 0 auto; }
@@ -444,7 +460,7 @@
         </li>
       </ul>
       <a href="/pilot/" class="btn-card btn-card-primary" data-cta-intent="pilot" data-cta-position="mid" data-cta-component="pricing_card">Request a pilot</a>
-      <a href="/audit/" class="cta-link" data-cta-intent="audit" data-cta-position="mid" data-cta-component="pricing_card" style="display:inline-block;margin-top:0.75rem;">Not ready yet? Run the Architecture Audit, a hosted report on one repository &rarr;</a>
+      <p class="card-alt"><a href="/audit/" class="cta-link" data-cta-intent="audit" data-cta-position="mid" data-cta-component="pricing_card">Not ready yet? Run the Architecture Audit, a hosted report on one repository&nbsp;&rarr;</a></p>
     </article>
 
     <!-- Enterprise -->
@@ -468,7 +484,7 @@
         </li>
         <li>
           <span class="roadmap-icon" aria-hidden="true">&rarr;</span>
-          <span>Evidence history and reporting across teams</span>
+          <span>Reporting across repositories: the share of decisions a check protects, and violation history</span>
         </li>
         <li>
           <span class="roadmap-icon" aria-hidden="true">&rarr;</span>
@@ -503,58 +519,63 @@
         <tbody>
           <tr>
             <th scope="row">Purpose</th>
-            <td>Enforce the decisions you have turned into rules, in each repository</td>
-            <td>Find, reconcile and govern decisions across the organization</td>
+            <td data-label="Open source">Enforce the decisions you have turned into rules, in each repository</td>
+            <td data-label="Enterprise">Find, reconcile and govern decisions across the organization</td>
           </tr>
           <tr>
             <th scope="row">Decision record</th>
-            <td>Versions, lifecycle and, where known, source for every decision, in <code>project_memory.json</code></td>
-            <td>Built on the same open Decision Index</td>
+            <td data-label="Open source">Versions, lifecycle and, where known, source for every decision, in <code>project_memory.json</code></td>
+            <td data-label="Enterprise">Built on the same open Decision Index</td>
           </tr>
           <tr>
             <th scope="row">Who accepts a decision, and which one wins</th>
-            <td>Agents can propose a decision through the Model Context Protocol (MCP) server; a proposal is accepted only through the <code>mneme decision</code> command, and no approver identity is recorded. Rules can be limited to paths. Between decisions in the same scope, a decision that supersedes another wins, then priority decides; a tie is reported as a contradiction, never settled by date.</td>
-            <td>Workflows for who decides, across teams</td>
+            <td data-label="Open source">Agents can propose a decision through the Model Context Protocol (MCP) server; a proposal is accepted only through the <code>mneme decision</code> command, and no approver identity is recorded. Rules can be limited to paths. Between decisions in the same scope, a decision that supersedes another wins, then priority decides; a tie is reported as a contradiction, never settled by date.</td>
+            <td data-label="Enterprise">Workflows for who decides, across teams</td>
           </tr>
           <tr>
             <th scope="row">Enforcement</th>
-            <td>Before the agent&rsquo;s own edit tool writes the file, where the agent exposes a write hook (Claude Code, Codex CLI, Kiro CLI 3.0). Shell writes are checked at the end of the turn in Claude Code and Codex CLI; in other agents, only a CI gate catches them, if the repository has added one. Cursor gets the rules as an export that guides but blocks nothing. Each repository can add a CI gate. Strict mode (the default) blocks; warn mode reports.</td>
-            <td>Managed across teams and environments</td>
+            <td data-label="Open source">Before the agent&rsquo;s own edit tool writes the file, where the agent exposes a write hook (Claude Code, Codex CLI, Kiro CLI 3.0). Shell writes are checked at the end of the turn in Claude Code and Codex CLI; in other agents, only a CI gate catches them, if the repository has added one. Cursor gets the rules as an export that guides but blocks nothing. Each repository can add a CI gate. Strict mode (the default) blocks; warn mode reports.</td>
+            <td data-label="Enterprise">Managed across teams and environments</td>
           </tr>
           <tr>
             <th scope="row">CI across many repositories</th>
-            <td>Add the gate to each repository; every repository runs its own check</td>
-            <td>One place to manage the gate across repositories</td>
+            <td data-label="Open source">Add the gate to each repository; every repository runs its own check</td>
+            <td data-label="Enterprise">One place to manage the gate across repositories</td>
           </tr>
           <tr>
             <th scope="row">Agent integrations</th>
-            <td>Set up per repository, each with a <a href="/works-with/">documented support level</a></td>
-            <td>Managed centrally</td>
+            <td data-label="Open source">Set up per repository, each with a <a href="/works-with/">documented support level</a></td>
+            <td data-label="Enterprise">Managed centrally</td>
           </tr>
           <tr>
             <th scope="row">Finding decisions</th>
-            <td>ADRs imported from files in the repository</td>
-            <td>Finding decisions across systems</td>
+            <td data-label="Open source">ADRs imported from files in the repository</td>
+            <td data-label="Enterprise">Finding decisions across systems</td>
           </tr>
           <tr>
             <th scope="row">Confluence, Jira, Slack</th>
-            <td>Not supported today. Confluence ADR import is planned on the roadmap; Jira and Slack are ideas with no scheduled work.</td>
-            <td>No commitment</td>
+            <td data-label="Open source">Not supported today. Confluence ADR import is planned on the roadmap; Jira and Slack are ideas with no scheduled work.</td>
+            <td data-label="Enterprise">No commitment</td>
           </tr>
           <tr>
-            <th scope="row">Evidence</th>
-            <td>Local and inspectable: verdicts in the terminal and CI job log</td>
-            <td>History and reporting across teams</td>
+            <th scope="row">Reporting: protection coverage</th>
+            <td data-label="Open source">Per repository, the <code>mneme audit</code> command or the hosted <a href="/audit/">Architecture Audit</a> on this site counts the decisions that need protection, how many of them a deterministic check protects, and the percentage</td>
+            <td data-label="Enterprise"><span class="status status-direction">Concept</span> The same coverage figure across repositories and teams</td>
+          </tr>
+          <tr>
+            <th scope="row">Reporting: violations</th>
+            <td data-label="Open source">For each run: <code>mneme check --json</code> lists every violation with its decision and rule, in the terminal and CI job log. Nothing keeps a count across runs.</td>
+            <td data-label="Enterprise"><span class="status status-direction">Concept</span> Violation history across runs, repositories and teams</td>
           </tr>
           <tr>
             <th scope="row">Administration</th>
-            <td>Local files in the repository</td>
-            <td>Role-based access, approvals, lifecycle</td>
+            <td data-label="Open source">Local files in the repository</td>
+            <td data-label="Enterprise">Role-based access, approvals, lifecycle</td>
           </tr>
         </tbody>
       </table>
     </div>
-    <p class="table-note">The <a href="/roadmap/">roadmap</a> shows what is planned and what is still an idea. <a href="/enterprise/trust/">Enterprise Security &amp; Trust</a> covers identity, compliance and data handling.</p>
+    <p class="table-note">Concept means a direction with no scheduled work. The one-repository reporting numbers ship today; the <a href="/roadmap/">roadmap</a> lists cross-repository aggregation as deferred, not planned. <a href="/enterprise/trust/">Enterprise Security &amp; Trust</a> covers identity, compliance and data handling.</p>
   </section>
 
   <!-- FAQ Section -->
