@@ -102,7 +102,8 @@ for html in PAGES:
         return s.replace("\n", "\r\n") if crlf else s
 
     # 1. Replace nav
-    text = NAV_PAT.sub(adapt(NAV_HTML), text)
+    _nav = adapt(NAV_HTML)
+    text = NAV_PAT.sub(lambda _m: _nav, text)
 
     # Pages linking base.css already carry the shared hamburger/footer/skip/
     # reduced-motion rules externally; only stamp the stylesheet reference.
@@ -167,7 +168,7 @@ for html in PAGES:
         and rel(html).as_posix() != "index.html"
     ):
         anchor_link = '<link rel="stylesheet" href="/assets/css/fonts.css">'
-        link_tag = '<link rel="stylesheet" href="/assets/css/base.css?v=20261031">'
+        link_tag = '<link rel="stylesheet" href="/assets/css/base.css?v=20261204">'
         if anchor_link in text:
             text = text.replace(anchor_link, anchor_link + "\n  " + link_tag, 1)
         else:
@@ -207,7 +208,8 @@ for html in PAGES:
         print(f"  WARN: no </body> in {rel(html)} â€” cta analytics not injected")
 
     # 5. Replace footer (plain <footer> only, not <footer class=...>)
-    text = FOOTER_PAT.sub(adapt(FOOTER_HTML), text)
+    _footer = adapt(FOOTER_HTML)
+    text = FOOTER_PAT.sub(lambda _m: _footer, text)  # literal: the snippet holds CSS escapes
 
     # 6. Strip any previously-injected consent/pixel blocks (idempotent via markers).
     #    lambda repl avoids re's backslash interpretation of the snippet JS.
