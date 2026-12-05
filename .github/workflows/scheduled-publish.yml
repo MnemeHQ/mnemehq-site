@@ -121,6 +121,9 @@ jobs:
           # The article was built when it was queued; re-sync its nav and footer to the
           # current _snippets so a queued page never ships stale site chrome (2026-11-23).
           python scripts/sync_shared.py "site/insights/$SLUG/index.html"
+          # An article built from the template before #383 carries a GTM loader that
+          # runs on every host; apply the production-host guard (2026-12-04).
+          python scripts/check_gtm_guard.py --fix "site/insights/$SLUG/index.html"
           git rm --quiet -f "publish-queue/$SLUG.json"
           git add -A site
           git commit --quiet -m "site: publish insight $SLUG ($DATE)"
@@ -137,6 +140,7 @@ jobs:
           python scripts/check_insight_types.py
           python scripts/check_insights.py
           python scripts/check_nav_footer.py
+          python scripts/check_gtm_guard.py
           python scripts/check_encoding.py site scripts
           python scripts/lint_prose.py "site/insights/$SLUG/index.html"
 
