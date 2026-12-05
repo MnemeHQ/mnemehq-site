@@ -7,6 +7,7 @@
   <link rel="preload" href="/assets/fonts/InstrumentSerif-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/base.css?v=20261204">
+  <link rel="stylesheet" href="/assets/css/diagrams-v2.css">
   <meta name="description" content="Decision Engineering is the discipline of discovering, formalising, distributing, enforcing and verifying the engineering decisions that AI coding agents must follow in agentic software development." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
@@ -179,6 +180,18 @@
         }
   
     .skip-link { position: absolute; left: -9999px; top: 0; z-index: 1000; background: var(--accent, #b5cc7a); color: #0c0c0d; padding: 0.6rem 1.1rem; border-radius: 0 0 6px 0; font-family: 'DM Mono', monospace; font-size: 0.8rem; text-decoration: none; }
+    /* Three decision domains: propagation primitive with three columns, stacks under 640px */
+    .de-domains { margin: 2rem 0; }
+    .de-domains .pipeline { grid-template-columns: minmax(0, 360px); justify-content: center; }
+    .de-domains .consumers { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .de-domains .consumers::before { left: 16.6%; right: 16.6%; }
+    .de-domains .n-eyebrow { color: var(--quiet, #88889a); }
+    .de-domains .n-eyebrow.status-shipped { color: var(--accent); }
+    .de-domains figcaption { margin-top: 0.75rem; font-size: 0.85rem; color: var(--muted); }
+    @media (max-width: 640px) {
+      .de-domains .mneme-diagram--propagation { padding: 1rem; }
+      .de-domains .pipeline, .de-domains .consumers { grid-template-columns: 1fr; gap: 8px; }
+    }
   </style>
   <script type="application/ld+json">
 {
@@ -213,7 +226,7 @@
       "description": "Decision Engineering is the discipline of discovering, formalising, distributing, enforcing and verifying the engineering decisions that AI coding agents must follow in agentic software development.",
       "url": "https://mnemehq.com/concepts/decision-engineering/",
       "datePublished": "2026-11-30",
-      "dateModified": "2026-11-30",
+      "dateModified": "2026-12-04",
       "author": {
         "@type": "Organization",
         "name": "Mneme HQ",
@@ -464,6 +477,50 @@
     </div>
 
     <p>Mneme carries accepted architectural decisions to agents, enforces the constraints it can check, and reports in <code>mneme check --json</code> which typed rule and decision version produced a result. It does not reconstruct decisions from code, authenticate who approved them, or attest that a check ran.</p>
+
+    <h2 id="decision-domains">Beyond application architecture</h2>
+
+    <p>Everything above covers one domain: architectural decisions in application code. Teams also make decisions about infrastructure and about what running systems may do, and agents can break those too. Mneme studies both. Neither is shipped.</p>
+
+    <figure class="de-domains">
+      <div class="mneme-diagram mneme-diagram--propagation" role="img" aria-labelledby="domains-desc">
+        <p id="domains-desc" class="mneme-diagram__sr-desc">Decision Engineering applies to three domains. Application architecture is shipped. Infrastructure is an experiment. Runtime is a research direction. The result in each is engineering decision governance.</p>
+        <div class="pipeline">
+          <div class="node node--source">
+            <div class="n-eyebrow">Discipline</div>
+            <div class="n-title">Decision Engineering</div>
+            <div class="n-sub">discover · formalise · distribute · enforce · verify</div>
+          </div>
+        </div>
+        <div class="bus" aria-hidden="true"></div>
+        <div class="consumers">
+          <div class="consumer node node--active">
+            <div class="n-eyebrow status-shipped">Shipped</div>
+            <div class="n-title">Application</div>
+            <div class="n-sub">architecture rules checked in code changes</div>
+          </div>
+          <div class="consumer node">
+            <div class="n-eyebrow">Experiment</div>
+            <div class="n-title">Infrastructure</div>
+            <div class="n-sub">Terraform plans checked against firewall decisions</div>
+          </div>
+          <div class="consumer node">
+            <div class="n-eyebrow">Research direction</div>
+            <div class="n-title">Runtime</div>
+            <div class="n-sub">limits on what running agents may do</div>
+          </div>
+        </div>
+        <div class="equiv">
+          Engineering decision governance
+          <small>The result in every domain. Only the application domain ships today.</small>
+        </div>
+      </div>
+      <figcaption>The diagram shows scope, not current coverage.</figcaption>
+    </figure>
+
+    <p><strong>Infrastructure.</strong> An <a href="https://github.com/MnemeHQ/mneme/tree/main/validation/inf-e1/phase0" target="_blank" rel="noopener">offline experiment</a> in the public Mneme repository tests whether saved Terraform plans can be checked against three recorded firewall decisions. It applies nothing, its results are not final, and none of it is in the released package. Terraform files themselves are text in the repository, so an exact-text rule can already match them like any other file. See <a href="/supported-languages/terraform-governance/">Terraform governance</a>.</p>
+
+    <p><strong>Runtime.</strong> Governing what an agent does while it runs, such as which systems it may reach, is a research direction with no scheduled work. Mneme checks the code an agent writes, not the agent's actions. <a href="/concepts/runtime-governance/">Runtime governance</a> describes the problem, and the <a href="/roadmap/#research">roadmap</a> tracks the status of each domain.</p>
 
     <h2>How it relates to other concepts</h2>
 
