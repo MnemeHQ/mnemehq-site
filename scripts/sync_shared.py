@@ -180,7 +180,7 @@ for html in PAGES:
         and rel(html).as_posix() != "index.html"
     ):
         anchor_link = '<link rel="stylesheet" href="/assets/css/fonts.css">'
-        link_tag = '<link rel="stylesheet" href="/assets/css/base.css?v=20261204">'
+        link_tag = '<link rel="stylesheet" href="/assets/css/base.css?v=20261204b">'
         if anchor_link in text:
             text = text.replace(anchor_link, anchor_link + "\n  " + link_tag, 1)
         else:

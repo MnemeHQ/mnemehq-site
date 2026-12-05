@@ -115,6 +115,19 @@ a.cta-btn-primary:hover {
 /* Plain links had no focus style of their own and fell back to the
  * browser default; the buttons keep their own rings. */
 a:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+/* Unstyled links in page content. Concept, compare, use-case, architecture
+ * and docs pages had no rule for body, sidebar or card links, which rendered
+ * in browser-default blue. Zero specificity (:where), so any page-local link
+ * rule still wins; nav and footer sit outside <main>. */
+:where(main a:not([class]), .article-body a:not([class])) { color: var(--teal, #8be0c8); text-decoration: none; border-bottom: 1px solid rgba(139,224,200,0.4); transition: border-color 0.15s; }
+:where(main a:not([class]):hover, .article-body a:not([class]):hover) { border-bottom-color: var(--teal, #8be0c8); }
+/* Whole-card links (concept-card, contact-card, arch-card...) carry their own
+ * text styles; without this, unstyled text inside them inherited link blue. */
+:where(main a[class*="card"]) { color: inherit; text-decoration: none; }
+/* DM Mono ships 300/400/500 only. Page-local .btn-primary, .btn-secondary and
+ * .btn-card rules ask for 600, which made browsers draw a fake bold. Turning
+ * off weight synthesis renders them at the real 500 weight instead. */
+.btn-primary, .btn-secondary, .btn-card { font-synthesis-weight: none; }
 
 .cta-btn-primary:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
 
