@@ -499,6 +499,16 @@ def check_slug(
             f"`.article-body a {{ color: #8be0c8; ... }}` rule. Unstyled links render "
             f"the inaccessible browser-default blue on the dark background."
         )
+    # 9b. that rule only reaches links inside .article-body. Some builds put the
+    #     prose directly in <article class="article-wrap">, where it does not apply.
+    elif ('<article class="article-wrap">' in html and 'class="article-body' not in html
+          and not re.search(r"\.article-wrap > p a:not\(\[class\]\)[^{]*\{[^}]*color\s*:", html)):
+        errors.append(
+            f"Inline body links not styled in {slug}: the prose sits directly in "
+            f".article-wrap with no .article-body wrapper, so the `.article-body a` rule "
+            f"misses it. Wrap the prose in <div class=\"article-body\"> or add an "
+            f"`.article-wrap > p a:not([class])` colour rule."
+        )
 
     # 10. contextual CTA placement and tracking (docs/site/cta-system.md):
     #     it follows the prose, so it sits before the FAQ, and every link in it
