@@ -48,6 +48,13 @@ PATTERN_A2 = re.compile(
 # typically indented inside @media (max-width: 640px).
 PATTERN_B = re.compile(r'^[ \t]*nav \{ position: relative; \}\s*$', re.MULTILINE)
 
+# Pattern C: the mobile menu's scroll lock on <body>. `overflow: hidden` on
+# body makes body the scroll container, so the sticky nav and the open menu
+# jump to the top of the page when the menu opens below the fold (fixed in
+# #391). The lock belongs on <html>: `html:has(> body.menu-open)`.
+# sync_shared.py rewrites this form automatically.
+PATTERN_C = re.compile(r'^[ \t]*body\.menu-open \{ overflow: hidden; \}', re.MULTILINE)
+
 
 def scan(roots: list[str]) -> list[tuple[Path, str, int]]:
     findings: list[tuple[Path, str, int]] = []
@@ -61,6 +68,7 @@ def scan(roots: list[str]) -> list[tuple[Path, str, int]]:
                 ("combined", PATTERN_A),
                 ("combined-reverse", PATTERN_A2),
                 ("orphan", PATTERN_B),
+                ("menu-lock-on-body", PATTERN_C),
             ):
                 for m in pat.finditer(text):
                     line = text.count("\n", 0, m.start()) + 1
@@ -81,9 +89,10 @@ def main(argv: list[str]) -> int:
     for path, label, line in findings:
         print(f"  {path}:{line}  [{label}]")
     print()
-    print("  Fix: drop `position: relative;` from the matched rule. Keep the")
-    print("       padding if present. See PR #125 and scripts/check_sticky_nav.py")
-    print("       for context.")
+    print("  Fix [combined/orphan]: drop `position: relative;` from the matched")
+    print("       rule. Keep the padding if present. See PR #125.")
+    print("  Fix [menu-lock-on-body]: run python scripts/sync_shared.py, which")
+    print("       rewrites it to `html:has(> body.menu-open) { overflow: hidden; }`.")
     return 1
 
 

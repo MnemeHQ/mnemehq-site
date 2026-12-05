@@ -71,6 +71,11 @@ MK_HEAD_BLOCK = MK_BODY_BLOCK = ""
 MK_HEAD_PAT = re.compile(r"\n?<!-- mneme:marketing-head:start -->.*?<!-- mneme:marketing-head:end -->", re.DOTALL)
 MK_BODY_PAT = re.compile(r"<!-- mneme:marketing-body:start -->.*?<!-- mneme:marketing-body:end -->\n?", re.DOTALL)
 
+# Old scroll lock on <body> (breaks the sticky nav); see step 1b below.
+# check_sticky_nav.py fails on the same pattern.
+OLD_MENU_LOCK_PAT = re.compile(r"(?m)^([ \t]*)body\.menu-open \{ overflow: hidden; \}")
+NEW_MENU_LOCK = "html:has(> body.menu-open) { overflow: hidden; }"
+
 updated = []
 skipped_og = []
 skipped_snippet = []
@@ -104,6 +109,13 @@ for html in PAGES:
     # 1. Replace nav
     _nav = adapt(NAV_HTML)
     text = NAV_PAT.sub(lambda _m: _nav, text)
+
+    # 1b. Menu-open scroll lock goes on <html>, not <body>. `overflow: hidden`
+    #     on body makes body the scroll container, so the sticky nav (and the
+    #     open menu with it) jumps to the top of the page. Pages written before
+    #     #391 still carry the body form; rewrite it here so the scheduled
+    #     publisher's sync step fixes them on the way out.
+    text = OLD_MENU_LOCK_PAT.sub(lambda m: m.group(1) + NEW_MENU_LOCK, text)
 
     # Pages linking base.css already carry the shared hamburger/footer/skip/
     # reduced-motion rules externally; only stamp the stylesheet reference.
