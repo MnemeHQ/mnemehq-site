@@ -138,13 +138,16 @@ REQUIRED = [
     ("site/compare/windsurf/index.html",
      ['data-cta-intent="pilot"', 'data-cta-intent="github"'],
      FORBIDDEN_EVENT_NAMES + FORBIDDEN_CTA_PHRASES),
-    # P1-4: homepage hero carries exactly one CTA (Install Mneme). The
-    # Audit buyer-shortcut link that used to sit in the hero was cut
-    # (2026-09-18) -- Audit is still one click away via nav and is the
-    # primary CTA in the closing section instead.
+    # Homepage commercial rewrite (2026-12-04, owner review): Install Mneme
+    # is the primary hero CTA, the drift demo the secondary. Audit moved
+    # from the closing section to the evidence list (mid); the closing
+    # section carries the pilot (primary) and the 30-minute call.
     ("site/index.html",
      ['data-cta-intent="install" data-cta-position="hero"',
-      'data-cta-intent="audit" data-cta-position="end"'],
+      'data-cta-intent="demo" data-cta-position="hero"',
+      'data-cta-intent="audit" data-cta-position="mid"',
+      'data-cta-intent="pilot" data-cta-position="end"',
+      'data-cta-intent="book_call" data-cta-position="end"'],
      FORBIDDEN_EVENT_NAMES + FORBIDDEN_CTA_PHRASES),
 ]
 
