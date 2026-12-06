@@ -1,0 +1,41 @@
+name: Open Architecture profile check
+
+# Site #389: the stdlib port of the OA publication gate and the deterministic
+# profile renderer. Synthetic fixtures only; the contract is pinned in
+# tests/open_architecture/contract/PIN.json. No network, no secrets.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/*oa_profile*'
+      - 'tests/open_architecture/**'
+      - '.github/workflows/open-architecture-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  oa-profile:
+    name: Test the gate and re-render the synthetic golden page
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install pytest
+        run: python -m pip install pytest
+
+      - name: Test the contract port and the builder
+        run: python -m pytest scripts/test_oa_profile_contract.py scripts/test_build_oa_profile.py -q
+
+      - name: Re-render the synthetic golden page
+        run: >-
+          python scripts/build_oa_profile.py
+          --bundle tests/open_architecture/contract/valid
+          --source-root tests/open_architecture/contract/source
+          --allow-synthetic
+          --check tests/open_architecture/expected
