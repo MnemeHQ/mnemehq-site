@@ -221,6 +221,24 @@ def test_published_dashboards_show_exact_bundle_counts():
     assert f"<strong>{total}</strong> decisions" in index
 
 
+def test_generated_copy_does_not_assume_decision_records():
+    """Some profiles cite documentation, not ADRs: generated copy must stay source-neutral.
+
+    Approved profile and manifest text is removed first; "Related on Mneme" describes Mneme
+    pages, never the project, and is out of scope.
+    """
+    for entry in REAL["profiles"]:
+        profile = c.load_json_file(REPO / entry["bundle"] / "profile.json")
+        page = (SECTION / entry["slug"] / "index.html").read_text(encoding="utf-8")
+        body = page[page.index("<main"):page.index('id="related"')]
+        manifest = c.load_json_file(REPO / entry["bundle"] / "manifest.json")
+        approved = [profile["summary"], *profile["limitations"], *(manifest.get("exclusions") or [])]
+        approved += [d[k] for d in profile["decisions"] for k in ("title", "statement", "rationale") if d[k]]
+        for text in sorted(approved, key=len, reverse=True):
+            body = body.replace(b.e(text), "")
+        assert "decision record" not in body.lower(), entry["slug"]
+
+
 def approval_identity_absent(page: str, entry: dict[str, Any]) -> bool:
     manifest = c.load_json_file(REPO / entry["bundle"] / "manifest.json")
     return manifest["approval"]["approved_by"] not in page and entry["approval_ref"] not in page
