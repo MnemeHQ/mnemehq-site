@@ -457,8 +457,8 @@ def test_exec_summary_leads_with_purpose_titles_solidity_and_actions():
         assert f'<a href="#{dec["id"]}">{b.e(dec["title"])}</a>' in summary
     assert b.e(b.how_solid_text(P0, M0)) in summary
     assert b.how_solid_text(P0, M0) == (
-        "1 of 2 decisions are stated directly in the project's records; 1 is inferred, meaning our reading"
-        " across the cited records. No decision has been confirmed by the maintainers yet."
+        "1 of 2 decisions are stated directly in the project's documents; 1 is inferred, meaning our reading"
+        " across the cited sources. No decision has been confirmed by the maintainers yet."
     )
     assert 'data-oa-event="oa_maintainer_review_click">confirm or correct this page</a>' in summary
     assert 'data-oa-event="oa_audit_cta_click">check your own repository</a>' in summary

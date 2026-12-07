@@ -99,6 +99,8 @@ SECTION_DATES = ("2026-12-07", "2026-12-07")  # (datePublished, dateModified)
 PROFILE_DATES = {
     "adrkit@v1": ("2026-12-07", "2026-12-07"),
     "backstage@v1": ("2026-12-07", "2026-12-07"),
+    "counterfact@v1": ("2026-12-07", "2026-12-07"),
+    "agentruntime@v1": ("2026-12-07", "2026-12-07"),
 }
 
 # "Related on Mneme": existing Mneme pages only. Descriptions describe those
@@ -407,15 +409,15 @@ PURPOSE_LINE = (
 # reviewer. Generic copy about this page; never a claim about the project.
 TIPS = {
     "decisions": ("Decisions: how many of the project's recorded decisions this page covers."
-                  " It is a selection, so check the project's own records for anything missing."),
-    "documented": ("Stated directly: the decision is written down in the project's own records."
+                  " It is a selection, so check the project's own documents for anything missing."),
+    "documented": ("Stated directly: the decision is written down in the project's own documents."
                    " Higher means less interpretation on our side."),
-    "documented_chip": ("Documented: this decision is written down in the project's own records."
+    "documented_chip": ("Documented: this decision is written down in the project's own documents."
                         " It needs less interpretation on our side than an inferred one."),
-    "inferred": ("Inferred: our reading across the cited records, not something they state in so many"
+    "inferred": ("Inferred: our reading across the cited sources, not something they state in so many"
                  " words. Read the evidence before you rely on one of these."),
     "lifecycle": ("Lifecycle known: decisions whose status, such as accepted, is recorded."
-                  " Where it is unknown, check the record before you treat the decision as current."),
+                  " Where it is unknown, check the cited source before you treat the decision as current."),
     "maintainer": ("Maintainer reviewed: how many decisions the project's maintainers have confirmed."
                    " Until they do, treat this page as our reading, not theirs."),
     "version": ("The exact version we read: every link on this page points to this commit."
@@ -432,7 +434,7 @@ TIPS = {
     "review_chip": ("Who has reviewed this decision. A maintainer review covers this decision only,"
                     " not the whole page."),
     "not_reviewed": ("Nobody from the project has reviewed this page yet. Until they do, it is our"
-                     " reading of their records, not theirs."),
+                     " reading of their documents, not theirs."),
     "projects": ("Projects: how many open-source projects have a published page so far."),
     "all_decisions": ("Decisions: the total across all published pages. Each page covers a selection,"
                       " not everything a project has recorded."),
@@ -443,9 +445,9 @@ SIGNAL_TIPS = {
     "Interpretation": ("Some decisions are our reading rather than the project's own words."
                        " Check those first if you depend on them."),
     "Lifecycle": ("Without a recorded status you cannot tell from this page whether a decision still"
-                  " applies. The project's own record may say more."),
+                  " applies. The project's own documents may say more."),
     "Rationale": ("The reason behind a decision helps you judge whether it fits your case."
-                  " Where it is unknown, read the record yourself."),
+                  " Where it is unknown, read the cited source yourself."),
     "Scope": ("This page shows what the project wrote down, not whether its code follows it."
               " Check the code before you count on it."),
     "Selection": ("This page covers a selection. The list under Limitations shows what was left out."),
@@ -535,14 +537,14 @@ def how_solid_text(profile: dict[str, Any], manifest: dict[str, Any]) -> str:
     f = profile_facts(profile, manifest)
     n, doc, inf, rev = f["decisions"], f["documented"], f["inferred"], f["maintainer_reviewed"]
     if inf == 0:
-        first = (f"All {n} decisions are stated directly in the project's records." if n != 1
-                 else "The decision is stated directly in the project's records.")
+        first = (f"All {n} decisions are stated directly in the project's documents." if n != 1
+                 else "The decision is stated directly in the project's documents.")
     elif doc == 0:
-        first = (f"All {n} decisions are inferred, meaning our reading across the cited records." if n != 1
-                 else "The decision is inferred, meaning our reading across the cited records.")
+        first = (f"All {n} decisions are inferred, meaning our reading across the cited sources." if n != 1
+                 else "The decision is inferred, meaning our reading across the cited sources.")
     else:
-        first = (f"{doc} of {n} decisions are stated directly in the project's records;"
-                 f" {inf} {'is' if inf == 1 else 'are'} inferred, meaning our reading across the cited records.")
+        first = (f"{doc} of {n} decisions are stated directly in the project's documents;"
+                 f" {inf} {'is' if inf == 1 else 'are'} inferred, meaning our reading across the cited sources.")
     if rev == 0:
         second = "No decision has been confirmed by the maintainers yet."
     else:
@@ -597,7 +599,7 @@ def render_banner(profile: dict[str, Any], manifest: dict[str, Any], indent: str
         cls, icon = "oa-banner", "!"
         title = f"Not yet reviewed by the {name} maintainers"
         text = ("No review by the project has been recorded. Every statement here is our reading of the"
-                " project's public records, linked to the exact lines.")
+                " project's public documents, linked to the exact lines.")
     else:
         cls, icon = "oa-banner oa-banner--ok", "i"
         title = (f"{f['maintainer_reviewed']} of {_plural(f['decisions'], 'decision')} reviewed by the"
@@ -636,7 +638,7 @@ def profile_signals(profile: dict[str, Any], manifest: dict[str, Any]) -> list[t
         signals.append((
             "check", "Interpretation",
             f"{_plural(len(inferred), 'decision')} {verb} inferred, not stated directly",
-            "It is our reading across the cited records. Read the evidence first: "
+            "It is our reading across the cited sources. Read the evidence first: "
             + _decision_links(inferred) + ".",
         ))
     missing = n - f["lifecycle_stated"]
@@ -644,8 +646,8 @@ def profile_signals(profile: dict[str, Any], manifest: dict[str, Any]) -> list[t
         signals.append((
             "check", "Lifecycle",
             f"Lifecycle not stated for {missing} of {_plural(n, 'decision')}",
-            "We leave the status unknown rather than guess whether a record is accepted, proposed or"
-            " replaced. Check the record itself.",
+            "We leave the status unknown rather than guess whether a decision is accepted, proposed or"
+            " replaced. Check the cited source itself.",
         ))
     missing = n - f["rationale_stated"]
     if missing:
@@ -658,7 +660,7 @@ def profile_signals(profile: dict[str, Any], manifest: dict[str, Any]) -> list[t
     if DISCLAIMER in profile["limitations"]:
         signals.append((
             "note", "Scope",
-            "Implementation not assessed: this profile reads decision records, not code",
+            "Implementation not assessed: this profile reads the project's documents, not code",
             "It does not show whether the code follows or enforces these decisions.",
         ))
     if f["exclusions"]:
@@ -1210,7 +1212,7 @@ SECTION_PAGES: dict[str, dict[str, Any]] = {
     "index.html": {
         "template": "index.html",
         "path": f"/{SECTION_PATH}/",
-        "title": "Open Architecture Profiles of Open-Source ADRs | Mneme HQ",
+        "title": "Open Architecture Profiles of Open-Source Projects | Mneme HQ",
         "h1": "Open Architecture profiles",
         "description": (
             "Exploratory, independent profiles of the architecture decisions open-source projects"
