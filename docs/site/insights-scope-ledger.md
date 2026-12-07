@@ -76,11 +76,22 @@ Notes for the 2026-11-22/23 batch: the briefs are in #326 and #335. The Atlassia
 
 Notes for the 2026-11-26 batch: the briefs are in #344 and #348. Seven articles are queued one per day from 2026-11-30 to 2026-12-06 (#338 to #343, #347), each after a claim audit PASS (three to four rounds per article). Follow-ups shipped alongside: #345 (the mid-article CTA band stamper) and #346 (FORBID_NUMERIC_ABOVE on the enforcement docs), deployed at `3d4e4c5c`. Decision Engineering was admitted as a discipline term by ADR-014 §5 and ADR-001 (MnemeHQ/mneme#850) and in PUBLISHING.md (#350). The Rust, Healthcare and Strategic AI chats were renamed with the `***` marker on 2026-11-29 at the owner's request, before the queued articles publish, and verified by re-listing the project. Post-Decision Architecture and Post-Assess GR00T 2 stay unmarked. Open items are under "Partially processed".
 
+Notes for the 2026-12-07 batch: the briefs and this ledger update are in the docs PR for the batch; seven chats were read. Four insights are queued one per day from 2026-12-13 to 12-16 (#406 to #409), each after a claim audit that ended in a PASS or with every finding applied and no blocker outstanding (three rounds per article). One chat became a dated update to an existing article instead of a new page (#410, normal PR, not queued). Terraform and OpenTofu is held until the public Phase 0 record is consistent, and Governance Moat was dropped. Open question for the owner: the `/roadmap/` and `/concepts/decision-engineering/#decision-domains` sentences say the first phase passed on fixed test plans, while the public Phase 0 README on `main` says `phase0_pass` is false pending approval. No chat has been renamed with the `***` marker yet; marking waits for the owner's confirmation after the queued articles deploy. Other follow-ups from these chats are tracked privately.
+
 ## In review (drafted, not merged, not yet marked `***`)
 
-None.
+- **Post-Assess OpenCodeReview Tech:** insight queued 2026-12-13 (#406).
+- **Post-Fintech cluster:** insight queued 2026-12-14 (#407).
+- **Post-Homepage Cybersecurity Content:** insight queued 2026-12-15 (#408).
+- **Post-Assess paper AI Coordination:** insight queued 2026-12-16 (#409).
+- **Post-Assess Migration Insights:** dated update to `behavioral-equivalence-architectural-compliance-migration` (#410), not queued.
 
 ## Partially processed — do not mark done
+
+**2026-12-07 batch (unmarked; held or dropped chats):**
+
+- **Post-Scope content publishing** (Terraform and OpenTofu): held until Phase 0 passes. Resume conditions are in the brief: the final matrix committed publicly with `phase0_pass: true` (or the README updated to match), and for any OpenTofu section an executed, committed result. The two `/research/` pages and the off-site article inherit the hold.
+- **Post-Governance Moat Comparison:** dropped (the convergence thesis is already served by the Decision Engineering concept page and its flagship insight). One possible separate scope noted in the brief: a code change risk analysis article anchored on the AWS Ops Agent, which needs a primary AWS source before it could pass citation verification.
 
 **2026-11-26 batch (Rust, Healthcare and Strategic AI chats marked `***` on 2026-11-29 with these items open; Decision Architecture and GR00T 2 unmarked):**
 
