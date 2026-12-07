@@ -88,7 +88,7 @@ pages (site #389), for clicks on elements carrying `data-oa-event`:
 
 ```js
 {
-  event: 'oa_source_click|oa_maintainer_review_click|oa_audit_cta_click|oa_methodology_click',
+  event: 'oa_source_click|oa_maintainer_review_click|oa_audit_cta_click|oa_methodology_click|oa_missing_decision_click',
   project_slug: '<profile slug, e.g. adrkit>',   // omitted on the index and methodology pages
   profile_version: '<profile version, e.g. 1>',  // omitted on the index and methodology pages
   source_page: '<pathname>',
@@ -98,7 +98,7 @@ pages (site #389), for clicks on elements carrying `data-oa-event`:
 
 No link text, URL or visitor data is sent; the script applies the same dev-host
 guard as `cta-analytics.js`. These events are **not yet routed**: GTM needs the
-regex in section 4 extended with `|oa_(source|maintainer_review|audit_cta|methodology)_click`
+regex in section 4 extended with `|oa_(source|maintainer_review|audit_cta|methodology|missing_decision)_click`
 and two DLVs (`project_slug`, `profile_version`) mapped on the router tag. They
 are funnel signals, not key events. The audit CTA on these pages also carries
 `data-cta-intent="audit"`, so the canonical `cta_click` keeps counting it; do not

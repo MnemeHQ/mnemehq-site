@@ -4,7 +4,7 @@
    * by /open-architecture/ pages, which build_oa_profile.py generates.
    *
    * oa_source_click | oa_maintainer_review_click | oa_audit_cta_click |
-   * oa_methodology_click
+   * oa_methodology_click | oa_missing_decision_click
    *   { project_slug, profile_version, source_page, page_type }
    *
    * project_slug and profile_version come from the page's
@@ -25,7 +25,8 @@
     oa_source_click: true,
     oa_maintainer_review_click: true,
     oa_audit_cta_click: true,
-    oa_methodology_click: true
+    oa_methodology_click: true,
+    oa_missing_decision_click: true
   };
 
   function meta(name) {

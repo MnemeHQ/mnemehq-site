@@ -45,7 +45,7 @@ import uuid
 from datetime import date
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import oa_profile_contract as contract  # noqa: E402
@@ -69,6 +69,15 @@ METHODOLOGY_URL_PATH = f"/{SECTION_PATH}/methodology/"
 AUDIT_URL_PATH = "/audit/"
 # The site's published contact address (site/contact/index.html).
 REVIEW_EMAIL = "theo@mnemehq.com"
+# Public review intake (owner decision 2026-12-07): maintainers and users review
+# profiles as GitHub issues in this repository, through prefilled issue forms.
+REVIEW_REPO_URL = "https://github.com/MnemeHQ/open-architecture"
+REVIEW_README_URL = f"{REVIEW_REPO_URL}#readme"
+DECISION_REVIEW_FORM = f"{REVIEW_REPO_URL}/issues/new?template=decision-review.yml"
+MISSING_DECISION_FORM = f"{REVIEW_REPO_URL}/issues/new?template=missing-decision.yml"
+REVIEW_EFFORT_LINE = "Takes about two minutes per decision. A GitHub account is needed; reviews are public."
+# Review links open the GitHub form in a new tab.
+REVIEW_LINK_ATTRS = 'rel="noopener" target="_blank"'
 ANALYTICS_SCRIPT = '  <script src="/assets/js/oa-analytics-v1.js" defer></script>\n'
 
 # The visible disclaimer every published profile carries in its limitations.
@@ -272,6 +281,55 @@ def review_mailto(manifest: dict[str, Any]) -> str:
     return f"mailto:{REVIEW_EMAIL}?subject={quote(subject, safe='')}"
 
 
+def _form_url(form: str, params: list[tuple[str, str]]) -> str:
+    """A GitHub issue-form URL with prefilled fields, every value percent-encoded."""
+    return form + "&" + urlencode(params, quote_via=quote, safe="")
+
+
+def decision_review_url(profile: dict[str, Any], manifest: dict[str, Any], dec_id: str) -> str:
+    """The decision-review form prefilled with title, profile, snapshot and decision."""
+    slug = profile["project_slug"]
+    return _form_url(DECISION_REVIEW_FORM, [
+        ("title", f"Review: {slug} {dec_id}"),
+        ("profile", slug),
+        ("snapshot", manifest["snapshot_id"]),
+        ("decision", dec_id),
+    ])
+
+
+def page_review_url(profile: dict[str, Any], manifest: dict[str, Any]) -> str:
+    """The decision-review form prefilled with the profile and snapshot only."""
+    return _form_url(DECISION_REVIEW_FORM, [
+        ("profile", profile["project_slug"]),
+        ("snapshot", manifest["snapshot_id"]),
+    ])
+
+
+def missing_decision_url(profile: dict[str, Any]) -> str:
+    """The missing-decision form prefilled with the profile."""
+    return _form_url(MISSING_DECISION_FORM, [("profile", profile["project_slug"])])
+
+
+def review_link(url: str, text: str, cls: str = "") -> str:
+    """A GitHub review link: new tab, noopener, maintainer review click event."""
+    class_attr = f' class="{cls}"' if cls else ""
+    return (f'<a href="{e(url)}"{class_attr} {REVIEW_LINK_ATTRS}'
+            f' data-oa-event="oa_maintainer_review_click">{e(text)}</a>')
+
+
+def missing_decision_link(profile: dict[str, Any], text: str, cls: str = "") -> str:
+    """A link to the missing-decision form, with its own click event."""
+    class_attr = f' class="{cls}"' if cls else ""
+    return (f'<a href="{e(missing_decision_url(profile))}"{class_attr} {REVIEW_LINK_ATTRS}'
+            f' data-oa-event="oa_missing_decision_click">{e(text)}</a>')
+
+
+def email_link(manifest: dict[str, Any], text: str = "or email us", href: str | None = None) -> str:
+    """The email fallback for anyone without a GitHub account."""
+    return (f'<a href="{e(href or review_mailto(manifest))}" class="oa-email-link"'
+            f' data-oa-event="oa_maintainer_review_click">{e(text)}</a>')
+
+
 def _tree_url(repository: str, commit_sha: str) -> str:
     return f"https://github.com/{repository}/tree/{commit_sha}"
 
@@ -419,7 +477,8 @@ TIPS = {
     "lifecycle": ("Lifecycle known: decisions whose status, such as accepted, is recorded."
                   " Where it is unknown, check the cited source before you treat the decision as current."),
     "maintainer": ("Maintainer reviewed: how many decisions the project's maintainers have confirmed."
-                   " Until they do, treat this page as our reading, not theirs."),
+                   " Reviews happen in public on GitHub. Until a maintainer confirms a decision,"
+                   " treat it as our reading, not theirs."),
     "version": ("The exact version we read: every link on this page points to this commit."
                 " The project may have changed since, so compare with the latest version before you act."),
     "repository": ("The public repository this page reads. We are independent and not affiliated"
@@ -439,7 +498,8 @@ TIPS = {
     "all_decisions": ("Decisions: the total across all published pages. Each page covers a selection,"
                       " not everything a project has recorded."),
     "all_maintainer": ("Maintainer reviewed: decisions confirmed by the projects' own maintainers."
-                       " Until then, every page is our reading, not theirs."),
+                       " Reviews happen in public on GitHub. Until then, every page is our reading,"
+                       " not theirs."),
 }
 SIGNAL_TIPS = {
     "Interpretation": ("Some decisions are our reading rather than the project's own words."
@@ -579,8 +639,8 @@ def render_exec_summary(profile: dict[str, Any], manifest: dict[str, Any], inden
         f"{i2}  <div><dt>How solid this is</dt><dd>{e(how_solid_text(profile, manifest))}</dd></div>\n"
         f"{i2}  <div><dt>What to do</dt><dd>"
         '<ul class="oa-exec-actions">'
-        f'<li><strong>Maintainers:</strong> <a href="{e(review_mailto(manifest))}"'
-        ' data-oa-event="oa_maintainer_review_click">confirm or correct this page</a>.</li>'
+        f"<li><strong>Maintainers:</strong> {review_link(page_review_url(profile, manifest), 'confirm or correct this page')}"
+        " on GitHub.</li>"
         '<li><strong>Evaluators:</strong> <a href="#decisions">open the evidence</a> for the decisions you'
         " depend on.</li>"
         f'<li><strong>Teams:</strong> <a href="{AUDIT_URL_PATH}" data-cta-intent="audit" data-cta-position="hero"'
@@ -611,9 +671,13 @@ def render_banner(profile: dict[str, Any], manifest: dict[str, Any], indent: str
         f"{indent}  <div>\n"
         f'{indent}    <p class="oa-banner-title">{e(title)}</p>\n'
         f"{indent}    <p>{e(text)} Independent research, not affiliated with {e(name)}.</p>\n"
+        f'{indent}    <p class="oa-banner-note">{e(REVIEW_EFFORT_LINE)}</p>\n'
         f"{indent}  </div>\n"
-        f'{indent}  <a href="{e(review_mailto(manifest))}" class="cta-btn-outline"'
-        ' data-oa-event="oa_maintainer_review_click">Request a review or correction</a>\n'
+        f'{indent}  <div class="oa-banner-actions">\n'
+        f"{indent}    {review_link(page_review_url(profile, manifest), 'Review this page on GitHub', 'cta-btn-primary')}\n"
+        f"{indent}    {missing_decision_link(profile, 'Suggest a missing decision', 'cta-btn-outline')}\n"
+        f"{indent}    {email_link(manifest)}\n"
+        f"{indent}  </div>\n"
         f"{indent}</div>\n\n"
     )
 
@@ -715,8 +779,10 @@ def render_signals_and_steps(profile: dict[str, Any], manifest: dict[str, Any], 
         ' data-cta-component="context" data-oa-event="oa_audit_cta_click">Analyse your own repository</a>'
         "</div></li>\n"
         f'{indent}      <li><div><strong>Report a correction.</strong> If a statement does not match its'
-        f' source, <a href="{e(review_mailto(manifest))}" data-oa-event="oa_maintainer_review_click">email'
-        " a correction</a>.</div></li>\n"
+        " source, press Review this decision on its panel, or"
+        f" {review_link(page_review_url(profile, manifest), 'review this page on GitHub')}."
+        f" {e(REVIEW_EFFORT_LINE)} No GitHub account? {email_link(manifest, 'Email a correction')}."
+        "</div></li>\n"
         f"{indent}    </ol>\n"
         f"{indent}  </section>\n"
         f"{indent}</div>\n\n"
@@ -735,7 +801,7 @@ def _chip(text: str, modifier: str = "", bubble: str = "") -> str:
 
 
 def render_decision(index: int, dec: dict[str, Any], evidence: dict[str, dict[str, Any]],
-                    manifest: dict[str, Any], indent: str = "      ") -> str:
+                    manifest: dict[str, Any], profile: dict[str, Any], indent: str = "      ") -> str:
     """One scannable panel: title, chips, clamped statement, folded detail, next steps."""
     dec_id = dec["id"]
     inferred = dec["interpretation"] == "inferred"
@@ -807,8 +873,8 @@ def render_decision(index: int, dec: dict[str, Any], evidence: dict[str, dict[st
             + " <small>(latest version, not the one we read)</small>"
         )
     steps.append(
-        f'<a href="{e(decision_mailto(manifest, dec_id))}" data-oa-event="oa_maintainer_review_click">'
-        "Ask the maintainers to confirm</a> <small>(by email, via Mneme HQ)</small>"
+        review_link(decision_review_url(profile, manifest, dec_id), "Review this decision", "oa-review-btn")
+        + f" <small>{email_link(manifest, 'or email', decision_mailto(manifest, dec_id))}</small>"
     )
     out.append(
         f'{i2}  <ul class="oa-dec-next" aria-label="Evaluator next steps for this decision">'
@@ -874,7 +940,7 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
     out.append("      </ol>\n    </details>\n")
     out.append('    <div class="oa-dec-list">\n')
     for i, dec in enumerate(decisions, start=1):
-        out.append(render_decision(i, dec, evidence, manifest))
+        out.append(render_decision(i, dec, evidence, manifest, profile))
     out.append("    </div>\n  </section>\n\n")
 
     # Components and relationships: the accessible text equivalent, stated edges only.
@@ -1019,16 +1085,15 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
     out.append(
         '  <aside class="cta-block-end" id="review" aria-label="Corrections and next steps">\n'
         f"    <h3>Maintain {e(name)}, or want this for your own repository?</h3>\n"
-        f"    <p>If you maintain {e(name)} and something here is wrong or missing, ask for a review"
-        " or a correction by email.</p>\n"
+        f"    <p>If you maintain {e(name)} and something here is wrong or missing, review it in public"
+        f" on GitHub, or {email_link(manifest, 'email us')}. {e(REVIEW_EFFORT_LINE)}</p>\n"
         "    <p>To see which decisions recorded in your own repository a deterministic check protects"
         " today, run the Architecture Audit on it.</p>\n"
         '    <div class="cta-row">\n'
         f'      <a href="{AUDIT_URL_PATH}" class="cta-btn-primary" data-cta-intent="audit"'
         ' data-cta-position="end" data-cta-component="end_block" data-oa-event="oa_audit_cta_click">'
         "Analyse your own repository</a>\n"
-        f'      <a href="{e(review_mailto(manifest))}" class="cta-btn-outline"'
-        ' data-oa-event="oa_maintainer_review_click">Request a review or correction</a>\n'
+        f"      {review_link(page_review_url(profile, manifest), 'Review this page on GitHub', 'cta-btn-outline')}\n"
         "    </div>\n"
         "  </aside>\n\n"
         "</div>\n"

@@ -163,10 +163,21 @@ def test_published_pages_carry_required_wording_and_ctas():
         assert (SECTION / entry["slug"] / "og-v2.png").is_file()
         assert f'<meta name="description" content="{b.e(entry["meta_description"])}" />' in page
         assert f'href="mailto:{b.REVIEW_EMAIL}?subject=Open%20Architecture%20review%3A' in page
+        slug, snap = entry["slug"], entry["snapshot_id"].replace("@", "%40")
+        assert (f'href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml'
+                f'&amp;profile={slug}&amp;snapshot={snap}" class="cta-btn-primary" rel="noopener"'
+                ' target="_blank" data-oa-event="oa_maintainer_review_click">Review this page on GitHub</a>') in page
+        for dec in profile["decisions"]:
+            assert (f'href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml'
+                    f'&amp;title=Review%3A%20{slug}%20{dec["id"]}&amp;profile={slug}&amp;snapshot={snap}'
+                    f'&amp;decision={dec["id"]}" class="oa-review-btn"') in page
+        assert page.count(">Review this decision</a>") == len(profile["decisions"])
+        assert (f'href="https://github.com/MnemeHQ/open-architecture/issues/new?template=missing-decision.yml'
+                f'&amp;profile={slug}"') in page
         assert 'href="/audit/" class="cta-btn-primary"' in page and "Analyse your own repository" in page
         assert 'href="/open-architecture/methodology/"' in page
         for event in ("oa_source_click", "oa_maintainer_review_click", "oa_audit_cta_click",
-                      "oa_methodology_click"):
+                      "oa_methodology_click", "oa_missing_decision_click"):
             assert f'data-oa-event="{event}"' in page
         assert f'<meta name="mneme:oa-project" content="{entry["slug"]}" />' in page
         assert "—" not in page[page.index("<main"):page.index("</main>")]
@@ -253,8 +264,13 @@ def test_index_and_methodology_pages():
     methodology = (SECTION / "methodology" / "index.html").read_text(encoding="utf-8")
     assert "<h1>Open Architecture methodology</h1>" in methodology
     for heading in ("Data used", "Evidence hierarchy", "Documented and inferred decisions",
-                    "Versions and immutable snapshots", "Review and correction", "Limitations"):
+                    "Versions and immutable snapshots", "Review and correction", "How reviews work",
+                    "Limitations"):
         assert f"<h2>{heading}</h2>" in methodology
+    for verdict in ("Confirm", "Correct", "Reject", "Unclear"):
+        assert f"{verdict} (" in methodology
+    assert 'href="https://github.com/MnemeHQ/open-architecture#ground-rules"' in methodology
+    assert 'href="https://github.com/MnemeHQ/open-architecture#readme"' in index
     for page in (index, methodology):
         main = page[page.index("<main"):page.index("</main>")]
         assert "—" not in main and "bottleneck" not in main.lower()
@@ -273,7 +289,7 @@ def test_analytics_asset_allowlists_exactly_the_oa_events():
     js = (REPO / "site" / "assets" / "js" / "oa-analytics-v1.js").read_text(encoding="utf-8")
     events = set(re.findall(r"\b(oa_[a-z_]+): true", js))
     assert events == {"oa_source_click", "oa_maintainer_review_click", "oa_audit_cta_click",
-                      "oa_methodology_click"}
+                      "oa_methodology_click", "oa_missing_decision_click"}
     assert "project_slug" in js and "profile_version" in js
     for forbidden in ("link_text", "href", "localStorage", "cookie"):
         assert forbidden not in js.split("*/", 1)[1]

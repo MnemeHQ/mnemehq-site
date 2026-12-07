@@ -329,15 +329,27 @@ static: update them when a maintainer review is recorded.
 - **Analyse your own repository**: `/audit/` (the Architecture Protection
   Audit landing page), primary button, `data-cta-intent="audit"` so the
   canonical `cta_click` fires as on every page.
-- **Request a review or correction**: `mailto:theo@mnemehq.com` (the Mneme
-  domain contact also used on `/pilot/`) with the subject `Open Architecture review: <snapshot id>`.
+- **Review this decision** (each decision panel, primary): the public review
+  repository's decision-review issue form, prefilled with
+  `title=Review: <slug> <decision id>`, `profile`, `snapshot` and `decision`
+  (every value percent-encoded), opened in a new tab with `rel="noopener"`.
+  Owner decision 2026-12-07: reviews happen in public in
+  `MnemeHQ/open-architecture`.
+- **Review this page on GitHub** (banner, summary, next steps, end block): the
+  same form prefilled with `profile` and `snapshot` only.
+- **Suggest a missing decision** (banner): the missing-decision form prefilled
+  with `profile`.
+- **Email fallback** ("or email us"): `mailto:theo@mnemehq.com` (the Mneme
+  domain contact also used on `/pilot/`) with the subject
+  `Open Architecture review: <snapshot id>[ <decision id>]`. Never the only
+  review route.
 - **Methodology**: `/open-architecture/methodology/`.
 
 ### Analytics
 
 `site/assets/js/oa-analytics-v1.js`, loaded only by these pages, pushes
 `oa_source_click`, `oa_maintainer_review_click`, `oa_audit_cta_click` and
-`oa_methodology_click` to `dataLayer` for clicks on elements with a matching
+`oa_methodology_click` and `oa_missing_decision_click` to `dataLayer` for clicks on elements with a matching
 `data-oa-event`. Parameters: `project_slug` and `profile_version` (from the
 page's `mneme:oa-project` and `mneme:oa-profile-version` meta tags, omitted on
 the index and methodology), `page_type: open_architecture` and `source_page`.
