@@ -3,28 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Governance for AI Coding Assistants — Mneme HQ</title>
+  <title>Architecture Governance for AI Coding Assistants — Mneme HQ</title>
   <link rel="preload" href="/assets/fonts/InstrumentSerif-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/base.css?v=20261204b">
-  <meta name="description" content="Turn an ADR into a rule AI coding assistants must pass. The Claude Code hook refuses a forbidden pattern before the write, and CI fails it on the pull request." />
+  <meta name="description" content="Catch the same architecture violations whichever AI coding assistant writes the code: checked before the write in Claude Code and Codex CLI, in CI for others." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
   <link rel="canonical" href="https://mnemehq.com/use-cases/coding-assistant-governance/" />
   <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mneme HQ" />
-  <meta property="og:title" content="Governance for AI Coding Assistants | Mneme HQ" />
-  <meta property="og:description" content="Coding assistant governance checks AI-written code against your ADRs. Mneme refuses a forbidden pattern before a Claude Code write reaches disk, fails it in CI for any assistant, and exports advisory Cursor rules." />
+  <meta property="og:title" content="Architecture Governance for AI Coding Assistants | Mneme HQ" />
+  <meta property="og:description" content="Two developers, two coding assistants, one decision. Mneme turns the exact text a decision forbids into a check: before a native file write in Claude Code and Codex CLI, on the pull request in CI for Copilot, Cursor and the rest." />
   <meta property="og:url" content="https://mnemehq.com/use-cases/coding-assistant-governance/" />
   <meta property="og:image" content="https://mnemehq.com/use-cases/coding-assistant-governance/og-v3.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="Comparison: Architecture rules coding assistants must pass. A forbidden pattern in an ADR is refused before a Claude Code write reaches disk and fails the CI check." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Governance for AI Coding Assistants | Mneme HQ" />
-  <meta name="twitter:description" content="Coding assistant governance checks AI-written code against your ADRs. Mneme refuses a forbidden pattern before a Claude Code write reaches disk, fails it in CI for any assistant, and exports advisory Cursor rules." />
+  <meta name="twitter:title" content="Architecture Governance for AI Coding Assistants | Mneme HQ" />
+  <meta name="twitter:description" content="Two developers, two coding assistants, one decision. Mneme turns the exact text a decision forbids into a check: before a native file write in Claude Code and Codex CLI, on the pull request in CI for Copilot, Cursor and the rest." />
   <meta name="twitter:image" content="https://mnemehq.com/use-cases/coding-assistant-governance/og-v3.png" />
 <meta name="twitter:image:alt" content="Comparison: Architecture rules coding assistants must pass. A forbidden pattern in an ADR is refused before a Claude Code write reaches disk and fails the CI check." />
 
@@ -209,11 +209,11 @@
     },
     {
       "@type": "Article",
-      "headline": "Governance for AI Coding Assistants",
-      "description": "Coding assistant governance checks the code AI coding assistants write against a team's recorded architecture decisions. With mneme-hq 0.11.0, an ADR's Constraints section compiles into a FORBID_LITERAL rule that the Claude Code PreToolUse hook enforces before a write reaches disk and mneme check enforces in CI for code from any assistant. Cursor gets an advisory rules file; GitHub Copilot has no Mneme adapter and is covered by the CI check. Retrieval is whole-word keyword overlap, not semantic, and Mneme does not check prompts or enforce positive requirements.",
+      "headline": "Architecture Governance for AI Coding Assistants",
+      "description": "Coding assistant governance keeps a team's recorded architecture decisions intact whichever AI coding assistant writes the code. With mneme-hq 0.11.0, a team records a decision once as an ADR, and its Constraints section compiles into a FORBID_LITERAL rule that forbids exact text. Claude Code and Codex CLI check a change made by the assistant's own file-editing tools before it is written; for GitHub Copilot, Cursor and other assistants without a Mneme adapter, mneme check fails the pull request in continuous integration (CI). Cursor also gets an advisory rules file. Retrieval is whole-word keyword overlap, not semantic, and Mneme does not check prompts or enforce positive requirements.",
       "url": "https://mnemehq.com/use-cases/coding-assistant-governance/",
       "datePublished": "2026-04-15",
-      "dateModified": "2026-11-30",
+      "dateModified": "2026-12-07",
       "author": {
         "@type": "Person",
         "name": "Theo Valmis",
@@ -310,11 +310,6 @@
   </div>
 </nav>
 
-<!-- GEO / LLM answer capsule -->
-<div class="answer-capsule">
-  <strong>Coding assistant governance</strong> is the practice of checking the code AI coding assistants write against the architecture decisions a team has recorded, before that code is merged. <strong>Mneme HQ</strong> does this from your Architecture Decision Records (ADRs). You record a decision, such as “HTTP handlers must not query the database directly”, as an ADR with a Constraints section, and <code>mneme adr import</code> compiles it into a rule, such as a <code>FORBID_LITERAL</code> rule, which forbids exact text, optionally only in the paths you name. In mneme-hq 0.11.0 the Claude Code PreToolUse hook, which runs before a tool changes a file, refuses a write that breaks the rule before the file reaches disk. Codex CLI checks its <code>apply_patch</code> changes before they run. <code>mneme check</code> fails the change in CI whichever assistant wrote it. Cursor gets an advisory rules file. GitHub Copilot has no Mneme adapter, so the CI check covers its changes. A rule matches exact text, in the paths you name if it lists any. It cannot require code to use the repository layer, and Mneme does not check prompts.
-</div>
-
 <main id="main-content" tabindex="-1">
   <div class="breadcrumb">
     <a href="/">Home</a><span>/</span><a href="/use-cases/">Use cases</a><span>/</span>Coding assistant governance
@@ -323,13 +318,227 @@
   <!-- HERO -->
   <div class="hero">
     <div class="hero-tag">Coding Assistant Governance · Use case</div>
-    <h1>Turn Architecture Decisions into Checks Coding Assistants Must Pass</h1>
-    <p class="hero-sub">Write the decision once, as an Architecture Decision Record (ADR). Mneme compiles its Constraints section into a rule, such as <code>FORBID_LITERAL</code>, which forbids exact text. In Claude Code and Codex CLI, Mneme checks a change made by the assistant's own file-editing tools before it is written: Claude Code&#39;s PreToolUse hook runs before a tool changes a file and refuses a write that breaks the rule. For Copilot, Cursor and other assistants without a pre-write hook, the CI check on the pull request is the gate.</p>
+    <h1>Catch the Same Architecture Violations Across Coding Assistants</h1>
+    <p class="hero-sub">Two developers use different coding assistants, and one still writes the database call your team ruled out. Mneme turns the decision into a check each change must pass, for any pattern you can name as exact text. The same check runs whichever assistant wrote the code, so reviewers stop restating it for that text; other spellings still need review.</p>
     <div class="cta-group">
       <a href="/docs/#quickstart" class="btn-primary" data-cta-intent="install" data-cta-position="hero" data-cta-component="hero_cluster">Install Mneme</a>
       <a href="https://github.com/MnemeHQ/mneme" class="btn-ghost" data-cta-intent="github" data-cta-position="hero" data-cta-component="hero_cluster">View GitHub</a>
+      <a href="/pilot/" class="cta-link" data-cta-intent="pilot" data-cta-position="hero" data-cta-component="hero_cluster">Request a pilot</a>
     </div>
   </div>
+
+  <!-- GEO / LLM answer capsule -->
+  <div class="answer-capsule">
+    <strong>Coding assistant governance</strong> is checking the code AI coding assistants write against the architecture decisions a team has recorded, before that code is merged. With <strong>Mneme HQ</strong>, a team records a decision once, such as “HTTP handlers must not query the database directly”, as an Architecture Decision Record (ADR). Each change is then checked against it, whichever assistant wrote the code. In mneme-hq 0.11.0, Claude Code and Codex CLI check a change made by the assistant's own file-editing tools before it is written. For GitHub Copilot, Cursor and other assistants without a Mneme adapter, <code>mneme check</code> fails the pull request in continuous integration (CI). A rule matches exact text, in the paths you name if it lists any. It cannot require code to use the repository layer, and Mneme does not check prompts.
+  </div>
+
+  <!-- THE FAILURE -->
+  <div class="section-wrap">
+    <div class="section-eyebrow">The Problem</div>
+    <h2 class="section-title">The decision was written down. The assistant broke it anyway.</h2>
+    <p class="prose">Your team decided that HTTP handlers go through the repository layer, because direct database calls skip caching, tenant filtering and query review. The decision sits in an Architecture Decision Record (ADR), and one developer has also copied it into <code>CLAUDE.md</code>, the instructions file Claude Code reads.</p>
+    <p class="prose">Take an illustrative sprint. Two developers ask for a search endpoint, one in Claude Code and one in GitHub Copilot. Both assistants write <code>db.execute(</code> straight into the handler, because that is the shortest path. Claude Code had the decision in its context and wrote the call anyway. Copilot never saw it.</p>
+    <p class="prose">A reviewer leaves the same “we discussed this” comment twice. Each assistant keeps its instructions in its own file, the copies drift apart, and none of them checks what the assistant then writes. Months later, the decision survives only in what reviewers remember.</p>
+
+    <div class="cta-band">
+      <div class="cta-band-eyebrow">Check your own repository</div>
+      <h3>Which of your decisions could an assistant break today?</h3>
+      <p>Start with one decision: install Mneme and run your first check from the quickstart. To see first which of your recorded decisions are already protected and which need a rule, run the Architecture Audit on your repository.</p>
+      <div class="cta-row">
+        <a href="/docs/#quickstart" class="cta-btn-primary" data-cta-intent="install" data-cta-position="mid" data-cta-component="cta_band">Install Mneme and run a check</a>
+        <a href="/audit/" class="cta-btn-outline" data-cta-intent="audit" data-cta-position="mid" data-cta-component="cta_band">Run Architecture Audit</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- THE REFRAME -->
+  <div class="section-wrap">
+    <div class="section-eyebrow">Why Instructions Fall Short</div>
+    <h2 class="section-title">An instruction the model reads is not a check on what it writes.</h2>
+    <p class="prose">A team can hold a decision in three ways. A <strong>documented decision</strong> is an ADR the assistant may never open. <strong>Guidance</strong> is the same decision copied into a prompt, <code>CLAUDE.md</code> or a Cursor rules file: the model reads it and may follow it. An <strong>enforced check</strong> runs against the file the assistant wrote and returns a verdict, whatever the prompt said.</p>
+    <p class="prose">Not every decision can become a check. A prohibition you can name, such as “no <code>db.execute(</code> in handlers”, can be checked the same way every time. “Use the repository layer” mostly cannot. Mneme checks the first kind and leaves the second to review.</p>
+    <p class="prose">The check reads the file, not who wrote it. That is why one rule covers every assistant on the team.</p>
+
+    <h3 class="impl-title">Where Mneme sits next to rules files and review</h3>
+    <p class="prose">One term first: retrieval means picking which recorded decisions to show the assistant for a task, by matching words in the description of the change.</p>
+    <div class="rag-table-wrap">
+      <table class="rag-table">
+        <thead>
+          <tr>
+            <th>Approach</th>
+            <th>What it does with the decision</th>
+            <th>What Mneme adds</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>System prompt or CLAUDE.md</td>
+            <td>Text the model reads. The model can still write the forbidden line, and nothing checks the result.</td>
+            <td>A rule checked against the file the assistant writes. A violation fails the check whatever the prompt said.</td>
+          </tr>
+          <tr>
+            <td>Cursor rules file</td>
+            <td>Context Cursor passes to the model. It blocks nothing.</td>
+            <td><code>mneme cursor generate</code> writes one from your recorded decisions, for one query. It stays advisory.</td>
+          </tr>
+          <tr>
+            <td>Search over design docs</td>
+            <td>Returns passages that may mention the decision. No verdict.</td>
+            <td>Keyword retrieval over recorded decisions, plus typed rules that run whatever retrieval returns.</td>
+          </tr>
+          <tr>
+            <td>Code review</td>
+            <td>Catches the line if the reviewer remembers the decision.</td>
+            <td>The same rule on every checked change: before a Claude Code write, and on the pull request in continuous integration (CI).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Mneme does not replace review. It takes the repeatable part, a pattern you can name, off the reviewer's list. The comparisons go further: <a href="/compare/claude-md/" style="color:var(--teal);">Mneme HQ vs CLAUDE.md</a>, <a href="/compare/cursor-rules/" style="color:var(--teal);">Mneme HQ vs Cursor Rules</a>, and, for retrieval-augmented generation (RAG), <a href="/compare/rag-coding-memory/" style="color:var(--teal);">RAG coding memory vs Mneme</a>.</p>
+    <p class="prose" style="margin-top:1rem;">The concept page <a href="/concepts/governance-before-generation/" style="color:var(--teal);">Governance Before Generation</a> argues that where a check runs matters most. In 0.11.0 the earliest point Mneme enforces is a pre-write hook in Claude Code or Codex CLI (OpenAI's command-line coding agent), after the model has produced a change and before it reaches disk. For the wider layer model, read <a href="/insights/governance-layers-for-ai-coding-assistants/" style="color:var(--teal);">Building Governance Layers for AI Coding Assistants</a>.</p>
+  </div>
+
+  <!-- THE EVIDENCE -->
+  <div class="section-wrap">
+    <div class="section-eyebrow">The Evidence</div>
+    <h2 class="section-title">One decision, one change, one refused write.</h2>
+    <p class="prose">This is real output from mneme-hq 0.11.0, run in a clean virtual environment on 30 November 2026. The decision is ADR-004, “HTTP handlers must not query the database directly”. The change is a Write of <code>src/handlers/tags.py</code> that calls <code>db.execute(</code>. We piped the PreToolUse event, which Claude Code sends before a tool changes a file, into Mneme's hook.</p>
+
+    <div class="demo-panels">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-dot"></div><div class="panel-dot"></div><div class="panel-dot"></div>
+          <span class="panel-label bad">Without Mneme HQ: the assistant writes</span>
+        </div>
+        <div class="panel-body">
+          <div class="panel-prompt">src/handlers/tags.py</div>
+          from app.db import db<br><br>
+          def by_tag(tag):<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;return <span style="color:#ff5c7a">db.execute(</span>"SELECT * FROM items WHERE tag = %s", (tag,))
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-dot"></div><div class="panel-dot"></div><div class="panel-dot"></div>
+          <span class="panel-label good">With Mneme HQ in Claude Code: the hook on that Write</span>
+        </div>
+        <div class="panel-body good-response">
+          <div class="panel-prompt">mneme-hook, PreToolUse Write (exit code 2, which Claude Code treats as a block)</div>
+          <span style="color:#ff5c7a">mneme: FAIL</span> - architectural decision violated<br>
+          [ADR-004] FAIL "db.execute(" - trigger: db.execute(<br>
+          HTTP handlers must not query the database directly<br>
+          path: src/handlers/tags.py via src/handlers/**
+        </div>
+      </div>
+    </div>
+
+    <p class="prose">The hook exited with code 2, which Claude Code treats as a block, so the write is refused before the file reaches disk. The same Write with a handler that calls <code>items.find_by_tag(tag)</code> exited 0, which lets the write go ahead. In CI, the strict-mode check failed a handler with the same call. That is where the Copilot developer's change is caught: on the pull request, not before the write. Every command and its output is in <a href="#technical-implementation" style="color:var(--teal);">the implementation section</a>.</p>
+  </div>
+
+  <!-- THE BOUNDARY -->
+  <div class="section-wrap" id="scope">
+    <div class="section-eyebrow">Scope</div>
+    <h2 class="section-title">What this catches, and what it does not.</h2>
+    <p class="prose">In that run, the rule caught the exact text <code>db.execute(</code> under <code>src/handlers/</code>. A handler that called <code>db.session.execute(</code> passed, so each spelling you want to stop needs its own rule. No rule can require a call to the repository, and Mneme does not read the meaning of code or check prompts.</p>
+    <p class="prose">Copilot, Cursor and other assistants without a pre-write hook get no check before the write. The CI check on the pull request is their gate.</p>
+    <div class="rag-table-wrap">
+      <table class="rag-table">
+        <thead>
+          <tr>
+            <th>Concern</th>
+            <th>mneme-hq 0.11.0</th>
+            <th>Detail</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Exact text, optionally path-scoped (FORBID_LITERAL)</td>
+            <td>Checked: FAIL</td>
+            <td>Case-sensitive match on the checked file, limited to the paths the rule lists, if any</td>
+          </tr>
+          <tr>
+            <td>Other spellings of the same call</td>
+            <td>Not checked</td>
+            <td><code>db.session.execute(</code> passed a <code>db.execute(</code> rule</td>
+          </tr>
+          <tr>
+            <td>Positive requirements, such as “must use the repository layer”</td>
+            <td>Not checked</td>
+            <td>No rule kind requires a pattern; forbid the text you can name</td>
+          </tr>
+          <tr>
+            <td>Path rules (FORBID_PATH, REQUIRE_PATH)</td>
+            <td>Stored, not enforced</td>
+            <td>They change no verdict</td>
+          </tr>
+          <tr>
+            <td>Prompts</td>
+            <td>Not checked</td>
+            <td><code>--query</code> feeds retrieval; no shipped integration checks a prompt</td>
+          </tr>
+          <tr>
+            <td>Meaning or intent of code</td>
+            <td>Not checked</td>
+            <td>No semantic analysis; retrieval is keyword overlap</td>
+          </tr>
+          <tr>
+            <td>Code from Copilot, Cursor and other assistants without a pre-write hook</td>
+            <td>Checked in CI</td>
+            <td>No check before the write, and Cursor&#39;s rules export is advisory; the CI check reads the file</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">The full list of policy shapes, and which need richer rule types, is on <a href="/docs/governance-violations/" style="color:var(--teal);">governance policies enforced today</a>.</p>
+  </div>
+
+  <!-- ASSISTANT SUPPORT -->
+  <div class="section-wrap" id="implementation">
+    <span id="assistants"></span>
+    <div class="section-eyebrow">Implementation</div>
+    <h2 class="section-title">What runs in each assistant.</h2>
+    <p class="prose">Each assistant keeps its instructions in its own place. The check reads the file, not who wrote it, so one rule covers all of them. Where the check runs depends on the assistant.</p>
+    <div class="rag-table-wrap">
+      <table class="rag-table">
+        <thead>
+          <tr>
+            <th>Assistant</th>
+            <th>Support in mneme-hq 0.11.0</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="/integrations/claude-code/" style="color:var(--teal);">Claude Code</a></td>
+            <td>Native integration (hooks)</td>
+            <td>The PreToolUse hook refuses a failing Edit, Write or MultiEdit before the file changes. The Stop hook checks the session's changes before the turn ends.</td>
+          </tr>
+          <tr>
+            <td>Codex CLI</td>
+            <td>Native integration</td>
+            <td>Checks <code>apply_patch</code> changes before they run, and audits shell and script writes at the end of the turn.</td>
+          </tr>
+          <tr>
+            <td><a href="/integrations/cursor/" style="color:var(--teal);">Cursor</a></td>
+            <td>Rules export (advisory)</td>
+            <td><code>mneme cursor generate</code> writes a rules file for one query. It blocks nothing.</td>
+          </tr>
+          <tr>
+            <td><a href="/integrations/copilot/" style="color:var(--teal);">GitHub Copilot</a></td>
+            <td>No adapter</td>
+            <td>Copilot has no hook Mneme can use. The CI check covers its changes.</td>
+          </tr>
+          <tr>
+            <td>Any other assistant without a Mneme adapter</td>
+            <td>CI check</td>
+            <td><code>mneme check</code> in GitHub Actions or GitLab CI, a reference pattern that runs in a pipeline you own.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Google Antigravity and Kiro CLI 3.0 also have shipped pre-write adapters, each with its own limits. Each level, with its validation evidence, is on the <a href="/integrations/" style="color:var(--teal);">integrations page</a>.</p>
+  </div>
+
 
   <div class="diagram-wrap">
     <svg viewBox="0 0 960 118" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="An architecture ADR compiles with mneme adr import into rules; mneme check evaluates them in the Claude Code hook before disk and in CI on the pull request, and returns PASS or FAIL.">
@@ -366,92 +575,15 @@
     </svg>
   </div>
 
-  <!-- PROBLEM -->
-  <div class="section-wrap">
-    <div class="section-eyebrow">The Problem</div>
-    <h2 class="section-title">Your coding assistant has no memory of yesterday's decisions.</h2>
-    <p class="prose">Every session with a coding assistant starts fresh. It does not know that your team decided HTTP handlers go through the repository layer, or why. That decision sits in an ADR the assistant never opened.</p>
-    <p class="prose" style="margin-top:1rem;">Ask it for a search endpoint and it writes <code>db.execute(</code> straight into the handler, because that is the shortest path. A reviewer leaves the same “we discussed this” comment they left last sprint. Months later, the decision survives only in what reviewers remember.</p>
-
-    <div class="demo-panels">
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-dot"></div><div class="panel-dot"></div><div class="panel-dot"></div>
-          <span class="panel-label bad">Without Mneme HQ: the assistant writes</span>
-        </div>
-        <div class="panel-body">
-          <div class="panel-prompt">src/handlers/tags.py</div>
-          from app.db import db<br><br>
-          def by_tag(tag):<br>
-          &nbsp;&nbsp;&nbsp;&nbsp;return <span style="color:#ff5c7a">db.execute(</span>"SELECT * FROM items WHERE tag = %s", (tag,))
-        </div>
-      </div>
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-dot"></div><div class="panel-dot"></div><div class="panel-dot"></div>
-          <span class="panel-label good">With Mneme HQ in Claude Code: the hook on that Write</span>
-        </div>
-        <div class="panel-body good-response">
-          <div class="panel-prompt">mneme-hook, PreToolUse Write (exit code 2, which Claude Code treats as a block)</div>
-          <span style="color:#ff5c7a">mneme: FAIL</span> - architectural decision violated<br>
-          [ADR-004] FAIL "db.execute(" - trigger: db.execute(<br>
-          HTTP handlers must not query the database directly<br>
-          path: src/handlers/tags.py via src/handlers/**
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- WHERE IT FITS -->
-  <div class="section-wrap">
-    <div class="section-eyebrow">Where It Fits</div>
-    <h2 class="section-title">Where Mneme sits next to rules files and review.</h2>
-    <div class="rag-table-wrap">
-      <table class="rag-table">
-        <thead>
-          <tr>
-            <th>Approach</th>
-            <th>What it does with the decision</th>
-            <th>What Mneme adds</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>System prompt or CLAUDE.md</td>
-            <td>Text the model reads. The model can still write the forbidden line, and nothing checks the result.</td>
-            <td>A rule checked against the file the assistant writes. A violation fails the check whatever the prompt said.</td>
-          </tr>
-          <tr>
-            <td>Cursor rules file</td>
-            <td>Context Cursor passes to the model. It blocks nothing.</td>
-            <td><code>mneme cursor generate</code> writes one from your recorded decisions, for one query. It stays advisory.</td>
-          </tr>
-          <tr>
-            <td>Search over design docs</td>
-            <td>Returns passages that may mention the decision. No verdict.</td>
-            <td>Keyword retrieval over recorded decisions, plus typed rules that run whatever retrieval returns.</td>
-          </tr>
-          <tr>
-            <td>Code review</td>
-            <td>Catches the line if the reviewer remembers the decision.</td>
-            <td>The same rule on every checked change: before a Claude Code write, and on the pull request in CI.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="prose">Mneme does not replace review. It takes the repeatable part, a pattern you can name, off the reviewer's list. The comparisons go further: <a href="/compare/claude-md/" style="color:var(--teal);">Mneme HQ vs CLAUDE.md</a>, <a href="/compare/cursor-rules/" style="color:var(--teal);">Mneme HQ vs Cursor Rules</a>, and, for retrieval-augmented generation (RAG), <a href="/compare/rag-coding-memory/" style="color:var(--teal);">RAG coding memory vs Mneme</a>.</p>
-    <p class="prose" style="margin-top:1rem;">The concept page <a href="/concepts/governance-before-generation/" style="color:var(--teal);">Governance Before Generation</a> argues that where a check runs matters most. In 0.11.0 the earliest point Mneme enforces is a pre-write hook, such as Claude Code's PreToolUse hook, after the model has produced a change and before it reaches disk. For the wider layer model, read <a href="/insights/governance-layers-for-ai-coding-assistants/" style="color:var(--teal);">Building Governance Layers for AI Coding Assistants</a>.</p>
-  </div>
-
   <!-- HOW IT WORKS -->
   <div class="section-wrap" id="how-it-works">
-    <div class="section-eyebrow">How It Works</div>
+    <div class="section-eyebrow">Setup</div>
     <h2 class="section-title">From an ADR to a refused write.</h2>
     <p class="prose">The terms used below:</p>
     <ul class="prose" style="margin:0.75rem 0 0 1.25rem;">
       <li><strong>ADR</strong>: a Markdown file in your repository, here in <code>docs/adr/</code>, that records one decision.</li>
       <li><strong>Memory file</strong>: <code>.mneme/project_memory.json</code>, which <code>mneme check</code>, the retrieval commands and the hooks read.</li>
-      <li><strong>Decision</strong>: what <code>mneme adr import</code> writes into the memory file for each ADR. Only decisions in the active set are checked: accepted, not superseded, and, where accepted ADRs share a scope, the one with the highest priority (a priority tie stops the import).</li>
+      <li><strong>Decision</strong>: what <code>mneme adr import</code> writes into the memory file for each ADR. Only current decisions are checked: accepted and not replaced by a newer ADR. When two accepted ADRs cover the same area, the higher-priority one is checked; if their priorities are equal, the import stops so you can decide. Mneme calls the decisions it checks the active set.</li>
       <li><strong>Rule</strong> (typed rule): a machine-checkable constraint on a decision, such as <code>FORBID_LITERAL</code>, which forbids exact text.</li>
       <li><strong><code>mneme-hook</code></strong>: the command Claude Code calls for Mneme's hooks. PreToolUse runs before a tool changes a file; Stop runs when Claude finishes its turn.</li>
     </ul>
@@ -460,7 +592,7 @@
       <div class="step">
         <div class="step-num">1</div>
         <div class="step-body">
-          <h3>Write the decision as an ADR with a Constraints section</h3>
+          <h3>Write the decision as an ADR, with the text to forbid in a Constraints section</h3>
           <p>The ADR has YAML frontmatter and a <code>## Constraints</code> section. There, a <code>FORBID_LITERAL</code> rule names the exact text to forbid and the paths where it applies.</p>
         </div>
       </div>
@@ -490,7 +622,7 @@
   </div>
 
   <!-- TECHNICAL IMPLEMENTATION -->
-  <div class="section-wrap">
+  <div class="section-wrap" id="technical-implementation">
     <div class="section-eyebrow">Technical Implementation</div>
     <h2 class="section-title">One architecture rule, run on mneme-hq 0.11.0.</h2>
     <p class="prose">Everything below comes from mneme-hq 0.11.0, run in a clean virtual environment on 30 November 2026. We shortened the path to the <code>mneme</code> executable, quoted the <code>--query</code> value, and dropped the working-directory prefix and output separators.</p>
@@ -628,106 +760,6 @@ Written: .cursor\rules\mneme.mdc
     <p class="prose">The file is a snapshot of one query. It holds at most the top three decisions (<code>--top</code> defaults to 3), and with the first query from step 5 it said <code>no decisions matched this query</code>. It sets <code>alwaysApply: false</code>. Regenerate it when the decisions or the task change. Cursor passes the file to its model as context and nothing in it blocks a write, so pair it with the CI check.</p>
   </div>
 
-  <!-- ASSISTANT SUPPORT -->
-  <div class="section-wrap" id="assistants">
-    <div class="section-eyebrow">Assistant Support</div>
-    <h2 class="section-title">What Mneme does in each assistant.</h2>
-    <div class="rag-table-wrap">
-      <table class="rag-table">
-        <thead>
-          <tr>
-            <th>Assistant</th>
-            <th>Support in mneme-hq 0.11.0</th>
-            <th>What it does</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><a href="/integrations/claude-code/" style="color:var(--teal);">Claude Code</a></td>
-            <td>Native integration (hooks)</td>
-            <td>The PreToolUse hook refuses a failing Edit, Write or MultiEdit before the file changes. The Stop hook checks the session's changes before the turn ends.</td>
-          </tr>
-          <tr>
-            <td>Codex CLI</td>
-            <td>Native integration</td>
-            <td>Checks <code>apply_patch</code> changes before they run, and audits shell and script writes at the end of the turn.</td>
-          </tr>
-          <tr>
-            <td><a href="/integrations/cursor/" style="color:var(--teal);">Cursor</a></td>
-            <td>Rules export (advisory)</td>
-            <td><code>mneme cursor generate</code> writes a rules file for one query. It blocks nothing.</td>
-          </tr>
-          <tr>
-            <td><a href="/integrations/copilot/" style="color:var(--teal);">GitHub Copilot</a></td>
-            <td>No adapter</td>
-            <td>Copilot has no hook Mneme can use. The CI check covers its changes.</td>
-          </tr>
-          <tr>
-            <td>Any other assistant</td>
-            <td>CI check</td>
-            <td><code>mneme check</code> in GitHub Actions or GitLab CI, a reference pattern that runs in a pipeline you own.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="prose">Each level, with its validation evidence, is on the <a href="/integrations/" style="color:var(--teal);">integrations page</a>.</p>
-  </div>
-
-  <!-- SCOPE -->
-  <div class="section-wrap" id="scope">
-    <div class="section-eyebrow">Scope</div>
-    <h2 class="section-title">What Mneme checks, and what it does not.</h2>
-    <div class="rag-table-wrap">
-      <table class="rag-table">
-        <thead>
-          <tr>
-            <th>Concern</th>
-            <th>mneme-hq 0.11.0</th>
-            <th>Detail</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Exact text, optionally path-scoped (FORBID_LITERAL)</td>
-            <td>Checked: FAIL</td>
-            <td>Case-sensitive match on the checked file, limited to the paths the rule lists, if any</td>
-          </tr>
-          <tr>
-            <td>Other spellings of the same call</td>
-            <td>Not checked</td>
-            <td><code>db.session.execute(</code> passed a <code>db.execute(</code> rule</td>
-          </tr>
-          <tr>
-            <td>Positive requirements, such as “must use the repository layer”</td>
-            <td>Not checked</td>
-            <td>No rule kind requires a pattern; forbid the text you can name</td>
-          </tr>
-          <tr>
-            <td>Path rules (FORBID_PATH, REQUIRE_PATH)</td>
-            <td>Stored, not enforced</td>
-            <td>They change no verdict</td>
-          </tr>
-          <tr>
-            <td>Prompts</td>
-            <td>Not checked</td>
-            <td><code>--query</code> feeds retrieval; no shipped integration checks a prompt</td>
-          </tr>
-          <tr>
-            <td>Meaning or intent of code</td>
-            <td>Not checked</td>
-            <td>No semantic analysis; retrieval is keyword overlap</td>
-          </tr>
-          <tr>
-            <td>Code from Copilot, Cursor and other assistants without a pre-write hook</td>
-            <td>Checked in CI</td>
-            <td>No check before the write, and Cursor&#39;s rules export is advisory; the CI check reads the file</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="prose">The full list of policy shapes, and which need richer rule types, is on <a href="/docs/governance-violations/" style="color:var(--teal);">governance policies enforced today</a>.</p>
-  </div>
-
   <!-- FAQ -->
   <div class="section-wrap">
     <div class="section-eyebrow">FAQ</div>
@@ -778,6 +810,7 @@ Written: .cursor\rules\mneme.mdc
   </div>
   <div class="cta-footer">
     <h2>Start with one decision your reviewers keep restating.</h2>
+    <p class="prose" style="margin:0 auto 2rem;">A decision your team agreed on should not depend on which assistant a developer opened that morning. Pick the one reviewers restate most, forbid the exact text it rules out, and run the check in CI.</p>
     <div class="cta-group">
       <a href="/docs/#quickstart" class="btn-primary" data-cta-intent="install" data-cta-position="end" data-cta-component="end_block">Install Mneme</a>
       <a href="/use-cases/" class="btn-ghost">More use cases</a>
