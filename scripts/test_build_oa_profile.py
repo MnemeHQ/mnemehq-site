@@ -373,7 +373,13 @@ def test_required_wording_is_present():
         assert value in body
     assert 'href="/open-architecture/methodology/" data-oa-event="oa_methodology_click"' in body
     assert 'href="/audit/" class="cta-btn-primary" data-cta-intent="audit"' in body
-    assert 'data-oa-event="oa_maintainer_review_click">Request a review or correction</a>' in body
+    page_review = b.e(b.page_review_url(P0, M0))
+    assert (f'<a href="{page_review}" class="cta-btn-primary" rel="noopener" target="_blank"'
+            ' data-oa-event="oa_maintainer_review_click">Review this page on GitHub</a>') in body
+    assert (f'<a href="{b.e(b.missing_decision_url(P0))}" class="cta-btn-outline" rel="noopener"'
+            ' target="_blank" data-oa-event="oa_missing_decision_click">Suggest a missing decision</a>') in body
+    assert b.REVIEW_EFFORT_LINE in body
+    assert "Request a review or correction" not in body
     assert "No review by the project has been recorded." in body
     for item in M0["exclusions"]:
         assert b.e(item) in body
@@ -517,8 +523,17 @@ def test_decision_panels_keep_anchors_and_link_evaluator_steps():
         assert b.e(c.pinned_github_url(first)) in body
         current = f'https://github.com/{REPO_NAME}/blob/HEAD/{first["path"]}'
         assert f'href="{current}" rel="nofollow noopener" data-oa-event="oa_source_click">Check it still holds' in body
+        review = (
+            "https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml"
+            f"&amp;title=Review%3A%20synthetic-example%20{dec['id']}&amp;profile=synthetic-example"
+            f"&amp;snapshot=synthetic-example%40v1&amp;decision={dec['id']}"
+        )
+        assert (f'<a href="{review}" class="oa-review-btn" rel="noopener" target="_blank"'
+                ' data-oa-event="oa_maintainer_review_click">Review this decision</a>') in body
         subject = f"Open%20Architecture%20review%3A%20synthetic-example%40v1%20{dec['id']}"
-        assert f"mailto:{b.REVIEW_EMAIL}?subject={subject}" in body
+        assert (f'<small><a href="mailto:{b.REVIEW_EMAIL}?subject={subject}" class="oa-email-link"'
+                ' data-oa-event="oa_maintainer_review_click">or email</a></small>') in body
+    assert "Ask the maintainers to confirm" not in body
     assert '<details class="oa-fold"><summary>Why</summary>' in body
     assert '<summary>Limits <span class="oa-count">1</span></summary>' in body
     assert 'Documented<span class="oa-tip">' in body and 'Inferred<span class="oa-tip">' in body
@@ -598,3 +613,44 @@ def test_rendered_page_carries_the_shared_nav_and_footer():
     footer = source[source.index("<footer") : source.index("</footer>")]
     assert nav in page
     assert footer in page
+
+
+# -- GitHub review links -----------------------------------------------------------
+
+
+def test_review_urls_are_exact_and_percent_encoded():
+    form = "https://github.com/MnemeHQ/open-architecture/issues/new?template="
+    assert b.decision_review_url(P0, M0, "dec-x") == (
+        f"{form}decision-review.yml&title=Review%3A%20synthetic-example%20dec-x"
+        "&profile=synthetic-example&snapshot=synthetic-example%40v1&decision=dec-x"
+    )
+    assert b.page_review_url(P0, M0) == (
+        f"{form}decision-review.yml&profile=synthetic-example&snapshot=synthetic-example%40v1"
+    )
+    assert b.missing_decision_url(P0) == f"{form}missing-decision.yml&profile=synthetic-example"
+    # Reserved characters in any field never leak into the query unencoded.
+    odd = b.decision_review_url({"project_slug": "a b"}, {"snapshot_id": "a&b@v1"}, "dec/1?#=")
+    assert odd.endswith("&title=Review%3A%20a%20b%20dec%2F1%3F%23%3D&profile=a%20b"
+                        "&snapshot=a%26b%40v1&decision=dec%2F1%3F%23%3D")
+
+
+def test_every_review_route_offers_github_not_only_mailto():
+    page = GOLDEN.read_text(encoding="utf-8")
+    body = main_region(page)
+    review_links = re.findall(r'<a href="([^"]+)"[^>]*data-oa-event="oa_maintainer_review_click"', body)
+    github = [u for u in review_links if u.startswith(b.REVIEW_REPO_URL)]
+    mailto = [u for u in review_links if u.startswith("mailto:")]
+    assert set(review_links) == set(github) | set(mailto)
+    # One GitHub button per decision, plus the page-level links; email is always the fallback.
+    assert body.count('>Review this decision</a>') == len(P0["decisions"])
+    # Banner, summary, next steps and end block each carry a GitHub route, never mailto alone.
+    assert len(github) == len(P0["decisions"]) + 4
+    for start, end in (('id="review-status"', 'id="signals"'), ('id="summary"', 'id="at-a-glance"'),
+                       ('id="next-steps"', 'id="decisions"'), ('id="review"', "</aside>")):
+        region = body[body.index(start):body.index(end, body.index(start))]
+        assert b.REVIEW_REPO_URL in region, start
+    for tag in re.findall(r'<a [^>]*href="https://github\.com/MnemeHQ/open-architecture[^>]*>', body):
+        assert 'rel="noopener" target="_blank"' in tag
+        assert 'data-oa-event="oa_maintainer_review_click"' in tag or 'data-oa-event="oa_missing_decision_click"' in tag
+    assert body.count('data-oa-event="oa_missing_decision_click"') == 1
+    assert "Reviews happen in public on GitHub." in body
