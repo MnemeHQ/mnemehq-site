@@ -176,7 +176,9 @@ def test_published_pages_carry_required_wording_and_ctas():
         assert article["headline"] == b.profile_h1(profile) and f"<h1>{b.e(article['headline'])}</h1>" in page
         assert (article["datePublished"], article["dateModified"]) == b.PROFILE_DATES[entry["snapshot_id"]]
         assert f'<time datetime="{article["datePublished"]}">' in page
-        assert article["author"] == b.AUTHOR and 'href="/founder/">Theo Valmis</a>' in page
+        assert article["author"] == b.AUTHOR and b.AUTHOR["@type"] == "Organization"
+        assert 'href="/open-architecture/methodology/">Mneme HQ Open Architecture research</a>' in page
+        assert "Theo Valmis" not in page
         assert article["identifier"] == entry["snapshot_id"]
         assert [n["version"] for n in article["isBasedOn"]] == [r["commit_sha"] for r in profile["source_revisions"]]
         assert article["about"]["codeRepository"] == profile["upstream_url"]

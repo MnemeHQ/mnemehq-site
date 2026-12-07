@@ -504,7 +504,8 @@ def rule_jsonld_author(html: str, ctx: PageContext) -> RuleResult:
     interesting = {"Article", "TechArticle", "BlogPosting", "WebPage"}
     # Concept pages are unsigned reference pages: no personal author, no
     # publication date, no byline. The organization is the author.
-    if ctx.rel_path.startswith("concepts/"):
+    # Open Architecture profiles are likewise credited to the organisation.
+    if ctx.rel_path.startswith(("concepts/", "open-architecture/")):
         for n in ctx.jsonld:
             if _node_type(n) not in interesting or "author" not in n:
                 continue

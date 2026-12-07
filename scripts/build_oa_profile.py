@@ -85,10 +85,12 @@ PUBLISHER = {
     "url": f"{PRODUCTION_BASE_URL}/",
     "logo": {"@type": "ImageObject", "url": f"{PRODUCTION_BASE_URL}/logo-v3.png"},
 }
-# The site's established author convention for published pages (insights, docs, benchmark).
-AUTHOR_NAME = "Theo Valmis"
-AUTHOR_PATH = "/founder/"
-AUTHOR = {"@type": "Person", "name": AUTHOR_NAME, "url": f"{PRODUCTION_BASE_URL}{AUTHOR_PATH}"}
+# Profiles are credited to the organisation, not a person (owner decision 2026-12-07):
+# they describe other projects' decisions and invite maintainer review from Mneme HQ.
+AUTHOR_NAME = "Mneme HQ"
+AUTHOR_BYLINE = "Mneme HQ Open Architecture research"
+AUTHOR_PATH = "/open-architecture/methodology/"
+AUTHOR = {"@type": "Organization", "name": AUTHOR_NAME, "url": f"{PRODUCTION_BASE_URL}/"}
 SECTION_NAME = "Open Architecture"
 
 # Publication dates are editorial facts recorded here, so rendering never reads
@@ -336,7 +338,7 @@ def render_byline(dates: tuple[str, str] | None, indent: str = "  ") -> str:
     )
     if modified != published:
         text += f' &middot; Updated <time datetime="{e(modified)}">{e(human_date(modified))}</time>'
-    return text + f' &middot; By <a href="{AUTHOR_PATH}">{e(AUTHOR_NAME)}</a>, Mneme HQ</p>\n'
+    return text + f' &middot; By <a href="{AUTHOR_PATH}">{e(AUTHOR_BYLINE)}</a></p>\n'
 
 
 def _plural(n: int, word: str) -> str:
@@ -1076,7 +1078,7 @@ def render_head(
         head += (
             f'  <meta property="article:published_time" content="{e(published)}" />\n'
             f'  <meta property="article:modified_time" content="{e(modified)}" />\n'
-            f'  <meta property="article:author" content="{e(AUTHOR["url"])}" />\n'
+            f'  <meta property="article:author" content="{e(PRODUCTION_BASE_URL + AUTHOR_PATH)}" />\n'
             f'  <meta property="article:section" content="{e(SECTION_NAME)}" />\n'
         )
     if with_image:
