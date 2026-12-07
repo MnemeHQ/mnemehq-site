@@ -277,8 +277,8 @@ static: update them when a maintainer review is recorded.
 - **Analyse your own repository**: `/audit/` (the Architecture Protection
   Audit landing page), primary button, `data-cta-intent="audit"` so the
   canonical `cta_click` fires as on every page.
-- **Request a review or correction**: `mailto:hi@theovalmis.com` (the address
-  on `/contact/`) with the subject `Open Architecture review: <snapshot id>`.
+- **Request a review or correction**: `mailto:theo@mnemehq.com` (the Mneme
+  domain contact also used on `/pilot/`) with the subject `Open Architecture review: <snapshot id>`.
 - **Methodology**: `/open-architecture/methodology/`.
 
 ### Analytics

@@ -68,7 +68,7 @@ RESERVED_SLUGS = frozenset({"methodology"})
 METHODOLOGY_URL_PATH = f"/{SECTION_PATH}/methodology/"
 AUDIT_URL_PATH = "/audit/"
 # The site's published contact address (site/contact/index.html).
-REVIEW_EMAIL = "hi@theovalmis.com"
+REVIEW_EMAIL = "theo@mnemehq.com"
 ANALYTICS_SCRIPT = '  <script src="/assets/js/oa-analytics-v1.js" defer></script>\n'
 
 # The visible disclaimer every published profile carries in its limitations.
