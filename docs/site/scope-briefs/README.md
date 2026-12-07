@@ -6,9 +6,16 @@ Build by following the `publish-insight` skill ([`.claude/skills/publish-insight
 
 | Brief | Chat date (UTC created) | Kind | Status |
 |---|---|---|---|
+| [Assess OpenCodeReview Tech](2026-12-07-assess-opencodereview-tech.md) | 2026-12-07 | insight (report-anchored research) | built, queued 12-13 (#406) |
+| [Assess paper AI Coordination](2026-12-06-assess-paper-ai-coordination.md) | 2026-12-06 | insight (report-anchored research, re-angled) | built, queued 12-16 (#409) |
+| [Fintech cluster](2026-12-04-fintech-cluster.md) | 2026-12-04 | insight (1 article; cluster and roadmap are not site work) | built, queued 12-14 (#407) |
+| [Homepage Cybersecurity Content](2026-12-03-homepage-cybersecurity-content.md) | 2026-12-03 | insight (re-angled); homepage and use-case edits out of scope | built, queued 12-15 (#408) |
+| [Scope content publishing](2026-12-03-scope-content-publishing.md) | 2026-12-03 | insight plus two `/research/` pages (Terraform, OpenTofu) | held until the Phase 0 evidence is public and consistent |
+| [Governance Moat Comparison](2026-12-03-governance-moat-comparison.md) | 2026-12-03 | insight proposal (strategy) | dropped (merge or drop) |
 | [Why Spec Driven Grew](2026-11-29-why-spec-driven-grew.md) | 2026-11-29 | insight (1 now, 1 held) plus concept and essay edits | insight built, queued 12-11 (#361); second insight held |
 | [Mneme SAP hack analysis](2026-11-28-mneme-sap-hack-analysis.md) | 2026-11-28 | insight (report-anchored, breaking news) | built, queued 12-09 (#357); recheck incident facts before publish |
 | [Enterprise Continuity Concerns](2026-11-27-enterprise-continuity-concerns.md) | 2026-11-27 | insight cluster (2 now, 3 merged or dropped) | 2 built, queued 12-07 (#355) and 12-08 (#356) |
+| [Assess Migration Insights](2026-11-27-assess-migration-insights.md) | 2026-11-27 | update to an existing insight | update-instead, built as a dated update (#410) |
 | [Assess Low-Code Shift](2026-11-26-assess-low-code-shift.md) | 2026-11-26 | insight (flagship; rest of cluster held) | built, queued 12-10 (#358) |
 | [Decision Architecture - Define Our Proposal](2026-11-26-decision-architecture-define-our-proposal.md) | 2026-11-26 | insight plus concept pages | insight built, queued 12-12 (#362); must merge after the concept page PR (#359) |
 | [Strategic AI Assessment (IBM CAIO study)](2026-11-26-strategic-ai-assessment.md) | 2026-11-26 | insight (report response; 1 of 6 ideas, 5 held) | built, queued 12-06 (#347) |
