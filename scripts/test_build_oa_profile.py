@@ -1,4 +1,4 @@
-"""The OA profile builder must fail closed, escape everything and stay synthetic-only."""
+"""The OA profile builder must fail closed, escape everything and keep fixtures out of site/."""
 from __future__ import annotations
 
 import copy
@@ -21,6 +21,7 @@ VALID = OA / "contract" / "valid"
 SOURCE = OA / "contract" / "source"
 EXPECTED = OA / "expected"
 GOLDEN = EXPECTED / "synthetic-example" / "index.html"
+PUBLISHED = REPO / "data" / "open-architecture" / "published.json"
 SHA = "0a5f1c7e0a5f1c7e0a5f1c7e0a5f1c7e0a5f1c7e"
 REPO_NAME = "example/synthetic-architecture"
 
@@ -165,12 +166,18 @@ def test_output_inside_site_tree_is_refused(capsys, monkeypatch, out_arg):
     assert not (REPO / "site" / "x").exists()
 
 
+def _tree_snapshot(root: Path) -> dict[str, bytes]:
+    return {p.relative_to(root).as_posix(): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
+
+
 def test_output_inside_site_tree_absolute(capsys):
+    """Ad hoc --bundle mode never writes the published section, even its exact path."""
     out = REPO / "site" / "open-architecture"
+    before = _tree_snapshot(out)
     code, reasons, _ = run(["--bundle", str(VALID), "--source-root", str(SOURCE), "--allow-synthetic",
                             "--out", str(out)], capsys)
     assert (code, reasons) == (1, ["output_inside_site_tree"])
-    assert not out.exists()
+    assert _tree_snapshot(out) == before
 
 
 def test_guard_and_gate_codes_are_reported_together(capsys):
@@ -274,7 +281,7 @@ def test_injection_strings_pass_the_gate_and_render_escaped(tmp_path):
     page = render(bundle)
     chrome = b.load_chrome()
     own = page.replace(chrome["head_start"], "").replace(chrome["consent"], "").replace(chrome["tail"], "")
-    own = own.replace(chrome["body_start"], "").replace(chrome["style"], "")
+    own = own.replace(chrome["body_start"], "").replace(chrome["style"], "").replace(b.ANALYTICS_SCRIPT, "")
     for raw in ("<img", "<svg", "onerror=alert(1)>", '"><svg'):
         assert raw not in own, raw
     assert own.count("</script") == 1  # only the JSON-LD block's own closing tag
@@ -359,8 +366,15 @@ def test_required_wording_is_present():
     assert "Observed, not enforcement proof" in body
     assert "Neither is enforcement proof." in body
     assert "Documented in the cited source" in body and "Inferred from the cited source" in body
-    for value in ("synthetic-example@v1", M0["snapshot_digest"], "2026-12-04", "oa-mvp-method/0.1-synthetic"):
+    for value in ("synthetic-example@v1", M0["snapshot_digest"], "2026-12-04", "oa-mvp-method/0.1-synthetic",
+                  f"Pinned revision: {REPO_NAME} at {SHA[:12]}", f"{REPO_NAME} at {SHA}"):
         assert value in body
+    assert 'href="/open-architecture/methodology/" data-oa-event="oa_methodology_click"' in body
+    assert 'href="/audit/" class="cta-btn-primary" data-cta-intent="audit"' in body
+    assert 'data-oa-event="oa_maintainer_review_click">Request a review or correction</a>' in body
+    assert "No review by the project has been recorded." in body
+    for item in M0["exclusions"]:
+        assert b.e(item) in body
 
 
 def test_candidate_control_label(tmp_path):
@@ -413,7 +427,10 @@ def test_no_fixture_reaches_the_site_tree():
         text = path.read_bytes()
         assert b"synthetic-example" not in text, path
         assert b"synthetic.invalid" not in text, path
-    assert b"/open-architecture/" not in (REPO / "site" / "sitemap.xml").read_bytes()
+    sitemap = (REPO / "site" / "sitemap.xml").read_text(encoding="utf-8")
+    listed = sorted(re.findall(r"<loc>https://mnemehq\.com/open-architecture/([^<]*)</loc>", sitemap))
+    slugs = [entry["slug"] + "/" for entry in json.loads(PUBLISHED.read_bytes())["profiles"]]
+    assert listed == sorted(["", "methodology/"] + slugs)
 
 
 # -- chrome --------------------------------------------------------------------

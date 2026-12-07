@@ -1,0 +1,424 @@
+"""Published mode: only allowlisted, approved, verified, non-synthetic bundles reach site/."""
+from __future__ import annotations
+
+import copy
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_oa_profile as b  # noqa: E402
+import oa_profile_contract as c  # noqa: E402
+
+REPO = Path(__file__).resolve().parents[1]
+DATA = REPO / "data" / "open-architecture"
+PUBLISHED = DATA / "published.json"
+SECTION = REPO / "site" / "open-architecture"
+VALID = REPO / "tests" / "open_architecture" / "contract" / "valid"
+P0 = json.loads((VALID / "profile.json").read_bytes())
+M0 = json.loads((VALID / "manifest.json").read_bytes())
+REAL = json.loads(PUBLISHED.read_bytes())
+
+
+# -- helpers -------------------------------------------------------------------
+
+
+def seal(p: dict[str, Any], m: dict[str, Any]) -> None:
+    digest = c.profile_digest(p)
+    m["profile_sha256"] = digest
+    m["approval"]["approved_profile_sha256"] = digest
+    m["snapshot_digest"] = c.manifest_digest(m)
+
+
+def real_like(p_fn=None, m_fn=None, synthetic: bool = False) -> tuple[dict[str, Any], dict[str, Any]]:
+    """The pinned fixture turned into a non-synthetic, disclaimer-carrying bundle."""
+    p, m = copy.deepcopy(P0), copy.deepcopy(M0)
+    p["limitations"] = list(p["limitations"]) + [b.DISCLAIMER]
+    m["synthetic"] = synthetic
+    if p_fn:
+        p_fn(p)
+    if m_fn:
+        m_fn(m)
+    seal(p, m)
+    return p, m
+
+
+def write_root(tmp: Path, p: dict[str, Any], m: dict[str, Any], *, entry_fn=None, record_fn=None,
+               write_record: bool = True) -> tuple[Path, Path]:
+    """A repo-shaped tmp root with one bundle, its record and an allowlist."""
+    slug = m["profile_slug"]
+    bundle = tmp / "data" / "open-architecture" / "bundles" / slug / "v1"
+    bundle.mkdir(parents=True)
+    (bundle / "profile.json").write_bytes(c.canonical_json(p))
+    (bundle / "manifest.json").write_bytes(json.dumps(m, indent=2).encode("utf-8"))
+    record_rel = f"data/open-architecture/verification/{slug}/v1.json"
+    if write_record:
+        record = b.derived_record_fields(p, m, bundle)
+        record.update({
+            "reader_detail": "test",
+            "site_check_publishable": [],
+            "core_commit": b.pin_commit(),
+            "core_check_publishable": [],
+            "data_engine_commit": "a" * 40,
+            "run_date": "2026-12-06",
+        })
+        if record_fn:
+            record_fn(record)
+        path = tmp / record_rel
+        path.parent.mkdir(parents=True)
+        path.write_bytes(json.dumps(record, indent=2).encode("utf-8"))
+    entry = {
+        "slug": slug,
+        "profile_version": m["profile_version"],
+        "snapshot_id": m["snapshot_id"],
+        "snapshot_digest": m["snapshot_digest"],
+        "profile_sha256": m["profile_sha256"],
+        "approval_ref": m["approval"]["approval_ref"],
+        "bundle": f"data/open-architecture/bundles/{slug}/v1",
+        "verification": record_rel,
+    }
+    if entry_fn:
+        entry_fn(entry)
+    allowlist = tmp / "data" / "open-architecture" / "published.json"
+    allowlist.write_bytes(json.dumps({
+        "allowlist_version": b.ALLOWLIST_VERSION,
+        "publication_policy_ref": "https://example.invalid/policy",
+        "profiles": [entry],
+    }).encode("utf-8"))
+    return allowlist, bundle
+
+
+def codes(tmp: Path, allowlist: Path) -> list[str]:
+    with pytest.raises(b.BuildError) as exc:
+        b.load_published(allowlist, root=tmp)
+    return list(exc.value.reasons)
+
+
+def run(args: list[str], capsys) -> tuple[int, list[str]]:
+    code = b.main(args)
+    err = capsys.readouterr().err
+    return code, [line[len("reason: "):] for line in err.splitlines() if line.startswith("reason: ")]
+
+
+def snapshot(root: Path) -> dict[str, bytes]:
+    return {p.relative_to(root).as_posix(): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
+
+
+# -- the committed publication -------------------------------------------------
+
+
+def test_committed_section_matches_a_fresh_render(capsys):
+    code, reasons = run(["--published", str(PUBLISHED), "--check", str(SECTION)], capsys)
+    assert (code, reasons) == (0, [])
+
+
+def test_committed_bundles_pass_the_gate_except_anchor_reads():
+    for entry in REAL["profiles"]:
+        bundle = REPO / entry["bundle"]
+        assert c.check_publishable(bundle, source_reader=None, allow_synthetic=False) == [
+            "anchor_verification_unavailable"
+        ]
+        manifest = c.load_json_file(bundle / "manifest.json")
+        assert manifest["synthetic"] is False
+        assert c.sha256_digest((bundle / "profile.json").read_bytes()) == entry["profile_sha256"]
+
+
+def test_committed_records_vouch_for_their_bundles():
+    loaded = b.load_published(PUBLISHED)
+    assert [p["project_slug"] for p, _, _ in loaded] == [e["slug"] for e in REAL["profiles"]]
+    for entry in REAL["profiles"]:
+        record = json.loads((REPO / entry["verification"]).read_bytes())
+        assert record["site_check_publishable"] == [] and record["core_check_publishable"] == []
+        assert record["reader"] == "git-objects-at-pin" and record["allow_synthetic"] is False
+        assert record["core_commit"] == b.pin_commit()
+
+
+def test_data_files_are_byte_exact_without_eol_conversion():
+    assert (DATA / ".gitattributes").read_bytes().splitlines()[-1] == b"* -text"
+
+
+def test_published_pages_carry_required_wording_and_ctas():
+    audit_page = REPO / "site" / AUDIT_PATH_DIR / "index.html"
+    assert audit_page.is_file()
+    for entry in REAL["profiles"]:
+        page = (SECTION / entry["slug"] / "index.html").read_text(encoding="utf-8")
+        profile = c.load_json_file(REPO / entry["bundle"] / "profile.json")
+        name = profile["project_name"]
+        assert b.DISCLAIMER in profile["limitations"]
+        assert b.e(b.DISCLAIMER) in page
+        assert f"Independent research, not affiliated with {b.e(name)}" in page
+        assert "Independent validation: deferred" in page
+        for rev in profile["source_revisions"]:
+            assert rev["commit_sha"] in page
+        assert entry["snapshot_id"] in page and entry["snapshot_digest"] in page
+        assert '<meta name="robots" content="index, follow" />' in page
+        url = f"https://mnemehq.com/open-architecture/{entry['slug']}/"
+        assert f'<link rel="canonical" href="{url}" />' in page
+        assert f'<meta property="og:image" content="{url}og-v2.png" />' in page
+        assert (SECTION / entry["slug"] / "og-v2.png").is_file()
+        assert f'<meta name="description" content="{b.e(entry["meta_description"])}" />' in page
+        assert f'href="mailto:{b.REVIEW_EMAIL}?subject=Open%20Architecture%20review%3A' in page
+        assert 'href="/audit/" class="cta-btn-primary"' in page and "Analyse your own repository" in page
+        assert 'href="/open-architecture/methodology/"' in page
+        for event in ("oa_source_click", "oa_maintainer_review_click", "oa_audit_cta_click",
+                      "oa_methodology_click"):
+            assert f'data-oa-event="{event}"' in page
+        assert f'<meta name="mneme:oa-project" content="{entry["slug"]}" />' in page
+        assert "—" not in page[page.index("<main"):page.index("</main>")]
+        graph = json.loads(page.split('<script type="application/ld+json">')[1].split("</script>")[0])["@graph"]
+        assert [n["@type"] for n in graph] == ["WebPage", "BreadcrumbList"]
+        assert approval_identity_absent(page, entry)
+
+
+AUDIT_PATH_DIR = b.AUDIT_URL_PATH.strip("/")
+
+
+def approval_identity_absent(page: str, entry: dict[str, Any]) -> bool:
+    manifest = c.load_json_file(REPO / entry["bundle"] / "manifest.json")
+    return manifest["approval"]["approved_by"] not in page and entry["approval_ref"] not in page
+
+
+def test_index_and_methodology_pages():
+    index = (SECTION / "index.html").read_text(encoding="utf-8")
+    for entry in REAL["profiles"]:
+        assert f'<a href="/open-architecture/{entry["slug"]}/">' in index
+    assert 'href="/open-architecture/methodology/"' in index
+    assert '<link rel="canonical" href="https://mnemehq.com/open-architecture/" />' in index
+    methodology = (SECTION / "methodology" / "index.html").read_text(encoding="utf-8")
+    assert "<h1>Open Architecture methodology</h1>" in methodology
+    for heading in ("Data used", "Evidence hierarchy", "Documented and inferred decisions",
+                    "Versions and immutable snapshots", "Review and correction", "Limitations"):
+        assert f"<h2>{heading}</h2>" in methodology
+    for page in (index, methodology):
+        main = page[page.index("<main"):page.index("</main>")]
+        assert "—" not in main and "bottleneck" not in main.lower()
+
+
+def test_analytics_asset_allowlists_exactly_the_oa_events():
+    js = (REPO / "site" / "assets" / "js" / "oa-analytics-v1.js").read_text(encoding="utf-8")
+    events = set(re.findall(r"\b(oa_[a-z_]+): true", js))
+    assert events == {"oa_source_click", "oa_maintainer_review_click", "oa_audit_cta_click",
+                      "oa_methodology_click"}
+    assert "project_slug" in js and "profile_version" in js
+    for forbidden in ("link_text", "href", "localStorage", "cookie"):
+        assert forbidden not in js.split("*/", 1)[1]
+
+
+# -- allowlist gate --------------------------------------------------------------
+
+
+def test_real_like_bundle_passes(tmp_path):
+    p, m = real_like()
+    allowlist, _ = write_root(tmp_path, p, m)
+    loaded = b.load_published(allowlist, root=tmp_path)
+    assert loaded[0][0]["project_slug"] == "synthetic-example"
+
+
+def test_synthetic_bundle_is_refused_even_when_allowlisted(tmp_path):
+    p, m = real_like(synthetic=True)
+    allowlist, _ = write_root(tmp_path, p, m)
+    assert "synthetic_bundle" in codes(tmp_path, allowlist)
+
+
+def test_synthetic_bundle_keeps_the_site_tree_guard(tmp_path, capsys, monkeypatch):
+    p, m = real_like(synthetic=True)
+    allowlist, _ = write_root(tmp_path, p, m)
+    monkeypatch.setattr(b, "REPO", tmp_path)
+    before = snapshot(SECTION)
+    code, reasons = run(["--published", str(allowlist), "--out", str(SECTION)], capsys)
+    assert code == 1
+    assert "output_inside_site_tree" in reasons and "synthetic_bundle" in reasons
+    assert snapshot(SECTION) == before
+
+
+@pytest.mark.parametrize("field,value", [
+    ("snapshot_digest", "sha256:" + "0" * 64),
+    ("profile_sha256", "sha256:" + "0" * 64),
+    ("profile_version", 2),
+    ("snapshot_id", "synthetic-example@v2"),
+    ("approval_ref", "https://example.invalid/other-approval"),
+])
+def test_allowlist_must_match_the_bundle(tmp_path, field, value):
+    p, m = real_like()
+    allowlist, _ = write_root(tmp_path, p, m, entry_fn=lambda e: e.update({field: value}))
+    assert codes(tmp_path, allowlist) == ["allowlist_mismatch"]
+
+
+def test_slug_mismatch_is_refused(tmp_path):
+    p, m = real_like()
+    allowlist, _ = write_root(tmp_path, p, m, entry_fn=lambda e: e.update(slug="other"))
+    assert codes(tmp_path, allowlist) == ["allowlist_mismatch"]
+
+
+@pytest.mark.parametrize("entry_fn", [
+    lambda e: e.update(bundle="../outside"),
+    lambda e: e.update(bundle="/abs/path"),
+    lambda e: e.update(bundle="tests/open_architecture/contract/valid"),
+    lambda e: e.update(verification="data/../x.json"),
+    lambda e: e.update(extra="x"),
+    lambda e: e.pop("approval_ref"),
+    lambda e: e.update(meta_description=""),
+    lambda e: e.update(meta_description="x" * 171),
+])
+def test_bad_allowlist_entries(tmp_path, entry_fn):
+    p, m = real_like()
+    allowlist, _ = write_root(tmp_path, p, m, entry_fn=entry_fn)
+    assert codes(tmp_path, allowlist) == ["allowlist_invalid"]
+
+
+def test_allowlist_file_shape(tmp_path):
+    bad = tmp_path / "published.json"
+    for payload in (b"{", b"[]", b'{"allowlist_version": "x", "publication_policy_ref": "y", "profiles": []}'):
+        bad.write_bytes(payload)
+        assert codes(tmp_path, bad) == ["allowlist_invalid"]
+
+
+def test_missing_disclaimer_is_refused(tmp_path):
+    p, m = real_like(p_fn=lambda p: p["limitations"].remove(b.DISCLAIMER))
+    allowlist, _ = write_root(tmp_path, p, m)
+    assert codes(tmp_path, allowlist) == ["disclaimer_missing"]
+
+
+def test_gate_failures_still_fail_without_anchor_reads(tmp_path):
+    p, m = real_like(p_fn=lambda p: p.update(summary="ghp_leak"))
+    allowlist, _ = write_root(tmp_path, p, m)
+    assert codes(tmp_path, allowlist) == ["unsafe_string_content"]
+
+
+def test_unapproved_digest_is_refused(tmp_path):
+    p, m = real_like()
+    m = copy.deepcopy(m)
+    m["approval"]["approved_profile_sha256"] = "sha256:" + "1" * 64
+    m["snapshot_digest"] = c.manifest_digest(m)
+    allowlist, _ = write_root(tmp_path, p, m)
+    assert "approval_digest_mismatch" in codes(tmp_path, allowlist)
+
+
+# -- verification records --------------------------------------------------------
+
+
+def test_missing_record_is_refused(tmp_path):
+    p, m = real_like()
+    allowlist, _ = write_root(tmp_path, p, m, write_record=False)
+    assert codes(tmp_path, allowlist) == ["verification_record_missing"]
+
+
+@pytest.mark.parametrize("record_fn,expected", [
+    (lambda r: r.update(anchors={"count": 2, "digest": "sha256:" + "0" * 64}), "verification_record_mismatch"),
+    (lambda r: r.update(snapshot_digest="sha256:" + "0" * 64), "verification_record_mismatch"),
+    (lambda r: r.update(profile_file_sha256="sha256:" + "0" * 64), "verification_record_mismatch"),
+    (lambda r: r.update(core_commit="b" * 40), "verification_record_mismatch"),
+    (lambda r: r.update(allow_synthetic=True), "verification_record_mismatch"),
+    (lambda r: r.update(reader="directory"), "verification_record_mismatch"),
+    (lambda r: r.update(site_check_publishable=["anchor_hash_mismatch"]), "verification_record_failed"),
+    (lambda r: r.update(core_check_publishable=["anchor_source_unreadable"]), "verification_record_failed"),
+    (lambda r: r.update(data_engine_commit="main"), "verification_record_invalid"),
+    (lambda r: r.update(run_date="06/12/2026"), "verification_record_invalid"),
+    (lambda r: r.update(reader_detail=""), "verification_record_invalid"),
+    (lambda r: r.pop("run_date"), "verification_record_invalid"),
+    (lambda r: r.update(extra=1), "verification_record_invalid"),
+])
+def test_record_must_vouch_for_this_bundle(tmp_path, record_fn, expected):
+    p, m = real_like()
+    allowlist, _ = write_root(tmp_path, p, m, record_fn=record_fn)
+    assert codes(tmp_path, allowlist) == [expected]
+
+
+def test_record_for_an_edited_anchor_is_refused(tmp_path):
+    """Re-sealing a bundle with a changed anchor invalidates the old record."""
+    p, m = real_like()
+    allowlist, bundle = write_root(tmp_path, p, m)
+    p2 = copy.deepcopy(p)
+    p2["evidence"][0]["end_line"] = p2["evidence"][0]["end_line"] - 1
+    m2 = copy.deepcopy(m)
+    seal(p2, m2)
+    (bundle / "profile.json").write_bytes(c.canonical_json(p2))
+    (bundle / "manifest.json").write_bytes(json.dumps(m2, indent=2).encode("utf-8"))
+    entry_data = json.loads(allowlist.read_bytes())
+    entry = entry_data["profiles"][0]
+    entry.update(snapshot_digest=m2["snapshot_digest"], profile_sha256=m2["profile_sha256"])
+    allowlist.write_bytes(json.dumps(entry_data).encode("utf-8"))
+    assert codes(tmp_path, allowlist) == ["verification_record_mismatch"]
+
+
+def test_anchor_set_digest_ignores_evidence_order():
+    p = copy.deepcopy(P0)
+    q = copy.deepcopy(P0)
+    q["evidence"] = list(reversed(q["evidence"]))
+    assert b.anchor_set_digest(p) == b.anchor_set_digest(q)
+    q["evidence"][0]["content_sha256"] = "sha256:" + "0" * 64
+    assert b.anchor_set_digest(p) != b.anchor_set_digest(q)
+
+
+# -- output guards ---------------------------------------------------------------
+
+
+def test_published_mode_may_write_only_the_section(tmp_path, monkeypatch):
+    site = tmp_path / "site"
+    monkeypatch.setattr(b, "SITE_DIR", site)
+    monkeypatch.setattr(b, "SECTION_OUT", site / "open-architecture")
+    b.check_output_dir(site / "open-architecture", published=True)
+    for other in (site, site / "docs", site / "open-architecture" / "adrkit"):
+        with pytest.raises(b.BuildError) as exc:
+            b.check_output_dir(other, published=True)
+        assert exc.value.reasons == ("output_inside_site_tree",)
+    with pytest.raises(b.BuildError) as exc:
+        b.check_output_dir(site / "open-architecture", published=False)
+    assert exc.value.reasons == ("output_inside_site_tree",)
+
+
+def test_published_output_ownership(tmp_path):
+    out = tmp_path / "out"
+    (out / "adrkit").mkdir(parents=True)
+    (out / "index.html").write_bytes(b"x")
+    (out / "og-v2.png").write_bytes(b"png")
+    (out / "adrkit" / "index.html").write_bytes(b"x")
+    (out / "adrkit" / "og-v2.png").write_bytes(b"png")
+    b.check_output_dir(out, published=True)
+    with pytest.raises(b.BuildError):
+        b.check_output_dir(out, published=False)
+    (out / "adrkit" / "notes.txt").write_bytes(b"keep")
+    with pytest.raises(b.BuildError) as exc:
+        b.check_output_dir(out, published=True)
+    assert exc.value.reasons == ("output_not_generator_owned",)
+
+
+def test_rebuild_keeps_og_cards_and_drops_removed_pages(tmp_path):
+    out = tmp_path / "out"
+    b.write_atomic({"index.html": "i\n", "a/index.html": "a\n", "gone/index.html": "g\n"}, out, keep_assets=True)
+    (out / "og-v2.png").write_bytes(b"root")
+    (out / "a" / "og-v2.png").write_bytes(b"card")
+    (out / "gone" / "og-v2.png").write_bytes(b"old")
+    b.write_atomic({"index.html": "i2\n", "a/index.html": "a2\n"}, out, keep_assets=True)
+    assert snapshot(out) == {"index.html": b"i2\n", "og-v2.png": b"root", "a/index.html": b"a2\n",
+                             "a/og-v2.png": b"card"}
+
+
+def test_check_ignores_og_cards_in_published_mode(tmp_path):
+    out = tmp_path / "out"
+    b.write_atomic({"index.html": "i\n"}, out)
+    (out / "og-v2.png").write_bytes(b"png")
+    assert b.compare_expected({"index.html": "i\n"}, out, html_only=True) == []
+    assert b.compare_expected({"index.html": "i\n"}, out) == ["check_unexpected_file"]
+
+
+@pytest.mark.parametrize("argv", [
+    ["--published", "x", "--bundle", "y", "--check", "z"],
+    ["--published", "x", "--source-root", "y", "--check", "z"],
+    ["--published", "x", "--allow-synthetic", "--check", "z"],
+    ["--published", "x"],
+])
+def test_published_usage_errors(argv, capsys):
+    with pytest.raises(SystemExit) as exc:
+        b.main(argv)
+    assert exc.value.code == 2
+    capsys.readouterr()
+
+
+def test_reserved_slug_constant_covers_section_pages():
+    assert {rel.split("/")[0] for rel in b.SECTION_PAGES if "/" in rel} <= b.RESERVED_SLUGS

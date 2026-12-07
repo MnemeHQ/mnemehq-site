@@ -3,10 +3,12 @@
 Runbook for `scripts/build_oa_profile.py` and `scripts/oa_profile_contract.py`
 (site issue MnemeHQ/mnemehq-site#389, parent MnemeHQ/mneme-growth-ops#161).
 
-This tooling is **synthetic-only**. It renders no real profile and writes nothing
-under `site/`. Independent validation of every profile is deferred. A page that
-passes the gate is internally consistent, approved for exactly its digest and
-anchored to pinned source. That does not make the profile correct.
+The generator renders the published `/open-architecture/` section (index,
+methodology and one page per approved profile) from the bundles allowlisted in
+`data/open-architecture/published.json`, and renders synthetic fixtures for
+tests. Independent validation of every profile is deferred. A page that passes
+the gate is internally consistent, approved for exactly its digest and anchored
+to pinned source. That does not make the profile correct.
 
 ## Contract pin
 
@@ -34,10 +36,15 @@ Core's reason-code strings. `test_oa_profile_contract.py` asserts that:
   the copied schema JSON;
 - the schemas use no JSON Schema keyword the port does not implement.
 
-One deliberate difference: Core raises `TypeError` when a schema-invalid bundle
-puts an object where a string belongs (for example `"commit_sha": {}`). The port
-returns reason codes for those inputs instead. For every other input it returns
-Core's codes.
+Non-scalar values: at the pinned commit, Core raises `TypeError` when a
+schema-invalid bundle puts a list or object where a string belongs (for example
+`"commit_sha": {}`). Core fixed this after the pin in MnemeHQ/mneme#865 (source
+revision and evidence repository/commit, relationship from/to/kind, decision
+review status, approved source ref repository/commit). The port has always
+mapped such values to a no-match stand-in (`_h()`) after the schema failure is
+recorded, so it returns reason codes and never raises. A parametrised test
+covers each #865 field and a fuzz test replaces every fixture field with a list
+or object. For every valid input the port returns Core's codes and digests.
 
 ### Re-pinning
 
@@ -58,7 +65,12 @@ Core's codes.
 ```
 python scripts/build_oa_profile.py --bundle DIR [--bundle DIR ...] \
     --source-root DIR (--out DIR | --check EXPECTED_DIR) [--allow-synthetic]
+python scripts/build_oa_profile.py --published data/open-architecture/published.json \
+    (--out site/open-architecture | --check site/open-architecture)
 ```
+
+Ad hoc mode (`--bundle`) is for fixtures and local previews; it never writes
+inside `site/`. Published mode is described in "Published profiles" below.
 
 - `--bundle`: a directory holding exactly `profile.json` and `manifest.json`.
   Repeat it for several profiles.
@@ -84,14 +96,25 @@ python scripts/build_oa_profile.py --bundle tests/open_architecture/contract/val
     --check tests/open_architecture/expected
 ```
 
+and, for the published section:
+
+```
+python scripts/build_oa_profile.py --published data/open-architecture/published.json \
+    --check site/open-architecture
+```
+
 To regenerate the golden page after an intended change, use the same command
-with `--out tests/open_architecture/expected` in place of `--check ...`.
+with `--out tests/open_architecture/expected` in place of `--check ...`. To
+regenerate the published section, run the second command with
+`--out site/open-architecture`.
 
 The page copies its head, consent, style, nav and footer from
 `site/docs/decision-model/index.html`, so a shared-chrome change there also
-changes the golden page. The workflow is path-filtered to the OA files, so that
-drift shows up on the next OA pull request. Regenerate the golden page there and
-review the diff.
+changes the golden page and the published pages. The workflow's path filter
+includes that page, so a pull request that edits it fails the OA check until the
+golden page and the section are regenerated in the same pull request. A
+site-wide `sync_shared.py` run rewrites the chrome of both identically, so it
+does not cause drift on its own.
 
 ## Fail-closed reason codes
 
@@ -106,7 +129,9 @@ Nothing is written unless every bundle passes the full gate and every guard.
 | Digests and approval | `profile_digest_mismatch`, `approval_digest_mismatch`, `snapshot_digest_mismatch`, `approval_missing`, `profile_slug_mismatch`, `snapshot_id_mismatch`, `parent_digest_rule_violation`, `source_revision_not_approved`, `approved_ref_license_mismatch`, `license_basis_missing` |
 | Anchors | `anchor_hash_mismatch`, `anchor_span_out_of_range`, `anchor_source_unreadable`, `anchor_verification_unavailable` |
 | Gate content | `active_holdout_risk`, `private_source`, `denylisted_key`, `unsafe_string_content`, `synthetic_bundle` |
-| Builder | `duplicate_slug`, `output_inside_site_tree`, `output_not_generator_owned`, `output_write_failed`, `chrome_marker_missing`, `chrome_unavailable` |
+| Builder | `duplicate_slug`, `output_inside_site_tree`, `output_not_generator_owned`, `output_write_failed`, `chrome_marker_missing`, `chrome_unavailable`, `template_unavailable`, `template_invalid` |
+| Published allowlist | `allowlist_invalid`, `allowlist_mismatch`, `reserved_slug`, `disclaimer_missing` |
+| Verification record | `verification_record_missing`, `verification_record_invalid`, `verification_record_mismatch`, `verification_record_failed` |
 | `--check` | `check_mismatch`, `check_expected_missing`, `check_unexpected_file` |
 
 Digest equality alone never counts as approval: a manifest with no approval
@@ -114,17 +139,21 @@ block fails with `approval_missing` even when every digest matches.
 
 ## Synthetic boundary
 
-- Fixtures live under `tests/open_architecture/`, never under `site/`. Any
-  `--out` path that resolves inside `site/` fails with `output_inside_site_tree`,
-  including relative and `..` paths. Only the later publication-prep PR may
-  lift this guard.
+- Fixtures live under `tests/open_architecture/`, never under `site/`. In ad hoc
+  mode any `--out` path that resolves inside `site/` fails with
+  `output_inside_site_tree`, including relative and `..` paths and
+  `site/open-architecture/` itself. Published mode lifts the guard for exactly
+  `site/open-architecture/`, and only when every allowlisted bundle passes; a
+  synthetic bundle in the allowlist fails with `synthetic_bundle` and keeps
+  `output_inside_site_tree`. `--allow-synthetic` cannot be combined with
+  `--published`.
 - Synthetic bundles render with the base URL `https://synthetic.invalid` and
   `<meta name="robots" content="noindex, nofollow">`. Canonical, Open Graph and
   JSON-LD URLs all use that base, so no fixture page points at or is indexed
   under mnemehq.com.
 - A test asserts that no file under `site/` mentions `synthetic-example` or
-  `synthetic.invalid`, and that `site/sitemap.xml` has no `/open-architecture/`
-  entry.
+  `synthetic.invalid`, and that the sitemap's `/open-architecture/` entries are
+  exactly the index, the methodology page and the allowlisted slugs.
 
 ## Rendering rules
 
@@ -142,19 +171,130 @@ block fails with `approval_missing` even when every digest matches.
   proof".
 - Evidence links are pinned GitHub blob URLs, built only from fields that
   passed validation, with the path percent-encoded per segment.
-- `maintainer_consent_ref` and the approver identity are never rendered. There
-  are no scores, coverage figures or Protected labels.
+- `maintainer_consent_ref`, the approval reference and the approver identity
+  are never rendered. There are no scores, coverage figures or Protected labels.
+- Every profile page shows the non-affiliation line, "Independent validation:
+  deferred", the pinned revision, and the snapshot id, version and digest. For
+  published bundles, where it is required, the standard disclaimer from the
+  profile's limitations appears in a "Read this first" note. "Nobody from the
+  project has been asked to review this profile" appears only while no decision
+  carries a maintainer review status.
+- Upstream links carry `data-oa-event="oa_source_click"`; see "Analytics".
+- Titles use `<h1> | Mneme HQ` (no em dash).
 - Output is deterministic: no clock reads, profile array order preserved, UTF-8,
   LF newlines.
 
-## Deferred to the publication-prep PR
+## Published profiles
 
-- Any real profile, and any page, index, methodology page, sitemap, `llms.txt`,
-  nav, footer, OG card or `cards.yaml` entry under `site/`.
-- Lifting `output_inside_site_tree`.
-- Deciding how CI verifies anchors for real profiles (committed source spans, a
-  network reader in a trusted step, or a verified #57 export). Until then a real
-  bundle without a source root fails with `anchor_verification_unavailable` or
-  `anchor_source_unreadable`.
-- GA4 events, CTA destinations, the evidence-backed component diagram, and the
-  prose review gates for `site/` content.
+Published mode (`--published data/open-architecture/published.json`) renders
+`site/open-architecture/index.html`, `methodology/index.html` and
+`<slug>/index.html` for every allowlisted profile, and nothing else.
+
+### Data layout
+
+```
+data/open-architecture/
+  .gitattributes                 * -text (bytes are hashed; no EOL conversion)
+  published.json                 the allowlist (oa-published/0.1)
+  bundles/<slug>/v<N>/           profile.json + manifest.json, byte-for-byte as approved
+  verification/<slug>/v<N>.json  anchor verification record (oa-anchor-verification/0.1)
+templates/open-architecture/     index.html and methodology.html body fragments
+```
+
+Bundles live outside `site/`, so they are never deployed. Each allowlist entry
+has `slug`, `profile_version`, `snapshot_id`, `snapshot_digest`,
+`profile_sha256`, `approval_ref`, `bundle`, `verification` and an optional
+`meta_description` (at most 170 characters; it must stay consistent with the
+profile). Paths are repo-relative and must stay inside `data/open-architecture/`.
+
+A bundle renders only when all of these hold:
+
+- the full gate passes with `allow_synthetic=False`, with
+  `anchor_verification_unavailable` as the only code (anchors are covered by
+  the record, below);
+- every allowlist field equals the manifest (slug, version, snapshot id,
+  snapshot digest, profile digest, approval reference) and the manifest says
+  `synthetic: false`;
+- the profile's limitations contain the standard disclaimer
+  (`build_oa_profile.DISCLAIMER`);
+- the slug is not reserved (`methodology`);
+- the verification record vouches for exactly this bundle (below).
+
+### Anchor verification policy
+
+Anchors are verified **once, at publication time**, against the pinned
+upstream commit, by the person publishing, on a machine with clones of the
+upstream repositories:
+
+```
+git -C <mneme checkout> archive <PIN.json commit> mneme | tar -x -C <core-root>
+python scripts/verify_oa_profile_anchors.py --slug <slug> \
+    --clone <owner>/<repo>=<clone path> \
+    --data-engine-commit <mneme-data-engine commit that sealed the bundle> \
+    --core-root <core-root>
+```
+
+The script reads each cited blob from git objects at the pinned commit
+(`git cat-file blob <sha>:<path>`, commit object required, `GIT_NO_LAZY_FETCH=1`
+so a partial clone can never fetch), checks that each clone's `origin` is the
+cited GitHub repository, and runs both the site's stdlib gate and Core's
+`check_publishable` (from the pinned Core tree) with `allow_synthetic=False`.
+Only when every result is `[]` does it write the record. The record holds the
+bundle identity and file digests, an order-independent digest of every anchor
+(`anchors.digest`), the source repositories and commits, the reader, both gate
+results, the Core commit (must equal the contract pin), the Data Engine commit
+and the run date.
+
+**CI cannot reach the clones.** CI therefore checks bundle integrity (strict
+JSON, schema, digests, approval fields, slug and snapshot consistency, content
+rules) and that the committed record matches the committed bundle: same
+digests, same anchor set, Core commit equal to the pin, and both gate results
+`[]`. Editing any anchor or re-sealing a bundle invalidates its record, so the
+publisher must re-run the verification. CI does not re-read upstream bytes.
+
+### Publishing a new profile or version
+
+1. Get the owner's approval bound to the exact profile digest (recorded in
+   the manifest's `approval`) under the publication policy
+   (MnemeHQ/mneme#439).
+2. Copy `profile.json` and `manifest.json` byte-for-byte to
+   `data/open-architecture/bundles/<slug>/v<N>/`.
+3. Add the allowlist entry, then run `verify_oa_profile_anchors.py` (above).
+4. Add an OG record per new page in `site/og/cards.yaml` (family
+   `editorial`; the label renders as "Research"), render the cards, then run
+   `build_oa_profile.py --published ... --out site/open-architecture`. A rebuild
+   keeps `og-vN.png` cards beside pages that are still rendered.
+5. Add the URL to `site/sitemap.xml` and `site/llms-full.txt`.
+6. A correction is a new version (`v<N+1>`) whose manifest names the previous
+   snapshot digest; never edit a committed bundle.
+
+The index and methodology copy lives in `templates/open-architecture/`. Their
+status sentences ("no profiled project ... has reviewed its profile") are
+static: update them when a maintainer review is recorded.
+
+### CTAs
+
+- **Analyse your own repository**: `/audit/` (the Architecture Protection
+  Audit landing page), primary button, `data-cta-intent="audit"` so the
+  canonical `cta_click` fires as on every page.
+- **Request a review or correction**: `mailto:hi@theovalmis.com` (the address
+  on `/contact/`) with the subject `Open Architecture review: <snapshot id>`.
+- **Methodology**: `/open-architecture/methodology/`.
+
+### Analytics
+
+`site/assets/js/oa-analytics-v1.js`, loaded only by these pages, pushes
+`oa_source_click`, `oa_maintainer_review_click`, `oa_audit_cta_click` and
+`oa_methodology_click` to `dataLayer` for clicks on elements with a matching
+`data-oa-event`. Parameters: `project_slug` and `profile_version` (from the
+page's `mneme:oa-project` and `mneme:oa-profile-version` meta tags, omitted on
+the index and methodology), `page_type: open_architecture` and `source_page`.
+No link text, URL or visitor data is sent. It uses the same dev-host guard as
+`cta-analytics.js`, and GTM Consent Mode governs delivery. The events are inert
+until the GTM router regex and DLVs include them
+(`docs/site/gtm-tagging-requirements.md`).
+
+## Still deferred
+
+- The evidence-backed component diagram (no published profile has components).
+- Prose review gates for any later profile or template change.

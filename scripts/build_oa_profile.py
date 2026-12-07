@@ -7,15 +7,26 @@ Every bundle must pass the full fail-closed gate in oa_profile_contract.py
 before anything is rendered or written. Rendering is deterministic: no clock
 reads, profile array order preserved, UTF-8 with LF newlines.
 
-This PR is synthetic-only. An --out path inside site/ is refused
-(output_inside_site_tree); the later publication-prep PR lifts that guard.
-Synthetic bundles render with base URL https://synthetic.invalid and
-robots "noindex, nofollow", so no fixture page can point at or be indexed
-under mnemehq.com.
+Two modes:
+
+- Ad hoc (--bundle, --source-root): anchors are verified against an offline
+  blob tree. An --out path inside site/ is always refused
+  (output_inside_site_tree). Synthetic bundles render with base URL
+  https://synthetic.invalid and robots "noindex, nofollow", so no fixture page
+  can point at or be indexed under mnemehq.com.
+- Published (--published data/open-architecture/published.json): renders the
+  whole /open-architecture/ section (index, methodology and one page per
+  allowlisted profile). Each bundle must be non-synthetic, listed in the
+  allowlist with matching slug, version, snapshot, digests and approval
+  reference, and carry a committed anchor verification record produced at
+  publication time by scripts/verify_oa_profile_anchors.py. Only this mode may
+  write inside site/, and only to site/open-architecture/, and only when every
+  bundle passes. A synthetic bundle is refused there.
 
 Usage:
   python scripts/build_oa_profile.py --bundle DIR [--bundle DIR ...] \\
       --source-root DIR (--out DIR | --check EXPECTED_DIR) [--allow-synthetic]
+  python scripts/build_oa_profile.py --published FILE (--out DIR | --check EXPECTED_DIR)
 
 Exit codes: 0 pass; 1 gate, guard or --check failure (sorted reason codes on
 stderr, one "reason: <code>" line each); 2 usage error.
@@ -26,10 +37,12 @@ import argparse
 import html
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
 import uuid
+from datetime import date
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -40,10 +53,52 @@ import oa_profile_contract as contract  # noqa: E402
 REPO = Path(__file__).resolve().parents[1]
 SITE_DIR = REPO / "site"
 CHROME_PAGE = SITE_DIR / "docs" / "decision-model" / "index.html"
+TEMPLATE_DIR = REPO / "templates" / "open-architecture"
+PIN_FILE = REPO / "tests" / "open_architecture" / "contract" / "PIN.json"
 
 PRODUCTION_BASE_URL = "https://mnemehq.com"
 SYNTHETIC_BASE_URL = "https://synthetic.invalid"
 SECTION_PATH = "open-architecture"
+SECTION_OUT = SITE_DIR / SECTION_PATH
+DATA_SUBDIR = ("data", "open-architecture")
+CARD_NAME = "og-v2.png"
+ASSET_RE = re.compile(r"og-v[0-9]+\.png")
+RESERVED_SLUGS = frozenset({"methodology"})
+
+METHODOLOGY_URL_PATH = f"/{SECTION_PATH}/methodology/"
+AUDIT_URL_PATH = "/audit/"
+# The site's published contact address (site/contact/index.html).
+REVIEW_EMAIL = "hi@theovalmis.com"
+ANALYTICS_SCRIPT = '  <script src="/assets/js/oa-analytics-v1.js" defer></script>\n'
+
+# The visible disclaimer every published profile carries in its limitations.
+DISCLAIMER = (
+    "This profile describes selected architectural decisions recorded in the project's public "
+    "repository at one specific revision. It does not establish whether those decisions are "
+    "implemented or enforced in the codebase, and the interpretations have not been confirmed "
+    "by the project's maintainers."
+)
+
+PUBLISHER = {"@type": "Organization", "name": "Mneme HQ", "url": f"{PRODUCTION_BASE_URL}/"}
+
+ALLOWLIST_VERSION = "oa-published/0.1"
+ALLOWLIST_ENTRY_REQUIRED = frozenset({
+    "slug", "profile_version", "snapshot_id", "snapshot_digest", "profile_sha256",
+    "approval_ref", "bundle", "verification",
+})
+ALLOWLIST_ENTRY_OPTIONAL = frozenset({"meta_description"})
+META_DESCRIPTION_MAX = 170
+
+RECORD_VERSION = "oa-anchor-verification/0.1"
+RECORD_READER = "git-objects-at-pin"
+RECORD_KEYS = frozenset({
+    "record_version", "snapshot_id", "profile_slug", "profile_version", "snapshot_digest",
+    "profile_sha256", "profile_file_sha256", "manifest_file_sha256", "anchors", "sources",
+    "reader", "reader_detail", "allow_synthetic", "site_contract_commit",
+    "site_check_publishable", "core_commit", "core_check_publishable", "data_engine_commit",
+    "run_date",
+})
+_SHA_RE = re.compile(r"[0-9a-f]{40}")
 
 CHROME_MARKERS = (
     "  <title>",
@@ -78,6 +133,8 @@ EXTRA_CSS = """
     .oa-status { list-style: none; margin: 1.25rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-family: 'DM Mono', monospace; font-size: 0.74rem; letter-spacing: 0.04em; color: var(--muted); }
     .oa-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.3rem 1.5rem; margin: 1.25rem 0 0; }
     .oa-item h3 { font-family: 'Inter', sans-serif; font-size: 1rem; font-weight: 600; margin-bottom: 0.6rem; color: var(--text); }
+    .oa-item h3 a { color: var(--text); text-decoration: none; }
+    .oa-item h3 a:hover { color: var(--accent); }
     .oa-item p { font-size: 0.92rem; color: var(--muted); line-height: 1.75; margin-bottom: 0.8rem; }
     .oa-fields { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1rem; font-size: 0.86rem; margin: 0.4rem 0 0.8rem; }
     .oa-fields dt { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding-top: 0.15rem; }
@@ -87,6 +144,11 @@ EXTRA_CSS = """
     .oa-list a, .oa-fields a, .prose-section li a { color: var(--accent); text-decoration: none; overflow-wrap: anywhere; }
     .oa-list a:hover, .oa-fields a:hover { text-decoration: underline; }
     .oa-label { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+    .oa-note { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--warn, #f6b94b); border-radius: 0 8px 8px 0; padding: 1.25rem 1.5rem; margin: 0 0 3rem; font-size: 0.92rem; color: var(--muted); line-height: 1.75; }
+    .oa-note p + p { margin-top: 0.6rem; }
+    .oa-note a, .cta-block-end p a { color: var(--accent); text-decoration: none; }
+    .oa-note a:hover, .cta-block-end p a:hover { text-decoration: underline; }
+    .oa-note strong { color: var(--text); font-weight: 600; }
 """
 
 
@@ -171,6 +233,24 @@ def page_base_url(manifest: dict[str, Any]) -> str:
     return PRODUCTION_BASE_URL if manifest.get("synthetic") is False else SYNTHETIC_BASE_URL
 
 
+def profile_h1(profile: dict[str, Any]) -> str:
+    return f"{profile['project_name']} Architecture and Engineering Decisions"
+
+
+def og_alt(profile: dict[str, Any]) -> str:
+    return f"{profile_h1(profile)}: an exploratory, independent Open Architecture profile."
+
+
+def maintainer_reviewed(profile: dict[str, Any]) -> bool:
+    """True once any decision carries a maintainer review status."""
+    return any(d["review_status"] in contract.MAINTAINER_REVIEW_STATUSES for d in profile["decisions"])
+
+
+def review_mailto(manifest: dict[str, Any]) -> str:
+    subject = f"Open Architecture review: {manifest['snapshot_id']}"
+    return f"mailto:{REVIEW_EMAIL}?subject={quote(subject, safe='')}"
+
+
 def _tree_url(repository: str, commit_sha: str) -> str:
     return f"https://github.com/{repository}/tree/{commit_sha}"
 
@@ -180,7 +260,8 @@ def _blob_url(repository: str, commit_sha: str, path: str) -> str:
 
 
 def _link(url: str, text: str) -> str:
-    return f'<a href="{e(url)}" rel="nofollow noopener">{e(text)}</a>'
+    """A link to upstream source; every one reports oa_source_click."""
+    return f'<a href="{e(url)}" rel="nofollow noopener" data-oa-event="oa_source_click">{e(text)}</a>'
 
 
 def _evidence_list(ids: list[str], evidence: dict[str, dict[str, Any]], indent: str) -> str:
@@ -198,29 +279,54 @@ def _known(value: Any) -> str:
     return "Unknown" if value is None else e(value)
 
 
+def _breadcrumb(crumbs: list[tuple[str, str | None]]) -> str:
+    items = []
+    for name, href in crumbs:
+        if href is None:
+            items.append(f'    <li aria-current="page">{e(name)}</li>\n')
+        else:
+            items.append(f'    <li><a href="{e(href)}">{e(name)}</a></li>\n')
+    return (
+        '<nav aria-label="Breadcrumb" class="breadcrumb-nav">\n  <ol class="breadcrumb">\n'
+        + "".join(items)
+        + "  </ol>\n</nav>\n\n"
+    )
+
+
 def render_body(profile: dict[str, Any], manifest: dict[str, Any]) -> str:
     name = profile["project_name"]
     evidence = {ev["id"]: ev for ev in profile["evidence"]}
     out: list[str] = []
 
-    out.append(
-        '<nav aria-label="Breadcrumb" class="breadcrumb-nav">\n  <ol class="breadcrumb">\n'
-        '    <li><a href="/">Home</a></li>\n'
-        f'    <li><a href="/{SECTION_PATH}/">Open Architecture</a></li>\n'
-        f'    <li aria-current="page">{e(name)}</li>\n'
-        "  </ol>\n</nav>\n\n"
-    )
+    out.append(_breadcrumb([("Home", "/"), ("Open Architecture", f"/{SECTION_PATH}/"), (name, None)]))
     out.append(
         '<section class="hero">\n'
         '  <div class="section-eyebrow">Open Architecture profile</div>\n'
-        f"  <h1>{e(name)} Architecture and Engineering Decisions</h1>\n"
+        f"  <h1>{e(profile_h1(profile))}</h1>\n"
         f'  <p class="lede">{e(profile["summary"])}</p>\n'
         '  <ul class="oa-status">\n'
         f"    <li>Independent research, not affiliated with {e(name)}</li>\n"
         "    <li>Independent validation: deferred</li>\n"
+    )
+    for rev in profile["source_revisions"]:
+        out.append(f"    <li>Pinned revision: {e(rev['repository'])} at {e(rev['commit_sha'][:12])}</li>\n")
+    out.append(
+        f"    <li>Snapshot {e(manifest['snapshot_id'])}, profile version {e(manifest['profile_version'])}</li>\n"
         "  </ul>\n"
         "</section>\n\n"
         '<div class="wrap">\n\n'
+    )
+
+    # Disclaimer (from the profile's own limitations) and the methodology link.
+    out.append('  <div class="oa-note" role="note" id="about-this-profile">\n')
+    if DISCLAIMER in profile["limitations"]:
+        out.append(f"    <p><strong>Read this first.</strong> {e(DISCLAIMER)}</p>\n")
+    out.append(
+        "    <p>Each statement below is a paraphrase linked to the exact source lines it rests on;"
+        " the cited lines are the authority. How profiles are made, checked and corrected:"
+        f' <a href="{METHODOLOGY_URL_PATH}" data-oa-event="oa_methodology_click">Open Architecture'
+        " methodology</a>.</p>\n"
+        "  </div>\n\n"
     )
 
     # Source.
@@ -314,52 +420,134 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any]) -> str:
     out.append('  <div class="prose-section" id="limitations">\n    <h2>Limitations</h2>\n')
     out.append('    <ul class="oa-list">\n')
     out.extend(f"      <li>{e(item)}</li>\n" for item in profile["limitations"])
-    out.append("    </ul>\n  </div>\n\n")
+    out.append("    </ul>\n")
+    exclusions = manifest.get("exclusions") or []
+    if exclusions:
+        out.append('    <p class="oa-sub">Excluded from this profile</p>\n    <ul class="oa-list">\n')
+        out.extend(f"      <li>{e(item)}</li>\n" for item in exclusions)
+        out.append("    </ul>\n")
+    out.append("  </div>\n\n")
 
     # Version metadata.
     out.append('  <div class="prose-section" id="snapshot">\n    <h2>Snapshot</h2>\n')
     out.append('    <dl class="oa-fields">\n')
-    for label, value in (
+    rows: list[tuple[str, Any]] = [
         ("Snapshot", manifest["snapshot_id"]),
         ("Profile version", manifest["profile_version"]),
         ("Snapshot digest", manifest["snapshot_digest"]),
-        ("Reviewed", profile["reviewed_at"]),
+    ]
+    rows += [("Pinned revision", f"{r['repository']} at {r['commit_sha']}") for r in profile["source_revisions"]]
+    rows += [
+        ("Profile date", profile["reviewed_at"]),
         ("Methodology", profile["methodology_version"]),
-    ):
+        ("Independent validation", "Deferred"),
+    ]
+    for label, value in rows:
         out.append(f"      <dt>{e(label)}</dt><dd>{e(value)}</dd>\n")
-    out.append("    </dl>\n  </div>\n\n</div>\n\n")
+    out.append("    </dl>\n")
+    out.append(
+        "    <p>A published snapshot is never edited in place. A correction is published as a new"
+        " profile version with its own snapshot digest.</p>\n"
+        "  </div>\n\n"
+    )
+
+    # Review and next-step CTAs: one end block, two destinations.
+    not_asked = "" if maintainer_reviewed(profile) else " No review by the project has been recorded."
+    out.append(
+        '  <aside class="cta-block-end" id="review" aria-label="Corrections and next steps">\n'
+        f"    <h3>Maintain {e(name)}, or want this for your own repository?</h3>\n"
+        f"    <p>If you maintain {e(name)} and something here is wrong or missing, ask for a review"
+        f" or a correction by email.{not_asked}</p>\n"
+        "    <p>To see which decisions recorded in your own repository a deterministic check protects"
+        " today, run the Architecture Audit on it.</p>\n"
+        '    <div class="cta-row">\n'
+        f'      <a href="{AUDIT_URL_PATH}" class="cta-btn-primary" data-cta-intent="audit"'
+        ' data-cta-position="end" data-cta-component="end_block" data-oa-event="oa_audit_cta_click">'
+        "Analyse your own repository</a>\n"
+        f'      <a href="{e(review_mailto(manifest))}" class="cta-btn-outline"'
+        ' data-oa-event="oa_maintainer_review_click">Request a review or correction</a>\n'
+        "    </div>\n"
+        "  </aside>\n\n"
+        "</div>\n\n"
+    )
     return "".join(out)
 
 
-def render_page(profile: dict[str, Any], manifest: dict[str, Any], chrome: dict[str, str]) -> str:
+def render_head(
+    chrome: dict[str, str],
+    *,
+    title: str,
+    og_title: str,
+    description: str,
+    url: str,
+    synthetic: bool,
+    image_alt: str | None,
+    extra_meta: list[tuple[str, str]],
+    graph: dict[str, Any],
+) -> str:
+    """Head with canonical, Open Graph, Twitter and JSON-LD; images only for real pages."""
+    robots = "noindex, nofollow" if synthetic else "index, follow"
+    with_image = image_alt is not None and not synthetic
+    head = (
+        chrome["head_start"]
+        + f"  <title>{e(title)}</title>\n"
+        + chrome["head_links"]
+        + f'  <meta name="description" content="{e(description)}" />\n'
+        + f'  <meta name="robots" content="{robots}" />\n'
+        + '  <meta name="theme-color" content="#0c0c0d" />\n'
+        + "".join(f'  <meta name="{e(k)}" content="{e(v)}" />\n' for k, v in extra_meta)
+        + f'  <link rel="canonical" href="{e(url)}" />\n'
+        + '  <meta property="og:type" content="website" />\n'
+        + '  <meta property="og:site_name" content="Mneme HQ" />\n'
+        + f'  <meta property="og:title" content="{e(og_title)}" />\n'
+        + f'  <meta property="og:description" content="{e(description)}" />\n'
+        + f'  <meta property="og:url" content="{e(url)}" />\n'
+    )
+    if with_image:
+        image = f"{url}{CARD_NAME}"
+        head += (
+            f'  <meta property="og:image" content="{e(image)}" />\n'
+            '  <meta property="og:image:width" content="1200" />\n'
+            '  <meta property="og:image:height" content="630" />\n'
+            f'  <meta property="og:image:alt" content="{e(image_alt)}" />\n'
+            '  <meta name="twitter:card" content="summary_large_image" />\n'
+        )
+    else:
+        head += '  <meta name="twitter:card" content="summary" />\n'
+    head += (
+        f'  <meta name="twitter:title" content="{e(og_title)}" />\n'
+        + f'  <meta name="twitter:description" content="{e(description)}" />\n'
+    )
+    if with_image:
+        head += (
+            f'  <meta name="twitter:image" content="{e(url)}{CARD_NAME}" />\n'
+            f'  <meta name="twitter:image:alt" content="{e(image_alt)}" />\n'
+        )
+    head += chrome["consent"] + chrome["icon"] + ANALYTICS_SCRIPT
+    head += json_ld_block(graph) + chrome["style"] + EXTRA_CSS + "  </style>\n"
+    return head
+
+
+def _breadcrumb_ld(base: str, url: str, crumbs: list[tuple[str, str]]) -> dict[str, Any]:
+    return {
+        "@type": "BreadcrumbList",
+        "@id": f"{url}#breadcrumb",
+        "itemListElement": [
+            {"@type": "ListItem", "position": i, "name": name, "item": f"{base}{path}"}
+            for i, (name, path) in enumerate(crumbs, start=1)
+        ],
+    }
+
+
+def render_page(profile: dict[str, Any], manifest: dict[str, Any], chrome: dict[str, str],
+                meta_description: str | None = None) -> str:
     """The full page for one gate-passed bundle."""
     slug = profile["project_slug"]
     base = page_base_url(manifest)
     synthetic = base == SYNTHETIC_BASE_URL
     url = f"{base}/{SECTION_PATH}/{slug}/"
-    h1 = f"{profile['project_name']} Architecture and Engineering Decisions"
-    description = describe(profile["summary"])
-    robots = "noindex, nofollow" if synthetic else "index, follow"
-
-    head = (
-        chrome["head_start"]
-        + f"  <title>{e(h1)} &mdash; Mneme HQ</title>\n"
-        + chrome["head_links"]
-        + f'  <meta name="description" content="{e(description)}" />\n'
-        + f'  <meta name="robots" content="{robots}" />\n'
-        + '  <meta name="theme-color" content="#0c0c0d" />\n'
-        + f'  <link rel="canonical" href="{e(url)}" />\n'
-        + '  <meta property="og:type" content="website" />\n'
-        + '  <meta property="og:site_name" content="Mneme HQ" />\n'
-        + f'  <meta property="og:title" content="{e(h1)}" />\n'
-        + f'  <meta property="og:description" content="{e(description)}" />\n'
-        + f'  <meta property="og:url" content="{e(url)}" />\n'
-        + '  <meta name="twitter:card" content="summary" />\n'
-        + f'  <meta name="twitter:title" content="{e(h1)}" />\n'
-        + f'  <meta name="twitter:description" content="{e(description)}" />\n'
-        + chrome["consent"]
-        + chrome["icon"]
-    )
+    h1 = profile_h1(profile)
+    description = meta_description or describe(profile["summary"])
     graph = {
         "@context": "https://schema.org",
         "@graph": [
@@ -371,22 +559,145 @@ def render_page(profile: dict[str, Any], manifest: dict[str, Any], chrome: dict[
                 "description": description,
                 "inLanguage": "en",
                 "breadcrumb": {"@id": f"{url}#breadcrumb"},
+                **({} if synthetic else {"publisher": PUBLISHER}),
+                "about": {
+                    "@type": "SoftwareSourceCode",
+                    "name": profile["project_name"],
+                    "codeRepository": profile["upstream_url"],
+                },
             },
-            {
-                "@type": "BreadcrumbList",
-                "@id": f"{url}#breadcrumb",
-                "itemListElement": [
-                    {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{base}/"},
-                    {"@type": "ListItem", "position": 2, "name": "Open Architecture",
-                     "item": f"{base}/{SECTION_PATH}/"},
-                    {"@type": "ListItem", "position": 3, "name": profile["project_name"], "item": url},
-                ],
-            },
+            _breadcrumb_ld(base, url, [
+                ("Home", "/"),
+                ("Open Architecture", f"/{SECTION_PATH}/"),
+                (profile["project_name"], f"/{SECTION_PATH}/{slug}/"),
+            ]),
         ],
     }
-    head += json_ld_block(graph) + chrome["style"] + EXTRA_CSS + "  </style>\n"
+    head = render_head(
+        chrome,
+        title=f"{h1} | Mneme HQ",
+        og_title=h1,
+        description=description,
+        url=url,
+        synthetic=synthetic,
+        image_alt=og_alt(profile),
+        extra_meta=[
+            ("mneme:oa-project", slug),
+            ("mneme:oa-profile-version", str(manifest["profile_version"])),
+        ],
+        graph=graph,
+    )
     body_start = chrome["body_start"] + '<main id="main-content" tabindex="-1">\n'
     return head + body_start + render_body(profile, manifest) + chrome["tail"]
+
+
+# -- Section pages (published mode only) ---------------------------------------
+
+SECTION_PAGES: dict[str, dict[str, Any]] = {
+    "index.html": {
+        "template": "index.html",
+        "path": f"/{SECTION_PATH}/",
+        "title": "Open Architecture: Decisions in Public Repositories | Mneme HQ",
+        "h1": "Open Architecture profiles",
+        "description": (
+            "Exploratory, independent profiles of the architecture decisions open-source projects"
+            " record in their repositories, pinned to one commit and linked to evidence."
+        ),
+        "og_alt": "Open Architecture: exploratory, independent profiles of decisions open-source projects record.",
+        "crumbs": [("Home", "/"), ("Open Architecture", None)],
+        "schema_type": "CollectionPage",
+    },
+    "methodology/index.html": {
+        "template": "methodology.html",
+        "path": METHODOLOGY_URL_PATH,
+        "title": "Open Architecture Methodology | Mneme HQ",
+        "h1": "Open Architecture methodology",
+        "description": (
+            "How Mneme HQ builds Open Architecture profiles: data used, evidence rules, documented"
+            " and inferred decisions, snapshots, corrections and limitations."
+        ),
+        "og_alt": "Open Architecture methodology: data, evidence, snapshots, corrections and limitations.",
+        "crumbs": [("Home", "/"), ("Open Architecture", f"/{SECTION_PATH}/"), ("Methodology", None)],
+        "schema_type": "WebPage",
+    },
+}
+PROFILES_PLACEHOLDER = "<!-- oa:profiles -->"
+
+
+def load_template(name: str, h1: str) -> str:
+    try:
+        text = (TEMPLATE_DIR / name).read_bytes().decode("utf-8").replace("\r\n", "\n")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise BuildError(["template_unavailable"], [str(exc)]) from None
+    if f"<h1>{e(h1)}</h1>" not in text:
+        raise BuildError(["template_invalid"], [f"{name}: missing <h1>{h1}</h1>"])
+    return text
+
+
+def render_profile_cards(bundles: list[tuple[dict[str, Any], dict[str, Any]]]) -> str:
+    out = []
+    for profile, manifest in bundles:
+        slug = profile["project_slug"]
+        out.append(f'    <div class="oa-item" id="profile-{e(slug)}">\n')
+        out.append(f'      <h3><a href="/{SECTION_PATH}/{e(slug)}/">{e(profile_h1(profile))}</a></h3>\n')
+        out.append(f"      <p>{e(profile['summary'])}</p>\n")
+        out.append('      <dl class="oa-fields">\n')
+        rows = [("Repository", rev["repository"]) for rev in profile["source_revisions"]]
+        rows += [("Pinned revision", rev["commit_sha"]) for rev in profile["source_revisions"]]
+        rows += [
+            ("Decisions", str(len(profile["decisions"]))),
+            ("Snapshot", f"{manifest['snapshot_id']} (profile version {manifest['profile_version']})"),
+            ("Profile date", profile["reviewed_at"]),
+            ("Status", "Exploratory. Independent validation: deferred."
+             + ("" if maintainer_reviewed(profile) else " Not reviewed by the project.")),
+        ]
+        out.extend(f"        <dt>{e(k)}</dt><dd>{e(v)}</dd>\n" for k, v in rows)
+        out.append("      </dl>\n    </div>\n")
+    return "".join(out)
+
+
+def render_section_pages(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
+                         chrome: dict[str, str]) -> dict[str, str]:
+    base = PRODUCTION_BASE_URL
+    pages = {}
+    for rel, meta in SECTION_PAGES.items():
+        body = load_template(meta["template"], meta["h1"])
+        if rel == "index.html":
+            if body.count(PROFILES_PLACEHOLDER) != 1:
+                raise BuildError(["template_invalid"], [f"{meta['template']}: needs one {PROFILES_PLACEHOLDER}"])
+            body = body.replace(PROFILES_PLACEHOLDER, render_profile_cards(bundles).rstrip("\n"))
+        url = f"{base}{meta['path']}"
+        crumbs_ld = [(name, href if href is not None else meta["path"]) for name, href in meta["crumbs"]]
+        page_node: dict[str, Any] = {
+            "@type": meta["schema_type"],
+            "@id": f"{url}#webpage",
+            "url": url,
+            "name": meta["h1"],
+            "description": meta["description"],
+            "inLanguage": "en",
+            "breadcrumb": {"@id": f"{url}#breadcrumb"},
+            "publisher": PUBLISHER,
+        }
+        if rel == "index.html":
+            page_node["hasPart"] = [
+                {"@type": "WebPage", "url": f"{base}/{SECTION_PATH}/{p['project_slug']}/", "name": profile_h1(p)}
+                for p, _ in bundles
+            ]
+        graph = {"@context": "https://schema.org", "@graph": [page_node, _breadcrumb_ld(base, url, crumbs_ld)]}
+        head = render_head(
+            chrome,
+            title=meta["title"],
+            og_title=meta["h1"],
+            description=meta["description"],
+            url=url,
+            synthetic=False,
+            image_alt=meta["og_alt"],
+            extra_meta=[],
+            graph=graph,
+        )
+        body_start = chrome["body_start"] + '<main id="main-content" tabindex="-1">\n'
+        pages[rel] = head + body_start + _breadcrumb(meta["crumbs"]) + body.rstrip("\n") + "\n\n" + chrome["tail"]
+    return pages
 
 
 # -- Gate, guards and output ---------------------------------------------------
@@ -396,6 +707,10 @@ def _inside(path: Path, parent: Path) -> bool:
     a = os.path.normcase(str(path.resolve()))
     b = os.path.normcase(str(parent.resolve()))
     return a == b or a.startswith(b.rstrip(os.sep) + os.sep)
+
+
+def _same(path: Path, other: Path) -> bool:
+    return os.path.normcase(str(path.resolve())) == os.path.normcase(str(other.resolve()))
 
 
 def load_bundles(bundle_dirs: list[str], source_root: str, allow_synthetic: bool
@@ -418,42 +733,243 @@ def load_bundles(bundle_dirs: list[str], source_root: str, allow_synthetic: bool
         ))
     if reasons:
         raise BuildError(reasons, details)
+    _check_slugs(loaded)
+    return loaded
+
+
+def _check_slugs(loaded: list[tuple[dict[str, Any], dict[str, Any]]]) -> None:
     slugs = [profile["project_slug"] for profile, _ in loaded]
     duplicates = sorted({s for s in slugs if slugs.count(s) > 1})
     if duplicates:
         raise BuildError(["duplicate_slug"], [f"duplicate project_slug {s!r}" for s in duplicates])
+
+
+# -- Anchor verification records -----------------------------------------------
+
+
+def pin_commit() -> str:
+    """The Core commit the site's contract port is pinned to."""
+    return json.loads(PIN_FILE.read_bytes())["commit"]
+
+
+def anchor_set_digest(profile: dict[str, Any]) -> str:
+    """Digest of every anchor a profile cites, independent of evidence order."""
+    rows = sorted(
+        [ev["id"], ev["repository"], ev["commit_sha"], ev["path"], ev["start_line"], ev["end_line"],
+         ev["content_sha256"]]
+        for ev in profile["evidence"]
+    )
+    return contract.sha256_digest(contract.canonical_json(rows))
+
+
+def derived_record_fields(profile: dict[str, Any], manifest: dict[str, Any], bundle_dir: Path
+                          ) -> dict[str, Any]:
+    """Record fields that follow from the committed bundle alone (CI recomputes these)."""
+    pairs = sorted({(ev["repository"], ev["commit_sha"]) for ev in profile["evidence"]})
+    return {
+        "record_version": RECORD_VERSION,
+        "snapshot_id": manifest["snapshot_id"],
+        "profile_slug": manifest["profile_slug"],
+        "profile_version": manifest["profile_version"],
+        "snapshot_digest": manifest["snapshot_digest"],
+        "profile_sha256": manifest["profile_sha256"],
+        "profile_file_sha256": contract.sha256_digest((bundle_dir / "profile.json").read_bytes()),
+        "manifest_file_sha256": contract.sha256_digest((bundle_dir / "manifest.json").read_bytes()),
+        "anchors": {"count": len(profile["evidence"]), "digest": anchor_set_digest(profile)},
+        "sources": [{"repository": r, "commit_sha": c} for r, c in pairs],
+        "reader": RECORD_READER,
+        "allow_synthetic": False,
+        "site_contract_commit": pin_commit(),
+    }
+
+
+def record_reasons(record_path: Path, profile: dict[str, Any], manifest: dict[str, Any],
+                   bundle_dir: Path) -> set[str]:
+    """Reason codes for a committed verification record that does not vouch for this bundle."""
+    if not record_path.is_file():
+        return {"verification_record_missing"}
+    try:
+        record = contract.load_json_file(record_path)
+    except contract.PublicationContractError:
+        return {"verification_record_invalid"}
+    if not isinstance(record, dict) or set(record) != RECORD_KEYS:
+        return {"verification_record_invalid"}
+    reasons: set[str] = set()
+    for key, value in derived_record_fields(profile, manifest, bundle_dir).items():
+        if record[key] != value:
+            reasons.add("verification_record_mismatch")
+    if record["core_commit"] != record["site_contract_commit"]:
+        reasons.add("verification_record_mismatch")
+    for key in ("core_commit", "data_engine_commit"):
+        if not (isinstance(record[key], str) and _SHA_RE.fullmatch(record[key])):
+            reasons.add("verification_record_invalid")
+    if not (isinstance(record["reader_detail"], str) and record["reader_detail"].strip()):
+        reasons.add("verification_record_invalid")
+    try:
+        date.fromisoformat(record["run_date"])
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", record["run_date"]):
+            raise ValueError
+    except (TypeError, ValueError):
+        reasons.add("verification_record_invalid")
+    if record["site_check_publishable"] != [] or record["core_check_publishable"] != []:
+        reasons.add("verification_record_failed")
+    return reasons
+
+
+# -- Published allowlist -------------------------------------------------------
+
+
+def _repo_path(root: Path, value: Any) -> Path | None:
+    """A repo-relative POSIX path that stays inside data/open-architecture/, else None."""
+    if not (isinstance(value, str) and value and "\\" not in value and not value.startswith("/")):
+        return None
+    if any(part in ("", ".", "..") for part in value.split("/")):
+        return None
+    path = root.joinpath(*value.split("/"))
+    return path if _inside(path, root.joinpath(*DATA_SUBDIR)) else None
+
+
+def load_published(allowlist: Path, *, root: Path | None = None
+                   ) -> list[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]]:
+    """Gate every allowlisted bundle; return (profile, manifest, entry) triples only if all pass.
+
+    Anchors are not re-read here (CI cannot reach the upstream clones). The
+    gate must pass with anchor_verification_unavailable as its only code, and
+    a committed record must vouch for exactly this bundle's anchors and digests.
+    """
+    root = REPO if root is None else root
+    try:
+        data = contract.load_json_file(allowlist)
+    except (contract.PublicationContractError, OSError) as exc:
+        raise BuildError(["allowlist_invalid"], [f"{allowlist}: {exc}"]) from None
+    entries = data.get("profiles") if isinstance(data, dict) else None
+    if (
+        not isinstance(data, dict)
+        or set(data) != {"allowlist_version", "publication_policy_ref", "profiles"}
+        or data["allowlist_version"] != ALLOWLIST_VERSION
+        or not (isinstance(data["publication_policy_ref"], str) and data["publication_policy_ref"])
+        or not (isinstance(entries, list) and entries)
+    ):
+        raise BuildError(["allowlist_invalid"], [f"{allowlist}: not an {ALLOWLIST_VERSION} allowlist"])
+
+    reasons: set[str] = set()
+    details: list[str] = []
+    loaded: list[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]] = []
+    for index, entry in enumerate(entries):
+        where = f"{allowlist} profiles[{index}]"
+        if not isinstance(entry, dict) or not (
+            ALLOWLIST_ENTRY_REQUIRED <= set(entry) <= ALLOWLIST_ENTRY_REQUIRED | ALLOWLIST_ENTRY_OPTIONAL
+        ):
+            reasons.add("allowlist_invalid")
+            details.append(f"{where}: wrong keys")
+            continue
+        bundle_dir = _repo_path(root, entry["bundle"])
+        record_path = _repo_path(root, entry["verification"])
+        meta = entry.get("meta_description")
+        if bundle_dir is None or record_path is None or (
+            meta is not None and not (isinstance(meta, str) and 0 < len(meta) <= META_DESCRIPTION_MAX)
+        ):
+            reasons.add("allowlist_invalid")
+            details.append(f"{where}: bad bundle, verification or meta_description value")
+            continue
+        codes = set(contract.check_publishable(bundle_dir, source_reader=None, allow_synthetic=False))
+        codes.discard("anchor_verification_unavailable")
+        if codes:
+            reasons.update(codes)
+            details.append(f"{where}: {', '.join(sorted(codes))}")
+            continue
+        profile = contract.load_json_file(bundle_dir / "profile.json")
+        manifest = contract.load_json_file(bundle_dir / "manifest.json")
+        approval = manifest["approval"]
+        expected = {
+            "slug": manifest["profile_slug"],
+            "profile_version": manifest["profile_version"],
+            "snapshot_id": manifest["snapshot_id"],
+            "snapshot_digest": manifest["snapshot_digest"],
+            "profile_sha256": manifest["profile_sha256"],
+            "approval_ref": approval["approval_ref"],
+        }
+        mismatched = sorted(k for k, v in expected.items() if entry[k] != v)
+        if mismatched or manifest["synthetic"] is not False:
+            reasons.add("allowlist_mismatch")
+            details.append(f"{where}: allowlist differs from the bundle on {mismatched or ['synthetic']}")
+        if entry["slug"] in RESERVED_SLUGS:
+            reasons.add("reserved_slug")
+            details.append(f"{where}: slug {entry['slug']!r} is reserved")
+        if DISCLAIMER not in profile["limitations"]:
+            reasons.add("disclaimer_missing")
+            details.append(f"{where}: limitations lack the visible disclaimer")
+        record_codes = record_reasons(record_path, profile, manifest, bundle_dir)
+        if record_codes:
+            reasons.update(record_codes)
+            details.append(f"{where}: {', '.join(sorted(record_codes))}")
+        loaded.append((profile, manifest, entry))
+    if reasons:
+        raise BuildError(reasons, details)
+    _check_slugs([(p, m) for p, m, _ in loaded])
     return loaded
 
 
-def render_all(bundles: list[tuple[dict[str, Any], dict[str, Any]]]) -> dict[str, str]:
+def render_all(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
+               meta_descriptions: dict[str, str] | None = None) -> dict[str, str]:
     chrome = load_chrome()
+    meta_descriptions = meta_descriptions or {}
     return {
-        f"{profile['project_slug']}/index.html": render_page(profile, manifest, chrome)
+        f"{profile['project_slug']}/index.html": render_page(
+            profile, manifest, chrome, meta_descriptions.get(profile["project_slug"])
+        )
         for profile, manifest in bundles
     }
 
 
-def check_output_dir(out: Path) -> None:
-    if _inside(out, SITE_DIR):
+def render_published(loaded: list[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]]) -> dict[str, str]:
+    bundles = [(p, m) for p, m, _ in loaded]
+    metas = {e_["slug"]: e_["meta_description"] for _, _, e_ in loaded if "meta_description" in e_}
+    pages = render_all(bundles, metas)
+    pages.update(render_section_pages(bundles, load_chrome()))
+    return pages
+
+
+def _owned_dir(directory: Path, allow_assets: bool) -> bool:
+    children = list(directory.iterdir())
+    if any(child.is_symlink() or not child.is_file() for child in children):
+        return False
+    names = {child.name for child in children}
+    if "index.html" not in names:
+        return False
+    extra = names - {"index.html"}
+    return not extra or (allow_assets and all(ASSET_RE.fullmatch(n) for n in extra))
+
+
+def check_output_dir(out: Path, *, published: bool = False) -> None:
+    """Refuse site/ (published mode may write only site/open-architecture/) and foreign files.
+
+    Published output may also hold the section index.html and rendered OG
+    cards (og-vN.png), which a rebuild carries over.
+    """
+    if _inside(out, SITE_DIR) and not (published and _same(out, SECTION_OUT)):
         raise BuildError(["output_inside_site_tree"], [f"{out} resolves inside {SITE_DIR}"])
     if out.exists():
         if not out.is_dir() or out.is_symlink():
             raise BuildError(["output_not_generator_owned"], [f"{out} is not a plain directory"])
         for entry in out.iterdir():
-            ok = (
-                entry.is_dir()
-                and not entry.is_symlink()
-                and {child.name for child in entry.iterdir()} == {"index.html"}
-            )
-            if not ok:
+            if published and entry.is_file() and not entry.is_symlink() and (
+                entry.name == "index.html" or ASSET_RE.fullmatch(entry.name)
+            ):
+                continue
+            if not (entry.is_dir() and not entry.is_symlink() and _owned_dir(entry, published)):
                 raise BuildError(
                     ["output_not_generator_owned"],
                     [f"{entry} is not generator output; refusing to replace {out}"],
                 )
 
 
-def write_atomic(pages: dict[str, str], out: Path) -> None:
-    """Stage every page in a sibling temp dir, then swap it in; never a partial tree."""
+def write_atomic(pages: dict[str, str], out: Path, *, keep_assets: bool = False) -> None:
+    """Stage every page in a sibling temp dir, then swap it in; never a partial tree.
+
+    With keep_assets, og-vN.png cards beside a page that is still rendered are
+    carried into the new tree.
+    """
     out = out.resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix=".oa-build-", dir=out.parent))
@@ -464,6 +980,10 @@ def write_atomic(pages: dict[str, str], out: Path) -> None:
             target.parent.mkdir(parents=True, exist_ok=True)
             with open(target, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(text)
+            if keep_assets and (out / rel).parent.is_dir():
+                for asset in sorted((out / rel).parent.iterdir()):
+                    if asset.is_file() and not asset.is_symlink() and ASSET_RE.fullmatch(asset.name):
+                        shutil.copy2(asset, target.parent / asset.name)
         if out.exists():
             os.rename(out, old)
         try:
@@ -477,7 +997,7 @@ def write_atomic(pages: dict[str, str], out: Path) -> None:
         shutil.rmtree(old, ignore_errors=True)
 
 
-def compare_expected(pages: dict[str, str], expected: Path) -> list[str]:
+def compare_expected(pages: dict[str, str], expected: Path, *, html_only: bool = False) -> list[str]:
     """Reason codes for any byte difference between rendered pages and EXPECTED_DIR."""
     reasons: set[str] = set()
     if not expected.is_dir():
@@ -485,7 +1005,7 @@ def compare_expected(pages: dict[str, str], expected: Path) -> list[str]:
     actual = {
         p.relative_to(expected).as_posix()
         for p in expected.rglob("*")
-        if p.is_file()
+        if p.is_file() and not (html_only and p.suffix != ".html")
     }
     for rel, text in pages.items():
         target = expected / rel
@@ -509,49 +1029,64 @@ def _fail(reasons: Any, details: Any = ()) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--bundle", action="append", required=True, metavar="DIR",
+    parser.add_argument("--bundle", action="append", metavar="DIR",
                         help="bundle directory (profile.json + manifest.json); repeatable")
-    parser.add_argument("--source-root", required=True, metavar="DIR",
+    parser.add_argument("--source-root", metavar="DIR",
                         help="offline blob root <owner>/<repo>/<sha>/<path>; no network fetch")
+    parser.add_argument("--published", metavar="FILE",
+                        help="render the /open-architecture/ section from this allowlist "
+                             "(data/open-architecture/published.json)")
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--out", metavar="DIR", help="write <slug>/index.html pages here (replaced wholesale)")
+    mode.add_argument("--out", metavar="DIR", help="write pages here (replaced wholesale)")
     mode.add_argument("--check", metavar="EXPECTED_DIR",
                       help="render in memory and fail on any byte difference from EXPECTED_DIR")
     parser.add_argument("--allow-synthetic", action="store_true",
-                        help="accept synthetic: true bundles (fixtures only)")
+                        help="accept synthetic: true bundles (fixtures only; never with --published)")
     args = parser.parse_args(argv)
+    published = args.published is not None
+    if published:
+        if args.bundle or args.source_root is not None or args.allow_synthetic:
+            parser.error("--published cannot be combined with --bundle, --source-root or --allow-synthetic")
+    elif not args.bundle or args.source_root is None:
+        parser.error("--bundle and --source-root are required unless --published is given")
 
     # Every guard runs and reports before anything is rendered or written.
     reasons: set[str] = set()
     details: list[str] = []
-    bundles: list[tuple[dict[str, Any], dict[str, Any]]] = []
-    if args.out is not None:
+    out = Path(args.out) if args.out is not None else None
+    if out is not None:
         try:
-            check_output_dir(Path(args.out))
+            check_output_dir(out, published=published)
         except BuildError as exc:
             reasons.update(exc.reasons)
             details.extend(exc.details)
     try:
-        bundles = load_bundles(args.bundle, args.source_root, args.allow_synthetic)
+        if published:
+            loaded = load_published(Path(args.published), root=REPO)
+        else:
+            bundles = load_bundles(args.bundle, args.source_root, args.allow_synthetic)
     except BuildError as exc:
         reasons.update(exc.reasons)
         details.extend(exc.details)
+        # The site-tree guard is lifted only when every allowlisted bundle passes.
+        if published and out is not None and _inside(out, SITE_DIR):
+            reasons.add("output_inside_site_tree")
     if reasons:
         return _fail(reasons, details)
     try:
-        pages = render_all(bundles)
+        pages = render_published(loaded) if published else render_all(bundles)
     except BuildError as exc:
         return _fail(exc.reasons, exc.details)
 
     if args.check is not None:
-        reasons = compare_expected(pages, Path(args.check))
+        reasons = compare_expected(pages, Path(args.check), html_only=published)
         if reasons:
             return _fail(reasons, [f"rendered output differs from {args.check}"])
         print(f"build_oa_profile: OK ({len(pages)} page(s) match {args.check})")
         return 0
 
     try:
-        write_atomic(pages, Path(args.out))
+        write_atomic(pages, out, keep_assets=published)
     except OSError as exc:
         return _fail(["output_write_failed"], [str(exc)])
     print(f"build_oa_profile: wrote {len(pages)} page(s) to {args.out}")

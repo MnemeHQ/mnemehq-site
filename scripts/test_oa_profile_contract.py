@@ -469,6 +469,71 @@ def test_unhashable_values_fail_closed_without_raising(tmp_path):
     assert "profile_schema_invalid" in codes and "evidence_revision_not_pinned" in codes
 
 
+# The fields MnemeHQ/mneme#865 guarded in Core (TypeError: unhashable type when a
+# list or dict reached a set member or dict key). The port uses _h() for each.
+UNHASHABLE_FIELDS = [
+    ("profile", "source_revisions.0.repository", "profile_schema_invalid"),
+    ("profile", "source_revisions.0.commit_sha", "profile_schema_invalid"),
+    ("profile", "evidence.0.repository", "profile_schema_invalid"),
+    ("profile", "evidence.0.commit_sha", "profile_schema_invalid"),
+    ("profile", "relationships.0.from", "profile_schema_invalid"),
+    ("profile", "relationships.0.to", "profile_schema_invalid"),
+    ("profile", "relationships.0.kind", "profile_schema_invalid"),
+    ("profile", "decisions.0.review_status", "profile_schema_invalid"),
+    ("manifest", "approved_public_source_refs.0.repository", "manifest_schema_invalid"),
+    ("manifest", "approved_public_source_refs.0.commit_sha", "manifest_schema_invalid"),
+]
+
+
+@pytest.mark.parametrize("value", [[], {}, ["x"], {"a": []}, [[1]]])
+@pytest.mark.parametrize("doc,field,schema_code", UNHASHABLE_FIELDS)
+def test_mneme_865_unhashable_fields_return_codes(tmp_path, doc, field, schema_code, value):
+    if doc == "profile":
+        p, m = sealed(p_fn=_set(field, value))
+    else:
+        p, m = sealed(m_fn=_set(field, value))
+    codes = gate(tmp_path, p, m)
+    assert schema_code in codes
+    assert codes == sorted(codes)
+
+
+def _leaf_paths(value: Any, prefix: tuple = ()) -> list[tuple]:
+    out = [prefix] if prefix else []
+    if isinstance(value, dict):
+        for key, item in value.items():
+            out += _leaf_paths(item, prefix + (key,))
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            out += _leaf_paths(item, prefix + (index,))
+    return out
+
+
+def _put(doc: Any, path: tuple, value: Any) -> None:
+    for key in path[:-1]:
+        doc = doc[key]
+    doc[path[-1]] = value
+
+
+@pytest.mark.parametrize("doc", ["profile", "manifest"])
+def test_non_scalar_fuzz_never_raises(tmp_path, doc):
+    """Every field of the fixture, replaced by a list or dict: codes only, never an exception."""
+    base = P0 if doc == "profile" else M0
+    reader = c.directory_source_reader(SOURCE)
+    for i, path in enumerate(_leaf_paths(base)):
+        for value in ([], {"k": [1]}):
+            p, m = copy.deepcopy(P0), copy.deepcopy(M0)
+            _put(p if doc == "profile" else m, path, value)
+            bundle = write_bundle(tmp_path / f"{i}-{type(value).__name__}", p, m)
+            codes = c.check_publishable(bundle, source_reader=reader, allow_synthetic=True)
+            assert isinstance(codes, list) and codes == sorted(codes), path
+
+
+def test_valid_input_is_unchanged_by_the_guards(tmp_path):
+    assert gate(tmp_path, copy.deepcopy(P0), copy.deepcopy(M0)) == []
+    assert c.profile_digest(P0) == M0["profile_sha256"]
+    assert c.manifest_digest(M0) == M0["snapshot_digest"]
+
+
 # -- digest and approval negatives -----------------------------------------------
 
 
