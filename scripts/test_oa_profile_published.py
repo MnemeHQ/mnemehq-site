@@ -171,7 +171,18 @@ def test_published_pages_carry_required_wording_and_ctas():
         assert f'<meta name="mneme:oa-project" content="{entry["slug"]}" />' in page
         assert "—" not in page[page.index("<main"):page.index("</main>")]
         graph = json.loads(page.split('<script type="application/ld+json">')[1].split("</script>")[0])["@graph"]
-        assert [n["@type"] for n in graph] == ["WebPage", "BreadcrumbList"]
+        assert [n["@type"] for n in graph] == ["TechArticle", "BreadcrumbList"]
+        article = graph[0]
+        assert article["headline"] == b.profile_h1(profile) and f"<h1>{b.e(article['headline'])}</h1>" in page
+        assert (article["datePublished"], article["dateModified"]) == b.PROFILE_DATES[entry["snapshot_id"]]
+        assert f'<time datetime="{article["datePublished"]}">' in page
+        assert article["author"] == b.AUTHOR and 'href="/founder/">Theo Valmis</a>' in page
+        assert article["identifier"] == entry["snapshot_id"]
+        assert [n["version"] for n in article["isBasedOn"]] == [r["commit_sha"] for r in profile["source_revisions"]]
+        assert article["about"]["codeRepository"] == profile["upstream_url"]
+        for dec in profile["decisions"]:
+            assert f'<a href="#{dec["id"]}">' in page and f'id="{dec["id"]}"' in page
+        assert 'id="cite"' in page and 'id="related"' in page
         assert approval_identity_absent(page, entry)
 
 
@@ -197,6 +208,15 @@ def test_index_and_methodology_pages():
     for page in (index, methodology):
         main = page[page.index("<main"):page.index("</main>")]
         assert "—" not in main and "bottleneck" not in main.lower()
+    index_graph = json.loads(index.split('<script type="application/ld+json">')[1].split("</script>")[0])["@graph"]
+    assert [n["@type"] for n in index_graph] == ["CollectionPage", "BreadcrumbList"]
+    listed = [item["url"] for item in index_graph[0]["mainEntity"]["itemListElement"]]
+    assert listed == [f"https://mnemehq.com/open-architecture/{e['slug']}/" for e in REAL["profiles"]] + [
+        "https://mnemehq.com/open-architecture/methodology/"]
+    method_graph = json.loads(methodology.split('<script type="application/ld+json">')[1].split("</script>")[0])["@graph"]
+    assert [n["@type"] for n in method_graph] == ["TechArticle", "BreadcrumbList"]
+    assert f'<time datetime="{b.SECTION_DATES[0]}">' in methodology
+    assert "<!-- oa:" not in index and "<!-- oa:" not in methodology
 
 
 def test_analytics_asset_allowlists_exactly_the_oa_events():

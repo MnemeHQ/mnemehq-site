@@ -79,7 +79,40 @@ DISCLAIMER = (
     "by the project's maintainers."
 )
 
-PUBLISHER = {"@type": "Organization", "name": "Mneme HQ", "url": f"{PRODUCTION_BASE_URL}/"}
+PUBLISHER = {
+    "@type": "Organization",
+    "name": "Mneme HQ",
+    "url": f"{PRODUCTION_BASE_URL}/",
+    "logo": {"@type": "ImageObject", "url": f"{PRODUCTION_BASE_URL}/logo-v3.png"},
+}
+# The site's established author convention for published pages (insights, docs, benchmark).
+AUTHOR_NAME = "Theo Valmis"
+AUTHOR_PATH = "/founder/"
+AUTHOR = {"@type": "Person", "name": AUTHOR_NAME, "url": f"{PRODUCTION_BASE_URL}{AUTHOR_PATH}"}
+SECTION_NAME = "Open Architecture"
+
+# Publication dates are editorial facts recorded here, so rendering never reads
+# the clock. A profile without an entry renders with no dates (seo_check warns).
+SECTION_DATES = ("2026-12-07", "2026-12-07")  # (datePublished, dateModified)
+PROFILE_DATES = {
+    "adrkit@v1": ("2026-12-07", "2026-12-07"),
+    "backstage@v1": ("2026-12-07", "2026-12-07"),
+}
+
+# "Related on Mneme": existing Mneme pages only. Descriptions describe those
+# pages, never the profiled project.
+RELATED_ON_MNEME = (
+    ("/insights/how-ai-coding-agents-use-adrs/", "How AI coding agents use ADRs",
+     "what agents do with decision records, and where reading them stops being enough."),
+    ("/insights/are-your-adrs-enforceable/", "Your ADRs exist. But are they enforceable?",
+     "why the number of recorded decisions is not the number a check can enforce."),
+    ("/insights/from-decision-records-to-decision-governance/", "From decision records to decision governance",
+     "one ADR followed from record to governed decision, stage by stage."),
+    ("/concepts/decision-engineering/", "Decision Engineering",
+     "the discipline of discovering, formalising, distributing, enforcing and verifying engineering decisions."),
+    ("/integrations/adr-import/", "ADR import",
+     "how Mneme imports an existing ADR corpus from your own repository."),
+)
 
 ALLOWLIST_VERSION = "oa-published/0.1"
 ALLOWLIST_ENTRY_REQUIRED = frozenset({
@@ -149,6 +182,12 @@ EXTRA_CSS = """
     .oa-note a, .cta-block-end p a { color: var(--accent); text-decoration: none; }
     .oa-note a:hover, .cta-block-end p a:hover { text-decoration: underline; }
     .oa-note strong { color: var(--text); font-weight: 600; }
+    .hero p.oa-glance { font-size: 0.95rem; color: var(--muted); line-height: 1.75; max-width: 720px; margin-top: 1rem; }
+    .hero p.byline { margin-top: 0.9rem; font-family: 'DM Mono', monospace; font-size: 0.74rem; letter-spacing: 0.04em; color: var(--muted); }
+    .hero p.byline a { color: var(--muted); text-decoration: none; border-bottom: 1px dotted currentColor; }
+    .oa-cite { font-family: 'DM Mono', monospace; font-size: 0.8rem; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem 1.1rem; line-height: 1.7; overflow-wrap: anywhere; }
+    .prose-section p a, .oa-note p a, .oa-related a { color: #8be0c8; text-decoration: none; border-bottom: 1px solid rgba(139,224,200,0.4); transition: border-color 0.15s; }
+    .prose-section p a:hover, .oa-note p a:hover, .oa-related a:hover { border-bottom-color: #8be0c8; text-decoration: none; }
 """
 
 
@@ -293,9 +332,96 @@ def _breadcrumb(crumbs: list[tuple[str, str | None]]) -> str:
     )
 
 
-def render_body(profile: dict[str, Any], manifest: dict[str, Any]) -> str:
+_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August",
+           "September", "October", "November", "December")
+
+
+def human_date(iso: str) -> str:
+    """2026-12-07 -> 7 December 2026 (no clock read)."""
+    year, month, day = iso.split("-")
+    return f"{int(day)} {_MONTHS[int(month) - 1]} {year}"
+
+
+def profile_dates(manifest: dict[str, Any]) -> tuple[str, str] | None:
+    """Recorded publication dates for a real snapshot; never for a synthetic one."""
+    if page_base_url(manifest) != PRODUCTION_BASE_URL:
+        return None
+    return PROFILE_DATES.get(manifest["snapshot_id"])
+
+
+def render_byline(dates: tuple[str, str] | None, indent: str = "  ") -> str:
+    if dates is None:
+        return ""
+    published, modified = dates
+    text = (
+        f'{indent}<p class="byline">Published <time datetime="{e(published)}">{e(human_date(published))}</time>'
+    )
+    if modified != published:
+        text += f' &middot; Updated <time datetime="{e(modified)}">{e(human_date(modified))}</time>'
+    return text + f' &middot; By <a href="{AUTHOR_PATH}">{e(AUTHOR_NAME)}</a>, Mneme HQ</p>\n'
+
+
+def _plural(n: int, word: str) -> str:
+    return f"{n} {word}" if n == 1 else f"{n} {word}s"
+
+
+def glance_text(profile: dict[str, Any], manifest: dict[str, Any]) -> str:
+    """Answer-first summary derived only from profile fields: what, where, how many."""
+    name = profile["project_name"]
+    decisions = profile["decisions"]
+    n = len(decisions)
+    documented = sum(1 for d in decisions if d["interpretation"] == "documented")
+    inferred = n - documented
+    revs = " and ".join(f"{r['repository']} at commit {r['commit_sha'][:12]}" for r in profile["source_revisions"])
+    repos = " and ".join(r["repository"] for r in profile["source_revisions"])
+    if n == 1:
+        split = ("It is documented in the cited source." if documented else "It is inferred from the cited source.")
+    elif inferred == 0:
+        split = f"All {n} are documented in the cited source; none is inferred."
+    elif documented == 0:
+        split = f"All {n} are inferred from the cited source; none is stated there directly."
+    else:
+        d_verb = "is" if documented == 1 else "are"
+        i_verb = "is" if inferred == 1 else "are"
+        split = (f"Of these, {documented} {d_verb} documented in the cited source and {inferred} {i_verb}"
+                 " inferred from it.")
+    return (
+        f"This page summarises {_plural(n, 'decision')} recorded in the public repository {revs}"
+        f" (snapshot {manifest['snapshot_id']}). {split} Every statement links to the source lines it rests on."
+        f" Here, {name} means the GitHub repository {repos}, not any other project with a similar name."
+    )
+
+
+def render_related(siblings: list[tuple[str, str]], indent: str = "  ") -> str:
+    """Links to the rest of the section and to existing Mneme pages."""
+    out = [
+        f'{indent}<nav class="prose-section oa-related" id="related" aria-labelledby="related-heading">\n',
+        f'{indent}  <h2 id="related-heading">Related on Mneme</h2>\n',
+        f'{indent}  <p class="oa-sub">Open Architecture</p>\n',
+        f'{indent}  <ul class="oa-list">\n',
+    ]
+    for href, text in siblings:
+        out.append(f'{indent}    <li><a href="{e(href)}">{e(text)}</a></li>\n')
+    out.append(f'{indent}    <li><a href="/{SECTION_PATH}/">All Open Architecture profiles</a></li>\n')
+    out.append(
+        f'{indent}    <li><a href="{METHODOLOGY_URL_PATH}" data-oa-event="oa_methodology_click">'
+        "Open Architecture methodology</a>: how profiles are made, checked and corrected</li>\n"
+    )
+    out.append(f"{indent}  </ul>\n")
+    out.append(f'{indent}  <p class="oa-sub">Decision records and Mneme</p>\n{indent}  <ul class="oa-list">\n')
+    for href, text, desc in RELATED_ON_MNEME:
+        out.append(f'{indent}    <li><a href="{e(href)}">{e(text)}</a>: {e(desc)}</li>\n')
+    out.append(f"{indent}  </ul>\n{indent}</nav>\n\n")
+    return "".join(out)
+
+
+def render_body(profile: dict[str, Any], manifest: dict[str, Any],
+                siblings: list[tuple[str, str]] | None = None) -> str:
     name = profile["project_name"]
     evidence = {ev["id"]: ev for ev in profile["evidence"]}
+    base = page_base_url(manifest)
+    url = f"{base}/{SECTION_PATH}/{profile['project_slug']}/"
+    dates = profile_dates(manifest)
     out: list[str] = []
 
     out.append(_breadcrumb([("Home", "/"), ("Open Architecture", f"/{SECTION_PATH}/"), (name, None)]))
@@ -304,6 +430,7 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any]) -> str:
         '  <div class="section-eyebrow">Open Architecture profile</div>\n'
         f"  <h1>{e(profile_h1(profile))}</h1>\n"
         f'  <p class="lede">{e(profile["summary"])}</p>\n'
+        f'  <p class="oa-glance">{e(glance_text(profile, manifest))}</p>\n'
         '  <ul class="oa-status">\n'
         f"    <li>Independent research, not affiliated with {e(name)}</li>\n"
         "    <li>Independent validation: deferred</li>\n"
@@ -313,7 +440,8 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any]) -> str:
     out.append(
         f"    <li>Snapshot {e(manifest['snapshot_id'])}, profile version {e(manifest['profile_version'])}</li>\n"
         "  </ul>\n"
-        "</section>\n\n"
+        + render_byline(dates)
+        + "</section>\n\n"
         '<div class="wrap">\n\n'
     )
 
@@ -345,7 +473,16 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any]) -> str:
     out.append("  </div>\n\n")
 
     # Decisions.
-    out.append('  <div class="prose-section" id="decisions">\n    <h2>Decisions</h2>\n')
+    out.append(f'  <div class="prose-section" id="decisions">\n    <h2>Selected decisions recorded in {e(name)}</h2>\n')
+    out.append(
+        f"    <p>{e(_plural(len(profile['decisions']), 'decision'))}, in profile order. Each one has a stable"
+        " anchor, so a link can point at a single decision.</p>\n"
+        '    <ol class="oa-list">\n'
+    )
+    out.extend(
+        f'      <li><a href="#{e(dec["id"])}">{e(dec["title"])}</a></li>\n' for dec in profile["decisions"]
+    )
+    out.append("    </ol>\n")
     for dec in profile["decisions"]:
         out.append(f'    <div class="oa-item" id="{e(dec["id"])}">\n')
         out.append(f"      <h3>{e(dec['title'])}</h3>\n")
@@ -451,6 +588,28 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any]) -> str:
         "  </div>\n\n"
     )
 
+    # How to cite: the snapshot is the citable unit; decisions have stable anchors.
+    first = profile["decisions"][0]["id"]
+    revs = "; ".join(f"{r['repository']} at {r['commit_sha']}" for r in profile["source_revisions"])
+    published = f" Published {human_date(dates[0])}." if dates else ""
+    citation = (
+        f"Mneme HQ. {profile_h1(profile)}. Open Architecture profile, snapshot {manifest['snapshot_id']}"
+        f" (profile version {manifest['profile_version']}, {manifest['snapshot_digest']}). Source: {revs}."
+        f"{published} {url}"
+    )
+    out.append(
+        '  <div class="prose-section" id="cite">\n    <h2>How to cite this profile</h2>\n'
+        "    <p>Cite the snapshot, not the page alone: a later version gets a new snapshot id and digest,"
+        " and this one stays as published.</p>\n"
+        f'    <p class="oa-cite">{e(citation)}</p>\n'
+        f"    <p>To cite one decision, add its anchor to the page address, for example"
+        f" <code>{e(url)}#{e(first)}</code>. Quote the cited source lines, not the paraphrase,"
+        " when the exact wording matters.</p>\n"
+        "  </div>\n\n"
+    )
+
+    out.append(render_related(siblings or []))
+
     # Review and next-step CTAs: one end block, two destinations.
     not_asked = "" if maintainer_reviewed(profile) else " No review by the project has been recorded."
     out.append(
@@ -484,10 +643,16 @@ def render_head(
     image_alt: str | None,
     extra_meta: list[tuple[str, str]],
     graph: dict[str, Any],
+    article_dates: tuple[str, str] | None = None,
 ) -> str:
-    """Head with canonical, Open Graph, Twitter and JSON-LD; images only for real pages."""
+    """Head with canonical, Open Graph, Twitter and JSON-LD; images only for real pages.
+
+    article_dates marks a real, dated article: og:type article, article:* times,
+    author meta. Synthetic pages never carry them.
+    """
     robots = "noindex, nofollow" if synthetic else "index, follow"
     with_image = image_alt is not None and not synthetic
+    article = article_dates is not None and not synthetic
     head = (
         chrome["head_start"]
         + f"  <title>{e(title)}</title>\n"
@@ -495,14 +660,23 @@ def render_head(
         + f'  <meta name="description" content="{e(description)}" />\n'
         + f'  <meta name="robots" content="{robots}" />\n'
         + '  <meta name="theme-color" content="#0c0c0d" />\n'
+        + (f'  <meta name="author" content="{e(AUTHOR_NAME)}" />\n' if article else "")
         + "".join(f'  <meta name="{e(k)}" content="{e(v)}" />\n' for k, v in extra_meta)
         + f'  <link rel="canonical" href="{e(url)}" />\n'
-        + '  <meta property="og:type" content="website" />\n'
+        + f'  <meta property="og:type" content="{"article" if article else "website"}" />\n'
         + '  <meta property="og:site_name" content="Mneme HQ" />\n'
         + f'  <meta property="og:title" content="{e(og_title)}" />\n'
         + f'  <meta property="og:description" content="{e(description)}" />\n'
         + f'  <meta property="og:url" content="{e(url)}" />\n'
     )
+    if article:
+        published, modified = article_dates  # type: ignore[misc]
+        head += (
+            f'  <meta property="article:published_time" content="{e(published)}" />\n'
+            f'  <meta property="article:modified_time" content="{e(modified)}" />\n'
+            f'  <meta property="article:author" content="{e(AUTHOR["url"])}" />\n'
+            f'  <meta property="article:section" content="{e(SECTION_NAME)}" />\n'
+        )
     if with_image:
         image = f"{url}{CARD_NAME}"
         head += (
@@ -539,8 +713,29 @@ def _breadcrumb_ld(base: str, url: str, crumbs: list[tuple[str, str]]) -> dict[s
     }
 
 
+SPDX_LICENSE_URL = "https://spdx.org/licenses/{}.html"
+
+
+def _source_revision_ld(profile: dict[str, Any]) -> list[dict[str, Any]]:
+    """The pinned upstream revisions the profile is based on, from validated fields only."""
+    nodes = []
+    for rev in profile["source_revisions"]:
+        repo, sha = rev["repository"], rev["commit_sha"]
+        nodes.append({
+            "@type": "SoftwareSourceCode",
+            "@id": _tree_url(repo, sha),
+            "name": f"{repo} at {sha}",
+            "url": _tree_url(repo, sha),
+            "codeRepository": f"https://github.com/{repo}",
+            "version": sha,
+            "license": SPDX_LICENSE_URL.format(quote(rev["license"], safe="")),
+        })
+    return nodes
+
+
 def render_page(profile: dict[str, Any], manifest: dict[str, Any], chrome: dict[str, str],
-                meta_description: str | None = None) -> str:
+                meta_description: str | None = None,
+                siblings: list[tuple[str, str]] | None = None) -> str:
     """The full page for one gate-passed bundle."""
     slug = profile["project_slug"]
     base = page_base_url(manifest)
@@ -548,24 +743,37 @@ def render_page(profile: dict[str, Any], manifest: dict[str, Any], chrome: dict[
     url = f"{base}/{SECTION_PATH}/{slug}/"
     h1 = profile_h1(profile)
     description = meta_description or describe(profile["summary"])
+    dates = profile_dates(manifest)
+    article: dict[str, Any] = {
+        "@type": "TechArticle",
+        "@id": f"{url}#article",
+        "url": url,
+        "headline": h1,
+        "name": h1,
+        "description": description,
+        "inLanguage": "en",
+        "mainEntityOfPage": {"@type": "WebPage", "@id": url},
+        "isPartOf": {"@type": "CollectionPage", "@id": f"{base}/{SECTION_PATH}/#webpage"},
+        "articleSection": SECTION_NAME,
+        "version": str(manifest["profile_version"]),
+        "identifier": manifest["snapshot_id"],
+    }
+    if dates is not None:
+        article["datePublished"], article["dateModified"] = dates
+    if not synthetic:
+        article["author"] = AUTHOR
+        article["publisher"] = PUBLISHER
+        article["image"] = f"{url}{CARD_NAME}"
+    article["about"] = {
+        "@type": "SoftwareSourceCode",
+        "name": profile["project_name"],
+        "codeRepository": profile["upstream_url"],
+    }
+    article["isBasedOn"] = _source_revision_ld(profile)
     graph = {
         "@context": "https://schema.org",
         "@graph": [
-            {
-                "@type": "WebPage",
-                "@id": f"{url}#webpage",
-                "url": url,
-                "name": h1,
-                "description": description,
-                "inLanguage": "en",
-                "breadcrumb": {"@id": f"{url}#breadcrumb"},
-                **({} if synthetic else {"publisher": PUBLISHER}),
-                "about": {
-                    "@type": "SoftwareSourceCode",
-                    "name": profile["project_name"],
-                    "codeRepository": profile["upstream_url"],
-                },
-            },
+            article,
             _breadcrumb_ld(base, url, [
                 ("Home", "/"),
                 ("Open Architecture", f"/{SECTION_PATH}/"),
@@ -586,9 +794,10 @@ def render_page(profile: dict[str, Any], manifest: dict[str, Any], chrome: dict[
             ("mneme:oa-profile-version", str(manifest["profile_version"])),
         ],
         graph=graph,
+        article_dates=dates,
     )
     body_start = chrome["body_start"] + '<main id="main-content" tabindex="-1">\n'
-    return head + body_start + render_body(profile, manifest) + chrome["tail"]
+    return head + body_start + render_body(profile, manifest, siblings) + chrome["tail"]
 
 
 # -- Section pages (published mode only) ---------------------------------------
@@ -597,7 +806,7 @@ SECTION_PAGES: dict[str, dict[str, Any]] = {
     "index.html": {
         "template": "index.html",
         "path": f"/{SECTION_PATH}/",
-        "title": "Open Architecture: Decisions in Public Repositories | Mneme HQ",
+        "title": "Open Architecture Profiles of Open-Source ADRs | Mneme HQ",
         "h1": "Open Architecture profiles",
         "description": (
             "Exploratory, independent profiles of the architecture decisions open-source projects"
@@ -610,7 +819,7 @@ SECTION_PAGES: dict[str, dict[str, Any]] = {
     "methodology/index.html": {
         "template": "methodology.html",
         "path": METHODOLOGY_URL_PATH,
-        "title": "Open Architecture Methodology | Mneme HQ",
+        "title": "Open Architecture Profile Methodology | Mneme HQ",
         "h1": "Open Architecture methodology",
         "description": (
             "How Mneme HQ builds Open Architecture profiles: data used, evidence rules, documented"
@@ -618,10 +827,11 @@ SECTION_PAGES: dict[str, dict[str, Any]] = {
         ),
         "og_alt": "Open Architecture methodology: data, evidence, snapshots, corrections and limitations.",
         "crumbs": [("Home", "/"), ("Open Architecture", f"/{SECTION_PATH}/"), ("Methodology", None)],
-        "schema_type": "WebPage",
+        "schema_type": "TechArticle",
     },
 }
 PROFILES_PLACEHOLDER = "<!-- oa:profiles -->"
+BYLINE_PLACEHOLDER = "<!-- oa:byline -->"
 
 
 def load_template(name: str, h1: str) -> str:
@@ -666,23 +876,66 @@ def render_section_pages(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
             if body.count(PROFILES_PLACEHOLDER) != 1:
                 raise BuildError(["template_invalid"], [f"{meta['template']}: needs one {PROFILES_PLACEHOLDER}"])
             body = body.replace(PROFILES_PLACEHOLDER, render_profile_cards(bundles).rstrip("\n"))
+        if BYLINE_PLACEHOLDER in body:
+            if body.count(BYLINE_PLACEHOLDER) != 1:
+                raise BuildError(["template_invalid"], [f"{meta['template']}: more than one {BYLINE_PLACEHOLDER}"])
+            body = body.replace(BYLINE_PLACEHOLDER, render_byline(SECTION_DATES).rstrip("\n"))
         url = f"{base}{meta['path']}"
         crumbs_ld = [(name, href if href is not None else meta["path"]) for name, href in meta["crumbs"]]
-        page_node: dict[str, Any] = {
-            "@type": meta["schema_type"],
-            "@id": f"{url}#webpage",
-            "url": url,
-            "name": meta["h1"],
-            "description": meta["description"],
-            "inLanguage": "en",
-            "breadcrumb": {"@id": f"{url}#breadcrumb"},
-            "publisher": PUBLISHER,
-        }
+        published, modified = SECTION_DATES
+        if meta["schema_type"] == "TechArticle":
+            page_node: dict[str, Any] = {
+                "@type": "TechArticle",
+                "@id": f"{url}#article",
+                "url": url,
+                "headline": meta["h1"],
+                "name": meta["h1"],
+                "description": meta["description"],
+                "inLanguage": "en",
+                "mainEntityOfPage": {"@type": "WebPage", "@id": url},
+                "isPartOf": {"@type": "CollectionPage", "@id": f"{base}/{SECTION_PATH}/#webpage"},
+                "articleSection": SECTION_NAME,
+                "datePublished": published,
+                "dateModified": modified,
+                "author": AUTHOR,
+                "publisher": PUBLISHER,
+                "image": f"{url}{CARD_NAME}",
+            }
+        else:
+            page_node = {
+                "@type": meta["schema_type"],
+                "@id": f"{url}#webpage",
+                "url": url,
+                "name": meta["h1"],
+                "description": meta["description"],
+                "inLanguage": "en",
+                "breadcrumb": {"@id": f"{url}#breadcrumb"},
+                "datePublished": published,
+                "dateModified": modified,
+                "publisher": PUBLISHER,
+            }
         if rel == "index.html":
-            page_node["hasPart"] = [
-                {"@type": "WebPage", "url": f"{base}/{SECTION_PATH}/{p['project_slug']}/", "name": profile_h1(p)}
-                for p, _ in bundles
+            items = [
+                {
+                    "@type": "ListItem",
+                    "position": i,
+                    "url": f"{base}/{SECTION_PATH}/{p['project_slug']}/",
+                    "name": profile_h1(p),
+                }
+                for i, (p, _) in enumerate(bundles, start=1)
             ]
+            items.append({
+                "@type": "ListItem",
+                "position": len(items) + 1,
+                "url": f"{base}{METHODOLOGY_URL_PATH}",
+                "name": SECTION_PAGES["methodology/index.html"]["h1"],
+            })
+            page_node["mainEntity"] = {
+                "@type": "ItemList",
+                "name": "Open Architecture profiles and methodology",
+                "numberOfItems": len(items),
+                "itemListElement": items,
+            }
         graph = {"@context": "https://schema.org", "@graph": [page_node, _breadcrumb_ld(base, url, crumbs_ld)]}
         head = render_head(
             chrome,
@@ -694,6 +947,7 @@ def render_section_pages(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
             image_alt=meta["og_alt"],
             extra_meta=[],
             graph=graph,
+            article_dates=SECTION_DATES if meta["schema_type"] == "TechArticle" else None,
         )
         body_start = chrome["body_start"] + '<main id="main-content" tabindex="-1">\n'
         pages[rel] = head + body_start + _breadcrumb(meta["crumbs"]) + body.rstrip("\n") + "\n\n" + chrome["tail"]
@@ -914,9 +1168,11 @@ def render_all(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
                meta_descriptions: dict[str, str] | None = None) -> dict[str, str]:
     chrome = load_chrome()
     meta_descriptions = meta_descriptions or {}
+    links = [(f"/{SECTION_PATH}/{p['project_slug']}/", profile_h1(p)) for p, _ in bundles]
     return {
         f"{profile['project_slug']}/index.html": render_page(
-            profile, manifest, chrome, meta_descriptions.get(profile["project_slug"])
+            profile, manifest, chrome, meta_descriptions.get(profile["project_slug"]),
+            [link for link in links if link[0] != f"/{SECTION_PATH}/{profile['project_slug']}/"],
         )
         for profile, manifest in bundles
     }

@@ -11,14 +11,19 @@
   <meta name="description" content="Exploratory, not validated profile of mbeacom/adrkit at a pinned commit: nine decisions on its ADR format, git storage, schema and toolchain. Unaffiliated." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
+  <meta name="author" content="Theo Valmis" />
   <meta name="mneme:oa-project" content="adrkit" />
   <meta name="mneme:oa-profile-version" content="1" />
   <link rel="canonical" href="https://mnemehq.com/open-architecture/adrkit/" />
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mneme HQ" />
   <meta property="og:title" content="adrkit Architecture and Engineering Decisions" />
   <meta property="og:description" content="Exploratory, not validated profile of mbeacom/adrkit at a pinned commit: nine decisions on its ADR format, git storage, schema and toolchain. Unaffiliated." />
   <meta property="og:url" content="https://mnemehq.com/open-architecture/adrkit/" />
+  <meta property="article:published_time" content="2026-12-07" />
+  <meta property="article:modified_time" content="2026-12-07" />
+  <meta property="article:author" content="https://mnemehq.com/founder/" />
+  <meta property="article:section" content="Open Architecture" />
   <meta property="og:image" content="https://mnemehq.com/open-architecture/adrkit/og-v2.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -39,25 +44,57 @@
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "WebPage",
-      "@id": "https://mnemehq.com/open-architecture/adrkit/#webpage",
+      "@type": "TechArticle",
+      "@id": "https://mnemehq.com/open-architecture/adrkit/#article",
       "url": "https://mnemehq.com/open-architecture/adrkit/",
+      "headline": "adrkit Architecture and Engineering Decisions",
       "name": "adrkit Architecture and Engineering Decisions",
       "description": "Exploratory, not validated profile of mbeacom/adrkit at a pinned commit: nine decisions on its ADR format, git storage, schema and toolchain. Unaffiliated.",
       "inLanguage": "en",
-      "breadcrumb": {
-        "@id": "https://mnemehq.com/open-architecture/adrkit/#breadcrumb"
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://mnemehq.com/open-architecture/adrkit/"
+      },
+      "isPartOf": {
+        "@type": "CollectionPage",
+        "@id": "https://mnemehq.com/open-architecture/#webpage"
+      },
+      "articleSection": "Open Architecture",
+      "version": "1",
+      "identifier": "adrkit@v1",
+      "datePublished": "2026-12-07",
+      "dateModified": "2026-12-07",
+      "author": {
+        "@type": "Person",
+        "name": "Theo Valmis",
+        "url": "https://mnemehq.com/founder/"
       },
       "publisher": {
         "@type": "Organization",
         "name": "Mneme HQ",
-        "url": "https://mnemehq.com/"
+        "url": "https://mnemehq.com/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://mnemehq.com/logo-v3.png"
+        }
       },
+      "image": "https://mnemehq.com/open-architecture/adrkit/og-v2.png",
       "about": {
         "@type": "SoftwareSourceCode",
         "name": "adrkit",
         "codeRepository": "https://github.com/mbeacom/adrkit"
-      }
+      },
+      "isBasedOn": [
+        {
+          "@type": "SoftwareSourceCode",
+          "@id": "https://github.com/mbeacom/adrkit/tree/471457da29638ecca6119b35180c2845bf989cac",
+          "name": "mbeacom/adrkit at 471457da29638ecca6119b35180c2845bf989cac",
+          "url": "https://github.com/mbeacom/adrkit/tree/471457da29638ecca6119b35180c2845bf989cac",
+          "codeRepository": "https://github.com/mbeacom/adrkit",
+          "version": "471457da29638ecca6119b35180c2845bf989cac",
+          "license": "https://spdx.org/licenses/Apache-2.0.html"
+        }
+      ]
     },
     {
       "@type": "BreadcrumbList",
@@ -198,6 +235,12 @@
     .oa-note a, .cta-block-end p a { color: var(--accent); text-decoration: none; }
     .oa-note a:hover, .cta-block-end p a:hover { text-decoration: underline; }
     .oa-note strong { color: var(--text); font-weight: 600; }
+    .hero p.oa-glance { font-size: 0.95rem; color: var(--muted); line-height: 1.75; max-width: 720px; margin-top: 1rem; }
+    .hero p.byline { margin-top: 0.9rem; font-family: 'DM Mono', monospace; font-size: 0.74rem; letter-spacing: 0.04em; color: var(--muted); }
+    .hero p.byline a { color: var(--muted); text-decoration: none; border-bottom: 1px dotted currentColor; }
+    .oa-cite { font-family: 'DM Mono', monospace; font-size: 0.8rem; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem 1.1rem; line-height: 1.7; overflow-wrap: anywhere; }
+    .prose-section p a, .oa-note p a, .oa-related a { color: #8be0c8; text-decoration: none; border-bottom: 1px solid rgba(139,224,200,0.4); transition: border-color 0.15s; }
+    .prose-section p a:hover, .oa-note p a:hover, .oa-related a:hover { border-bottom-color: #8be0c8; text-decoration: none; }
   </style>
 
 </head>
@@ -235,12 +278,14 @@
   <div class="section-eyebrow">Open Architecture profile</div>
   <h1>adrkit Architecture and Engineering Decisions</h1>
   <p class="lede">Exploratory architecture profile of adrkit, a toolkit for keeping architecture decision records in git, drawn from a small set of its own accepted decision records at one pinned commit.</p>
+  <p class="oa-glance">This page summarises 9 decisions recorded in the public repository mbeacom/adrkit at commit 471457da2963 (snapshot adrkit@v1). Of these, 8 are documented in the cited source and 1 is inferred from it. Every statement links to the source lines it rests on. Here, adrkit means the GitHub repository mbeacom/adrkit, not any other project with a similar name.</p>
   <ul class="oa-status">
     <li>Independent research, not affiliated with adrkit</li>
     <li>Independent validation: deferred</li>
     <li>Pinned revision: mbeacom/adrkit at 471457da2963</li>
     <li>Snapshot adrkit@v1, profile version 1</li>
   </ul>
+  <p class="byline">Published <time datetime="2026-12-07">7 December 2026</time> &middot; By <a href="/founder/">Theo Valmis</a>, Mneme HQ</p>
 </section>
 
 <div class="wrap">
@@ -261,7 +306,19 @@
   </div>
 
   <div class="prose-section" id="decisions">
-    <h2>Decisions</h2>
+    <h2>Selected decisions recorded in adrkit</h2>
+    <p>9 decisions, in profile order. Each one has a stable anchor, so a link can point at a single decision.</p>
+    <ol class="oa-list">
+      <li><a href="#dec-apache-licence-with-dco">Apache-2.0 licensing with DCO sign-off</a></li>
+      <li><a href="#dec-bun-toolchain-node-output">Bun for development, Node-compatible published packages</a></li>
+      <li><a href="#dec-checks-observed-failing">A check counts only after it has been seen to fail</a></li>
+      <li><a href="#dec-database-is-derived-index">The database is a rebuildable index over git</a></li>
+      <li><a href="#dec-decisions-as-git-markdown">Decisions are kept as markdown files in git</a></li>
+      <li><a href="#dec-frontmatter-superset-of-madr">Record metadata is a typed superset of MADR</a></li>
+      <li><a href="#dec-git-authoritative-stores-derived">Git is authoritative; the database is derived</a></li>
+      <li><a href="#dec-schema-served-at-its-id">The JSON Schema is served at its own $id URL</a></li>
+      <li><a href="#dec-spec-kit-extension-and-cli">Delivered as a Spec Kit extension and a separate CLI</a></li>
+    </ol>
     <div class="oa-item" id="dec-apache-licence-with-dco">
       <h3>Apache-2.0 licensing with DCO sign-off</h3>
       <p>All packages are released under Apache-2.0 in a single monorepo of independently versioned packages, with the core package and the schema held to strict semver; contributors sign off under the Developer Certificate of Origin instead of a CLA, and the schema directory is also offered under CC0.</p>
@@ -449,6 +506,31 @@
     </dl>
     <p>A published snapshot is never edited in place. A correction is published as a new profile version with its own snapshot digest.</p>
   </div>
+
+  <div class="prose-section" id="cite">
+    <h2>How to cite this profile</h2>
+    <p>Cite the snapshot, not the page alone: a later version gets a new snapshot id and digest, and this one stays as published.</p>
+    <p class="oa-cite">Mneme HQ. adrkit Architecture and Engineering Decisions. Open Architecture profile, snapshot adrkit@v1 (profile version 1, sha256:7ae8acbcbe9732196a6d4cb90fb2286591de867862625f1577de17b8247c9224). Source: mbeacom/adrkit at 471457da29638ecca6119b35180c2845bf989cac. Published 7 December 2026. https://mnemehq.com/open-architecture/adrkit/</p>
+    <p>To cite one decision, add its anchor to the page address, for example <code>https://mnemehq.com/open-architecture/adrkit/#dec-apache-licence-with-dco</code>. Quote the cited source lines, not the paraphrase, when the exact wording matters.</p>
+  </div>
+
+  <nav class="prose-section oa-related" id="related" aria-labelledby="related-heading">
+    <h2 id="related-heading">Related on Mneme</h2>
+    <p class="oa-sub">Open Architecture</p>
+    <ul class="oa-list">
+      <li><a href="/open-architecture/backstage/">Backstage Architecture and Engineering Decisions</a></li>
+      <li><a href="/open-architecture/">All Open Architecture profiles</a></li>
+      <li><a href="/open-architecture/methodology/" data-oa-event="oa_methodology_click">Open Architecture methodology</a>: how profiles are made, checked and corrected</li>
+    </ul>
+    <p class="oa-sub">Decision records and Mneme</p>
+    <ul class="oa-list">
+      <li><a href="/insights/how-ai-coding-agents-use-adrs/">How AI coding agents use ADRs</a>: what agents do with decision records, and where reading them stops being enough.</li>
+      <li><a href="/insights/are-your-adrs-enforceable/">Your ADRs exist. But are they enforceable?</a>: why the number of recorded decisions is not the number a check can enforce.</li>
+      <li><a href="/insights/from-decision-records-to-decision-governance/">From decision records to decision governance</a>: one ADR followed from record to governed decision, stage by stage.</li>
+      <li><a href="/concepts/decision-engineering/">Decision Engineering</a>: the discipline of discovering, formalising, distributing, enforcing and verifying engineering decisions.</li>
+      <li><a href="/integrations/adr-import/">ADR import</a>: how Mneme imports an existing ADR corpus from your own repository.</li>
+    </ul>
+  </nav>
 
   <aside class="cta-block-end" id="review" aria-label="Corrections and next steps">
     <h3>Maintain adrkit, or want this for your own repository?</h3>

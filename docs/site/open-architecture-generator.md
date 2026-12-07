@@ -181,6 +181,22 @@ block fails with `approval_missing` even when every digest matches.
   carries a maintainer review status.
 - Upstream links carry `data-oa-event="oa_source_click"`; see "Analytics".
 - Titles use `<h1> | Mneme HQ` (no em dash).
+- Search and citation surface: profile pages and the methodology are
+  `TechArticle` JSON-LD (author, publisher, `datePublished`/`dateModified`,
+  `about` the upstream project, `isBasedOn` each pinned revision as
+  `SoftwareSourceCode` with `version` = commit and an SPDX licence URL); the
+  index is a `CollectionPage` whose `mainEntity` is an `ItemList` of the
+  profiles and the methodology. Every page also carries a `BreadcrumbList`.
+- Publication dates are constants (`PROFILE_DATES` per snapshot id,
+  `SECTION_DATES`), never the clock. They drive the JSON-LD dates, the
+  `article:*` meta and the visible byline. A snapshot with no entry renders
+  undated.
+- Profile pages add an answer-first summary built only from profile fields
+  (decision count, documented/inferred split, repository and commit, a
+  same-name disambiguation line), a decision list linking each stable
+  `#dec-...` anchor, a "How to cite this profile" block and a "Related on
+  Mneme" block (`RELATED_ON_MNEME`, existing Mneme pages only). None of this
+  copy may add a claim about the profiled project.
 - Output is deterministic: no clock reads, profile array order preserved, UTF-8,
   LF newlines.
 
@@ -264,7 +280,9 @@ publisher must re-run the verification. CI does not re-read upstream bytes.
    `editorial`; the label renders as "Research"), render the cards, then run
    `build_oa_profile.py --published ... --out site/open-architecture`. A rebuild
    keeps `og-vN.png` cards beside pages that are still rendered.
-5. Add the URL to `site/sitemap.xml` and `site/llms-full.txt`.
+5. Add the URL to `site/sitemap.xml`, `site/llms-full.txt` and the compact
+   Open Architecture line in `site/llms.txt` (kept within 30,000 characters),
+   and add the snapshot's publication dates to `PROFILE_DATES`.
 6. A correction is a new version (`v<N+1>`) whose manifest names the previous
    snapshot digest; never edit a committed bundle.
 
