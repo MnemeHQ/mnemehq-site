@@ -52,6 +52,16 @@ not every chat in the project.
 | ***Post-Rust Migration Assessment | 2026-11-25 | `anthropic-rust-migration-ai-verification` queued 11-30 | [#338](https://github.com/MnemeHQ/mnemehq-site/pull/338) | queued |
 | ***Post-Assess Healthcare AI Report | 2026-11-26 | `menlo-state-of-ai-in-healthcare-2026-code-governance` queued 12-01, `preventing-patient-data-boundary-violations-ai-generated-code` queued 12-02, `architectural-fitness-functions-medical-device-software` queued 12-03, `governing-fhir-integrations-ai-assisted-development` queued 12-04, `iec-62304-ai-assisted-software-engineering` queued 12-05 | [#339](https://github.com/MnemeHQ/mnemehq-site/pull/339), [#340](https://github.com/MnemeHQ/mnemehq-site/pull/340), [#341](https://github.com/MnemeHQ/mnemehq-site/pull/341), [#342](https://github.com/MnemeHQ/mnemehq-site/pull/342), [#343](https://github.com/MnemeHQ/mnemehq-site/pull/343) | queued |
 | ***Post-Strategic AI Assessment | 2026-11-26 | `ibm-2026-caio-study-decision-rights` queued 12-06 | [#347](https://github.com/MnemeHQ/mnemehq-site/pull/347) | queued |
+| ***Post-Assess Low Code Shift | 2026-11-26 | `beyond-low-code-architectural-governance` queued 12-10 | [#358](https://github.com/MnemeHQ/mnemehq-site/pull/358) | queued |
+| ***Post-Decision Architecture - Define Our Proposal | 2026-11-26 | `decision-engineering-agentic-software-development` queued 12-12; concept page `/concepts/decision-engineering/` | [#362](https://github.com/MnemeHQ/mnemehq-site/pull/362) | queued |
+| ***Post-Enterprise Continuity Concerns | 2026-11-27 | `when-your-governance-vendor-disappears` queued 12-08, `ai-coding-toolchain-vendor-risk` queued 12-09 | [#355](https://github.com/MnemeHQ/mnemehq-site/pull/355), [#356](https://github.com/MnemeHQ/mnemehq-site/pull/356) | queued |
+| ***Post-Assess Migration Insights | 2026-11-27 | dated update to `behavioral-equivalence-architectural-compliance-migration` | [#410](https://github.com/MnemeHQ/mnemehq-site/pull/410) | 2026-12-07 |
+| ***Post-Mneme SAP Hack Analysis | 2026-11-28 | `sap-github-security-incident-decision-governance` queued 12-07 | [#357](https://github.com/MnemeHQ/mnemehq-site/pull/357) | queued |
+| ***Post-Why Spec Driven Grew | 2026-11-29 | `openspec-architectural-decision-history` queued 12-11; one further insight held (see brief) | [#361](https://github.com/MnemeHQ/mnemehq-site/pull/361) | queued |
+| ***Post-Homepage Cybersecurity Content | 2026-12-03 | `post-quantum-cryptography-migration-ai-coding-agents` queued 12-15 (re-angled) | [#408](https://github.com/MnemeHQ/mnemehq-site/pull/408) | queued |
+| ***Post-Fintech cluster | 2026-12-04 | `agent-commerce-protocols-crypto-wallets-trust-boundaries` queued 12-14 | [#407](https://github.com/MnemeHQ/mnemehq-site/pull/407) | queued |
+| ***Post-Assess paper AI Coordination | 2026-12-06 | `organizing-intelligence-coordination-authority` queued 12-16 (re-angled) | [#409](https://github.com/MnemeHQ/mnemehq-site/pull/409) | queued |
+| ***Post-Assess OpenCodeReview Tech | 2026-12-07 | `opencodereview-ai-code-review-harness` queued 12-13 | [#406](https://github.com/MnemeHQ/mnemehq-site/pull/406) | queued |
 
 Notes for batches 4 and 5 (2026-10-22/23): from this batch on, insights publish one per day at 13:07 UTC through the scheduled publisher (#236, #237, #245, #247; PUBLISHING.md, "Scheduled publishing"). The briefs are in #234. OpenShell was published by hand on 2026-10-22 (deploy verified at `c6c1ed46`). The integrations restructure deployed at `71d1f9b9`, and Policy as Code was the publisher's first real merge (deploy verified at `014f8476`). Pre-merge Opus audits found 4 blockers and 11 should-fix items in batch 4, and 2 blockers and 3 should-fix items in batch 5, all fixed. All six chats were renamed with the `***` marker on 2026-10-23 and verified by re-listing the project. By owner decision (2026-10-22), chats are marked once their batch ships even if later phases are open. Their remaining items are listed under "Partially processed" below, and articles still queued are tracked by their PRs.
 
@@ -76,31 +86,29 @@ Notes for the 2026-11-22/23 batch: the briefs are in #326 and #335. The Atlassia
 
 Notes for the 2026-11-26 batch: the briefs are in #344 and #348. Seven articles are queued one per day from 2026-11-30 to 2026-12-06 (#338 to #343, #347), each after a claim audit PASS (three to four rounds per article). Follow-ups shipped alongside: #345 (the mid-article CTA band stamper) and #346 (FORBID_NUMERIC_ABOVE on the enforcement docs), deployed at `3d4e4c5c`. Decision Engineering was admitted as a discipline term by ADR-014 §5 and ADR-001 (MnemeHQ/mneme#850) and in PUBLISHING.md (#350). The Rust, Healthcare and Strategic AI chats were renamed with the `***` marker on 2026-11-29 at the owner's request, before the queued articles publish, and verified by re-listing the project. Post-Decision Architecture and Post-Assess GR00T 2 stay unmarked. Open items are under "Partially processed".
 
-Notes for the 2026-12-07 batch: the briefs and this ledger update are in the docs PR for the batch; seven chats were read. Four insights are queued one per day from 2026-12-13 to 12-16 (#406 to #409), each after a claim audit that ended in a PASS or with every finding applied and no blocker outstanding (three rounds per article). One chat became a dated update to an existing article instead of a new page (#410, normal PR, not queued). Terraform and OpenTofu is held until the public Phase 0 record is consistent, and Governance Moat was dropped. Open question for the owner: the `/roadmap/` and `/concepts/decision-engineering/#decision-domains` sentences say the first phase passed on fixed test plans, while the public Phase 0 README on `main` says `phase0_pass` is false pending approval. No chat has been renamed with the `***` marker yet; marking waits for the owner's confirmation after the queued articles deploy. Other follow-ups from these chats are tracked privately.
+Notes for the 2026-12-07 batch: the briefs and this ledger update are in the docs PR for the batch; seven chats were read. Four insights are queued one per day from 2026-12-13 to 12-16 (#406 to #409), each after a claim audit that ended in a PASS or with every finding applied and no blocker outstanding (three rounds per article). One chat became a dated update to an existing article instead of a new page (#410, normal PR, not queued). Terraform and OpenTofu is held until the public Phase 0 record is consistent, and Governance Moat was dropped. Open question for the owner: the `/roadmap/` and `/concepts/decision-engineering/#decision-domains` sentences say the first phase passed on fixed test plans, while the public Phase 0 README on `main` says `phase0_pass` is false pending approval. On 2026-12-07, at the owner's request and before the queued articles publish, ten chats were renamed with the `***` marker and verified by re-listing the project: the five from this batch with scheduled or shipped work, plus Low Code Shift, Decision Architecture, Enterprise Continuity Concerns, SAP Hack Analysis and Why Spec Driven Grew, whose articles are queued (#355 to #358, #361, #362). The three blocked queue PRs (#341, #343, #347) were rebuilt on main the same day and unblocked, so the queue dates now slip by about four days; the publisher takes the oldest due article first. Other follow-ups from these chats are tracked privately.
 
 ## In review (drafted, not merged, not yet marked `***`)
 
-- **Post-Assess OpenCodeReview Tech:** insight queued 2026-12-13 (#406).
-- **Post-Fintech cluster:** insight queued 2026-12-14 (#407).
-- **Post-Homepage Cybersecurity Content:** insight queued 2026-12-15 (#408).
-- **Post-Assess paper AI Coordination:** insight queued 2026-12-16 (#409).
-- **Post-Assess Migration Insights:** dated update to `behavioral-equivalence-architectural-compliance-migration` (#410), not queued.
+None.
 
 ## Partially processed — do not mark done
 
-**2026-12-07 batch (unmarked; held or dropped chats):**
+**2026-12-07 batch (held or dropped chats, unmarked):**
+
+- **Post-Create ROI Calculator, Post-Simplify website analysis, Post-Mention In Hopemap, Post-Coining Decision Driven Development, Post-Assess AI Trust Risks:** read 2026-12-07, not insight scopes (tool page, site plan, homepage edit, terminology decision, editorial strategy); unmarked.
 
 - **Post-Scope content publishing** (Terraform and OpenTofu): held until Phase 0 passes. Resume conditions are in the brief: the final matrix committed publicly with `phase0_pass: true` (or the README updated to match), and for any OpenTofu section an executed, committed result. The two `/research/` pages and the off-site article inherit the hold.
 - **Post-Governance Moat Comparison:** dropped (the convergence thesis is already served by the Decision Engineering concept page and its flagship insight). One possible separate scope noted in the brief: a code change risk analysis article anchored on the AWS Ops Agent, which needs a primary AWS source before it could pass citation verification.
 
-**2026-11-26 batch (Rust, Healthcare and Strategic AI chats marked `***` on 2026-11-29 with these items open; Decision Architecture and GR00T 2 unmarked):**
+**2026-11-26 batch (Rust, Healthcare and Strategic AI chats marked `***` on 2026-11-29 with these items open; Decision Architecture marked 2026-12-07; GR00T 2 unmarked):**
 
 - **Post-Assess Healthcare AI Report:**
   - HC-A02, the healthcare use-case page `/use-cases/healthcare-software-governance/`: a separate page-contract PR (`.claude/skills/publish-page/SKILL.md`), not an insight.
   - HC-A05, HC-A06 and HC-A10: deferred pending re-angle.
   - HC-A09: dropped, covered by `/use-cases/data-platform-governance/`.
   - The proposed healthcare topic hub is not created; it needs its own PR and an owner decision.
-- **Post-Decision Architecture** (Decision Engineering, unmarked): term admitted by ADR-014 §5 and ADR-001 (MnemeHQ/mneme#850) and PUBLISHING.md (#350). Still to build: fix `/concepts/engineering-decision-governance/` (stale 0.10.0 maturity), the `/concepts/decision-engineering/` concept page, then the flagship insight. Mark the chat once the flagship ships.
+- **Post-Decision Architecture** (Decision Engineering, marked `***` on 2026-12-07): flagship queued (#362); concept page shipped. Still open: fix `/concepts/engineering-decision-governance/` (stale 0.10.0 maturity).
 - **Post-Assess GR00T 2:** roadmap-only, no article.
 - **Post-Strategic AI Assessment:** CAIO article built (#347). The other five ideas are held as listed in the brief: one off-site, one merged into the Decision Engineering flagship (amendment merged in MnemeHQ/mneme#850), one needing a terminology decision, and two waiting on evidence.
 - **Site docs drift:** fixed in #346 (FORBID_NUMERIC_ABOVE on the enforcement and governance docs).
