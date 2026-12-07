@@ -48,6 +48,8 @@ def label_for(record: dict) -> str:
     if record.get("variant") == "hub":
         return ""
     if fam == "editorial":
+        if path.startswith("open-architecture/"):
+            return "Research"
         return "Concept" if path.startswith("concepts/") else "Insight"
     return {"integration": "Integration", "comparison": "Comparison",
             "proof": "Demo"}[fam]

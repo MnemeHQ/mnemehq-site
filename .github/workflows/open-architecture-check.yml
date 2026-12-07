@@ -1,14 +1,24 @@
 name: Open Architecture profile check
 
-# Site #389: the stdlib port of the OA publication gate and the deterministic
-# profile renderer. Synthetic fixtures only; the contract is pinned in
-# tests/open_architecture/contract/PIN.json. No network, no secrets.
+# Site #389: the stdlib port of the OA publication gate, the deterministic
+# profile renderer and the published /open-architecture/ section. The contract
+# is pinned in tests/open_architecture/contract/PIN.json. No network, no
+# secrets. Anchors of published bundles were verified at publication time
+# against pinned upstream git objects; CI cannot reach those clones, so it
+# checks bundle integrity and the committed verification records instead
+# (docs/site/open-architecture-generator.md, "Anchor verification policy").
 on:
   pull_request:
     branches: [main]
     paths:
       - 'scripts/*oa_profile*'
       - 'tests/open_architecture/**'
+      - 'data/open-architecture/**'
+      - 'templates/open-architecture/**'
+      - 'site/open-architecture/**'
+      - 'site/assets/js/oa-analytics-*.js'
+      - 'site/docs/decision-model/index.html'
+      - 'site/sitemap.xml'
       - '.github/workflows/open-architecture-check.yml'
 
 permissions:
@@ -30,7 +40,13 @@ jobs:
         run: python -m pip install pytest
 
       - name: Test the contract port and the builder
-        run: python -m pytest scripts/test_oa_profile_contract.py scripts/test_build_oa_profile.py -q
+        run: >-
+          python -m pytest
+          scripts/test_oa_profile_contract.py
+          scripts/test_build_oa_profile.py
+          scripts/test_oa_profile_published.py
+          scripts/test_verify_oa_profile_anchors.py
+          -q
 
       - name: Re-render the synthetic golden page
         run: >-
@@ -39,3 +55,9 @@ jobs:
           --source-root tests/open_architecture/contract/source
           --allow-synthetic
           --check tests/open_architecture/expected
+
+      - name: Re-render the published section from the approved bundles
+        run: >-
+          python scripts/build_oa_profile.py
+          --published data/open-architecture/published.json
+          --check site/open-architecture

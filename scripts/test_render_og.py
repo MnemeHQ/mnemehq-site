@@ -107,6 +107,12 @@ class TestHubVariant(unittest.TestCase):
         self.assertEqual(
             r.label_for(self._rec(path="concepts/some-topic-hub/")), "")
 
+    def test_open_architecture_profiles_are_labelled_research(self):
+        """Open Architecture profiles are independent research, not insights."""
+        rec = self._rec(path="open-architecture/adrkit/", variant=None)
+        self.assertEqual(r.label_for(rec), "Research")
+        self.assertEqual(r.label_for(self._rec(path="insights/x/", variant=None)), "Insight")
+
 
 class TestStructuredBuilders(unittest.TestCase):
     """Anti-regression: this is the test whose absence let 85 cards ship

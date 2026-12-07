@@ -1,0 +1,103 @@
+<section class="hero">
+  <div class="section-eyebrow">Open Architecture</div>
+  <h1>Open Architecture methodology</h1>
+  <p class="lede">How Mneme HQ builds an Open Architecture profile from a public repository, what a profile can and cannot tell you, and how a maintainer can get one reviewed or corrected.</p>
+<!-- oa:byline -->
+</section>
+
+<div class="wrap">
+
+  <div class="oa-note" role="note">
+    <p><strong>No accuracy claim.</strong> Profiles are exploratory research. Independent validation has not been carried out for any profile. Mneme HQ does not claim that a profile is accurate or complete, and no profiled project has reviewed, confirmed or endorsed its profile.</p>
+  </div>
+
+  <div class="prose-section" id="what">
+    <h2>What a profile is</h2>
+    <p>An Open Architecture profile summarises a small selection of the architectural and engineering decisions that an open-source project has recorded in its own public repository. Each decision is a paraphrase written by a curator and linked to the exact lines it rests on. Profiles are research by Mneme HQ; the projects they describe are not affiliated with Mneme HQ.</p>
+  </div>
+
+  <div class="prose-section" id="data">
+    <h2>Data used</h2>
+    <ul class="oa-list">
+      <li><strong>Public repositories at pinned revisions.</strong> Every profile names the repository and the full 40-character commit hash it was read at. Nothing committed after that revision is covered.</li>
+      <li><strong>Decision records in the repository.</strong> The sources are the project's own architecture decision records (ADRs) at that commit. The current profiles cite decision record files only. Each profile lists what it excluded, such as templates and records that a later record supersedes.</li>
+      <li><strong>A frozen research set, Batch 01.</strong> Batch 01 is a research set that Mneme HQ has closed and frozen: five public repositories, each pinned to a commit, with reference decisions reviewed during that research. A frozen set is never edited to suit a profile. A profile may select a few of its decisions, but it rewrites each one as a new paraphrase anchored to the source lines and copies none of the research labels. The <a href="/open-architecture/adrkit/">adrkit profile</a> is drawn from Batch 01. The <a href="/open-architecture/backstage/">Backstage profile</a> reads the ADR files at its pinned commit directly.</li>
+      <li><strong>Nothing private.</strong> No private repositories, unpublished annotations or held-out evaluation data are used.</li>
+    </ul>
+  </div>
+
+  <div class="prose-section" id="evidence">
+    <h2>Evidence hierarchy</h2>
+    <p>When the parts of a profile disagree, the higher level wins.</p>
+    <ol class="oa-list">
+      <li><strong>The cited source lines at the pinned commit.</strong> These are the authority. Every evidence link opens the exact line range on GitHub at that commit.</li>
+      <li><strong>The decision statement.</strong> A curator's paraphrase of what the cited lines say. If the statement and the lines differ, the lines are right and the statement needs a correction.</li>
+      <li><strong>Rationale, scope and lifecycle.</strong> Filled in only when the cited source supports them, and shown as "Unknown" otherwise. Unknown is not a claim that the project lacks a rationale or a scope.</li>
+    </ol>
+    <p>Review status is recorded separately for each decision: "Not reviewed", "Reviewed by Mneme", "Confirmed by a maintainer", "Corrected by a maintainer" or "Disputed". A maintainer status applies to that one decision only, never to the whole profile, and it is not an endorsement.</p>
+  </div>
+
+  <div class="prose-section" id="documented-and-inferred">
+    <h2>Documented and inferred decisions</h2>
+    <p>Every decision carries one of two labels.</p>
+    <ul class="oa-list">
+      <li><strong>Documented in the cited source:</strong> the cited lines state the decision directly, and the statement restates them in fewer words.</li>
+      <li><strong>Inferred from the cited source:</strong> the decision follows from the cited lines, but they do not state it in those terms. Treat an inferred decision as an interpretation and read its evidence before relying on it.</li>
+    </ul>
+  </div>
+
+  <div class="prose-section" id="checks">
+    <h2>Checks before publication</h2>
+    <p>A profile is published only after Mneme HQ approves its exact profile digest and an automated gate passes. The gate checks that:</p>
+    <ul class="oa-list">
+      <li>the profile and its snapshot manifest are well formed and their SHA-256 digests match;</li>
+      <li>the approval names the exact profile digest being published, so an edited profile needs a new approval;</li>
+      <li>every cited line range, read from the upstream repository's git objects at the pinned commit, still hashes to the value recorded in the profile;</li>
+      <li>every source is an approved GitHub repository with a stated licence;</li>
+      <li>the profile passes a keyword and pattern screen for private data, research labels and unsafe content (a screen, not a guarantee).</li>
+    </ul>
+    <p>Source lines are checked once, when a profile is published, against the pinned upstream commit, and the result is kept in a verification record alongside the snapshot. When a pull request changes these pages or their data, automated checks confirm the snapshot's digests, its approval and that verification record. Passing these checks means a profile is internally consistent and tied to its source. It does not mean the profile is correct.</p>
+  </div>
+
+  <div class="prose-section" id="versions">
+    <h2>Versions and immutable snapshots</h2>
+    <p>Each published profile is a snapshot with an identifier such as <code>adrkit@v1</code>, a profile version number and a snapshot digest, all shown at the end of the profile page. A published snapshot is never edited. A correction, or a reading of a later commit, produces a new version with its own digest and its own approval, and the new version records the digest of the snapshot it replaces.</p>
+  </div>
+
+  <div class="prose-section" id="review-and-correction">
+    <h2>Review and correction</h2>
+    <p>No review by a profiled project has been recorded. If you maintain one of these projects, you can ask for a review or a correction from the profile page, or by email to <a href="mailto:theo@mnemehq.com?subject=Open%20Architecture%20review" data-oa-event="oa_maintainer_review_click">theo@mnemehq.com</a>. Say which decision is affected and what the source says.</p>
+    <p>A correction is published as a new version. A decision is marked "Confirmed by a maintainer" or "Corrected by a maintainer" only with that maintainer's recorded consent.</p>
+  </div>
+
+  <div class="prose-section" id="limitations">
+    <h2>Limitations</h2>
+    <ul class="oa-list">
+      <li>A profile covers a curator's selection, not every decision a project has recorded.</li>
+      <li>It describes what was recorded, not whether the code follows it. Implementation and enforcement are not assessed.</li>
+      <li>It covers one commit. Decisions made, changed or retired later are not reflected.</li>
+      <li>Statements are paraphrases and can be wrong. The cited lines are the authority.</li>
+      <li>Independent (blind) validation, in which a reviewer who did not write a profile checks it against the source, is deferred and has not been carried out for any profile.</li>
+      <li>Publishing a profile makes its decisions public. Profiled repositories are therefore never used in future blind tests of Mneme HQ&#x27;s own tools, because the answers would already be known.</li>
+    </ul>
+    <p>Each profile also lists its own, more specific limitations.</p>
+  </div>
+
+  <div class="prose-section" id="what-a-profile-does-not-claim">
+    <h2>What a profile does not claim</h2>
+    <p>A profile is not an accuracy rating, an audit result, a validation, a certification or an endorsement. It does not score a project, compare it with other projects or measure how well its decisions are enforced. It is also separate from the Mneme product: nothing on these pages is read by Mneme's checks or added to anyone's decision records.</p>
+    <p>Back to the <a href="/open-architecture/">published profiles</a>.</p>
+  </div>
+
+  <nav class="prose-section oa-related" id="related" aria-labelledby="related-heading">
+    <h2 id="related-heading">Related on Mneme</h2>
+    <ul class="oa-list">
+      <li><a href="/insights/how-ai-coding-agents-use-adrs/">How AI coding agents use ADRs</a>: what agents do with decision records, and where reading them stops being enough.</li>
+      <li><a href="/insights/are-your-adrs-enforceable/">Your ADRs exist. But are they enforceable?</a>: why the number of recorded decisions is not the number a check can enforce.</li>
+      <li><a href="/insights/from-decision-records-to-decision-governance/">From decision records to decision governance</a>: one ADR followed from record to governed decision, stage by stage.</li>
+      <li><a href="/concepts/decision-engineering/">Decision Engineering</a>: the discipline of discovering, formalising, distributing, enforcing and verifying engineering decisions.</li>
+      <li><a href="/concepts/engineering-decision-governance/">Engineering decision governance</a>: which decisions govern a change, why, and with what evidence.</li>
+    </ul>
+  </nav>
+
+</div>
