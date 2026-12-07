@@ -162,8 +162,9 @@ block fails with `approval_missing` even when every digest matches.
   catch `</script>`, so output escaping is the real defence. JSON-LD is
   serialised with `ensure_ascii=True` and `<`, `>` and `&` written as `<`,
   `>` and `&`.
-- A null `rationale`, `scope` or `lifecycle` renders as "Unknown". Nothing is
-  invented to fill it.
+- A null `rationale`, `scope` or `lifecycle` renders as "Unknown" (a null
+  rationale shows as "Why: Unknown" on the decision panel). Nothing is invented
+  to fill it.
 - Empty `components`, `relationships` or `controls` omit the whole section,
   with no "none found" wording. An empty array is not a negative claim about
   the project.
@@ -191,6 +192,39 @@ block fails with `approval_missing` even when every digest matches.
   `SECTION_DATES`), never the clock. They drive the JSON-LD dates, the
   `article:*` meta and the visible byline. A snapshot with no entry renders
   undated.
+- Page structure (summary and dashboard first, long copy lower down): hero with
+  identity chips; an "In short" exec summary (`render_exec_summary`: the
+  `PURPOSE_LINE`, up to `EXEC_TITLES` decision titles as anchor links,
+  `how_solid_text` and role-based next actions); "This page at a glance"
+  scorecards; a review-status banner; a "Signals" list beside "What should an
+  evaluator do next?"; one panel per decision; then About this profile,
+  Limitations, Source, Snapshot, How to cite, Related and the end CTA block.
+  The index adds a programme summary (`<!-- oa:summary -->`: purpose line and
+  exact project, decision and maintainer-review totals) above the cards.
+  Styles live in `site/assets/css/open-architecture-v1.css`;
+  `site/assets/js/oa-profile-v1.js` clamps long statements behind "Show more"
+  and adds tap, Escape and edge nudging to the information bubbles. Without it
+  every statement shows in full and bubbles still open on hover and focus.
+- Scorecards are exact counts from the bundle (`profile_facts`), limited to
+  numbers a reader can act on: decisions, stated directly (ring), inferred,
+  lifecycle known (ring), maintainer reviewed (ring) and the exact version read
+  with the profile date. Evidence link count, licence, digest and profile
+  version sit in the Snapshot section. Rings are drawn only for true fractions
+  of the decision count. There are no scores, ratings or percentages.
+- Every scorecard, chip and signal carries an information bubble (`tip()`: a
+  button with `aria-describedby` pointing at a `role="tooltip"` element; copy in
+  `TIPS` and `SIGNAL_TIPS`). Bubble copy explains the label and why it matters
+  to a reviewer; it never says anything about the profiled project.
+- Signals (`profile_signals`) restate a count or a recorded field and appear
+  only when the data supports them: inferred decisions, unknown lifecycle,
+  unknown rationale, the disclaimer's "implementation not assessed" scope,
+  manifest exclusions, and the exact version read (freshness).
+- Each decision panel keeps its `#dec-...` anchor and shows chips (Documented
+  or Inferred, lifecycle, number of sources), the statement, folded Why /
+  Limits / Evidence, and evaluator next steps: the pinned evidence lines, the
+  same file on the repository's current default branch (`blob/HEAD/<path>`,
+  labelled as the latest version, not the one read) and a review mailto with the decision id in
+  the subject. None of this adds a claim about the profiled project.
 - Profile pages add an answer-first summary built only from profile fields
   (decision count, documented/inferred split, repository and commit, a
   same-name disambiguation line), a decision list linking each stable

@@ -541,9 +541,12 @@ def rule_faq_consistency(html: str, ctx: PageContext) -> RuleResult:
     # to match both the .faq-item pattern and the bare <details> pattern
     # used on older insights pages.
     # Page switchers also use details/summary, but are navigation rather than
-    # question-and-answer content. Remove them before looking for a visible FAQ.
+    # question-and-answer content, and the Open Architecture pages fold detail
+    # (decision Why/Limits/Evidence, the decision index, methodology sections)
+    # into disclosure widgets. Remove both before looking for a visible FAQ.
     faq_body = re.sub(
-        r'<details[^>]*\bclass=["\'][^"\']*\bpage-switcher\b[^"\']*["\'][^>]*>.*?</details>',
+        r'<details[^>]*\bclass=["\'][^"\']*\b(?:page-switcher|oa-fold|oa-toc|oa-sect-more)\b'
+        r'[^"\']*["\'][^>]*>.*?</details>',
         '', ctx.main_body, flags=re.S | re.I,
     )
     has_visible_faq = (

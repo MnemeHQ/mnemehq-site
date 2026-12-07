@@ -189,6 +189,36 @@ def test_published_pages_carry_required_wording_and_ctas():
 AUDIT_PATH_DIR = b.AUDIT_URL_PATH.strip("/")
 
 
+def test_published_dashboards_show_exact_bundle_counts():
+    for entry in REAL["profiles"]:
+        page = (SECTION / entry["slug"] / "index.html").read_text(encoding="utf-8")
+        profile = c.load_json_file(REPO / entry["bundle"] / "profile.json")
+        manifest = c.load_json_file(REPO / entry["bundle"] / "manifest.json")
+        facts = b.profile_facts(profile, manifest)
+        n = facts["decisions"]
+        for label, value in (
+            ("Decisions", str(n)),
+            ("Stated directly", b._ring(facts["documented"], n)),
+            ("Inferred", str(facts["inferred"])),
+            ("Lifecycle known", b._ring(facts["lifecycle_stated"], n)),
+            ("Maintainer reviewed", b._ring(facts["maintainer_reviewed"], n)),
+        ):
+            pattern = (f'<dt>{re.escape(label)} <span class="oa-tip">.*?</span></span></dt>'
+                       f'<dd class="oa-stat-value">{re.escape(value)}</dd>')
+            assert re.search(pattern, page), (entry["slug"], label)
+        assert f"<dt>Evidence links</dt><dd>{len(profile['evidence'])}</dd>" in page
+        assert b.e(b.how_solid_text(profile, manifest)) in page
+        for _, category, title, _ in b.profile_signals(profile, manifest):
+            assert f"{b.e(title)} <span class=\"oa-chip\">{category}</span>" in page
+        assert f"Not yet reviewed by the {b.e(profile['project_name'])} maintainers" in page
+        index = (SECTION / "index.html").read_text(encoding="utf-8")
+        assert f'<article class="oa-pcard" id="profile-{entry["slug"]}">' in index
+    index = (SECTION / "index.html").read_text(encoding="utf-8")
+    total = sum(len(c.load_json_file(REPO / e_["bundle"] / "profile.json")["decisions"]) for e_ in REAL["profiles"])
+    assert f"So far: <strong>{len(REAL['profiles'])}</strong> projects" in index
+    assert f"<strong>{total}</strong> decisions" in index
+
+
 def approval_identity_absent(page: str, entry: dict[str, Any]) -> bool:
     manifest = c.load_json_file(REPO / entry["bundle"] / "manifest.json")
     return manifest["approval"]["approved_by"] not in page and entry["approval_ref"] not in page
