@@ -37,6 +37,7 @@
   <link rel="icon" href="/favicon-v2.png" type="image/png">
 
   <style>
+    :root { color-scheme: dark; }
     .tool-page { max-width: 860px; margin: 0 auto; padding: 0 2rem 3rem; color-scheme: dark; }
     .tool-hero { padding: 4.5rem 0 1.5rem; text-align: center; }
     .tool-hero-tag {
@@ -82,7 +83,7 @@
     .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; }
     .field { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
     .field-wide { grid-column: 1 / -1; }
-    .tool-label { font-family: 'DM Mono', monospace; font-size: 0.78rem; color: var(--text); letter-spacing: 0.02em; line-height: 1.45; }
+    .tool-label { font-family: 'DM Mono', monospace; font-size: 0.82rem; color: var(--text); letter-spacing: 0.02em; line-height: 1.45; }
     .input-wrap { display: flex; align-items: stretch; border: 1px solid var(--border2); border-radius: 8px; background: var(--bg); overflow: hidden; }
     .input-wrap:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
     .input-wrap input {
@@ -100,9 +101,9 @@
     .input-unit { display: flex; align-items: center; padding: 0 0.75rem; color: var(--quiet); font-family: 'DM Mono', monospace; font-size: 0.78rem; background: var(--surface2); border-left: 1px solid var(--border2); white-space: nowrap; }
     .input-unit-pre { border-left: 0; border-right: 1px solid var(--border2); }
     .input-wrap input[aria-invalid="true"] { box-shadow: inset 3px 0 0 var(--action); }
-    .field-hint { font-size: 0.8rem; color: var(--muted); line-height: 1.55; }
+    .field-hint { font-size: 0.86rem; color: var(--muted); line-height: 1.55; }
     .field-hint-unused { color: var(--quiet); font-style: italic; }
-    .field-error { font-size: 0.8rem; color: var(--text); line-height: 1.5; }
+    .field-error { font-size: 0.86rem; color: var(--text); line-height: 1.5; }
     .field-error::before { content: 'Fix: '; font-family: 'DM Mono', monospace; color: var(--action-soft); }
     .choice-set { border: 0; margin: 0; padding: 0; min-width: 0; }
     .choice-set > legend { font-family: 'DM Mono', monospace; font-size: 0.78rem; color: var(--text); letter-spacing: 0.02em; margin-bottom: 0.5rem; padding: 0; }
@@ -114,7 +115,7 @@
     .choice:has(input:checked) { border-color: var(--accent); background: var(--surface2); }
     .choice-title { display: block; color: var(--text); font-size: 0.9rem; font-weight: 500; }
     .choice:has(input:checked) .choice-title { font-weight: 600; }
-    .choice-desc { display: block; color: var(--muted); font-size: 0.8rem; margin-top: 0.15rem; }
+    .choice-desc { display: block; color: var(--muted); font-size: 0.84rem; margin-top: 0.15rem; }
     .tool-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
     .tool-btn {
       display: inline-flex;
@@ -170,6 +171,7 @@
     .status-pill { display: inline-block; font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.04em; padding: 0.15rem 0.6rem; border-radius: 999px; border: 1px solid var(--border2); color: var(--muted); white-space: nowrap; }
     .status-pill.is-covers { color: var(--accent); border-color: rgba(181, 204, 122, 0.45); }
     .table-wrap { overflow-x: auto; margin: 0 0 1rem; border: 1px solid var(--border); border-radius: 10px; }
+    .table-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .calc-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     .calc-table caption { text-align: left; padding: 0.75rem 1rem 0.25rem; color: var(--text); font-weight: 600; font-size: 0.88rem; }
     .calc-table th, .calc-table td { padding: 0.6rem 1rem; text-align: left; border-top: 1px solid var(--border); color: var(--muted); vertical-align: top; }
@@ -190,11 +192,18 @@
     .terms dd { margin: 0; color: var(--muted); }
     .tool-code { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.25rem; margin: 0 0 1rem; overflow-x: auto; font-family: 'DM Mono', monospace; font-size: 0.8rem; line-height: 1.65; color: var(--text); }
     .tool-end { border-top: 1px solid var(--border); }
+    .calc-peek { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; flex-wrap: wrap; margin-top: 1.25rem; padding: 0.7rem 1rem; background: var(--surface2); border: 1px solid var(--border2); border-left: 3px solid var(--accent); border-radius: 10px; box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45); }
+    .calc-peek.is-stale .calc-peek-text { opacity: 0.45; }
+    .tool-section .calc-peek-text { margin: 0; color: var(--text); font-size: 0.9rem; line-height: 1.5; max-width: none; }
+    .calc-peek-label { font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--quiet); margin-right: 0.35rem; }
+    .tool-section a.calc-peek-link { display: inline-flex; align-items: center; min-height: 44px; font-family: 'DM Mono', monospace; font-size: 0.82rem; color: var(--teal); white-space: nowrap; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     @media (max-width: 720px) {
       .tool-page { padding: 0 1rem 2rem; }
       .tool-hero { padding-top: 3rem; }
       .field-grid, .choices-3, .figures { grid-template-columns: 1fr; }
+      .calc-peek { padding: 0.5rem 0.75rem; }
+      .tool-section .calc-peek-text { font-size: 0.84rem; }
       .terms { grid-template-columns: 1fr; }
       .terms dd { margin-bottom: 0.5rem; }
     }
@@ -282,7 +291,7 @@
           <div class="field field-wide">
             <label class="tool-label" for="in-violations">Violations a month</label>
             <div class="input-wrap"><input id="in-violations" name="violations" type="text" inputmode="decimal" autocomplete="off" value="10" aria-describedby="hint-violations err-violations"><span class="input-unit">a month</span></div>
-            <span id="hint-violations" class="field-hint">Example: 10. A pilot in warn mode reports the real number on your changes.</span>
+            <span id="hint-violations" class="field-hint">To estimate: pick the decisions you would encode, then count last month's review comments, reverts and CI failures that cite them. Example: 10. In a pilot, Mneme runs in warn mode, which reports violations on real changes without blocking them, so you can count the real number.</span>
             <span id="err-violations" class="field-error" hidden></span>
           </div>
           <fieldset class="choice-set field-wide" aria-describedby="err-caughtToday">
@@ -311,7 +320,7 @@
 
       <fieldset class="calc-group">
         <legend><span class="layer-num">02</span> Your agents</legend>
-        <p class="group-note">This decides when Mneme catches a violation. If your team uses both kinds, pick the one most changes come from, or run the numbers twice.</p>
+        <p class="group-note">This decides when Mneme catches a violation. A hook is a point where an agent lets outside code check an action before it runs. If your team uses both kinds, pick the one most changes come from, or run the numbers twice.</p>
         <fieldset class="choice-set" aria-describedby="err-agents">
           <legend>Which agents write most of your changes?</legend>
           <div class="choices">
@@ -328,7 +337,7 @@
           <div class="field field-wide">
             <label class="tool-label" for="in-coverage">Share of those violations an active Mneme rule would match</label>
             <div class="input-wrap"><input id="in-coverage" name="coverage" type="text" inputmode="decimal" autocomplete="off" value="50" aria-describedby="hint-coverage err-coverage"><span class="input-unit">%</span></div>
-            <span id="hint-coverage" class="field-hint">Mneme's rules match exact text, so a renamed variable or a reworded call gets past them. Example: 50%. The Architecture Audit shows which of your decisions can become rules.</span>
+            <span id="hint-coverage" class="field-hint">Mneme's rules match exact text, so a renamed variable or a reworded call gets past them. To estimate: take ten recent violations and count how many contain an exact name a rule could forbid, such as a package, an import or a function call. Example: 50%. The Architecture Audit shows which of your decisions can become rules.</span>
             <span id="err-coverage" class="field-error" hidden></span>
           </div>
         </div>
@@ -341,7 +350,7 @@
           <div class="field">
             <label class="tool-label" for="in-setupHours">Setup, one time</label>
             <div class="input-wrap"><input id="in-setupHours" name="setupHours" type="text" inputmode="decimal" autocomplete="off" value="40" aria-describedby="hint-setupHours err-setupHours"><span class="input-unit">hours</span></div>
-            <span id="hint-setupHours" class="field-hint">Installing, choosing decisions and writing the first rules. Example: 40.</span>
+            <span id="hint-setupHours" class="field-hint">Installing, choosing decisions and writing the first rules. To estimate: allow time to install Mneme, pick 3 to 5 decisions, and write and test a rule for each. Example: 40.</span>
             <span id="err-setupHours" class="field-error" hidden></span>
           </div>
           <div class="field">
@@ -377,7 +386,7 @@
           <div class="field">
             <label class="tool-label" for="in-agentSpend">Agent spend per rework cycle</label>
             <div class="input-wrap"><span class="input-unit input-unit-pre">$</span><input id="in-agentSpend" name="agentSpend" type="text" inputmode="decimal" autocomplete="off" value="0" aria-describedby="hint-agentSpend err-agentSpend"><span class="input-unit">a cycle</span></div>
-            <span id="hint-agentSpend" class="field-hint">Your own figure from agent billing for one round of rework after a late catch. Counted only for agents with a Mneme hook. Default 0.</span>
+            <span id="hint-agentSpend" class="field-hint">A rework cycle is one more round of agent work after a late catch: the agent reads the feedback, regenerates the change and the checks run again. To estimate: take the cost of one typical agent session from your agent billing. Counted only for agents with a Mneme hook. Default 0.</span>
             <span id="err-agentSpend" class="field-error" hidden></span>
           </div>
           <div class="field">
@@ -393,9 +402,13 @@
         <button type="submit" class="tool-btn tool-btn-primary">Show my estimate</button>
         <button type="button" id="roi-reset" class="tool-btn tool-btn-ghost">Reset to example values</button>
       </div>
-      <p class="tool-note">The result below updates as you type. <a href="#your-numbers">What happens to the numbers you enter</a></p>
+      <p class="tool-note">The summary at the bottom of the screen and the full result below update as you type. <a href="#your-numbers">What happens to the numbers you enter</a></p>
       <p id="roi-error" class="tool-error" role="alert" hidden></p>
     </form>
+    <div id="roi-peek" class="calc-peek">
+      <p class="calc-peek-text"><span class="calc-peek-label">Break-even</span> <span id="peek-text">12 violations a month in the first year, 7 once setup is paid. Your estimate: 10. First-year net: &minus;$800.</span></p>
+      <a href="#roi-result" class="calc-peek-link">Full estimate</a>
+    </div>
   </section>
 
   <section id="roi-result" class="tool-section tool-result" aria-labelledby="result-title">
@@ -404,8 +417,8 @@
     <div class="result-body">
       <div class="result-headline">
         <p class="result-kicker">Break-even</p>
-        <p id="out-headline" class="result-big">Mneme covers its setup and upkeep if it stops at least 12 violations a month that would otherwise reach review.</p>
-        <p id="out-ongoing-line" class="result-sub">Once setup is paid, covering upkeep and false blocks alone takes <span id="out-ongoing">7</span> a month.</p>
+        <p id="out-headline" class="result-big">Mneme covers its setup and upkeep in the first year if it stops at least 12 violations a month that would otherwise reach review.</p>
+        <p id="out-ongoing-line" class="result-sub">Once setup is paid, covering upkeep and false blocks alone takes <span id="out-ongoing">7 violations</span> a month.</p>
       </div>
       <p id="out-ci-note" class="result-callout" hidden>An existing CI check already catches these violations. Mneme then saves only the CI round trip, and only for agents with a Mneme hook. A CI check may be enough.</p>
 
@@ -428,7 +441,7 @@
 
       <h3>Sensitivity</h3>
       <p>The answer moves most with the violation count and coverage, so here it is at other values of each, with everything else as you entered it.</p>
-      <div class="table-wrap">
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Sensitivity to violations a month">
         <table class="calc-table">
           <caption>Violations a month</caption>
           <thead><tr><th scope="col">Violations a month</th><th scope="col">Net hours a month</th><th scope="col">First-year net</th><th scope="col">Against the threshold</th></tr></thead>
@@ -439,7 +452,7 @@
           </tbody>
         </table>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Sensitivity to coverage">
         <table class="calc-table">
           <caption>Coverage</caption>
           <thead><tr><th scope="col">Coverage</th><th scope="col">Break-even, first year</th><th scope="col">Break-even, once setup is paid</th><th scope="col">First-year net at your estimate</th></tr></thead>
@@ -450,6 +463,7 @@
           </tbody>
         </table>
       </div>
+      <p><a href="#measure">Replace these assumptions with measurements</a>: the Audit for coverage, a pilot for the violation count.</p>
 
       <h3>Take it to your team</h3>
       <p>Copy the estimate as plain text with the full table of assumptions and a note that Mneme measured none of it.</p>
@@ -480,7 +494,7 @@
     <ul class="tool-list">
       <li><strong>Violations that reach the main branch.</strong> One that gets past review can cost more to fix later. The page counts that only if you choose "Later, after merge" and price it.</li>
       <li><strong>The same decisions in every agent.</strong> With several agents, each one with a Mneme hook checks the same rules, and CI checks the rest.</li>
-      <li><strong>A record of what was blocked.</strong> Each violation names the decision and the rule that fired, which helps in review and in an audit trail.</li>
+      <li><strong>A named reason for each block.</strong> Each violation names the decision and the rule that fired, in the agent's feedback or the CI job log, which helps in review. Mneme keeps no history of blocks across runs.</li>
       <li><strong>Agent tokens.</strong> Mneme's checks and the feedback after a block add some agent tokens, and avoiding a late rework cycle may save some. Nobody has measured the net effect. The <a href="/benchmark/">Governance Benchmark</a> will report tokens per request; its full results are not published yet.</li>
       <li><strong>Compliance.</strong> Mneme does not certify compliance with any regulation, and a passing check is not evidence of compliance. For example rules in regulated settings, read the <a href="/use-cases/financial-services-security-architecture/">financial services</a> and <a href="/use-cases/healthcare-security-architecture/">healthcare</a> use cases. Neither has a case study yet.</li>
     </ul>
@@ -492,7 +506,7 @@
     <ol class="measure-steps">
       <li class="measure-step">
         <h3>Coverage: run the Architecture Audit</h3>
-        <p>The Audit reads the decisions a repository already documents and sorts each one into Protected, Mneme-ready, Requires modelling or Guidance. That tells you how many of your decisions can become rules today. It counts decisions, not violations, so treat it as a starting point for coverage.</p>
+        <p>The Audit reads the decisions a repository already documents and sorts each one into Protected (a deterministic check already protects it), Mneme-ready (a rule can be written from it as it stands), Requires modelling (a firm rule that needs a typed form first) or Guidance (advice, not a rule). That tells you how many of your decisions can become rules today. It counts decisions, not violations, so treat it as a starting point for coverage.</p>
       </li>
       <li class="measure-step">
         <h3>Violations a month: start a guided pilot</h3>
@@ -529,15 +543,16 @@ cost_h_month  = upkeep_h + false_blocks x t_fb
 net_month     = (saved_h_month - cost_h_month) x rate + V x c x agent_$
 annual        = 12 x net_month - tooling_$
 first_year    = annual - setup_h x rate
+payback months = setup_h x rate / (net_month - tooling_$ / 12)
 
 value per caught violation = (t_now - t_hook) x rate + agent_$
 break-even, once setup is paid = (12 x cost_h_month x rate + tooling_$)
                                  / (12 x c x value per caught violation)
 break-even, first year         = (12 x cost_h_month x rate + tooling_$ + setup_h x rate)
                                  / (12 x c x value per caught violation)</code></pre>
-    <p>Both break-even counts are rounded up to whole violations. With no tooling cost or agent spend, the second reduces to cost_h_month / (c x (t_now - t_hook)). If c is 0, or t_now is no larger than t_hook, no number of violations covers the cost, and the page says there is no case at these inputs.</p>
+    <p>Both break-even counts are rounded up to whole violations. With no tooling cost or agent spend, the break-even once setup is paid reduces to cost_h_month / (c x (t_now - t_hook)). If c is 0, or t_now is no larger than t_hook, no number of violations covers the cost, and the page says there is no case at these inputs.</p>
     <h3>Worked example</h3>
-    <p>Upkeep of 4 hours a month and two false blocks of 30 minutes each cost 5 hours a month. With coverage at 50%, 1.5 hours per catch in review and an agent with a Mneme hook, each violation saves 0.5 x 1.5 = 0.75 hours. Once setup is paid, the break-even is 5 / 0.75 = 6.7, rounded up to 7 violations a month.</p>
+    <p>Upkeep of 4 hours a month and two false blocks of 30 minutes each cost 5 hours a month. With coverage at 50%, 1.5 hours per catch in review and an agent with a Mneme hook, each violation you count saves 0.5 x 1.5 = 0.75 hours on average. Once setup is paid, the break-even is 5 / 0.75 = 6.7, rounded up to 7 violations a month.</p>
     <h3>Where each agent's catch happens</h3>
     <p>Per the <a href="/integrations/">integrations page</a>: in Claude Code, Codex CLI, Kiro CLI 3.0 and Google Antigravity, a Mneme hook checks the agent's own file-write tools before the file changes. In Claude Code, the agent gets the decision id and can correct the change, so the model counts no human time for the catch.</p>
     <p>Writes made through shell commands get checked later: at the end of the agent's turn in Claude Code and Codex CLI, and only in CI for the other agents. GitHub Copilot has no hook Mneme can use, and Cursor gets a rules file that guides the agent but blocks nothing, so their violations are caught by Mneme's CI check.</p>
@@ -552,7 +567,7 @@ break-even, first year         = (12 x cost_h_month x rate + tooling_$ + setup_h
     <ul class="tool-list">
       <li>The calculation runs in your browser. No figure, assumption or result is sent to Mneme or stored anywhere.</li>
       <li>Copying the business case puts the text on your clipboard only.</li>
-      <li>The page sends four events to Google Analytics, none with your figures or results: that you changed an input, that you saw a result after changing the example values, that you copied the business case, and that you followed the link to the pilot or the Audit. Page views are measured as on every page of this site.</li>
+      <li>The calculator sends four events of its own to Google Analytics, none with your figures or results: that you changed an input, that you saw a result after changing the example values, that you copied the business case, and that you followed the link to the pilot or the Audit. Page views and link clicks are measured as on every page of this site.</li>
     </ul>
     <p>See the <a href="/privacy/#calculator-tools">privacy policy</a>.</p>
   </section>
@@ -908,9 +923,13 @@ break-even, first year         = (12 x cost_h_month x rate + tooling_$ + setup_h
     return raw;
   }
 
+  function fieldControl(k) {
+    return $('in-' + k) || form.querySelector('input[name="' + k + '"]');
+  }
+
   function clearErrors() {
     FIELDS.concat(CHOICES).forEach(function(k){
-      var input = $('in-' + k);
+      var input = fieldControl(k);
       if (input) input.removeAttribute('aria-invalid');
       var err = $('err-' + k);
       if (err) { err.textContent = ''; err.hidden = true; }
@@ -920,7 +939,7 @@ break-even, first year         = (12 x cost_h_month x rate + tooling_$ + setup_h
 
   function showErrors(errors) {
     errors.forEach(function(e){
-      var input = $('in-' + e.field);
+      var input = fieldControl(e.field);
       if (input) input.setAttribute('aria-invalid', 'true');
       var err = $('err-' + e.field);
       if (err) { err.textContent = e.message; err.hidden = false; }
@@ -930,6 +949,7 @@ break-even, first year         = (12 x cost_h_month x rate + tooling_$ + setup_h
       : errors.length + ' fields need a fix before the estimate can update. The result below is from your last valid inputs.';
     errorBox.hidden = false;
     resultSection.classList.add('is-stale');
+    $('roi-peek').classList.add('is-stale');
   }
 
   function pill(position) {
@@ -955,7 +975,8 @@ break-even, first year         = (12 x cost_h_month x rate + tooling_$ + setup_h
     var be = r.breakEven;
     setText('out-headline', calc.headline(r));
     $('out-ongoing-line').hidden = be.status !== 'ok';
-    if (be.status === 'ok') setText('out-ongoing', String(be.ongoing));
+    if (be.status === 'ok') setText('out-ongoing', be.ongoing + (be.ongoing === 1 ? ' violation' : ' violations'));
+    setText('peek-text', calc.peekText(r));
     $('out-ci-note').hidden = !(r.ciMayBeEnough && be.status !== 'no_case');
     setText('out-position', calc.positionText(r));
     setText('out-saved', calc.formatNumber(r.savedHoursMonth));
@@ -1024,6 +1045,7 @@ break-even, first year         = (12 x cost_h_month x rate + tooling_$ + setup_h
     clearErrors();
     if (!r.ok) { showErrors(r.errors); return null; }
     resultSection.classList.remove('is-stale');
+    $('roi-peek').classList.remove('is-stale');
     lastResult = r;
     render(r);
     var copyText = $('roi-copy-text');

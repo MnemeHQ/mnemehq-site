@@ -260,12 +260,22 @@
     var be = result.breakEven;
     if (be.status === 'no_case') return 'No case at these inputs.';
     if (be.status === 'zero_cost') return 'With no setup, upkeep, false-block or tooling cost entered, every violation Mneme stops counts as a gain.';
-    return 'Mneme covers its setup and upkeep if it stops at least ' + be.firstYear + ' violation' +
+    return 'Mneme covers its setup and upkeep in the first year if it stops at least ' + be.firstYear + ' violation' +
       (be.firstYear === 1 ? '' : 's') + ' a month ' + thresholdPhrase(result.inputs.caughtToday) + '.';
   }
 
   function plural(n, one, many) {
     return formatNumber(n) + ' ' + (n === 1 ? one : many);
+  }
+
+  /* One-line summary shown beside the inputs while the visitor edits them. */
+  function peekText(result) {
+    var be = result.breakEven;
+    var tail = ' Your estimate: ' + formatNumber(result.inputs.violations) + '. First-year net: ' + formatMoney(result.firstYear) + '.';
+    if (be.status === 'no_case') return 'No case at these inputs.' + tail;
+    if (be.status === 'zero_cost') return 'No cost to cover at these inputs.' + tail;
+    return be.firstYear + ' violation' + (be.firstYear === 1 ? '' : 's') + ' a month in the first year, ' +
+      be.ongoing + ' once setup is paid.' + tail;
   }
 
   /* Why there is no case, in one sentence. */
@@ -310,7 +320,7 @@
     lines.push('');
     lines.push(headline(result));
     if (be.status === 'ok') {
-      lines.push('After setup, covering upkeep and false blocks alone takes ' + be.ongoing + ' a month.');
+      lines.push('Once setup is paid, covering upkeep and false blocks alone takes ' + plural(be.ongoing, 'violation', 'violations') + ' a month.');
     }
     lines.push(positionText(result));
     if (result.ciMayBeEnough && be.status !== 'no_case') {
@@ -370,6 +380,7 @@
     isDefault: isDefault,
     headline: headline,
     reasonText: reasonText,
+    peekText: peekText,
     positionText: positionText,
     businessCase: businessCase,
     formatNumber: formatNumber,

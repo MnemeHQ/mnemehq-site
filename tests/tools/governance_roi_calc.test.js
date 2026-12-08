@@ -211,9 +211,16 @@ test('formatting: thousands separators, minus sign, no -0', () => {
   assert.equal(calc.formatNumber(0.25, 2), '0.25');
 });
 
+test('peek summary covers ok, no-case and zero-cost results', () => {
+  assert.equal(calc.peekText(calc.compute(calc.DEFAULTS)),
+    '12 violations a month in the first year, 7 once setup is paid. Your estimate: 10. First-year net: −$800.');
+  assert.match(calc.peekText(calc.compute(inputs({ coverage: 0 }))), /^No case at these inputs\./);
+  assert.match(calc.peekText(calc.compute(inputs({ upkeepHours: 0, falseBlocks: 0, setupHours: 0 }))), /^No cost to cover/);
+});
+
 test('headline wording follows where violations are caught today', () => {
   assert.equal(calc.headline(calc.compute(REVIEWER)),
-    'Mneme covers its setup and upkeep if it stops at least 7 violations a month that would otherwise reach review.');
+    'Mneme covers its setup and upkeep in the first year if it stops at least 7 violations a month that would otherwise reach review.');
   assert.match(calc.headline(calc.compute(inputs({ caughtToday: 'ci' }))), /that your CI check catches today\.$/);
   assert.match(calc.headline(calc.compute(inputs({ caughtToday: 'later' }))), /found after merge\.$/);
 });
@@ -241,8 +248,9 @@ test('page: pre-rendered example results match the module (no layout shift, no-J
     return m[1].replace(/&minus;/g, '−').replace(/&amp;/g, '&');
   };
   assert.equal(grab('out-headline'), calc.headline(r));
-  assert.equal(grab('out-ongoing'), String(r.breakEven.ongoing));
+  assert.equal(grab('out-ongoing'), r.breakEven.ongoing + ' violations');
   assert.equal(grab('out-position'), calc.positionText(r));
+  assert.equal(grab('peek-text'), calc.peekText(r));
   assert.equal(grab('out-saved'), calc.formatNumber(r.savedHoursMonth));
   assert.equal(grab('out-cost'), calc.formatNumber(r.costHoursMonth));
   assert.equal(grab('out-net-month'), calc.formatMoney(r.netMonth));
