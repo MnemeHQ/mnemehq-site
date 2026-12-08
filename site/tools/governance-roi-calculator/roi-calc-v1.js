@@ -251,17 +251,25 @@
   };
 
   function thresholdPhrase(caughtToday) {
-    if (caughtToday === 'ci') return 'that your CI check catches today';
-    if (caughtToday === 'later') return 'that would otherwise be found after merge';
-    return 'that would otherwise reach review';
+    if (caughtToday === 'ci') return 'earlier than your existing CI check does';
+    if (caughtToday === 'later') return 'before they reach the main branch';
+    return 'before they reach review';
+  }
+
+  /* The threshold counts violations that happen (the V input, before
+   * coverage); Mneme stops the coverage share of them. */
+  function stoppedText(n, coverageShare) {
+    var stopped = n * coverageShare;
+    return stopped >= 1 ? formatNumber(stopped, 0) : formatNumber(stopped, 1);
   }
 
   function headline(result) {
     var be = result.breakEven;
     if (be.status === 'no_case') return 'No case at these inputs.';
     if (be.status === 'zero_cost') return 'With no setup, upkeep, false-block or tooling cost entered, every violation Mneme stops counts as a gain.';
-    return 'Mneme covers its setup and upkeep in the first year if it stops at least ' + be.firstYear + ' violation' +
-      (be.firstYear === 1 ? '' : 's') + ' a month ' + thresholdPhrase(result.inputs.caughtToday) + '.';
+    return 'Mneme covers its setup and upkeep in the first year if your team has at least ' + be.firstYear +
+      ' of these violations a month. At your ' + formatNumber(result.inputs.coverage) + '% coverage, it would stop about ' +
+      stoppedText(be.firstYear, result.coverageShare) + ' of them ' + thresholdPhrase(result.inputs.caughtToday) + '.';
   }
 
   function plural(n, one, many) {
@@ -274,7 +282,8 @@
     var tail = ' Your estimate: ' + formatNumber(result.inputs.violations) + '. First-year net: ' + formatMoney(result.firstYear) + '.';
     if (be.status === 'no_case') return 'No case at these inputs.' + tail;
     if (be.status === 'zero_cost') return 'No cost to cover at these inputs.' + tail;
-    return be.firstYear + ' violation' + (be.firstYear === 1 ? '' : 's') + ' a month in the first year, ' +
+    return 'At least ' + be.firstYear + ' violation' + (be.firstYear === 1 ? '' : 's') + ' a month in the first year (about ' +
+      stoppedText(be.firstYear, result.coverageShare) + ' stopped at ' + formatNumber(result.inputs.coverage) + '% coverage), ' +
       be.ongoing + ' once setup is paid.' + tail;
   }
 
@@ -320,7 +329,7 @@
     lines.push('');
     lines.push(headline(result));
     if (be.status === 'ok') {
-      lines.push('Once setup is paid, covering upkeep and false blocks alone takes ' + plural(be.ongoing, 'violation', 'violations') + ' a month.');
+      lines.push('Once setup is paid, covering upkeep and false blocks alone takes ' + be.ongoing + ' of these violations a month.');
     }
     lines.push(positionText(result));
     if (result.ciMayBeEnough && be.status !== 'no_case') {
@@ -345,7 +354,7 @@
     });
     result.sensitivity.coverage.forEach(function (row) {
       var n = row.breakEven.status === 'ok' || row.breakEven.status === 'zero_cost'
-        ? 'break-even ' + row.breakEven.firstYear + ' a month' : 'no case';
+        ? 'break-even ' + row.breakEven.firstYear + ' violations a month' : 'no case';
       lines.push('- Coverage ' + row.coverage + '%: ' + n + ', first year ' + formatMoney(row.firstYear));
     });
     lines.push('');

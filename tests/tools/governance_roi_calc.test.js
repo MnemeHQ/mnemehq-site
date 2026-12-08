@@ -213,16 +213,18 @@ test('formatting: thousands separators, minus sign, no -0', () => {
 
 test('peek summary covers ok, no-case and zero-cost results', () => {
   assert.equal(calc.peekText(calc.compute(calc.DEFAULTS)),
-    '12 violations a month in the first year, 7 once setup is paid. Your estimate: 10. First-year net: −$800.');
+    'At least 12 violations a month in the first year (about 6 stopped at 50% coverage), 7 once setup is paid. Your estimate: 10. First-year net: −$800.');
   assert.match(calc.peekText(calc.compute(inputs({ coverage: 0 }))), /^No case at these inputs\./);
   assert.match(calc.peekText(calc.compute(inputs({ upkeepHours: 0, falseBlocks: 0, setupHours: 0 }))), /^No cost to cover/);
 });
 
 test('headline wording follows where violations are caught today', () => {
   assert.equal(calc.headline(calc.compute(REVIEWER)),
-    'Mneme covers its setup and upkeep in the first year if it stops at least 7 violations a month that would otherwise reach review.');
-  assert.match(calc.headline(calc.compute(inputs({ caughtToday: 'ci' }))), /that your CI check catches today\.$/);
-  assert.match(calc.headline(calc.compute(inputs({ caughtToday: 'later' }))), /found after merge\.$/);
+    'Mneme covers its setup and upkeep in the first year if your team has at least 7 of these violations a month. At your 50% coverage, it would stop about 4 of them before they reach review.');
+  // The threshold is in the unit of the input (violations that happen); the stopped share is stated separately.
+  assert.match(calc.headline(calc.compute(inputs({ coverage: 25 }))), /at least 23 of these violations a month\. At your 25% coverage, it would stop about 6 of them/);
+  assert.match(calc.headline(calc.compute(inputs({ caughtToday: 'ci' }))), /earlier than your existing CI check does\.$/);
+  assert.match(calc.headline(calc.compute(inputs({ caughtToday: 'later' }))), /before they reach the main branch\.$/);
 });
 
 test('business case: full assumptions table and the not-measured note, no input-free gaps', () => {
