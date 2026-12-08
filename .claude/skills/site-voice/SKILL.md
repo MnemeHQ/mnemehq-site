@@ -76,8 +76,10 @@ may need scope before the failure, a CI page may start from a pull request.
 Reader's question: is this relevant to my engineering organisation?
 
 1. **H1:** the engineering problem or job, with the head term.
-2. **Lede (2 to 3 sentences):** a concrete situation that goes wrong, where Mneme checks it, and the
-   main property of the check. The benefit is stated in the reader's terms, not as a slogan.
+2. **Lede (2 to 3 sentences, about 35 to 50 words):** a concrete situation that goes wrong, and
+   where Mneme checks it. The benefit is stated in the reader's terms, not as a slogan. The hero is
+   read in one glance: the article's long sentences belong in the body, not here. Show the case that
+   gets past the check in the limits section, not as the last words of the lede.
 3. **Context:** why existing practice (instructions, review, another model) doesn't cover it.
 4. **Evidence:** a real decision, change and observed output, labelled as our test repository
    where it is one.
@@ -125,8 +127,16 @@ All of these were on the nine use-case pages Theo rejected on 2026-12-08:
 | Over-signposting | "The takeaway:", "The evidence:" in headings | Let the section's content show its purpose |
 | A punchline at every section end | memorable last lines | End when the explanation ends |
 | "Ruled out" everywhere | dozens of uses | "forbids", "decided against", or just the rule |
+| Long hero lede | 79 to 105 words, sentences of 35 to 44 words (second rewrite, 2026-12-08) | 35 to 50 words; long sentences go in the body |
+| Every lede ending on what passes | "…: a renamed import passes." on 7 of 9 pages | Put the case that passes in the limits section |
+| Copying this skill's example wording | "which keeps it predictable and narrow" on 4 pages | Write each page's sentence from its own case |
+| The same middle on every page | the O'Reilly paragraph, a guidance-versus-check paragraph and a prohibition-versus-sanctioned-path paragraph on 6 to 8 of 8 pages | Cite the experiment in full on one or two pages, and briefly elsewhere only where it adds something; make each page's reframe from its own case |
+| A repeated story beat | "since that's the shortest path to working code" on 6 pages | Say what the agent wrote; skip the motive |
+| The pilot pitch three times on one page | hero, mid band and closer | Once near the hero and once at the end |
 
-Watch for these in OG card headlines and meta descriptions too.
+Watch for these in OG card headlines and meta descriptions too. A rewrite that removes one set of
+patterns tends to create a new shared one: the 2026-12-08 second pass swapped "Catch … Ruled Out" for
+long ledes ending on what passes, and the cluster review caught it.
 
 ## Competitor benchmark (fetched 2026-12-08)
 
