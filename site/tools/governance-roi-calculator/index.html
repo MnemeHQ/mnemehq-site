@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Engineering Governance ROI Calculator: Break-Even Violations | Mneme HQ</title>
+  <meta name="description" content="Estimate how many violations a month Mneme must stop to cover its setup, rule upkeep and false blocks, from your own assumptions. Runs in your browser; nothing you enter is sent." />
+  <meta name="theme-color" content="#0c0c0d" />
+  <link rel="canonical" href="https://mnemehq.com/tools/governance-roi-calculator/" />
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Mneme HQ" />
+  <meta property="og:title" content="Engineering Governance ROI Calculator: Break-Even Violations | Mneme HQ" />
+  <meta property="og:description" content="Estimate how many violations a month Mneme must stop to cover its setup, rule upkeep and false blocks, from your own assumptions. Runs in your browser; nothing you enter is sent." />
+  <meta property="og:url" content="https://mnemehq.com/tools/governance-roi-calculator/" />
+  <meta property="og:image" content="https://mnemehq.com/tools/governance-roi-calculator/og-v2.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="When does decision governance pay off?" />
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Engineering Governance ROI Calculator: Break-Even Violations | Mneme HQ" />
+  <meta name="twitter:description" content="Estimate how many violations a month Mneme must stop to cover its setup, rule upkeep and false blocks, from your own assumptions. Runs in your browser; nothing you enter is sent." />
+  <meta name="twitter:image" content="https://mnemehq.com/tools/governance-roi-calculator/og-v2.png" />
+  <meta name="twitter:image:alt" content="When does decision governance pay off?" />
+
+  <!-- Fonts & Styles -->
+  <link rel="preload" href="/assets/fonts/InstrumentSerif-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/fonts.css">
+  <link rel="stylesheet" href="/assets/css/base.css?v=20261204b">
+
+  <!-- Google Tag Manager -->
+  <script>if(location.hostname==='mnemehq.com'&&location.protocol==='https:')(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-KL7FB67N');</script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'analytics_storage':'granted','ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied'});</script>
+
+  <link rel="icon" href="/favicon-v2.png" type="image/png">
+
+  <style>
+    .tool-page { max-width: 860px; margin: 0 auto; padding: 0 2rem 3rem; color-scheme: dark; }
+    .tool-hero { padding: 4.5rem 0 1.5rem; text-align: center; }
+    .tool-hero-tag {
+      display: inline-block;
+      background: rgba(181, 204, 122, 0.07);
+      border: 1px solid rgba(181, 204, 122, 0.22);
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-family: 'DM Mono', monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      margin-bottom: 1.5rem;
+    }
+    .tool-hero h1 {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+    .tool-hero p { font-size: 1.05rem; color: var(--muted); max-width: 640px; margin: 0 auto 0.85rem; line-height: 1.65; }
+    .tool-section { padding: 2rem 0; }
+    .tool-section h2 {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(1.5rem, 2.6vw, 1.9rem);
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+    .tool-section h3 { font-size: 1rem; font-weight: 600; color: var(--text); margin: 1.75rem 0 0.75rem; }
+    .tool-section p { color: var(--muted); line-height: 1.7; margin-bottom: 1rem; max-width: 72ch; }
+    .tool-section a { color: var(--accent); }
+    .tool-form { display: flex; flex-direction: column; gap: 1.25rem; }
+    .calc-group { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 1.25rem 1.35rem 1.35rem; margin: 0; min-width: 0; }
+    .calc-group > legend { display: flex; align-items: baseline; gap: 0.6rem; padding: 0 0.4rem; margin-left: -0.4rem; color: var(--text); font-weight: 600; font-size: 0.98rem; }
+    .layer-num { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--accent); letter-spacing: 0.04em; font-weight: 400; }
+    .tool-section .group-note { font-size: 0.86rem; margin: 0.35rem 0 1rem; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; }
+    .field { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+    .field-wide { grid-column: 1 / -1; }
+    .tool-label { font-family: 'DM Mono', monospace; font-size: 0.78rem; color: var(--text); letter-spacing: 0.02em; line-height: 1.45; }
+    .input-wrap { display: flex; align-items: stretch; border: 1px solid var(--border2); border-radius: 8px; background: var(--bg); overflow: hidden; }
+    .input-wrap:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .input-wrap input {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      padding: 0.55rem 0.75rem;
+      background: transparent;
+      color: var(--text);
+      border: 0;
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      outline: none;
+    }
+    .input-unit { display: flex; align-items: center; padding: 0 0.75rem; color: var(--quiet); font-family: 'DM Mono', monospace; font-size: 0.78rem; background: var(--surface2); border-left: 1px solid var(--border2); white-space: nowrap; }
+    .input-unit-pre { border-left: 0; border-right: 1px solid var(--border2); }
+    .input-wrap input[aria-invalid="true"] { box-shadow: inset 3px 0 0 var(--action); }
+    .field-hint { font-size: 0.8rem; color: var(--muted); line-height: 1.55; }
+    .field-hint-unused { color: var(--quiet); font-style: italic; }
+    .field-error { font-size: 0.8rem; color: var(--text); line-height: 1.5; }
+    .field-error::before { content: 'Fix: '; font-family: 'DM Mono', monospace; color: var(--action-soft); }
+    .choice-set { border: 0; margin: 0; padding: 0; min-width: 0; }
+    .choice-set > legend { font-family: 'DM Mono', monospace; font-size: 0.78rem; color: var(--text); letter-spacing: 0.02em; margin-bottom: 0.5rem; padding: 0; }
+    .choices { display: grid; gap: 0.6rem; }
+    .choices-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .choice { display: flex; gap: 0.65rem; align-items: flex-start; padding: 0.75rem 0.85rem; min-height: 44px; border: 1px solid var(--border2); border-radius: 8px; background: var(--bg); cursor: pointer; line-height: 1.5; }
+    .choice input { margin: 0.2rem 0 0; width: 1.05rem; height: 1.05rem; accent-color: var(--accent); flex-shrink: 0; }
+    .choice input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .choice:has(input:checked) { border-color: var(--accent); background: var(--surface2); }
+    .choice-title { display: block; color: var(--text); font-size: 0.9rem; font-weight: 500; }
+    .choice:has(input:checked) .choice-title { font-weight: 600; }
+    .choice-desc { display: block; color: var(--muted); font-size: 0.8rem; margin-top: 0.15rem; }
+    .tool-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      font-family: 'DM Mono', monospace;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+    }
+    .tool-btn-primary { background: var(--action, #ea735e); color: #0c0c0d; }
+    .tool-section a.tool-btn-primary { color: #0c0c0d; }
+    .tool-btn-primary:hover { background: var(--action-dim, #c95a46); }
+    .tool-btn-ghost { background: transparent; border: 1px solid var(--border2); color: var(--text); }
+    .tool-section a.tool-btn-ghost { color: var(--text); }
+    .tool-btn-ghost:hover { border-color: var(--teal); color: var(--teal); }
+    .tool-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .tool-section .tool-note { font-size: 0.82rem; margin: 0; }
+    .tool-section .tool-error {
+      margin: 0;
+      padding: 0.75rem 1rem;
+      border: 1px solid rgba(234, 115, 94, 0.45);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+    .tool-result { border-top: 1px solid var(--border); }
+    .tool-result h2:focus { outline: none; }
+    .tool-result.is-stale .result-body { opacity: 0.45; }
+    .result-headline { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 10px; padding: 1.25rem 1.4rem; margin-bottom: 1rem; }
+    .result-kicker { font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--quiet); margin: 0 0 0.5rem; }
+    .tool-section .result-big { color: var(--text); font-size: clamp(1.1rem, 2.2vw, 1.3rem); line-height: 1.5; font-weight: 500; margin: 0 0 0.6rem; }
+    .tool-section .result-sub { margin: 0; font-size: 0.9rem; }
+    .tool-section .result-callout {
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--border2);
+      border-radius: 8px;
+      background: var(--surface2);
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    .figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin: 0 0 1rem; }
+    .figure { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem 1rem; min-width: 0; }
+    .figure dt { font-size: 0.78rem; color: var(--muted); line-height: 1.45; margin-bottom: 0.35rem; }
+    .figure dd { margin: 0; font-family: 'DM Mono', monospace; font-size: 1.2rem; color: var(--text); font-variant-numeric: tabular-nums; }
+    .figure-key { border-color: var(--border2); }
+    .status-pill { display: inline-block; font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.04em; padding: 0.15rem 0.6rem; border-radius: 999px; border: 1px solid var(--border2); color: var(--muted); white-space: nowrap; }
+    .status-pill.is-covers { color: var(--accent); border-color: rgba(181, 204, 122, 0.45); }
+    .table-wrap { overflow-x: auto; margin: 0 0 1rem; border: 1px solid var(--border); border-radius: 10px; }
+    .calc-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .calc-table caption { text-align: left; padding: 0.75rem 1rem 0.25rem; color: var(--text); font-weight: 600; font-size: 0.88rem; }
+    .calc-table th, .calc-table td { padding: 0.6rem 1rem; text-align: left; border-top: 1px solid var(--border); color: var(--muted); vertical-align: top; }
+    .calc-table th[scope="col"] { font-family: 'DM Mono', monospace; font-size: 0.72rem; font-weight: 400; letter-spacing: 0.04em; color: var(--quiet); border-top: 0; }
+    .calc-table td.num { font-family: 'DM Mono', monospace; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .calc-table tr.is-yours th, .calc-table tr.is-yours td { color: var(--text); background: var(--surface2); }
+    .copy-status { font-size: 0.84rem; color: var(--accent); min-height: 1.4em; }
+    .copy-fallback { width: 100%; min-height: 12rem; margin-top: 0.75rem; padding: 0.75rem; background: var(--surface); color: var(--text); border: 1px solid var(--border2); border-radius: 8px; font-family: 'DM Mono', monospace; font-size: 0.78rem; }
+    .tool-list { color: var(--muted); line-height: 1.7; margin: 0 0 1rem 1.25rem; display: flex; flex-direction: column; gap: 0.6rem; max-width: 72ch; }
+    .tool-list li strong { color: var(--text); font-weight: 600; }
+    .applies { margin-left: 0.4rem; color: var(--accent); border-color: rgba(181, 204, 122, 0.45); }
+    .measure-steps { list-style: none; padding: 0; margin: 0 0 1.25rem; display: grid; gap: 0.75rem; }
+    .measure-step { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.25rem; }
+    .measure-step h3 { margin: 0 0 0.4rem; }
+    .tool-section .measure-step p { margin: 0; font-size: 0.92rem; }
+    .terms { display: grid; grid-template-columns: minmax(7rem, max-content) 1fr; gap: 0.5rem 1.25rem; margin: 0 0 1.25rem; font-size: 0.9rem; line-height: 1.6; }
+    .terms dt { font-family: 'DM Mono', monospace; color: var(--text); }
+    .terms dd { margin: 0; color: var(--muted); }
+    .tool-code { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.25rem; margin: 0 0 1rem; overflow-x: auto; font-family: 'DM Mono', monospace; font-size: 0.8rem; line-height: 1.65; color: var(--text); }
+    .tool-end { border-top: 1px solid var(--border); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    @media (max-width: 720px) {
+      .tool-page { padding: 0 1rem 2rem; }
+      .tool-hero { padding-top: 3rem; }
+      .field-grid, .choices-3, .figures { grid-template-columns: 1fr; }
+      .terms { grid-template-columns: 1fr; }
+      .terms dd { margin-bottom: 0.5rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://mnemehq.com/tools/governance-roi-calculator/",
+        "name": "Engineering Governance ROI Calculator",
+        "url": "https://mnemehq.com/tools/governance-roi-calculator/",
+        "description": "Estimate how many violations a month Mneme must stop to cover its setup, rule upkeep and false blocks, from your own assumptions. The calculation runs in the browser; nothing entered is sent.",
+        "image": "https://mnemehq.com/tools/governance-roi-calculator/og-v2.png",
+        "datePublished": "2026-12-08",
+        "dateModified": "2026-12-08",
+        "isPartOf": {"@type": "WebSite", "name": "Mneme HQ", "url": "https://mnemehq.com/"},
+        "mainEntity": {"@id": "https://mnemehq.com/tools/governance-roi-calculator/#calculator"}
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mnemehq.com/"},
+          {"@type": "ListItem", "position": 2, "name": "Engineering Governance ROI Calculator", "item": "https://mnemehq.com/tools/governance-roi-calculator/"}
+        ]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://mnemehq.com/tools/governance-roi-calculator/#calculator",
+        "name": "Engineering Governance ROI Calculator",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://mnemehq.com/tools/governance-roi-calculator/",
+        "provider": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/"}
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KL7FB67N" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+<!-- NAV -->
+<a href="#main-content" class="skip-link">Skip to content</a>
+<nav>
+  <a href="/" class="logo"><img src="/logo-v3.png" alt="Mneme HQ" width="123" height="36" style="display:block;"></a>
+  <button class="nav-hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
+  <div class="nav-links" id="primary-nav">
+    <a href="/docs/how-enforcement-works/">How it works</a>
+    <a href="/use-cases/">Use cases</a>
+    <a href="/demo/">Demo</a>
+    <a href="/audit/" data-cta-intent="audit" data-cta-position="nav" data-cta-component="nav">Architecture Audit</a>
+    <a href="/insights/">Insights</a>
+    <a href="/docs/">Docs</a>
+    <a href="/setup/">Setup</a>
+    <a href="/pricing/">Pricing</a>
+    <a href="https://github.com/MnemeHQ/mneme">GitHub</a>
+    <a href="/pilot/" class="btn-nav-cta" data-cta-intent="pilot" data-cta-position="nav" data-cta-component="nav">Request a pilot</a>
+  </div>
+</nav>
+
+
+<main id="main-content" tabindex="-1">
+<article class="tool-page">
+  <header class="tool-hero" aria-labelledby="tool-title">
+    <span class="tool-hero-tag">Governance ROI calculator</span>
+    <h1 id="tool-title">When does decision governance pay for itself?</h1>
+    <p>When an AI coding agent breaks a decision your team has already made, someone pays for it in review and rework. This calculator works out how many of those violations a month Mneme has to stop before it covers the time it costs your team to set up and run.</p>
+    <p>Mneme is an open-source tool that turns approved architecture decision records (ADRs) into rules that warn or block AI coding agents and CI. The fields start with example values so the page shows a result. None of them is a measurement or a Mneme result: replace each one with your own figure. The calculation runs in your browser, and nothing you enter is sent anywhere.</p>
+  </header>
+
+  <section class="tool-section" aria-labelledby="inputs-title">
+    <h2 id="inputs-title">Your assumptions</h2>
+    <noscript><p class="tool-note">The calculator needs JavaScript. The result below is for the example values. <a href="#method">How the estimate works</a> gives every formula, so you can work your own numbers by hand.</p></noscript>
+    <form id="roi-form" class="tool-form" novalidate>
+      <fieldset class="calc-group">
+        <legend><span class="layer-num">01</span> The violations</legend>
+        <p class="group-note">Count changes that break a decision your team would turn into a Mneme rule. Leave out everything else your reviewers catch.</p>
+        <div class="field-grid">
+          <div class="field field-wide">
+            <label class="tool-label" for="in-violations">Violations a month</label>
+            <div class="input-wrap"><input id="in-violations" name="violations" type="text" inputmode="decimal" autocomplete="off" value="10" aria-describedby="hint-violations err-violations"><span class="input-unit">a month</span></div>
+            <span id="hint-violations" class="field-hint">Example: 10. A pilot in warn mode reports the real number on your changes.</span>
+            <span id="err-violations" class="field-error" hidden></span>
+          </div>
+          <fieldset class="choice-set field-wide" aria-describedby="err-caughtToday">
+            <legend>Where are they caught today?</legend>
+            <div class="choices choices-3">
+              <label class="choice"><input type="radio" name="caughtToday" value="review" checked><span><span class="choice-title">Code review</span><span class="choice-desc">A reviewer spots it on the pull request.</span></span></label>
+              <label class="choice"><input type="radio" name="caughtToday" value="ci"><span><span class="choice-title">An existing CI check</span><span class="choice-desc">A search, lint rule or test already fails the build.</span></span></label>
+              <label class="choice"><input type="radio" name="caughtToday" value="later"><span><span class="choice-title">Later, after merge</span><span class="choice-desc">Someone finds it in a later change or an incident.</span></span></label>
+            </div>
+            <span id="err-caughtToday" class="field-error" hidden></span>
+          </fieldset>
+          <div class="field">
+            <label class="tool-label" for="in-lateHours">Hours per violation caught in review or after merge</label>
+            <div class="input-wrap"><input id="in-lateHours" name="lateHours" type="text" inputmode="decimal" autocomplete="off" value="1.5" aria-describedby="hint-lateHours err-lateHours"><span class="input-unit">hours</span></div>
+            <span id="hint-lateHours" class="field-hint">Finding it, explaining it, reworking and re-reviewing, summed over everyone involved. Example: 1.5. <span id="unused-lateHours" class="field-hint-unused" hidden>Not used while an existing CI check is selected.</span></span>
+            <span id="err-lateHours" class="field-error" hidden></span>
+          </div>
+          <div class="field">
+            <label class="tool-label" for="in-ciHours">Hours per violation caught by a CI check</label>
+            <div class="input-wrap"><input id="in-ciHours" name="ciHours" type="text" inputmode="decimal" autocomplete="off" value="0.25" aria-describedby="hint-ciHours err-ciHours"><span class="input-unit">hours</span></div>
+            <span id="hint-ciHours" class="field-hint">Reading the failed check, fixing the change and running it again. Example: 0.25. <span id="unused-ciHours" class="field-hint-unused">Not used with your current choices.</span></span>
+            <span id="err-ciHours" class="field-error" hidden></span>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="calc-group">
+        <legend><span class="layer-num">02</span> Your agents</legend>
+        <p class="group-note">This decides when Mneme catches a violation. If your team uses both kinds, pick the one most changes come from, or run the numbers twice.</p>
+        <fieldset class="choice-set" aria-describedby="err-agents">
+          <legend>Which agents write most of your changes?</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="agents" value="hook" checked><span><span class="choice-title">Claude Code, Codex CLI, Kiro CLI 3.0 or Google Antigravity</span><span class="choice-desc">A Mneme hook checks the agent's own file-write tools before the file changes. Counted as no human time per catch.</span></span></label>
+            <label class="choice"><input type="radio" name="agents" value="ci"><span><span class="choice-title">GitHub Copilot, Cursor or another agent without a Mneme hook</span><span class="choice-desc">Mneme's CI check catches the violation on the pull request. Counted as one CI catch.</span></span></label>
+          </div>
+          <span id="err-agents" class="field-error" hidden></span>
+        </fieldset>
+      </fieldset>
+
+      <fieldset class="calc-group">
+        <legend><span class="layer-num">03</span> Coverage</legend>
+        <div class="field-grid">
+          <div class="field field-wide">
+            <label class="tool-label" for="in-coverage">Share of those violations an active Mneme rule would match</label>
+            <div class="input-wrap"><input id="in-coverage" name="coverage" type="text" inputmode="decimal" autocomplete="off" value="50" aria-describedby="hint-coverage err-coverage"><span class="input-unit">%</span></div>
+            <span id="hint-coverage" class="field-hint">Mneme's rules match exact text, so a renamed variable or a reworded call gets past them. Example: 50%. The Architecture Audit shows which of your decisions can become rules.</span>
+            <span id="err-coverage" class="field-error" hidden></span>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="calc-group">
+        <legend><span class="layer-num">04</span> What Mneme costs your team</legend>
+        <p class="group-note">The cost is people's time: setting rules up, keeping them current, and dealing with blocks that should not have happened.</p>
+        <div class="field-grid">
+          <div class="field">
+            <label class="tool-label" for="in-setupHours">Setup, one time</label>
+            <div class="input-wrap"><input id="in-setupHours" name="setupHours" type="text" inputmode="decimal" autocomplete="off" value="40" aria-describedby="hint-setupHours err-setupHours"><span class="input-unit">hours</span></div>
+            <span id="hint-setupHours" class="field-hint">Installing, choosing decisions and writing the first rules. Example: 40.</span>
+            <span id="err-setupHours" class="field-error" hidden></span>
+          </div>
+          <div class="field">
+            <label class="tool-label" for="in-upkeepHours">Rule upkeep</label>
+            <div class="input-wrap"><input id="in-upkeepHours" name="upkeepHours" type="text" inputmode="decimal" autocomplete="off" value="4" aria-describedby="hint-upkeepHours err-upkeepHours"><span class="input-unit">hours a month</span></div>
+            <span id="hint-upkeepHours" class="field-hint">Updating rules as decisions change. Example: 4.</span>
+            <span id="err-upkeepHours" class="field-error" hidden></span>
+          </div>
+          <div class="field">
+            <label class="tool-label" for="in-falseBlocks">False blocks</label>
+            <div class="input-wrap"><input id="in-falseBlocks" name="falseBlocks" type="text" inputmode="decimal" autocomplete="off" value="2" aria-describedby="hint-falseBlocks err-falseBlocks"><span class="input-unit">a month</span></div>
+            <span id="hint-falseBlocks" class="field-hint">Changes a rule stopped that the team meant to allow. Example: 2.</span>
+            <span id="err-falseBlocks" class="field-error" hidden></span>
+          </div>
+          <div class="field">
+            <label class="tool-label" for="in-falseBlockMinutes">Time per false block</label>
+            <div class="input-wrap"><input id="in-falseBlockMinutes" name="falseBlockMinutes" type="text" inputmode="decimal" autocomplete="off" value="30" aria-describedby="hint-falseBlockMinutes err-falseBlockMinutes"><span class="input-unit">minutes</span></div>
+            <span id="hint-falseBlockMinutes" class="field-hint">Working out why it blocked and getting the change through. Example: 30.</span>
+            <span id="err-falseBlockMinutes" class="field-error" hidden></span>
+          </div>
+          <div class="field field-wide">
+            <label class="tool-label" for="in-hourlyCost">Fully loaded cost of an engineering hour</label>
+            <div class="input-wrap"><span class="input-unit input-unit-pre">$</span><input id="in-hourlyCost" name="hourlyCost" type="text" inputmode="decimal" autocomplete="off" value="80" aria-describedby="hint-hourlyCost err-hourlyCost"><span class="input-unit">an hour</span></div>
+            <span id="hint-hourlyCost" class="field-hint">Salary, benefits and overhead. Example: $80. Any currency works; the page labels it $.</span>
+            <span id="err-hourlyCost" class="field-error" hidden></span>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="calc-group">
+        <legend><span class="layer-num">05</span> Optional</legend>
+        <div class="field-grid">
+          <div class="field">
+            <label class="tool-label" for="in-agentSpend">Agent spend per rework cycle</label>
+            <div class="input-wrap"><span class="input-unit input-unit-pre">$</span><input id="in-agentSpend" name="agentSpend" type="text" inputmode="decimal" autocomplete="off" value="0" aria-describedby="hint-agentSpend err-agentSpend"><span class="input-unit">a cycle</span></div>
+            <span id="hint-agentSpend" class="field-hint">Your own figure from agent billing for one round of rework after a late catch. Counted only for agents with a Mneme hook. Default 0.</span>
+            <span id="err-agentSpend" class="field-error" hidden></span>
+          </div>
+          <div class="field">
+            <label class="tool-label" for="in-toolingCost">Other tooling cost</label>
+            <div class="input-wrap"><span class="input-unit input-unit-pre">$</span><input id="in-toolingCost" name="toolingCost" type="text" inputmode="decimal" autocomplete="off" value="0" aria-describedby="hint-toolingCost err-toolingCost"><span class="input-unit">a year</span></div>
+            <span id="hint-toolingCost" class="field-hint">Any paid tool or service the team adds alongside. Default 0.</span>
+            <span id="err-toolingCost" class="field-error" hidden></span>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="tool-actions">
+        <button type="submit" class="tool-btn tool-btn-primary">Show my estimate</button>
+        <button type="button" id="roi-reset" class="tool-btn tool-btn-ghost">Reset to example values</button>
+      </div>
+      <p class="tool-note">The result below updates as you type. <a href="#your-numbers">What happens to the numbers you enter</a></p>
+      <p id="roi-error" class="tool-error" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <section id="roi-result" class="tool-section tool-result" aria-labelledby="result-title">
+    <h2 id="result-title" tabindex="-1">Your estimate</h2>
+    <p id="roi-live" class="sr-only" aria-live="polite"></p>
+    <div class="result-body">
+      <div class="result-headline">
+        <p class="result-kicker">Break-even</p>
+        <p id="out-headline" class="result-big">Mneme covers its setup and upkeep if it stops at least 12 violations a month that would otherwise reach review.</p>
+        <p id="out-ongoing-line" class="result-sub">Once setup is paid, covering upkeep and false blocks alone takes <span id="out-ongoing">7</span> a month.</p>
+      </div>
+      <p id="out-ci-note" class="result-callout" hidden>An existing CI check already catches these violations. Mneme then saves only the CI round trip, and only for agents with a Mneme hook. A CI check may be enough.</p>
+
+      <h3>Your estimate against the threshold</h3>
+      <p id="out-position">Your estimate, 10 violations a month, is below the first-year threshold of 12 but meets the 7 a month that cover upkeep and false blocks, so setup is paid back in about 16 months.</p>
+      <dl class="figures">
+        <div class="figure"><dt>Hours saved a month</dt><dd id="out-saved">7.5</dd></div>
+        <div class="figure"><dt>Hours spent a month on upkeep and false blocks</dt><dd id="out-cost">5</dd></div>
+        <div class="figure figure-key"><dt>Net hours a month</dt><dd id="out-net-hours">2.5</dd></div>
+      </dl>
+      <p>These hours are capacity: time your team can spend on other work. They become money saved only if you cut spend to match.</p>
+
+      <h3>In money terms</h3>
+      <dl class="figures">
+        <div class="figure"><dt>Net value a month</dt><dd id="out-net-month">$200</dd></div>
+        <div class="figure"><dt>Net value a year, once setup is paid</dt><dd id="out-annual">$2,400</dd></div>
+        <div class="figure figure-key"><dt>First-year net, including setup</dt><dd id="out-first-year">&minus;$800</dd></div>
+      </dl>
+      <p id="out-payback-line">The setup hours are paid back in about <span id="out-payback">16</span> months.</p>
+
+      <h3>Sensitivity</h3>
+      <p>The answer moves most with the violation count and coverage, so here it is at other values of each, with everything else as you entered it.</p>
+      <div class="table-wrap">
+        <table class="calc-table">
+          <caption>Violations a month</caption>
+          <thead><tr><th scope="col">Violations a month</th><th scope="col">Net hours a month</th><th scope="col">First-year net</th><th scope="col">Against the threshold</th></tr></thead>
+          <tbody id="sens-volume">
+            <tr><th scope="row">Half your estimate: <span class="num">5</span></th><td class="num">&minus;1.3</td><td class="num">&minus;$4,400</td><td><span class="status-pill">Below</span></td></tr>
+            <tr class="is-yours"><th scope="row">Your estimate: <span class="num">10</span></th><td class="num">2.5</td><td class="num">&minus;$800</td><td><span class="status-pill">Below</span></td></tr>
+            <tr><th scope="row">Double your estimate: <span class="num">20</span></th><td class="num">10</td><td class="num">$6,400</td><td><span class="status-pill is-covers">Covers it</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table class="calc-table">
+          <caption>Coverage</caption>
+          <thead><tr><th scope="col">Coverage</th><th scope="col">Break-even, first year</th><th scope="col">Break-even, once setup is paid</th><th scope="col">First-year net at your estimate</th></tr></thead>
+          <tbody id="sens-coverage">
+            <tr><th scope="row">25%</th><td class="num">23 a month</td><td class="num">14 a month</td><td class="num">&minus;$4,400</td></tr>
+            <tr class="is-yours"><th scope="row">50%</th><td class="num">12 a month</td><td class="num">7 a month</td><td class="num">&minus;$800</td></tr>
+            <tr><th scope="row">75%</th><td class="num">8 a month</td><td class="num">5 a month</td><td class="num">$2,800</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Take it to your team</h3>
+      <p>Copy the estimate as plain text with the full table of assumptions and a note that Mneme measured none of it.</p>
+      <div class="tool-actions">
+        <button type="button" id="roi-copy" class="tool-btn tool-btn-ghost">Copy the business case</button>
+        <span id="roi-copy-status" class="copy-status" role="status"></span>
+      </div>
+      <label for="roi-copy-text" class="sr-only" id="roi-copy-label" hidden>Business case text</label>
+      <textarea id="roi-copy-text" class="copy-fallback" readonly hidden></textarea>
+    </div>
+  </section>
+
+  <section class="tool-section" aria-labelledby="not-worth">
+    <h2 id="not-worth">When Mneme isn't worth it</h2>
+    <p>Some teams should not adopt Mneme on these numbers. Items marked "applies" match what you entered.</p>
+    <ul class="tool-list">
+      <li id="nw-ci_check_exists"><strong>An existing CI check already catches these violations.</strong> A Mneme literal rule matches exact text, much like a text search in CI. If your CI already runs that search, Mneme saves only the CI round trip, and only for agents with a Mneme hook. A CI check may be enough.</li>
+      <li id="nw-below_break_even"><strong>You have fewer violations than the threshold.</strong> Below it, the rules cost more hours than they save.</li>
+      <li id="nw-ci_only_agents"><strong>Your agents have no Mneme hook.</strong> Mneme then catches violations in CI, after the file has changed, so each catch still costs a CI round trip.</li>
+      <li id="nw-upkeep_exceeds_savings"><strong>Upkeep and false blocks take more time than the rules save.</strong></li>
+      <li id="nw-no_coverage"><strong>Your decisions can't be written as exact text.</strong> A rule about how parts of the system relate, such as "keep the API layer out of the database", can't be reduced to one term, so a literal rule can't check it.</li>
+    </ul>
+  </section>
+
+  <section class="tool-section" aria-labelledby="left-out">
+    <h2 id="left-out">What these numbers leave out</h2>
+    <p>Some effects are real but have no honest price, so the calculator leaves them out instead of guessing.</p>
+    <ul class="tool-list">
+      <li><strong>Violations that reach the main branch.</strong> One that gets past review can cost more to fix later. The page counts that only if you choose "Later, after merge" and price it.</li>
+      <li><strong>The same decisions in every agent.</strong> With several agents, each one with a Mneme hook checks the same rules, and CI checks the rest.</li>
+      <li><strong>A record of what was blocked.</strong> Each violation names the decision and the rule that fired, which helps in review and in an audit trail.</li>
+      <li><strong>Agent tokens.</strong> Mneme's checks and the feedback after a block add some agent tokens, and avoiding a late rework cycle may save some. Nobody has measured the net effect. The <a href="/benchmark/">Governance Benchmark</a> will report tokens per request; its full results are not published yet.</li>
+      <li><strong>Compliance.</strong> Mneme does not certify compliance with any regulation, and a passing check is not evidence of compliance. For example rules in regulated settings, read the <a href="/use-cases/financial-services-security-architecture/">financial services</a> and <a href="/use-cases/healthcare-security-architecture/">healthcare</a> use cases. Neither has a case study yet.</li>
+    </ul>
+  </section>
+
+  <section class="tool-section" aria-labelledby="measure">
+    <h2 id="measure">Replace your assumptions with measurements</h2>
+    <p>Two of the inputs drive most of the answer, and both can be measured on your own repository.</p>
+    <ol class="measure-steps">
+      <li class="measure-step">
+        <h3>Coverage: run the Architecture Audit</h3>
+        <p>The Audit reads the decisions a repository already documents and sorts each one into Protected, Mneme-ready, Requires modelling or Guidance. That tells you how many of your decisions can become rules today. It counts decisions, not violations, so treat it as a starting point for coverage.</p>
+      </li>
+      <li class="measure-step">
+        <h3>Violations a month: start a guided pilot</h3>
+        <p>In a pilot, we set Mneme up with you on one real repository with 3 to 5 rules in warn mode, which reports violations on real changes without blocking them. <code>mneme check</code> lists every violation in each run but keeps no count across runs, so tally them from the CI job logs.</p>
+      </li>
+    </ol>
+    <div class="tool-actions">
+      <a href="/pilot/" class="tool-btn tool-btn-primary" data-calc-cta="pilot" data-cta-intent="pilot" data-cta-position="end" data-cta-component="end_block">Request a pilot</a>
+      <a href="/audit/" class="tool-btn tool-btn-ghost" data-calc-cta="audit" data-cta-intent="audit" data-cta-position="end" data-cta-component="end_block">Run the Architecture Audit</a>
+    </div>
+  </section>
+
+  <section class="tool-section" aria-labelledby="method">
+    <h2 id="method">How the estimate works</h2>
+    <p>The calculator compares the human time a violation costs today with the time it costs once a Mneme rule catches it, then subtracts the time Mneme itself takes. Every input is your assumption. Mneme has published no measured savings, so no default comes from Mneme or from any study.</p>
+    <h3>Terms</h3>
+    <dl class="terms">
+      <dt>V</dt><dd>Violations a month of the decisions you would turn into rules.</dd>
+      <dt>c</dt><dd>Coverage: the share of V that an active Mneme rule would match, from 0 to 1.</dd>
+      <dt>t_late</dt><dd>Human hours per violation caught in code review or after merge.</dd>
+      <dt>t_ci</dt><dd>Human hours per violation caught by a CI check.</dd>
+      <dt>t_now</dt><dd>Hours per catch today: t_ci if an existing CI check catches them, otherwise t_late.</dd>
+      <dt>t_hook</dt><dd>Hours per catch with Mneme: 0 for agents with a Mneme hook, t_ci for agents that Mneme reaches only in CI.</dd>
+      <dt>upkeep_h</dt><dd>Rule upkeep hours a month.</dd>
+      <dt>false_blocks, t_fb</dt><dd>False blocks a month, and hours each.</dd>
+      <dt>setup_h</dt><dd>One-time setup hours.</dd>
+      <dt>rate</dt><dd>Fully loaded cost of an engineering hour.</dd>
+      <dt>agent_$</dt><dd>Agent spend per rework cycle; counted only for agents with a Mneme hook.</dd>
+      <dt>tooling_$</dt><dd>Other tooling cost a year.</dd>
+    </dl>
+    <h3>Formulas</h3>
+<pre class="tool-code"><code>saved_h_month = V x c x (t_now - t_hook)
+cost_h_month  = upkeep_h + false_blocks x t_fb
+net_month     = (saved_h_month - cost_h_month) x rate + V x c x agent_$
+annual        = 12 x net_month - tooling_$
+first_year    = annual - setup_h x rate
+
+value per caught violation = (t_now - t_hook) x rate + agent_$
+break-even, once setup is paid = (12 x cost_h_month x rate + tooling_$)
+                                 / (12 x c x value per caught violation)
+break-even, first year         = (12 x cost_h_month x rate + tooling_$ + setup_h x rate)
+                                 / (12 x c x value per caught violation)</code></pre>
+    <p>Both break-even counts are rounded up to whole violations. With no tooling cost or agent spend, the second reduces to cost_h_month / (c x (t_now - t_hook)). If c is 0, or t_now is no larger than t_hook, no number of violations covers the cost, and the page says there is no case at these inputs.</p>
+    <h3>Worked example</h3>
+    <p>Upkeep of 4 hours a month and two false blocks of 30 minutes each cost 5 hours a month. With coverage at 50%, 1.5 hours per catch in review and an agent with a Mneme hook, each violation saves 0.5 x 1.5 = 0.75 hours. Once setup is paid, the break-even is 5 / 0.75 = 6.7, rounded up to 7 violations a month.</p>
+    <h3>Where each agent's catch happens</h3>
+    <p>Per the <a href="/integrations/">integrations page</a>: in Claude Code, Codex CLI, Kiro CLI 3.0 and Google Antigravity, a Mneme hook checks the agent's own file-write tools before the file changes. In Claude Code, the agent gets the decision id and can correct the change, so the model counts no human time for the catch.</p>
+    <p>Writes made through shell commands get checked later: at the end of the agent's turn in Claude Code and Codex CLI, and only in CI for the other agents. GitHub Copilot has no hook Mneme can use, and Cursor gets a rules file that guides the agent but blocks nothing, so their violations are caught by Mneme's CI check.</p>
+    <p>The <a href="/integrations/claude-code/">Claude Code hook</a> fails open: if Mneme errors or times out, the edit goes through. The model assumes every matching violation is caught.</p>
+    <p>A catch by a CI check still sends the agent round another rework cycle, which is why agent spend is counted only for hook agents. Mneme's own token overhead is not subtracted, because nobody has measured it.</p>
+    <h3>What it is not</h3>
+    <p>It is arithmetic on your assumptions, not a forecast and not a quote. The example values have no source; they are there so the page shows a working result.</p>
+  </section>
+
+  <section class="tool-section" aria-labelledby="your-numbers">
+    <h2 id="your-numbers">What happens to the numbers you enter</h2>
+    <ul class="tool-list">
+      <li>The calculation runs in your browser. No figure, assumption or result is sent to Mneme or stored anywhere.</li>
+      <li>Copying the business case puts the text on your clipboard only.</li>
+      <li>The page sends four events to Google Analytics, none with your figures or results: that you changed an input, that you saw a result after changing the example values, that you copied the business case, and that you followed the link to the pilot or the Audit. Page views are measured as on every page of this site.</li>
+    </ul>
+    <p>See the <a href="/privacy/#calculator-tools">privacy policy</a>.</p>
+  </section>
+
+  <section class="tool-section tool-end" aria-labelledby="related">
+    <h2 id="related">Related</h2>
+    <ul class="tool-list">
+      <li><a href="/insights/what-ctos-measure-before-renewing-ai-coding-tools/">What CTOs should measure before renewing their AI coding tools</a></li>
+      <li><a href="/insights/ai-engineering-roi/">AI engineering ROI: how to measure the real return from AI coding</a></li>
+      <li><a href="/insights/hidden-cost-ai-generated-rework/">The hidden cost of AI-generated rework</a></li>
+      <li><a href="/tools/adr-checker/" data-cta-intent="adr_check" data-cta-position="end" data-cta-component="context">Check whether one ADR can become a rule</a></li>
+    </ul>
+  </section>
+</article>
+</main>
+
+<footer style="border-top: 1px solid var(--border); padding: 3rem 2rem 1.5rem; text-align: left;">
+  <style>
+    .footer-pilot { display:inline-flex;align-items:center;gap:0.4rem;padding:0.5rem 0.9rem;border:1px solid var(--action, #ea735e);border-radius:4px;color:var(--action-soft, #f2a08e);font-family:'DM Mono',monospace;font-size:0.72rem;letter-spacing:0.05em;text-transform:uppercase;text-decoration:none;transition:background 0.15s,color 0.15s; }
+    .footer-pilot:hover, .footer-pilot:focus-visible { background: var(--action, #ea735e); color:#0b0d0c; }
+    .footer-pilot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    /* Tap targets at least 44px; link text smaller than the group headings; groups collapse on phones. */
+    footer .footer-group summary { list-style: none; }
+    footer .footer-group summary::-webkit-details-marker { display: none; } footer .footer-group summary:focus { outline: none; } footer .footer-group summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    footer .footer-group li a { display: flex; align-items: center; min-height: 44px; }
+    footer .footer-group li a.footer-pilot { display: inline-flex; min-height: 44px; padding-top: 0; padding-bottom: 0; }
+    footer .footer-bar a { min-height: 44px; min-width: 44px; justify-content: center; }
+    @media (min-width: 901px) { footer .footer-group summary { pointer-events: none; cursor: default; } }
+    @media (max-width: 900px) {
+      footer[style] { padding: 1.5rem 1rem 1rem !important; }
+      footer .footer-grid { grid-template-columns: 1fr !important; gap: 0 !important; }
+      footer .footer-group { border-bottom: 1px solid var(--border); }
+      footer .footer-group summary { display: flex; justify-content: space-between; align-items: center; min-height: 48px; margin: 0 !important; font-size: 0.86rem !important; cursor: pointer; }
+      footer .footer-group summary::after { content: '+'; color: var(--muted); font-size: 1rem; }
+      footer .footer-group[open] summary::after { content: '\2212'; }
+      footer .footer-group ul { padding: 0 0 0.6rem 0.9rem !important; font-size: 0.8rem !important; }
+    }
+  </style>
+  <div class="footer-grid" style="max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 2.5rem 2rem;">
+    <details class="footer-group" open>
+      <summary style="font-family: 'DM Mono', monospace; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.9rem;">Product</summary>
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; font-size: 0.76rem;">
+        <li><a href="/docs/how-enforcement-works/">How it works</a></li>
+        <li><a href="/use-cases/">Use cases</a></li>
+        <li><a href="/works-with/">Works with</a></li>
+        <li><a href="/platforms/">Platforms</a></li>
+        <li><a href="/integrations/">Integrations</a></li>
+        <li><a href="/docs/how-to/">How-to guides</a></li>
+        <li><a href="/compare/">Compare</a></li>
+        <li><a href="/pricing/">Pricing</a></li>
+        <li><a href="/demo/">Demo</a></li>
+        <li><a href="/benchmark/">Benchmark</a></li>
+      </ul>
+    </details>
+    <details class="footer-group" open>
+      <summary style="font-family: 'DM Mono', monospace; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.9rem;">Developers</summary>
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; font-size: 0.76rem;">
+        <li><a href="/docs/">Docs</a></li>
+        <li><a href="/docs/cli/">CLI reference</a></li>
+        <li><a href="/docs/governance-violations/">Governance violations</a></li>
+        <li><a href="/supported-languages/">Supported languages</a></li>
+        <li><a href="/architecture/">Architecture</a></li>
+        <li><a href="/standards/">Standards</a></li>
+      </ul>
+    </details>
+    <details class="footer-group" open>
+      <summary style="font-family: 'DM Mono', monospace; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.9rem;">Learn</summary>
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; font-size: 0.76rem;">
+        <li><a href="/concepts/">Concepts</a></li>
+        <li><a href="/concepts/architectural-drift-prevention/">Architectural drift prevention</a></li>
+        <li><a href="/insights/what-is-the-ai-sdlc/">AI SDLC</a></li>
+        <li><a href="/insights/">Insights</a></li>
+        <li><a href="/qa-glossary/">Q&amp;A and Glossary</a></li>
+      </ul>
+    </details>
+    <details class="footer-group" open>
+      <summary style="font-family: 'DM Mono', monospace; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.9rem;">Company</summary>
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; font-size: 0.76rem;">
+        <li style="margin-bottom:0.35rem;"><a href="/pilot/" class="footer-pilot">Request a pilot</a></li>
+        <li><a href="/for/">For teams</a></li>
+        <li><a href="/founder/">Founder</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/roadmap/">Roadmap</a></li>
+        <li><a href="/contact/">Contact</a></li>
+        <li><a href="/security/data-handling/">Security &amp; data</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+      </ul>
+    </details>
+    <details class="footer-group" open>
+      <summary style="font-family: 'DM Mono', monospace; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.9rem;">Connect</summary>
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; font-size: 0.76rem;">
+        <li><a href="https://github.com/MnemeHQ/mneme">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/company/mnemehq" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="https://dev.to/mnemehq" target="_blank" rel="noopener">DEV.to</a></li>
+        <li><a href="https://www.youtube.com/@MnemeHQ" target="_blank" rel="noopener">YouTube</a></li>
+        <li><a href="https://mnemehq.substack.com/" target="_blank" rel="noopener">Newsletter</a></li>
+      </ul>
+    </details>
+  </div>
+  <div class="footer-bar" style="max-width: 1080px; margin: 2rem auto 0; padding-top: 1.25rem; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; font-size: 0.7rem; color: var(--muted); font-family: 'DM Mono', monospace; letter-spacing: 0.03em; opacity: 0.7;">
+    <span>Supported by</span>
+    <a href="https://cloud.google.com/startup" target="_blank" rel="noopener" aria-label="Google for Startups Cloud Program" style="color: var(--muted); display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      <span>Google for Startups</span>
+    </a>
+    <span style="color: var(--border);">&middot;</span>
+    <a href="https://www.microsoft.com/en-us/startups" target="_blank" rel="noopener" aria-label="Microsoft for Startups Founders Hub" style="color: var(--muted); display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none;">
+      <svg width="13" height="13" viewBox="0 0 23 23" fill="currentColor" aria-hidden="true"><path d="M0 0h11v11H0z"/><path d="M12 0h11v11H12z"/><path d="M0 12h11v11H0z"/><path d="M12 12h11v11H12z"/></svg>
+      <span>Microsoft for Startups</span>
+    </a>
+    <span style="color: var(--border);">&middot;</span>
+    <a href="https://claude.com/programs/startups" target="_blank" rel="noopener" aria-label="Claude for Startups program by Anthropic" style="color: var(--muted); display: inline-flex; align-items: center; text-decoration: none;">
+      <span>Claude for Startups</span>
+    </a>
+  </div>
+  <div class="footer-bar" style="max-width: 1080px; margin: 1.25rem auto 0; padding-top: 1.25rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; font-size: 0.76rem; color: var(--muted); font-family: 'DM Mono', monospace; letter-spacing: 0.03em;">
+    <span style="display:inline-flex;align-items:center;gap:0.75rem;"><a href="/" aria-label="Mneme HQ home" style="display:inline-flex;opacity:0.75;"><img src="/favicon-v2.png" alt="Mneme HQ" height="22" style="display:block;"></a><span>Mneme HQ&trade; &middot; Open source &middot; MIT License</span></span>
+    <nav aria-label="Social media" style="display: flex; align-items: center; gap: 1rem; position: static; top: auto; z-index: auto; padding: 0; border: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none;">
+      <a href="https://github.com/MnemeHQ/mneme" target="_blank" rel="noopener" aria-label="GitHub" style="color: var(--muted); display: inline-flex;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.16c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.27-1.69-1.27-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.76 2.69 1.25 3.34.96.1-.74.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18.92-.26 1.91-.39 2.89-.39.98 0 1.97.13 2.89.39 2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.12 3.04.73.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.26 5.68.41.35.78 1.05.78 2.12v3.15c0 .31.21.67.8.55C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5z"/></svg>
+      </a>
+      <a href="https://www.linkedin.com/company/mnemehq" target="_blank" rel="noopener" aria-label="LinkedIn" style="color: var(--muted); display: inline-flex;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>
+      </a>
+      <a href="https://www.youtube.com/@MnemeHQ" target="_blank" rel="noopener" aria-label="YouTube" style="color: var(--muted); display: inline-flex;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.12C19.55 3.5 12 3.5 12 3.5s-7.55 0-9.4.58A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.12c1.85.58 9.4.58 9.4.58s7.55 0 9.4-.58a3 3 0 0 0 2.1-2.12A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.57V8.43L15.82 12 9.6 15.57z"/></svg>
+      </a>
+      <a href="https://dev.to/mnemehq" target="_blank" rel="noopener" aria-label="DEV.to" style="color: var(--muted); display: inline-flex;">
+        <svg width="16" height="16" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M120.12 208.29c-3.88-2.9-7.77-4.35-11.65-4.35H91.03v104.47h17.45c3.88 0 7.77-1.45 11.65-4.35 3.88-2.9 5.82-7.25 5.82-13.06v-69.65c-.01-5.8-1.96-10.16-5.83-13.06zM404.1 32H43.9C19.7 32 .06 51.59 0 75.8v360.4C.06 460.41 19.7 480 43.9 480h360.2c24.21 0 43.84-19.59 43.9-43.8V75.8c-.06-24.21-19.7-43.8-43.9-43.8zM154.2 291.19c0 18.81-11.61 47.31-48.36 47.25h-46.4V172.98h47.38c35.44 0 47.36 28.46 47.36 47.28l.02 70.93zm100.68-88.66H201.6v38.42h32.57v29.57H201.6v38.41h53.29v29.57h-62.18c-11.16.29-20.44-8.53-20.72-19.69V193.7c-.27-11.15 8.56-20.41 19.71-20.69h63.19l-.01 29.52zm103.64 115.29c-13.2 30.75-36.85 24.63-47.44 0l-38.53-144.8h32.57l29.71 113.72 29.57-113.72h32.58l-38.46 144.8z"/></svg>
+      </a>
+    </nav>
+    <span>&copy; 2026</span>
+  </div>
+  <script>
+  (function(){
+    /* Footer groups are open on desktop and collapsed on phones; without JS they stay open. */
+    var mq = window.matchMedia('(max-width: 900px)');
+    function sync(){ document.querySelectorAll('footer .footer-group').forEach(function(d){ d.open = !mq.matches; var s = d.querySelector('summary'); if (s) s.tabIndex = mq.matches ? 0 : -1; }); }
+    sync();
+    if (mq.addEventListener) mq.addEventListener('change', sync);
+  })();
+  </script>
+</footer>
+
+<!-- Hamburger JS -->
+<script>
+(function() {
+  const hamburger = document.querySelector('.nav-hamburger');
+  const navLinks = document.querySelector('.nav-links');
+  if (hamburger && navLinks) {
+    hamburger.addEventListener('click', function() {
+      const isOpen = navLinks.classList.toggle('open');
+      hamburger.setAttribute('aria-expanded', isOpen);
+    });
+  }
+})();
+</script>
+
+<script><!-- nav-active -->
+(function(){
+  var path = window.location.pathname;
+  var best = null, bestLen = 0;
+  document.querySelectorAll('.nav-links a').forEach(function(a){
+    var href = a.getAttribute('href');
+    if (href && href.charAt(0) === '/' && href !== '/' && path.indexOf(href) === 0 && href.length > bestLen) {
+      best = a; bestLen = href.length;
+    }
+  });
+  if (best) best.classList.add('active');
+})();
+</script>
+<script><!-- cta-analytics -->
+(function(){
+  'use strict';
+  /* CTA analytics — synced by scripts/sync_shared.py. Inert until GTM tags
+   * consume these dataLayer events. Schema: docs/site/cta-system.md and
+   * docs/site/gtm-tagging-requirements.md
+   *
+   * cta_click  { cta_intent, cta_position, cta_component, cta_destination,
+   *              source_page, link_text, content_segment, page_type }
+   * code_copy  { copy_context, source_page, content_segment, page_type }
+   * pilot_form_* are emitted by the pilot form page using the same helpers.
+   *
+   * source_page/link_text/content_segment exist so a later report can ask which
+   * CONTENT TYPE produced a conversion, not merely how many fired. Without
+   * content_segment we cannot separate the developer/evaluation motion
+   * (insight -> demo/quickstart -> install) from the architecture-leader motion
+   * (insight -> audit -> pilot); both land in the same cta_click bucket.
+   */
+
+  /* Dev hosts must not reach the production property. localhost events were
+   * observed in the GA4 export (page_location http://localhost:3456/...),
+   * inflating outbound_link_clicked and landing-page counts. Suppress at the
+   * source rather than filtering downstream, so BigQuery stays clean too. */
+  function isDevHost() {
+    var h = window.location.hostname;
+    if (!h) return true;                       // file:// — never production
+    if (h === 'localhost' || h === '127.0.0.1' || h === '0.0.0.0' || h === '::1') return true;
+    if (h.indexOf('127.') === 0) return true;
+    return /\.(local|test|localhost)$/.test(h);
+  }
+
+  if (isDevHost()) return;
+
+  function pageType() {
+    var p = window.location.pathname;
+    if (p === '/' || p === '/index.html') return 'homepage';
+    var map = [
+      ['/docs', 'docs'],
+      ['/demo', 'demo'],
+      ['/audit', 'audit'],
+      ['/compare', 'compare'],
+      ['/integrations', 'integration'],
+      ['/works-with', 'integration'],
+      ['/use-cases', 'use_case'],
+      ['/insights', 'insight'],
+      ['/concepts', 'concept'],
+      ['/for', 'team'],
+      ['/pilot', 'pilot'],
+      ['/pricing', 'pricing'],
+      ['/benchmark', 'benchmark'],
+      ['/setup', 'setup']
+    ];
+    for (var i = 0; i < map.length; i++) {
+      if (p.indexOf(map[i][0]) === 0) return map[i][1];
+    }
+    return 'other';
+  }
+
+  /* Declared per page by the CTA routing work:
+   *   head meta name mneme:content-segment, e.g. developer_evaluation.
+   * Absent on pages that have not been segmented; the parameter is then
+   * omitted rather than guessed. */
+  function contentSegment() {
+    var m = document.querySelector('meta[name="mneme:content-segment"]');
+    var v = m && m.getAttribute('content');
+    return v ? v.trim() : undefined;
+  }
+
+  var PAGE_TYPE = pageType();
+  var CONTENT_SEGMENT = contentSegment();
+  var SOURCE_PAGE = window.location.pathname.replace(/\/+$/, '') || '/';
+
+  function linkText(el) {
+    var t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    return t ? t.slice(0, 100) : undefined;
+  }
+
+  function push(event, params) {
+    params.page_type = PAGE_TYPE;
+    params.source_page = SOURCE_PAGE;
+    if (CONTENT_SEGMENT) params.content_segment = CONTENT_SEGMENT;
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(Object.assign({ event: event }, params));
+  }
+
+  /* Interactive components report through a DOM event instead of writing to
+   * dataLayer themselves, so the dev-host guard and the shared parameters
+   * above apply to them too. Only allowlisted event names pass. */
+  var COMPONENT_EVENTS = { setup_choice: ['setup_goal', 'setup_env', 'setup_env_status'] };
+  document.addEventListener('mneme:track', function(e){
+    var d = (e && e.detail) || {};
+    var keys = COMPONENT_EVENTS[d.event];
+    if (!keys || !d.params) return;
+    var params = {};
+    for (var i = 0; i < keys.length; i++) {
+      if (d.params[keys[i]] != null) params[keys[i]] = String(d.params[keys[i]]).slice(0, 100);
+    }
+    push(d.event, params);
+  });
+
+  document.addEventListener('click', function(e){
+    if (!e.target.closest) return;
+    var el = e.target.closest('[data-cta-intent], [data-code-copy]');
+    if (!el) return;
+
+    // Copy controls report code_copy, not cta_click.
+    if (el.hasAttribute('data-code-copy')) {
+      var ctx = el.getAttribute('data-copy-text');
+      if (!ctx) {
+        var codeEl = el.closest('.install-module');
+        if (!codeEl) codeEl = el.parentElement;
+        if (codeEl) {
+          var found = codeEl.querySelector('pre code') || codeEl.querySelector('code');
+          ctx = found ? (found.textContent || '').trim() : 'unknown';
+        } else {
+          ctx = 'unknown';
+        }
+      }
+      push('code_copy', { copy_context: ctx });
+      return;
+    }
+
+    push('cta_click', {
+      cta_intent: el.getAttribute('data-cta-intent'),
+      cta_position: el.getAttribute('data-cta-position'),
+      cta_component: el.getAttribute('data-cta-component'),
+      cta_destination: el.getAttribute('href'),
+      link_text: linkText(el)
+    });
+  }, true);
+})();
+</script>
+<script src="/tools/governance-roi-calculator/roi-calc-v1.js"></script>
+<script><!-- governance-roi-calculator -->
+(function(){
+  'use strict';
+  /* Governance ROI calculator. Everything runs in the browser: no input,
+   * assumption or result leaves the page. Analytics: tool_calc_start,
+   * tool_calc_complete, tool_calc_copy, tool_calc_cta, with no input values
+   * (docs/site/gtm-tagging-requirements.md, section 12). */
+  var calc = window.MnemeRoiCalc;
+  var form = document.getElementById('roi-form');
+  if (!calc || !form) return;
+
+  var host = window.location.hostname;
+  var DEV = !host || host === 'localhost' || host === '127.0.0.1' || host === '::1' ||
+    host.indexOf('127.') === 0 || /\.(local|test|localhost)$/.test(host);
+  var TOOL = 'governance_roi_calc';
+  var FIELDS = ['violations', 'lateHours', 'ciHours', 'coverage', 'falseBlocks', 'falseBlockMinutes',
+    'setupHours', 'upkeepHours', 'hourlyCost', 'agentSpend', 'toolingCost'];
+  var CHOICES = ['caughtToday', 'agents'];
+  var PAGE_URL = 'https://mnemehq.com/tools/governance-roi-calculator/';
+
+  var resultSection = document.getElementById('roi-result');
+  var errorBox = document.getElementById('roi-error');
+  var live = document.getElementById('roi-live');
+  var started = false;
+  var completed = false;
+  var lastResult = null;
+  var liveTimer = null;
+  var resultVisible = false;
+
+  function track(event, params) {
+    if (DEV) return;
+    var p = { event: event, tool: TOOL, page_type: 'other',
+      source_page: window.location.pathname.replace(/\/+$/, '') || '/' };
+    for (var k in params) p[k] = params[k];
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(p);
+  }
+
+  function $(id) { return document.getElementById(id); }
+  function setText(id, text) { var n = $(id); if (n) n.textContent = text; }
+
+  function readRaw() {
+    var raw = {};
+    FIELDS.forEach(function(k){ raw[k] = $('in-' + k).value; });
+    CHOICES.forEach(function(k){
+      var checked = form.querySelector('input[name="' + k + '"]:checked');
+      raw[k] = checked ? checked.value : null;
+    });
+    return raw;
+  }
+
+  function clearErrors() {
+    FIELDS.concat(CHOICES).forEach(function(k){
+      var input = $('in-' + k);
+      if (input) input.removeAttribute('aria-invalid');
+      var err = $('err-' + k);
+      if (err) { err.textContent = ''; err.hidden = true; }
+    });
+    errorBox.hidden = true;
+  }
+
+  function showErrors(errors) {
+    errors.forEach(function(e){
+      var input = $('in-' + e.field);
+      if (input) input.setAttribute('aria-invalid', 'true');
+      var err = $('err-' + e.field);
+      if (err) { err.textContent = e.message; err.hidden = false; }
+    });
+    errorBox.textContent = errors.length === 1
+      ? 'One field needs a fix before the estimate can update. The result below is from your last valid inputs.'
+      : errors.length + ' fields need a fix before the estimate can update. The result below is from your last valid inputs.';
+    errorBox.hidden = false;
+    resultSection.classList.add('is-stale');
+  }
+
+  function pill(position) {
+    var span = document.createElement('span');
+    span.className = 'status-pill' + (position === 'covers' ? ' is-covers' : '');
+    span.textContent = position === 'covers' ? 'Covers it' : (position === 'short' ? 'Below' : 'No case');
+    return span;
+  }
+
+  function cell(tag, text, cls, scope) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (scope) n.setAttribute('scope', scope);
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  function beCount(be, key) {
+    return be.status === 'ok' || be.status === 'zero_cost' ? be[key] + ' a month' : 'No case';
+  }
+
+  function render(r) {
+    var be = r.breakEven;
+    setText('out-headline', calc.headline(r));
+    $('out-ongoing-line').hidden = be.status !== 'ok';
+    if (be.status === 'ok') setText('out-ongoing', String(be.ongoing));
+    $('out-ci-note').hidden = !(r.ciMayBeEnough && be.status !== 'no_case');
+    setText('out-position', calc.positionText(r));
+    setText('out-saved', calc.formatNumber(r.savedHoursMonth));
+    setText('out-cost', calc.formatNumber(r.costHoursMonth));
+    setText('out-net-hours', calc.formatNumber(r.netHoursMonth));
+    setText('out-net-month', calc.formatMoney(r.netMonth));
+    setText('out-annual', calc.formatMoney(r.annualNet));
+    setText('out-first-year', calc.formatMoney(r.firstYear));
+    $('out-payback-line').hidden = r.paybackMonths === null;
+    if (r.paybackMonths !== null) setText('out-payback', String(Math.ceil(r.paybackMonths - 1e-9)));
+
+    var vol = $('sens-volume');
+    vol.textContent = '';
+    r.sensitivity.volume.forEach(function(row){
+      var tr = document.createElement('tr');
+      if (row.label === 'Your estimate') tr.className = 'is-yours';
+      tr.appendChild(cell('th', row.label + ': ' + calc.formatNumber(row.violations), '', 'row'));
+      tr.appendChild(cell('td', calc.formatNumber(row.netHoursMonth), 'num'));
+      tr.appendChild(cell('td', calc.formatMoney(row.firstYear), 'num'));
+      var td = cell('td');
+      td.appendChild(pill(row.position));
+      tr.appendChild(td);
+      vol.appendChild(tr);
+    });
+    var cov = $('sens-coverage');
+    cov.textContent = '';
+    r.sensitivity.coverage.forEach(function(row){
+      var tr = document.createElement('tr');
+      if (row.coverage === r.inputs.coverage) tr.className = 'is-yours';
+      tr.appendChild(cell('th', row.coverage + '%', '', 'row'));
+      tr.appendChild(cell('td', beCount(row.breakEven, 'firstYear'), 'num'));
+      tr.appendChild(cell('td', beCount(row.breakEven, 'ongoing'), 'num'));
+      tr.appendChild(cell('td', calc.formatMoney(row.firstYear), 'num'));
+      cov.appendChild(tr);
+    });
+
+    ['ci_check_exists', 'below_break_even', 'ci_only_agents', 'upkeep_exceeds_savings', 'no_coverage'].forEach(function(flag){
+      var li = $('nw-' + flag);
+      if (!li) return;
+      var badge = li.querySelector('.applies');
+      var on = r.flags.indexOf(flag) >= 0;
+      if (on && !badge) {
+        badge = document.createElement('span');
+        badge.className = 'status-pill applies';
+        badge.textContent = 'applies';
+        li.appendChild(badge);
+      } else if (!on && badge) {
+        li.removeChild(badge);
+      }
+    });
+
+    var p = r.inputs;
+    $('unused-lateHours').hidden = p.caughtToday !== 'ci';
+    $('unused-ciHours').hidden = p.caughtToday === 'ci' || p.agents === 'ci';
+  }
+
+  function maybeComplete() {
+    if (completed || !lastResult || !started || calc.isDefault(lastResult.inputs) || !resultVisible) return;
+    completed = true;
+    track('tool_calc_complete', {});
+  }
+
+  function update(announce) {
+    var raw = readRaw();
+    var r = calc.compute(raw);
+    clearErrors();
+    if (!r.ok) { showErrors(r.errors); return null; }
+    resultSection.classList.remove('is-stale');
+    lastResult = r;
+    render(r);
+    var copyText = $('roi-copy-text');
+    if (!copyText.hidden) copyText.value = calc.businessCase(r, PAGE_URL);
+    if (announce) {
+      clearTimeout(liveTimer);
+      liveTimer = setTimeout(function(){ live.textContent = calc.headline(r) + ' ' + calc.positionText(r); }, 900);
+    }
+    maybeComplete();
+    return r;
+  }
+
+  function onChange() {
+    if (!started) { started = true; track('tool_calc_start', {}); }
+    update(true);
+  }
+
+  form.addEventListener('input', onChange);
+  form.addEventListener('change', function(e){ if (e.target && e.target.type === 'radio') onChange(); });
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var r = update(false);
+    if (!r) {
+      var bad = form.querySelector('[aria-invalid="true"]');
+      if (bad) bad.focus();
+      return;
+    }
+    live.textContent = '';
+    $('result-title').focus();
+    resultVisible = true;
+    maybeComplete();
+  });
+
+  $('roi-reset').addEventListener('click', function(){
+    FIELDS.forEach(function(k){ $('in-' + k).value = String(calc.DEFAULTS[k]); });
+    CHOICES.forEach(function(k){
+      var input = form.querySelector('input[name="' + k + '"][value="' + calc.DEFAULTS[k] + '"]');
+      if (input) input.checked = true;
+    });
+    update(true);
+    $('in-violations').focus();
+  });
+
+  $('roi-copy').addEventListener('click', function(){
+    var r = update(false);
+    if (!r) return;
+    var text = calc.businessCase(r, PAGE_URL);
+    var status = $('roi-copy-status');
+    function fallback() {
+      var area = $('roi-copy-text');
+      $('roi-copy-label').hidden = false;
+      area.hidden = false;
+      area.value = text;
+      area.focus();
+      area.select();
+      status.textContent = 'Select all of the text below and copy it.';
+    }
+    track('tool_calc_copy', {});
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){
+        status.textContent = 'Copied. Paste it into a document or a message.';
+      }, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  document.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('[data-calc-cta]') : null;
+    if (!a) return;
+    var target = a.getAttribute('data-calc-cta');
+    if (target === 'pilot' || target === 'audit') track('tool_calc_cta', { cta_target: target });
+  }, true);
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if (en.isIntersecting) { resultVisible = true; maybeComplete(); } });
+    }, { threshold: 0.25 }).observe(resultSection);
+  } else {
+    resultVisible = true;
+  }
+
+  /* Browsers can restore edited field values on back/forward navigation. */
+  update(false);
+})();
+</script>
+</body>
+</html>
