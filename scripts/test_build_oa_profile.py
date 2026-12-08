@@ -283,6 +283,8 @@ def test_injection_strings_pass_the_gate_and_render_escaped(tmp_path):
     own = page.replace(chrome["head_start"], "").replace(chrome["consent"], "").replace(chrome["tail"], "")
     own = own.replace(chrome["body_start"], "").replace(chrome["style"], "").replace(b.ANALYTICS_SCRIPT, "")
     own = own.replace(b.PROFILE_SCRIPT, "")
+    # The generator's own images (hero mark, README badge) are fixed markup.
+    own = own.replace(b.OA_MARK, "").replace(b.OA_BADGE_IMG, "")
     # The dashboard draws its own fraction rings as inline <svg>; injected markup never renders.
     for raw in ("<img", "<svg onload", "onerror=alert(1)>", '"><svg'):
         assert raw not in own, raw
@@ -544,7 +546,7 @@ def test_page_order_puts_the_dashboard_before_the_long_copy():
     body = main_region(GOLDEN.read_text(encoding="utf-8"))
     order = ['id="summary"', 'id="at-a-glance"', 'id="review-status"', 'id="signals"', 'id="next-steps"', 'id="decisions"',
              'id="about-this-profile"', 'id="limitations"', 'id="source"', 'id="snapshot"', 'id="cite"',
-             'id="related"', 'id="review"']
+             'id="readme-badge"', 'id="related"', 'id="review"']
     positions = [body.index(marker) for marker in order]
     assert positions == sorted(positions)
     assert b.e(b.glance_text(P0, M0)) in body
@@ -556,6 +558,20 @@ def test_profile_pages_load_the_section_stylesheet_and_script():
     for asset in (b.STYLESHEET_PATH, "/assets/js/oa-profile-v1.js"):
         assert (REPO / "site" / asset.lstrip("/")).is_file()
 
+
+
+def test_profile_pages_carry_the_oa_mark_and_a_readme_badge():
+    page = GOLDEN.read_text(encoding="utf-8")
+    assert b.OA_MARK in page and b.OA_BADGE_IMG in page
+    for asset in (b.OA_SYMBOL_PATH, b.OA_BADGE_PATH):
+        assert (REPO / "site" / asset.lstrip("/")).is_file()
+    # The Markdown links the hosted badge to this exact profile, with no tracking parameters.
+    url = "https://synthetic.invalid/open-architecture/synthetic-example/"
+    md = f"[![Open Architecture: View profile](https://mnemehq.com{b.OA_BADGE_PATH})]({url})"
+    assert b.badge_markdown(url) == md and b.e(md) in page
+    assert "utm_" not in md
+    for word in ("Certified", "Approved", "Verified"):
+        assert word not in page.split('id="readme-badge"')[1].split("</div>")[0]
 
 # -- synthetic boundary --------------------------------------------------------
 

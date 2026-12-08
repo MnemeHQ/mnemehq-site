@@ -177,9 +177,19 @@ CONTROL_STATUS_LABELS = {
 
 # Page styles live in a versioned stylesheet, loaded only by these pages; the
 # small script clamps long decision statements behind "Show more".
-STYLESHEET_PATH = "/assets/css/open-architecture-v1.css"
+STYLESHEET_PATH = "/assets/css/open-architecture-v2.css"
 STYLESHEET_LINK = f'  <link rel="stylesheet" href="{STYLESHEET_PATH}">\n'
 PROFILE_SCRIPT = '  <script src="/assets/js/oa-profile-v1.js" defer></script>\n'
+
+# The Open Architecture mark (brand kit v2, owner-approved 2026-12-08). The hero
+# shows the white symbol, decorative beside the visible section name; the README
+# badge is a stable versioned asset maintainers may link to. Both live outside
+# SECTION_OUT, which the generator replaces wholesale.
+OA_SYMBOL_PATH = "/assets/images/oa/oa-symbol-v1.svg"
+OA_BADGE_PATH = "/assets/images/oa/oa-badge-v1.svg"
+OA_MARK = f'  <img class="oa-mark" src="{OA_SYMBOL_PATH}" alt="" width="46" height="24">\n'
+OA_BADGE_IMG = (f'<img src="{OA_BADGE_PATH}" alt="Open Architecture: View profile"'
+                ' width="234" height="24" loading="lazy">')
 
 
 class BuildError(Exception):
@@ -903,7 +913,8 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
     )
     out.append(
         '<section class="hero">\n'
-        '  <div class="section-eyebrow">Open Architecture profile</div>\n'
+        + OA_MARK
+        + '  <div class="section-eyebrow">Open Architecture profile</div>\n'
         f"  <h1>{e(profile_h1(profile))}</h1>\n"
         f'  <p class="lede">{e(profile["summary"])}</p>\n'
         f'  <ul class="oa-chips" aria-label="Profile identity">{repos}'
@@ -1079,6 +1090,7 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
         "  </div>\n\n"
     )
 
+    out.append(render_badge(url))
     out.append(render_related(siblings or []))
 
     # Review and next-step CTAs: one end block, two destinations.
@@ -1100,6 +1112,24 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
         "</div>\n\n"
     )
     return "".join(out)
+
+
+def badge_markdown(url: str) -> str:
+    return f"[![Open Architecture: View profile]({PRODUCTION_BASE_URL}{OA_BADGE_PATH})]({url})"
+
+
+def render_badge(url: str) -> str:
+    """The optional README badge: it links to this profile and implies no endorsement."""
+    return (
+        '  <div class="prose-section" id="readme-badge">\n    <h2>README badge</h2>\n'
+        "    <p>Maintainers can link to this profile from their README with the badge below. Adding it"
+        " is optional, and it can be removed at any time. It points readers to this page. It is not a"
+        " certification, and it does not mean the project has reviewed or endorsed the profile.</p>\n"
+        f'    <p class="oa-badge-preview">{OA_BADGE_IMG}</p>\n'
+        '    <p class="oa-sub">Markdown</p>\n'
+        f'    <pre class="oa-badge-code"><code>{e(badge_markdown(url))}</code></pre>\n'
+        "  </div>\n\n"
+    )
 
 
 def render_head(
