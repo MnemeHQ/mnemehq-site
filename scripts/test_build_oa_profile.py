@@ -544,9 +544,9 @@ def test_decision_panels_keep_anchors_and_link_evaluator_steps():
 
 def test_page_order_puts_the_dashboard_before_the_long_copy():
     body = main_region(GOLDEN.read_text(encoding="utf-8"))
-    order = ['id="summary"', 'id="at-a-glance"', 'id="review-status"', 'id="signals"', 'id="next-steps"', 'id="decisions"',
-             'id="about-this-profile"', 'id="limitations"', 'id="source"', 'id="snapshot"', 'id="cite"',
-             'id="readme-badge"', 'id="related"', 'id="review"']
+    order = ['id="summary"', 'id="at-a-glance"', 'id="review-status"', 'id="readme-badge"', 'id="signals"',
+             'id="next-steps"', 'id="decisions"', 'id="about-this-profile"', 'id="limitations"', 'id="source"',
+             'id="snapshot"', 'id="cite"', 'id="related"', 'id="review"']
     positions = [body.index(marker) for marker in order]
     assert positions == sorted(positions)
     assert b.e(b.glance_text(P0, M0)) in body
@@ -555,7 +555,7 @@ def test_page_order_puts_the_dashboard_before_the_long_copy():
 def test_profile_pages_load_the_section_stylesheet_and_script():
     page = GOLDEN.read_text(encoding="utf-8")
     assert b.STYLESHEET_LINK in page and b.PROFILE_SCRIPT in page
-    for asset in (b.STYLESHEET_PATH, "/assets/js/oa-profile-v1.js"):
+    for asset in (b.STYLESHEET_PATH, "/assets/js/oa-profile-v2.js"):
         assert (REPO / "site" / asset.lstrip("/")).is_file()
 
 
@@ -571,7 +571,7 @@ def test_profile_pages_carry_the_oa_mark_and_a_readme_badge():
     assert b.badge_markdown(url) == md and b.e(md) in page
     assert "utm_" not in md
     for word in ("Certified", "Approved", "Verified"):
-        assert word not in page.split('id="readme-badge"')[1].split("</div>")[0]
+        assert word not in page.split('id="readme-badge"')[1].split("</section>")[0]
 
 # -- synthetic boundary --------------------------------------------------------
 
