@@ -3,28 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI-Assisted Software Migrations: Catch Retired Patterns — Mneme HQ</title>
+  <title>AI-Assisted Software Migrations: Path-Scoped Checks — Mneme HQ</title>
   <link rel="preload" href="/assets/fonts/InstrumentSerif-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/base.css?v=20261204b">
-  <meta name="description" content="AI-assisted software migrations: fail the change when an agent writes a retired call into migrated code, for any pattern you can name as exact text." />
+  <meta name="description" content="Halfway through a migration, agents copy the legacy call into migrated code. Mneme fails that exact text in migrated paths and passes it in the legacy tree." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
   <link rel="canonical" href="https://mnemehq.com/use-cases/ai-assisted-software-migrations/" />
   <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mneme HQ" />
-  <meta property="og:title" content="AI-Assisted Software Migrations: Catch Retired Patterns | Mneme HQ" />
-  <meta property="og:description" content="An agent porting a module writes the legacy call into migrated code. An exact-text rule fails it in migrated paths and passes it in the legacy tree." />
+  <meta property="og:title" content="AI-Assisted Software Migrations: Path-Scoped Decision Checks | Mneme HQ" />
+  <meta property="og:description" content="A rule in the migration ADR forbids db.query( in modern/ and excludes legacy/. The same exact text fails in migrated code and passes in code not yet moved." />
   <meta property="og:url" content="https://mnemehq.com/use-cases/ai-assisted-software-migrations/" />
   <meta property="og:image" content="https://mnemehq.com/use-cases/ai-assisted-software-migrations/og-v4.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="Comparison: Catch retired patterns in migrated code. An exact-text rule fails the legacy call in migrated paths and still passes it in the legacy tree." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="AI-Assisted Software Migrations: Catch Retired Patterns | Mneme HQ" />
-  <meta name="twitter:description" content="An agent porting a module writes the legacy call into migrated code. An exact-text rule fails it in migrated paths and passes it in the legacy tree." />
+  <meta name="twitter:title" content="AI-Assisted Software Migrations: Path-Scoped Decision Checks | Mneme HQ" />
+  <meta name="twitter:description" content="A rule in the migration ADR forbids db.query( in modern/ and excludes legacy/. The same exact text fails in migrated code and passes in code not yet moved." />
   <meta name="twitter:image" content="https://mnemehq.com/use-cases/ai-assisted-software-migrations/og-v4.png" />
 <meta name="twitter:image:alt" content="Comparison: Catch retired patterns in migrated code. An exact-text rule fails the legacy call in migrated paths and still passes it in the legacy tree." />
 
@@ -192,8 +192,8 @@
     },
     {
       "@type": "Article",
-      "headline": "Catch Retired Patterns When AI Agents Migrate Your Code",
-      "description": "During a migration an AI coding agent can write the legacy pattern into migrated code. A Mneme HQ exact-text rule scoped to the migrated paths fails that change and passes the same text in the legacy tree; other spellings still need review.",
+      "headline": "Architecture Decisions During a Software Migration",
+      "description": "During a migration a coding agent can write the legacy call into migrated code. A Mneme HQ exact-text rule scoped to the migrated paths fails that change and passes the same text in the legacy tree.",
       "url": "https://mnemehq.com/use-cases/ai-assisted-software-migrations/",
       "datePublished": "2026-08-28",
       "dateModified": "2026-12-08",
@@ -220,7 +220,7 @@
         {
           "@type": "Question",
           "name": "How is this different from putting the migration plan in the prompt?",
-          "acceptedAnswer": { "@type": "Answer", "text": "A prompt is advice the agent reads, and its detail can be lost when context is compacted. A Mneme rule lives outside the prompt. Pre-write hooks check supported agents’ own file writes, and a strict-mode check in CI checks each pull request whichever agent produced it, so the same check runs in every session of a long migration. It catches only the exact text the rule names." }
+          "acceptedAnswer": { "@type": "Answer", "text": "A prompt is advice the agent reads, and its detail can be lost when context is compacted partway through a session. A Mneme rule sits outside the prompt: pre-write hooks check supported agents’ own file writes, and a strict-mode check in CI checks each pull request whichever agent produced it, so the same rule applies in every session of a long migration. It catches only the exact text it names." }
         },
         {
           "@type": "Question",
@@ -240,7 +240,7 @@
         {
           "@type": "Question",
           "name": "Do we have to model the whole migration before this is useful?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No. Start with the boundary agents cross most often, usually persistence or service-to-service calls. A few scoped decisions on that boundary are a reasonable start, and you add further boundaries as the migration proceeds." }
+          "acceptedAnswer": { "@type": "Answer", "text": "No. A team can start with the boundary agents cross most often, usually persistence or service-to-service calls. A few scoped decisions on that boundary are enough to begin with, and further boundaries can be added as the migration proceeds." }
         }
       ]
     }
@@ -278,19 +278,19 @@
   <!-- HERO -->
   <div class="hero">
     <div class="hero-tag">AI-Assisted Software Migrations · Use case</div>
-    <h1>Catch Retired Patterns When AI Agents Migrate Your Code</h1>
-    <p class="hero-sub">Your team agreed the target architecture, and an agent porting a module still writes the old database call into migrated code. Mneme HQ lets you forbid that call as exact text in migrated folders: a check fails a change that writes it there and still passes it in legacy code. Other spellings still need review.</p>
+    <h1>Architecture Decisions During a Software Migration</h1>
+    <p class="hero-sub">Midway through a migration, an agent porting a module can copy the legacy pattern, because the repository holds more of it. A Mneme rule forbids the retired call&#8217;s exact text in the migrated folders only, checked before supported agents write a file and in CI: <code>db.query(</code> fails in <code>modern/</code> and passes in <code>legacy/</code>.</p>
     <div class="cta-group">
       <a href="/docs/#quickstart" class="btn-primary" data-cta-intent="install" data-cta-position="hero" data-cta-component="hero_cluster">Install Mneme</a>
       <a href="https://github.com/MnemeHQ/mneme" class="btn-ghost" data-cta-intent="github" data-cta-position="hero" data-cta-component="hero_cluster">View GitHub</a>
       <a href="/pilot/" class="cta-link" data-cta-intent="pilot" data-cta-position="hero" data-cta-component="hero_cluster">Request a pilot</a>
     </div>
-    <p class="prose" style="margin:1.25rem auto 0;font-size:0.8rem;">In a pilot we audit one of your repositories, turn the decisions worth protecting into Mneme checks, and test representative changes against them in observe mode, where violations are reported but nothing is blocked.</p>
+    <p class="prose" style="margin:1.25rem auto 0;font-size:0.8rem;">In a pilot, Mneme HQ audits one of your repositories and tests 3 to 5 of its decisions as controls in observe mode, where violations are reported and nothing is blocked.</p>
   </div>
 
   <!-- GEO / LLM answer capsule -->
   <div class="answer-capsule">
-    <strong>AI-assisted software migrations</strong> leave the old and the new architecture in one repository, and coding agents copy whichever pattern is more common. With <strong>Mneme HQ</strong>, a team writes the retired pattern into an architecture decision record (ADR) as exact text, scoped to the migrated folders. A check then fails a change that writes that text into migrated code and passes the same text in the legacy folders. In mneme-hq 0.11.0 the check runs before supported coding agents (Claude Code, the Codex command-line interface (CLI), Kiro CLI 3.0, Google Antigravity) write a file with their own editing tools. Assistants without a Mneme pre-write hook rely on the same check run on the pull request in continuous integration (CI), once a team adds it to its pipeline. It matches exact text only and does not read what code means.
+    During <strong>AI-assisted software migrations</strong>, the old and the new architecture share one repository, and coding agents tend to copy whichever pattern is more common. With <strong>Mneme HQ</strong>, a team writes the retired pattern into an architecture decision record (ADR) as exact text, scoped to the migrated folders. A check then fails a change that writes that text into migrated code and passes the same text in the legacy folders. In mneme-hq 0.11.0 the check runs before supported coding agents (Claude Code, the Codex command-line interface (CLI), Kiro CLI 3.0, Google Antigravity) write a file with their own editing tools. Assistants without a Mneme pre-write hook rely on the same check run on the pull request in continuous integration (CI), once a team adds it to its pipeline. It matches exact text only and does not read what code means.
   </div>
 
   <div class="diagram-wrap">
@@ -330,11 +330,10 @@
 
   <!-- THE FAILURE -->
   <div class="section-wrap">
-    <div class="section-eyebrow">The Problem</div>
-    <h2 class="section-title">The target was agreed. The agent copied the legacy pattern.</h2>
-    <p class="prose">Take an illustrative migration. The system you are leaving is <code>Controller → Service → Repository → Database</code>. The team has agreed the target, <code>API → Domain → Port → Adapter</code>, and recorded it in an architecture decision record (ADR): a short Markdown file in the repository that states one decision and the reason for it. While the migration runs, both structures legitimately exist side by side. That is what a migration is.</p>
-    <p class="prose" style="margin-top:1rem;">An agent is asked to add customer lookup to the migrated orders service. It finds two hundred examples of the old structure and twenty of the new one, and writes a direct <code>db.query(</code> call into the migrated module. It followed the codebase. It also rebuilt the thing the migration is removing, and someone now has to port that module a second time.</p>
-    <p class="prose" style="margin-top:1rem;">In a migration, the most common pattern in the repository is often the one you are removing.</p>
+    <div class="section-eyebrow">Mixed repository</div>
+    <h2 class="section-title">Two architectures in one repository</h2>
+    <p class="prose">In this illustrative migration, the system being replaced is <code>Controller → Service → Repository → Database</code>. The team has agreed the target, <code>API → Domain → Port → Adapter</code>, and recorded it in an architecture decision record (ADR): a short Markdown file in the repository that states a decision and the reason for it. While the migration runs, both structures exist side by side, and each is correct in its own folders.</p>
+    <p class="prose" style="margin-top:1rem;">An agent is asked to add customer lookup to the migrated orders service. It finds two hundred examples of the old structure and twenty of the new one, and writes a direct <code>db.query(</code> call into the migrated module. That's a reasonable reading of the codebase, and it means the module has to be ported again.</p>
 
     <div class="demo-panels">
       <div class="panel">
@@ -367,8 +366,8 @@ Result: FAIL</pre>
 
     <div class="cta-band">
       <div class="cta-band-eyebrow">Try it on your migration</div>
-      <h3>Which retired pattern could an agent write back today?</h3>
-      <p>Start with one: install Mneme and run your first check from the quickstart. To see first which of your recorded decisions already have a check and which need one, run the Architecture Audit on a public GitHub repository URL or an uploaded zip archive. It rates each decision it finds as Protected (an existing Mneme rule already gives it verified protection), Mneme-ready (a guardrail is available to copy, validate and activate), Requires modelling (the decision is checkable, but the Audit cannot turn it into a supported rule without further modelling) or Guidance (it has no checkable form and stays as guidance), and proposes the guardrail for each Mneme-ready decision.</p>
+      <h3>Retired patterns worth a rule</h3>
+      <p>A migration usually has more recorded decisions than anyone has checked against the code. Given a public GitHub repository URL or an uploaded zip archive, the Architecture Audit classifies each decision it finds as Protected (an existing Mneme rule already gives it verified protection), Mneme-ready (it proposes a guardrail to validate and activate), Requires modelling (checkable, but the Audit can't turn it into a supported rule without further modelling) or Guidance (no checkable form), and proposes the guardrail for each Mneme-ready decision without verifying or activating it.</p>
       <div class="cta-row">
         <a href="/docs/#quickstart" class="cta-btn-primary" data-cta-intent="install" data-cta-position="mid" data-cta-component="cta_band">Install Mneme and run a check</a>
         <a href="/audit/" class="cta-btn-outline" data-cta-intent="audit" data-cta-position="mid" data-cta-component="cta_band">Run Architecture Audit</a>
@@ -378,11 +377,11 @@ Result: FAIL</pre>
 
   <!-- THE REFRAME -->
   <div class="section-wrap">
-    <div class="section-eyebrow">Why Context Falls Short</div>
-    <h2 class="section-title">An agent that can see the target architecture can still write the old one.</h2>
-    <p class="prose">Giving an agent the decision is guidance; checking what it writes is a separate step.</p>
-    <p class="prose" style="margin-top:1rem;">Guidance helps. In our seven-task experiment, published in O’Reilly Radar as <a href="https://www.oreilly.com/radar/when-architecture-decisions-actually-apply/" target="_blank" rel="noopener" style="color:var(--teal);">“When Architecture Decisions Actually Apply”</a> (October 2026), giving agents the relevant decisions raised first-attempt compliance on the architecture-sensitive tasks from 6 of 15 runs to 10 of 15, and task completion was essentially unchanged. That experiment measured guidance, not Mneme’s check, and five runs in fifteen still missed on the first attempt.</p>
-    <p class="prose" style="margin-top:1rem;">A migration decision has two halves. “Migrated modules do not call <code>db.query(</code>” is a prohibition a tool can find in a change. “Migrated modules use RepositoryPort” names the sanctioned path, and a deterministic check mostly cannot confirm it. Mneme checks the first half and leaves the second to review.</p>
+    <div class="section-eyebrow">Agent context</div>
+    <h2 class="section-title">What context tells an agent mid-migration</h2>
+    <p class="prose">Retrieval and codebase context report what the repository contains, and during a migration that is mostly legacy code. A migration plan in the prompt, or a decision the agent can look up, points the other way. That is guidance, and checking what the agent writes is a separate step.</p>
+    <p class="prose" style="margin-top:1rem;">Guidance helps: in <a href="https://www.oreilly.com/radar/when-architecture-decisions-actually-apply/" target="_blank" rel="noopener" style="color:var(--teal);">our O’Reilly Radar experiment</a> it moved first-attempt compliance on architecture-sensitive tasks from 6 of 15 runs to 10 of 15, which still leaves a third of attempts for a check or review to catch.</p>
+    <p class="prose" style="margin-top:1rem;">Most migration decisions forbid one thing and require another. “Migrated modules do not call <code>db.query(</code>” is a prohibition a tool can find in a change, while “migrated modules use RepositoryPort” names the sanctioned path. A text match can find the first in a change; whether migrated code goes through the port is for review.</p>
     <div class="rag-table-wrap">
       <table class="rag-table">
         <thead>
@@ -400,7 +399,7 @@ Result: FAIL</pre>
           </tr>
           <tr>
             <td>Migration plan in the prompt</td>
-            <td>Advisory, and its detail can be lost when context is compacted mid-session</td>
+            <td>Advisory, and its detail can be lost to compaction, when the agent's conversation is summarised to free context partway through a session</td>
             <td>Rules sit outside the prompt and run as a check, so compaction cannot drop them</td>
           </tr>
           <tr>
@@ -415,7 +414,7 @@ Result: FAIL</pre>
           </tr>
           <tr>
             <td>Deleting the legacy code</td>
-            <td>Unavailable until the migration finishes, which is the entire problem</td>
+            <td>Not possible until the migration finishes</td>
             <td>Both trees coexist, each pattern forbidden only in the paths its decision names</td>
           </tr>
         </tbody>
@@ -425,8 +424,8 @@ Result: FAIL</pre>
 
   <!-- THE EVIDENCE -->
   <div class="section-wrap" id="technical-implementation">
-    <div class="section-eyebrow">The Evidence</div>
-    <h2 class="section-title">One change: failed in migrated code, passed in legacy code.</h2>
+    <div class="section-eyebrow">Test repository</div>
+    <h2 class="section-title">ADR-042 in a half-migrated test repository</h2>
     <p class="prose">We built a small test repository and ran mneme-hq 0.11.0 in a clean virtual environment on 8 December 2026. ADR-042 forbids <code>db.query(</code> in the migrated tree, <code>modern/</code>, and excludes the legacy tree, <code>legacy/</code>. Its <code>## Constraints</code> section is the part of the ADR that Mneme compiles into checks. It holds one <code>FORBID_LITERAL</code> rule, which forbids exact text in the paths it lists.</p>
 
     <div class="code-block">
@@ -493,16 +492,16 @@ keeps its existing calls until its components are migrated.
 Result: PASS</pre>
     </div>
 
-    <p class="prose">The first check exits with code 2, which fails a CI job; the second exits 0. <code>--target-path</code> tells the check where the file will live in the repository, and each <code>PATH</code> line says whether a rule applied to that path or was excluded, and why. The transitional rule behaves the same way. In the same run, <code>LegacyOrdersClient</code> in <code>modern/orders/adapters/dual_write.py</code> passed, because ADR-044 excludes the adapters folder, and the same call in <code>modern/orders/sync.py</code> failed. A ported lookup that called <code>customers.find_by_id(</code> passed in the migrated path. An agent working across a half-migrated repository gets a different answer per path instead of one blanket rule it has to reason around.</p>
+    <p class="prose">The first check exits with code 2, which fails a CI job; the second exits 0. <code>--target-path</code> tells the check where the file will live in the repository, and each <code>PATH</code> line says whether a rule applied to that path or was excluded, and why. The transitional rule behaves the same way. In the same run, <code>LegacyOrdersClient</code> in <code>modern/orders/adapters/dual_write.py</code> passed, because ADR-044 excludes the adapters folder, and the same call in <code>modern/orders/sync.py</code> failed. A ported lookup that called <code>customers.find_by_id(</code> passed in the migrated path.</p>
 
     <p class="prose" style="margin-top:1rem;">The same check is shown end to end in the <a href="/demo/repository-pattern/" style="color:var(--teal);">repository pattern demo</a>, where a direct SQL call from a service layer is matched to its decision and denied by a strict check.</p>
   </div>
 
   <!-- THE BOUNDARY -->
   <div class="section-wrap" id="scope">
-    <div class="section-eyebrow">Scope</div>
-    <h2 class="section-title">What the check catches, and what it does not.</h2>
-    <p class="prose">The rules above catch exact text in the paths they name. Tests in the same test repository showed where they stop.</p>
+    <div class="section-eyebrow">Boundaries</div>
+    <h2 class="section-title">Path scope and what falls outside it</h2>
+    <p class="prose">The rules above catch exact text in the paths they name. Further runs in the same test repository showed where they stop.</p>
     <div class="rag-table-wrap">
       <table class="rag-table">
         <thead>
@@ -561,14 +560,14 @@ Result: PASS</pre>
 
   <!-- IMPLEMENTATION -->
   <div class="section-wrap" id="how-it-works">
-    <div class="section-eyebrow">Implementation</div>
-    <h2 class="section-title">How to set it up for your migration.</h2>
-    <p class="prose">A migration has more than two states. Treating it as "old code" and "new code" is what makes agents guess. Four roles cover most migrations: legacy, target, transitional and forbidden reintroduction. Mneme has no field for these roles. You express each one as its own decision, scoped to the paths it governs.</p>
+    <div class="section-eyebrow">Setting it up</div>
+    <h2 class="section-title">Modelling a migration as scoped decisions</h2>
+    <p class="prose">Splitting a migration into old code and new code leaves out the adapters and dual writes that exist only during the cutover. Four roles cover most migrations: legacy, target, transitional and forbidden reintroduction. Mneme has no field for these roles. You express each one as its own decision, scoped to the paths it governs.</p>
     <div class="steps">
       <div class="step">
         <div class="step-num">1</div>
         <div class="step-body">
-          <h3>Record each migration role as a scoped decision</h3>
+          <h3>Legacy, target, transitional and forbidden reintroduction</h3>
           <p><strong>Legacy</strong> was valid historically and is no longer the model for new work. <strong>Target</strong> is what new and migrated code follows. <strong>Transitional</strong> covers the adapters, dual writes, and compatibility layers that exist only during the cutover. <strong>Forbidden reintroduction</strong> covers the pattern that must not return to a component once it has migrated.</p>
           <p style="margin-top:0.75rem;">These roles are not lifecycle states. In the <a href="/docs/decision-index/" style="color:var(--teal);">Decision Index</a> each decision has one lifecycle status: active, superseded, deprecated or inactive. An ADR with <code>status: accepted</code> becomes an active decision, and only active decisions are enforced. To retire a decision, write a new ADR that lists the old one under <code>supersedes</code> and re-import with <code>--apply --update-existing</code>; the old decision becomes superseded and stops being enforced. Changing an imported ADR’s status alone does not remove its decision. Give each role decision its own <code>scope</code>: when two accepted ADRs share a scope, Mneme keeps the higher-priority one and marks the other inactive, and if their priorities are equal, <code>--apply</code> refuses the import.</p>
         </div>
@@ -576,22 +575,22 @@ Result: PASS</pre>
       <div class="step">
         <div class="step-num">2</div>
         <div class="step-body">
-          <h3>Scope each rule to the paths it governs</h3>
-          <p><code>include_paths</code> and <code>exclude_paths</code> decide where a rule applies. In an ADR they are accepted on <code>FORBID_LITERAL</code> rules and the Python-only <code>FORBID_NUMERIC_ABOVE</code>, which only the CI check enforces; other rule types take no path selectors. A target rule governs <code>modern/**</code> and leaves <code>legacy/**</code> alone. The memory file is where Mneme stores your imported decisions and their rules. With the memory file at <code>.mneme/project_memory.json</code>, paths are matched from the repository root; a memory file anywhere else matches them from its own folder.</p>
+          <h3>Include and exclude paths on each rule</h3>
+          <p><code>include_paths</code> and <code>exclude_paths</code> decide where a rule applies. In an ADR they are accepted on <code>FORBID_LITERAL</code> rules and the Python-only <code>FORBID_NUMERIC_ABOVE</code>, which only the CI check enforces; other rule types take no path selectors. A target rule governs <code>modern/**</code> and leaves <code>legacy/**</code> alone. The memory file is where Mneme stores the imported decisions and their rules. With the memory file at <code>.mneme/project_memory.json</code>, paths are matched from the repository root; a memory file anywhere else matches them from its own folder.</p>
           <p style="margin-top:0.75rem;">Name scopes with underscores: <code>data_access</code>, not <code>data-access</code>. Each dot-separated segment of a scope name takes lowercase letters, digits and underscores, and <code>mneme adr import</code> rejects a hyphen.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">3</div>
         <div class="step-body">
-          <h3>Compile with <code>mneme adr import</code></h3>
+          <h3>Compiling the ADR folder</h3>
           <p><code>mneme init</code> creates the memory file. <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> compiles the Constraints section of each ADR into rules the check evaluates; run it without <code>--apply</code> to preview. Applicability is resolved against the target path at check time. For each rule that carries <code>include_paths</code> or <code>exclude_paths</code>, the check prints a <code>PATH</code> line saying whether the rule applied or was excluded, and why. Rules without path selectors print no such line.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">4</div>
         <div class="step-body">
-          <h3>Check agent writes before they land, and every pull request in CI</h3>
+          <h3>Pre-write hooks and the pull request check</h3>
           <p>The pre-write hook checks a change before the agent writes it with its own editing tools. In 0.11.0 those tools are Claude Code Edit, Write and MultiEdit, plus a single <code>cat &gt; file &lt;&lt;'EOF'</code> command with a quoted delimiter and nothing else in it; <code>apply_patch</code> in the Codex command-line interface (CLI); native write tools in Kiro CLI 3.0, the command-line version of the Kiro coding agent; and three file-writing tools in Google Antigravity, tested on IDE 2.8.1. Other shell writes reach disk first; Claude Code and Codex CLI check them at the end of the turn. Kiro CLI and Antigravity do not check shell commands, so CI catches those. Setup and limits for each are on the <a href="/integrations/" style="color:var(--teal);">integrations page</a>.</p>
           <p style="margin-top:0.75rem;">For GitHub Copilot, Cursor, Windsurf and other assistants without a Mneme pre-write hook, the CI check on the pull request is the gate. The <a href="/integrations/github-actions/" style="color:var(--teal);">reference CI workflow</a>, a job you copy into a pipeline you own, runs <code>mneme check --mode strict</code> on each changed file with <code>--target-path</code> set to that file's repository path. Without <code>--target-path</code>, a path-scoped rule is resolved against the <code>--input</code> path as given, so a whole-PR diff file at the repository root matches no include selector and passes.</p>
           <p style="margin-top:0.75rem;">Strict mode is the default: it exits 0 on PASS, 1 on WARN and 2 on FAIL. Warn mode reports each violation and exits 0 on PASS, WARN and FAIL, which suits a team still shaping its decisions. In either mode an incomplete evaluation exits 2, and an error, such as an input file that is not UTF-8, exits 1.</p>
@@ -602,9 +601,9 @@ Result: PASS</pre>
 
   <!-- BEFORE THE MIGRATION (RESEARCH DIRECTION) -->
   <div class="section-wrap" id="before-the-migration">
-    <div class="section-eyebrow">Research Direction</div>
-    <h2 class="section-title">Before the migration: deciding what must survive.</h2>
-    <p class="prose">A rewrite can match every tested output and still carry forward things nobody meant to keep: a rounding bug, a workaround for an interface retired years ago, a direct database call someone wrote as a shortcut rather than a design. Before the rewrite starts, sort what you recover from the old system into three classes. <strong>Observed</strong> behavior is what the system does today. An <strong>inferred</strong> decision is a reading, by a person or a tool, of why it does that. An <strong>approved</strong> decision is one a named owner has reviewed and agreed must hold in the target system.</p>
+    <div class="section-eyebrow">Research direction</div>
+    <h2 class="section-title">Research direction, not shipped: observed, inferred and approved decisions</h2>
+    <p class="prose">A rewrite can match every tested output and still carry forward things nobody meant to keep: a rounding bug, a workaround for an interface retired years ago, a direct database call someone wrote as a shortcut rather than a design. Before the rewrite starts, it helps to sort what the team recovers from the old system into three classes. <strong>Observed</strong> behavior is what the system does today. An <strong>inferred</strong> decision is a reading, by a person or a tool, of why it does that. An <strong>approved</strong> decision is one a named owner has reviewed and agreed must hold in the target system.</p>
     <p class="prose" style="margin-top:1rem;">Only approved decisions should constrain the migration. Observed behavior feeds parity tests. Inferred decisions are candidates for review. Neither should bind the new system until someone with authority approves it.</p>
     <p class="prose" style="margin-top:1rem;">For Mneme HQ this is research direction, not a shipped feature. Mneme does not extract business logic from legacy code. Recovering candidate decisions from a legacy system is conceptual work with no validated results.</p>
     <p class="prose" style="margin-top:1rem;">What ships today starts after approval. A team records the approved decision as an ADR with <code>status: accepted</code> and a typed rule. Accepted is the nearest thing Mneme has to approved: the Decision Index records each version and its source, not who approved it. A typed rule is active when its decision is: imported from an accepted ADR, not superseded by a later ADR, and not outranked by another accepted ADR in the same scope. Mneme enforces only active rules, through the pre-write hooks and CI gate described above, and blocks only in strict mode.</p>
@@ -615,11 +614,11 @@ Result: PASS</pre>
   <!-- FAQ -->
   <div class="section-wrap">
     <div class="section-eyebrow">FAQ</div>
-    <h2 class="section-title">Common questions.</h2>
+    <h2 class="section-title">Questions from teams partway through a migration</h2>
 
     <details>
       <summary>How is this different from putting the migration plan in the prompt?</summary>
-      <div class="faq-body">A prompt is advice the agent reads, and its detail can be lost when context is compacted. A Mneme rule lives outside the prompt. Pre-write hooks check supported agents’ own file writes, and a strict-mode check in CI checks each pull request whichever agent produced it, so the same check runs in every session of a long migration. It catches only the exact text the rule names.</div>
+      <div class="faq-body">A prompt is advice the agent reads, and its detail can be lost when context is compacted partway through a session. A Mneme rule sits outside the prompt: pre-write hooks check supported agents’ own file writes, and a strict-mode check in CI checks each pull request whichever agent produced it, so the same rule applies in every session of a long migration. It catches only the exact text it names.</div>
     </details>
 
     <details>
@@ -639,7 +638,7 @@ Result: PASS</pre>
 
     <details>
       <summary>Do we have to model the whole migration before this is useful?</summary>
-      <div class="faq-body">No. Start with the boundary agents cross most often, usually persistence or service-to-service calls. A few scoped decisions on that boundary are a reasonable start, and you add further boundaries as the migration proceeds.</div>
+      <div class="faq-body">No. A team can start with the boundary agents cross most often, usually persistence or service-to-service calls. A few scoped decisions on that boundary are enough to begin with, and further boundaries can be added as the migration proceeds.</div>
     </details>
   </div>
 
@@ -653,13 +652,12 @@ Result: PASS</pre>
     </div>
   </div>
   <div class="cta-footer">
-    <h2>Start with the legacy call agents copy most.</h2>
-    <p class="prose" style="margin:0 auto 2rem;">During a migration the codebase shows agents more of the old architecture than the new. Pick the retired call that keeps coming back, forbid it as exact text in the migrated paths, and run the check in CI. Other spellings and the sanctioned path stay with review.</p>
+    <h2>Which boundary to start with</h2>
+    <p class="prose" style="margin:0 auto 2rem;">Scoped rules do the most work on a boundary that agents cross often and where the retired call has a fixed spelling, such as a direct database call that keeps reappearing in ported modules. Other spellings of that call, and the question of whether migrated code uses the sanctioned path, stay with review.</p>
     <div class="cta-group">
       <a href="/docs/#quickstart" class="btn-primary" data-cta-intent="install" data-cta-position="end" data-cta-component="end_block">Install Mneme</a>
       <a href="/pilot/" class="btn-ghost" data-cta-intent="pilot" data-cta-position="end" data-cta-component="end_block">Request a pilot</a>
     </div>
-    <p class="prose" style="margin:1.25rem auto 0;">In a pilot we audit one of your repositories, turn the decisions worth protecting into Mneme checks, and test representative changes against them in observe mode, where violations are reported but nothing is blocked.</p>
   </div>
 </main>
 
