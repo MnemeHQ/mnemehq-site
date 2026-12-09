@@ -31,7 +31,7 @@ INTEGRATIONS: list[tuple[str, list[tuple[str, str]]]] = [
         ("adr-import", "Import Existing ADRs"),
     ]),
     ("Coding agents and harnesses", [
-        ("claude-code", "Claude Code"),
+        ("claude-code", "Claude Code Hooks"),
         ("claude-agent-sdk", "Claude Agent SDK"),
         ("codex-cli", "Codex CLI"),
         ("kiro", "Kiro"),
