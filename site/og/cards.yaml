@@ -1598,15 +1598,13 @@ use-cases/adr-enforcement/:
   card: og-v3.png
   headline: ADR enforcement that makes decisions hold
 use-cases/ai-assisted-software-migrations/:
-  accent: removing
-  alt: 'Comparison: Agents copy the architecture you are removing. Legacy and target patterns coexist
-    during a migration. Scope rules to the paths they govern.'
+  accent: software migration
+  alt: 'Comparison: Architecture decisions during a software migration. An exact-text rule fails the legacy call in migrated paths and still passes it in the legacy tree.'
   boxes:
-    - {label: A PROMPT, value: Advisory, verdict: CAN BE LOST ON COMPACTION, kind: warn}
-    - {label: A TYPED RULE, value: Path-scoped, verdict: CHECKED PRE-WRITE AND IN CI, kind: accent}
-  card: og-v3.png
-  headline: Agents copy the architecture you are removing
-  sup: Legacy and target patterns coexist; scope rules to their paths.
+    - {label: MIGRATED PATHS, value: Legacy call written, verdict: FAILS THE CHANGE, kind: accent}
+    - {label: LEGACY TREE, value: Same call, verdict: STILL PASSES, kind: warn}
+  card: og-v4.png
+  headline: Architecture decisions during a software migration
 use-cases/ci-governance-for-ai-generated-code/:
   accent: in CI
   alt: 'Comparison: Architecture decision checks in CI. mneme check runs exact-text ADR rules on each file a pull request adds or modifies, whoever wrote it.'
@@ -1651,13 +1649,13 @@ use-cases/financial-services-security-architecture/:
   card: og-v3.png
   headline: Security decisions in payments code
 use-cases/healthcare-security-architecture/:
-  accent: rules
-  alt: 'Comparison: Healthcare security decisions as rules. Exact-text rules in named paths and Python
-    numeric limits checked on code changes.'
+  accent: healthcare software
+  alt: 'Comparison: Logging restrictions in healthcare software. A forbidden logging expression written as exact text fails the agent''s change in the records paths a team names.'
   boxes:
     - {label: WRITTEN DECISION, value: Reviewer-dependent, verdict: DRIFT REACHES REVIEW, kind: warn}
-    - {label: MNEME HQ, value: Text and numeric rules, verdict: CHECKED ON CODE CHANGES, kind: accent}
-  headline: Healthcare security decisions as rules
+    - {label: MNEME HQ, value: Exact-text rules, verdict: FAILS THE CHANGE, kind: accent}
+  card: og-v3.png
+  headline: Logging restrictions in healthcare software
 use-cases/infrastructure-decision-governance/:
   accent: infrastructure code
   alt: 'Comparison: Platform decisions in infrastructure code. Exact text in named Terraform and Kubernetes paths, checked by the Claude Code hook and in CI.'
@@ -1675,14 +1673,13 @@ use-cases/legacy-codebase-memory/:
   card: og-v3.png
   headline: Write down your legacy code's rules
 use-cases/multi-agent-workflow-governance/:
-  accent: every
-  alt: 'One decision store for every agent. The orchestrator runs mneme check on the coder''s files before
-    the reviewer starts, and CI runs it again.'
+  accent: multi-agent development
+  alt: 'Comparison: Independent checks in multi-agent development. A reviewer agent can miss what the coder agent wrote; an exact-text check run by the orchestrator or CI fails it.'
   boxes:
-    - {label: PER-AGENT PROMPTS, value: Separate context, verdict: REVIEWER MISSES DECISIONS, kind: warn}
-    - {label: MNEME HQ, value: One decision store, verdict: CHECKED BETWEEN STAGES, kind: accent}
-  card: og-v3.png
-  headline: One decision store for every agent
+    - {label: REVIEWER AGENT, value: Another model, verdict: CAN MISS THE VIOLATION, kind: warn}
+    - {label: MNEME CHECK, value: Exact-text rules, verdict: FAILS AT EACH GATED STAGE, kind: accent}
+  card: og-v4.png
+  headline: Independent checks in multi-agent development
 use-cases/security-compliance-guardrails/:
   accent: enforced
   alt: 'Comparison: Security decisions as enforced rules. Path-scoped text rules and Python numeric limits
