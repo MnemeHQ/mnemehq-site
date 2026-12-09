@@ -76,10 +76,14 @@ may need scope before the failure, a CI page may start from a pull request.
 Reader's question: is this relevant to my engineering organisation?
 
 1. **H1:** the engineering problem or job, with the head term.
-2. **Lede (2 to 3 sentences, about 35 to 50 words):** a concrete situation that goes wrong, and
+2. **Lede (2 sentences, about 30 to 40 words):** a concrete situation that goes wrong, and
    where Mneme checks it. The benefit is stated in the reader's terms, not as a slogan. The hero is
-   read in one glance: the article's long sentences belong in the body, not here. Show the case that
-   gets past the check in the limits section, not as the last words of the lede.
+   read in one glance: the article's long sentences belong in the body, not here. No inline code in
+   the hero; show the file and the line in the body. Show the case that gets past the check in the
+   limits section, not as the last words of the lede. Nothing under the hero buttons: the pilot or
+   Audit explanation goes in the closer or a mid-page band (Theo, 2026-12-08: "too much copy at the
+   top"). Style the lede to be read, not skimmed past: body text colour (`--text`, not `--muted`),
+   about 1.15rem, line height about 1.65, a measure of about 600px.
 3. **Context:** why existing practice (instructions, review, another model) doesn't cover it.
 4. **Evidence:** a real decision, change and observed output, labelled as our test repository
    where it is one.
