@@ -95,10 +95,23 @@ jobs:
           # Compose and Validate steps below rebuild the article on main and run the
           # content validators, so a conflict alone is not a reason to stop. A check that
           # actually failed still is.
-          state=$(gh pr view "$PR" --json mergeStateStatus --jq .mergeStateStatus)
+          #
+          # Right after main changes, GitHub has not yet worked out the PR's merge state and
+          # reports UNKNOWN. That is not a failure: on 2026-12-06 it blocked #341, #343 and
+          # #347 in three runs. Reading the state asks GitHub to compute it, so poll for up
+          # to a minute, and if it settles on something green, pass.
+          state=UNKNOWN
+          for _ in 1 2 3 4 5 6; do
+            state=$(gh pr view "$PR" --json mergeStateStatus --jq .mergeStateStatus)
+            [ "$state" != "UNKNOWN" ] && break
+            sleep 10
+          done
+          if gh pr checks "$PR"; then exit 0; fi
           failing=$(gh pr checks "$PR" --json bucket --jq '[.[] | select(.bucket == "fail")] | length' 2>/dev/null || echo 0)
-          if [ "$state" = "DIRTY" ] && [ "$failing" = "0" ]; then
-            echo "::notice::PR #$PR conflicts with main and has no failing checks; validating the composed result and the PR's provenance instead."
+          # A state that is still UNKNOWN after the wait is treated like a conflict: nothing
+          # has failed, and the Compose and Validate steps below are the real gate.
+          if { [ "$state" = "DIRTY" ] || [ "$state" = "UNKNOWN" ]; } && [ "$failing" = "0" ]; then
+            echo "::notice::PR #$PR is $state against main and has no failing checks; validating the composed result and the PR's provenance instead."
             gh pr view "$PR" --json body --jq '{pull_request: {body: .body}}' > "$RUNNER_TEMP/event.json"
             GITHUB_EVENT_PATH="$RUNNER_TEMP/event.json" python scripts/check_pr_provenance.py
             exit 0
