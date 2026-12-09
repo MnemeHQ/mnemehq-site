@@ -8,7 +8,7 @@
   <link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/base.css?v=20261204b">
-  <meta name="description" content="Mneme adds one CI check to every pull request. It fails code containing the exact text your ADRs ban, whether a person or a coding assistant wrote it." />
+  <meta name="description" content="AI assistants don&rsquo;t always follow your architecture decisions. Mneme adds one check to every pull request that flags banned code and, when you choose, stops it merging." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
   <link rel="canonical" href="https://mnemehq.com/use-cases/ci-governance-for-ai-generated-code/" />
@@ -16,7 +16,7 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mneme HQ" />
   <meta property="og:title" content="CI Governance for AI-Generated Code: ADR Checks — Mneme HQ" />
-  <meta property="og:description" content="Mneme adds one CI check to every pull request. It fails code containing the exact text your ADRs ban, whether a person or a coding assistant wrote it." />
+  <meta property="og:description" content="AI assistants don&rsquo;t always follow your architecture decisions. Mneme adds one check to every pull request that flags banned code and, when you choose, stops it merging." />
   <meta property="og:url" content="https://mnemehq.com/use-cases/ci-governance-for-ai-generated-code/" />
   <meta property="og:image" content="https://mnemehq.com/use-cases/ci-governance-for-ai-generated-code/og-v4.png" />
 <meta property="og:image:width" content="1200" />
@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="Comparison: CI governance, whoever wrote the code. mneme check runs exact-text ADR rules on each file a pull request adds or modifies, whichever developer or agent wrote it." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="CI Governance for AI-Generated Code: ADR Checks — Mneme HQ" />
-  <meta name="twitter:description" content="Mneme adds one CI check to every pull request. It fails code containing the exact text your ADRs ban, whether a person or a coding assistant wrote it." />
+  <meta name="twitter:description" content="AI assistants don&rsquo;t always follow your architecture decisions. Mneme adds one check to every pull request that flags banned code and, when you choose, stops it merging." />
   <meta name="twitter:image" content="https://mnemehq.com/use-cases/ci-governance-for-ai-generated-code/og-v4.png" />
 <meta name="twitter:image:alt" content="Comparison: CI governance, whoever wrote the code. mneme check runs exact-text ADR rules on each file a pull request adds or modifies, whichever developer or agent wrote it." />
   <meta name="author" content="Theo Valmis" />
@@ -181,7 +181,7 @@
       {
         "@type": "Article",
         "headline": "Architecture Decision Checks in CI",
-        "description": "Mneme adds one CI check to every pull request. It fails code containing the exact text your ADRs ban, whether a person or a coding assistant wrote it.",
+        "description": "AI assistants don’t always follow your architecture decisions. Mneme adds one check to every pull request that flags banned code and, when you choose, stops it merging.",
         "url": "https://mnemehq.com/use-cases/ci-governance-for-ai-generated-code/",
         "datePublished": "2026-05-26",
         "dateModified": "2026-12-08",
@@ -242,7 +242,7 @@
       <span class="eyebrow-meta">9 min read &nbsp;&middot;&nbsp; Updated December 2026</span>
     </div>
     <h1>Architecture Decision Checks in CI</h1>
-    <p class="article-lede">AI assistants don&rsquo;t always follow your team&rsquo;s architecture decisions. Reviewers miss some of the breaks, the code merges, and someone has to redo it later. Mneme checks every pull request and catches the banned code before it merges.</p>
+    <p class="article-lede">AI assistants don&rsquo;t always follow your team&rsquo;s architecture decisions. Reviewers miss some of the breaks, the code merges, and someone has to redo it later. Mneme checks every pull request and flags the banned code. When you want it to, it stops the merge.</p>
     <div class="cta-row" style="margin-top:1.75rem;">
       <a href="/docs/#quickstart" class="cta-btn-primary" data-cta-intent="install" data-cta-position="hero" data-cta-component="hero_cluster">Install Mneme</a>
       <a href="https://github.com/MnemeHQ/mneme" class="cta-btn-outline" data-cta-intent="github" data-cta-position="hero" data-cta-component="hero_cluster">View GitHub</a>
@@ -261,15 +261,15 @@
 
     <h2>What goes wrong in review</h2>
 
-    <p>Each miss costs a second round of work, and nobody finds it until the code is already in.</p>
+    <p>Each miss costs a second round of work, and it often surfaces only after the code is in.</p>
 
     <p>For example, a team decides controllers never call the database directly. A direct call skips the caching and access checks in the service layer. The decision lives in an architecture decision record (ADR), and someone copied it into <code>CLAUDE.md</code>.</p>
 
     <p>Two developers ask for a reporting endpoint. Claude Code writes <code>db.session.execute(</code> into the controller anyway. GitHub Copilot never saw <code>CLAUDE.md</code>, so it writes the same call. Both pull requests land on a busy afternoon. The reviewer checks the endpoints work and merges both. Someone finds the calls later and has to redo them.</p>
 
-    <p>With Mneme in continuous integration (CI), both pull requests fail the same check. It looks for the exact text, so <code>db.session.execute (</code> with a space gets past it.</p>
+    <p>With Mneme in continuous integration (CI), the same check flags both pull requests. It looks for the exact text, so <code>db.session.execute (</code> with a space gets past it.</p>
 
-    <p>Mneme runs on our own repositories and on pilot repositories. It&rsquo;s early, and we&rsquo;re still collecting results from teams&rsquo; own code. Start with one repository. We set it up with you, and nothing blocks a merge until you decide it should.</p>
+    <p>Mneme runs on our own repositories and on pilot repositories. It&rsquo;s early, and we&rsquo;re still collecting results from teams&rsquo; own code. Start with one repository. We set it up with you, and findings don&rsquo;t block a merge until you decide they should.</p>
 
     <div class="callout">
       <p>More on why review alone doesn&rsquo;t keep up: <a href="/insights/review-is-not-governance/">Review is not governance</a> and <a href="/insights/ai-code-review-does-not-scale-linearly/">AI code review does not scale linearly</a>.</p>
