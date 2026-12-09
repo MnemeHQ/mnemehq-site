@@ -177,19 +177,19 @@ CONTROL_STATUS_LABELS = {
 
 # Page styles live in a versioned stylesheet, loaded only by these pages; the
 # small script clamps long decision statements behind "Show more".
-STYLESHEET_PATH = "/assets/css/open-architecture-v2.css"
+STYLESHEET_PATH = "/assets/css/open-architecture-v3.css"
 STYLESHEET_LINK = f'  <link rel="stylesheet" href="{STYLESHEET_PATH}">\n'
-PROFILE_SCRIPT = '  <script src="/assets/js/oa-profile-v1.js" defer></script>\n'
+PROFILE_SCRIPT = '  <script src="/assets/js/oa-profile-v2.js" defer></script>\n'
 
 # The Open Architecture mark (brand kit v2, owner-approved 2026-12-08). The hero
 # shows the white symbol, decorative beside the visible section name; the README
 # badge is a stable versioned asset maintainers may link to. Both live outside
 # SECTION_OUT, which the generator replaces wholesale.
 OA_SYMBOL_PATH = "/assets/images/oa/oa-symbol-v1.svg"
-OA_BADGE_PATH = "/assets/images/oa/oa-badge-v1.svg"
+OA_BADGE_PATH = "/assets/images/oa/oa-badge-v2.svg"
 OA_MARK = f'  <img class="oa-mark" src="{OA_SYMBOL_PATH}" alt="" width="46" height="24">\n'
 OA_BADGE_IMG = (f'<img src="{OA_BADGE_PATH}" alt="Open Architecture: View profile"'
-                ' width="234" height="24" loading="lazy">')
+                ' width="278" height="28">')
 
 
 class BuildError(Exception):
@@ -529,7 +529,7 @@ SIGNAL_TIPS = {
 def tip(tip_id: str, label: str, text: str) -> str:
     """An accessible information bubble: a button described by a tooltip.
 
-    Shown on hover, keyboard focus and tap (CSS, plus oa-profile-v1.js for tap
+    Shown on hover, keyboard focus and tap (CSS, plus oa-profile-v2.js for tap
     and Escape). The text stays in the DOM, so aria-describedby always resolves.
     """
     return (
@@ -932,6 +932,7 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
     out.append(render_exec_summary(profile, manifest))
     out.append(render_scorecards(profile, manifest))
     out.append(render_banner(profile, manifest))
+    out.append(render_badge(url))
     out.append(render_signals_and_steps(profile, manifest))
 
     # Decisions: one scannable panel each, details folded away.
@@ -1090,7 +1091,6 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
         "  </div>\n\n"
     )
 
-    out.append(render_badge(url))
     out.append(render_related(siblings or []))
 
     # Review and next-step CTAs: one end block, two destinations.
@@ -1121,14 +1121,19 @@ def badge_markdown(url: str) -> str:
 def render_badge(url: str) -> str:
     """The optional README badge: it links to this profile and implies no endorsement."""
     return (
-        '  <div class="prose-section" id="readme-badge">\n    <h2>README badge</h2>\n'
-        "    <p>Maintainers can link to this profile from their README with the badge below. Adding it"
-        " is optional, and it can be removed at any time. It points readers to this page. It is not a"
-        " certification, and it does not mean the project has reviewed or endorsed the profile.</p>\n"
+        '  <section class="oa-badge-card" id="readme-badge" aria-labelledby="readme-badge-heading">\n'
+        '    <div class="oa-badge-copy">\n'
+        '      <h2 id="readme-badge-heading">Add the badge to your README</h2>\n'
+        "      <p>Maintainers can link to this profile from their README with this badge. It is optional"
+        " and can be removed at any time. It points readers to this page. It is not a certification,"
+        " and it does not mean the project has reviewed or endorsed the profile.</p>\n"
+        "    </div>\n"
         f'    <p class="oa-badge-preview">{OA_BADGE_IMG}</p>\n'
-        '    <p class="oa-sub">Markdown</p>\n'
-        f'    <pre class="oa-badge-code"><code>{e(badge_markdown(url))}</code></pre>\n'
-        "  </div>\n\n"
+        '    <div class="oa-badge-snippet">\n'
+        '      <p class="oa-sub" id="readme-badge-md">Markdown</p>\n'
+        f'      <pre class="oa-badge-code" aria-labelledby="readme-badge-md"><code>{e(badge_markdown(url))}</code></pre>\n'
+        "    </div>\n"
+        "  </section>\n\n"
     )
 
 
