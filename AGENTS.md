@@ -24,6 +24,13 @@ Docs, how-to, integration, comparison, persona, concept, tool and landing pages 
 `.claude/skills/publish-page/SKILL.md`: the page's contract, metadata and JSON-LD, OG card,
 sitemap and llms.txt, nav sync, validators, review gates, PR and deployment evidence.
 
+## Voice and page templates
+
+Reader-facing copy follows `.claude/skills/site-voice/SKILL.md`: the voice of the O'Reilly Radar
+article "When Architecture Decisions Actually Apply", separate templates for commercial, insight and
+educational pages, heading conventions, the patterns that make copy read as AI-written, and a
+cluster voice review when a PR changes two or more pages of the same type.
+
 ## Design and UX
 
 Visual or interactive work extends the existing design system per

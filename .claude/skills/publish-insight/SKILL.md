@@ -169,13 +169,15 @@ batch compete too; settle them together under the terminology lock before buildi
       Below 35, revise and rescore. Record the final score in the brief. (`stop-slop` is a
       user-level skill; if it is not installed, score the same five dimensions by hand:
       directness, rhythm, trust, authenticity, density, each out of 10.)
-   2. **Lint:** `python scripts/lint_prose.py <body.html>`. Zero errors (house voice: no
+   2. **Voice:** the insight template and patterns table in `.claude/skills/site-voice/SKILL.md`.
+      The O'Reilly article it names is the reference voice.
+   3. **Lint:** `python scripts/lint_prose.py <body.html>`. Zero errors (house voice: no
       "bottleneck", no em dash). A block that quotes an external source verbatim (a report title
       or a quotation) may carry `<!-- voice-ok: reason -->` before it; that exempts only that
       block, never house prose. Fix every warning or justify it in the brief: slop phrases, sentences averaging
       over 22 words, more than 15% over 30 words, Flesch under 30, paragraphs over 120 words,
       acronyms not expanded on first use.
-   3. **Cold read:** a reviewer with no context (a fresh subagent given only the draft, never the
+   4. **Cold read:** a reviewer with no context (a fresh subagent given only the draft, never the
       brief or the chat) answers: what is the thesis in one sentence; who should act and what
       should they do; which terms were unclear. Pass only if the thesis matches the brief's, the
       action is concrete, and every unclear term gets defined at first use. Internal names (ADR

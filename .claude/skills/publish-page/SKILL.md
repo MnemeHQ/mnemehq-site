@@ -57,7 +57,8 @@ A category or tagline change needs ADR-001/013/014 amendments in `MnemeHQ/mneme`
 - Nav and footer come from `site/_snippets/`: run `python scripts/sync_shared.py`, never
   hand-edit them.
 - Prose follows the house voice: terminology lock, no "bottleneck", no connective em dashes,
-  domain `mnemehq.com`.
+  domain `mnemehq.com`. Voice, headings and the page's template (commercial or educational) follow
+  `.claude/skills/site-voice/SKILL.md`.
 - Working drafts stay outside `site/`.
 
 ## 3. Register
@@ -100,7 +101,8 @@ Edit site files in binary mode from Python, not `sed -i` in Git Bash (flips CRLF
 
 ## 5. Gates (PUBLISHING.md "Pre-merge review gates")
 
-1. `stop-slop` score at least 35/50.
+1. `stop-slop` score at least 35/50, and the `site-voice` pattern check; when the PR changes two
+   or more pages of one type, the `site-voice` cluster voice review.
 2. `python scripts/lint_prose.py <built page>`: zero errors; fix or justify every warning.
 3. Cold read by a fresh agent given only the built page.
 4. `claim-audit` skill: `VERDICT: PASS`.
