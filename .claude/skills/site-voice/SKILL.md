@@ -47,6 +47,33 @@ Write as an engineer explaining something they investigated to another engineer.
 These are observations about why the article works, not quotas. Don't enforce an average sentence
 length or a contraction count; a page that does that will sound generated in a different way.
 
+## Commercial pages are business casual
+
+Owner review, 2026-12-08 (third round): commercial pages written in the article's voice still read
+"too AI" and "too wordy". The article's voice is the model for **insights**. **Commercial pages**
+(use case, persona, compare, landing) are **business casual**: the same honesty and precision, said
+the way a senior engineer explains it to a peer over coffee.
+
+- **Lead with the problem and the outcome.** The hero says what goes wrong and what changes with
+  Mneme. The first section expands the problem in the reader's terms (rework, repeated review
+  comments, risk) and gives the outcome, with the main limit in plain words.
+- **Short sentences, one idea each.** Most are under 18 words. Never chain three clauses with commas.
+- **Everyday verbs:** catches, flags, fails, blocks, slips through, comes back, banned. Not "passes
+  it", "returns a verdict", "evaluates", "is scoped to", "deterministic", "typed rule",
+  "applicability".
+- **"You" and "your team" are fine in moderation.**
+- **State limits plainly:** "it only knows the exact line you give it, so a different spelling gets
+  through". Don't use "other spellings still need review" as a tail.
+- **Cut hard.** Say each point and each limit once. Compress reference detail (every exit code,
+  every adapter nuance) into the setup section, or link to docs.
+- **Plain headings beat clever ones.** "What it won't catch" or "How to set it up" are fine even
+  if another page uses something similar. Cryptic headings are worse than repeated plain ones.
+
+| Before (rejected) | After |
+|---|---|
+| A Mneme rule forbids the retired call's exact text in migrated folders and still passes it in legacy code. | Mneme catches the old call in code you've already migrated, and leaves your legacy code alone. |
+| Heading: "The decision sits in an ADR". Body: "Each assistant keeps its instructions in its own file, the copies drift apart as people edit one and forget the others, and none of those files checks what the assistant writes." | Heading: "Why instructions files aren't enough". Body: "Each assistant has its own instructions file. Someone updates one and forgets the others, so they drift. And an instructions file can't check what the assistant actually wrote." |
+
 ## Headings
 
 | Element | Case | Form |
