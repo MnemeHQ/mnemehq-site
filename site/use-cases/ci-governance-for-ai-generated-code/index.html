@@ -8,7 +8,7 @@
   <link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/base.css?v=20261204b">
-  <meta name="description" content="A CI step that checks each file a pull request adds or modifies for the exact text a team’s ADRs forbid, whichever developer or coding assistant wrote it." />
+  <meta name="description" content="Mneme adds one CI check to every pull request. It fails code containing the exact text your ADRs ban, whether a person or a coding assistant wrote it." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
   <link rel="canonical" href="https://mnemehq.com/use-cases/ci-governance-for-ai-generated-code/" />
@@ -16,7 +16,7 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mneme HQ" />
   <meta property="og:title" content="CI Governance for AI-Generated Code: ADR Checks — Mneme HQ" />
-  <meta property="og:description" content="A CI step that checks each file a pull request adds or modifies for the exact text a team’s ADRs forbid, whichever developer or coding assistant wrote it." />
+  <meta property="og:description" content="Mneme adds one CI check to every pull request. It fails code containing the exact text your ADRs ban, whether a person or a coding assistant wrote it." />
   <meta property="og:url" content="https://mnemehq.com/use-cases/ci-governance-for-ai-generated-code/" />
   <meta property="og:image" content="https://mnemehq.com/use-cases/ci-governance-for-ai-generated-code/og-v4.png" />
 <meta property="og:image:width" content="1200" />
@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="Comparison: CI governance, whoever wrote the code. mneme check runs exact-text ADR rules on each file a pull request adds or modifies, whichever developer or agent wrote it." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="CI Governance for AI-Generated Code: ADR Checks — Mneme HQ" />
-  <meta name="twitter:description" content="A CI step that checks each file a pull request adds or modifies for the exact text a team’s ADRs forbid, whichever developer or coding assistant wrote it." />
+  <meta name="twitter:description" content="Mneme adds one CI check to every pull request. It fails code containing the exact text your ADRs ban, whether a person or a coding assistant wrote it." />
   <meta name="twitter:image" content="https://mnemehq.com/use-cases/ci-governance-for-ai-generated-code/og-v4.png" />
 <meta name="twitter:image:alt" content="Comparison: CI governance, whoever wrote the code. mneme check runs exact-text ADR rules on each file a pull request adds or modifies, whichever developer or agent wrote it." />
   <meta name="author" content="Theo Valmis" />
@@ -181,7 +181,7 @@
       {
         "@type": "Article",
         "headline": "Architecture Decision Checks in CI",
-        "description": "A CI step that checks each file a pull request adds or modifies for the exact text a team’s ADRs forbid, whichever developer or coding assistant wrote it.",
+        "description": "Mneme adds one CI check to every pull request. It fails code containing the exact text your ADRs ban, whether a person or a coding assistant wrote it.",
         "url": "https://mnemehq.com/use-cases/ci-governance-for-ai-generated-code/",
         "datePublished": "2026-05-26",
         "dateModified": "2026-12-08",
@@ -193,10 +193,10 @@
       {
         "@type": "FAQPage",
         "mainEntity": [
-          {"@type": "Question", "name": "Why isn’t code review enough for AI-generated code?", "acceptedAnswer": {"@type": "Answer", "text": "Review depends on how much a person can read closely, and agents produce more change than that. As the volume grows, approvals get shallower. The CI check doesn’t depend on reviewer attention: it runs on every file a pull request adds or modifies, against the decisions in the memory file. It checks for the exact text the ADRs forbid and says nothing about design quality, so review still has work to do."}},
-          {"@type": "Question", "name": "Does this replace the Claude Code hook?", "acceptedAnswer": {"@type": "Answer", "text": "No. The Claude Code PreToolUse hook refuses an Edit, Write or MultiEdit that breaks a rule before the file reaches disk. CI is the second layer, for changes that never went through that hook: other agents, Cursor (whose Mneme rules file is advisory context and checks nothing), edits made outside a hooked session, and human edits."}},
-          {"@type": "Question", "name": "Will it block my pull requests in warn mode?", "acceptedAnswer": {"@type": "Answer", "text": "Not on findings. In warn mode PASS, WARN and FAIL all exit 0 and the findings appear in the CI job log; Mneme doesn’t post pull request comments. A file it can’t evaluate (Result: INCOMPLETE) still exits 2, and an error such as a missing or non-UTF-8 file exits non-zero, so either one fails the job. Teams run warn mode to see existing drift before switching a repository to strict mode."}},
-          {"@type": "Question", "name": "Does it check only the lines a pull request changed?", "acceptedAnswer": {"@type": "Answer", "text": "No. The workflow passes each added or modified file to mneme check whole. A file that already broke a rule on main is reported when a pull request touches it, even if the change only edits a comment, which is worth planning for before strict mode goes on."}}
+          {"@type": "Question", "name": "Why isn’t code review enough for AI-generated code?", "acceptedAnswer": {"@type": "Answer", "text": "Reviewers can only read so much, and agents write a lot of code. The CI check runs on every file a pull request adds or changes, however busy the reviewer is. It only looks for the exact text your ADRs ban, so design review still matters."}},
+          {"@type": "Question", "name": "Does this replace the Claude Code hook?", "acceptedAnswer": {"@type": "Answer", "text": "No. The Claude Code hook blocks a bad Edit, Write or MultiEdit before the file is saved. CI catches what never went through the hook: other agents, Cursor (its Mneme rules file is advice, not a check), edits outside a hooked session, and human edits."}},
+          {"@type": "Question", "name": "Will it block my pull requests in warn mode?", "acceptedAnswer": {"@type": "Answer", "text": "Not on findings. Warn mode reports them in the job log without failing the job, and Mneme doesn’t comment on the pull request. A file it can’t check still fails the job; see the exit codes under Details."}},
+          {"@type": "Question", "name": "Does it check only the lines a pull request changed?", "acceptedAnswer": {"@type": "Answer", "text": "No. It checks each changed file whole, so plan for old violations before you switch to strict."}}
         ]
       }
     ]
@@ -242,7 +242,7 @@
       <span class="eyebrow-meta">9 min read &nbsp;&middot;&nbsp; Updated December 2026</span>
     </div>
     <h1>Architecture Decision Checks in CI</h1>
-    <p class="article-lede">Pull requests now arrive from several coding assistants, and the diff doesn&rsquo;t show which one read the team&rsquo;s architecture decisions. A continuous integration (CI) step checks every changed file for the exact text those decisions forbid.</p>
+    <p class="article-lede">Pull requests now come from people and from several coding assistants, and the diff doesn&rsquo;t show who read the architecture decisions. Mneme adds one CI check that holds every pull request to the same exact-text rules.</p>
     <div class="cta-row" style="margin-top:1.75rem;">
       <a href="/docs/#quickstart" class="cta-btn-primary" data-cta-intent="install" data-cta-position="hero" data-cta-component="hero_cluster">Install Mneme</a>
       <a href="https://github.com/MnemeHQ/mneme" class="cta-btn-outline" data-cta-intent="github" data-cta-position="hero" data-cta-component="hero_cluster">View GitHub</a>
@@ -259,92 +259,67 @@
 
   <div class="article-body">
 
-    <h2>A reporting endpoint written twice</h2>
+    <h2>What goes wrong in review</h2>
 
-    <p>The case is illustrative. A team decided that controllers never call the database directly, because a direct call skips the caching and access checks in the service layer. The decision is recorded in an ADR, a short document stating what was decided and why, and someone has copied it into <code>CLAUDE.md</code>, the instructions file Claude Code reads.</p>
+    <p>For example, a team decides controllers never call the database directly. A direct call skips the caching and access checks in the service layer. The decision lives in an architecture decision record (ADR), and someone copied it into <code>CLAUDE.md</code>.</p>
 
-    <p>One developer asks Claude Code for a reporting endpoint. The decision is in its instructions file, and it writes <code>db.session.execute(</code> into the controller anyway. Another developer asks GitHub Copilot for a similar endpoint. Copilot never saw <code>CLAUDE.md</code> and writes the same call.</p>
+    <p>Two developers ask for a reporting endpoint. Claude Code writes <code>db.session.execute(</code> into the controller anyway. GitHub Copilot never saw <code>CLAUDE.md</code>, so it writes the same call. Both pull requests land on a busy afternoon. The reviewer checks the endpoints work and merges both. Someone finds the calls later and has to redo them.</p>
 
-    <p>Both pull requests arrive on the same afternoon, along with a lot of other agent-written diff. Under that load a reviewer checks that the endpoint works, not which decisions it touches, and both calls merge.</p>
+    <p>With Mneme in continuous integration (CI), both pull requests fail the same check. It looks for the exact text, so <code>db.session.execute (</code> with a space gets past it.</p>
 
     <div class="callout">
-      <p><strong>Further reading.</strong> The argument that review and governance are separate layers is made in <a href="/insights/review-is-not-governance/">Review is not governance</a> and <a href="/insights/ai-code-review-does-not-scale-linearly/">AI code review does not scale linearly</a>.</p>
+      <p>More on why review alone doesn&rsquo;t keep up: <a href="/insights/review-is-not-governance/">Review is not governance</a> and <a href="/insights/ai-code-review-does-not-scale-linearly/">AI code review does not scale linearly</a>.</p>
     </div>
 
     <div class="cta-band">
       <div class="cta-band-eyebrow">Try it in CI</div>
-      <h3>A first check on an existing repository</h3>
-      <p>Running one rule against a recent pull request is the quickest way to see what it catches, and the quickstart covers installation. For a repository with many ADRs, the Architecture Audit takes a public GitHub repository URL or a zip upload and returns each architecture decision it finds, classified, with a proposed guardrail where one is ready.</p>
+      <h3>Try it on your own repository</h3>
+      <p>Run one rule against a recent pull request; the quickstart covers installation. Or run the Architecture Audit on a public repo or a zip upload to see which of your ADRs can become checks.</p>
       <div class="cta-row">
         <a href="/docs/#quickstart" class="cta-btn-primary" data-cta-intent="install" data-cta-position="mid" data-cta-component="cta_band">Install Mneme and run a check</a>
         <a href="/audit/" class="cta-btn-outline" data-cta-intent="audit" data-cta-position="mid" data-cta-component="cta_band">Run Architecture Audit</a>
       </div>
     </div>
 
-    <h2>Instruction files and the pipeline</h2>
+    <h2>Why a CI check</h2>
 
-    <p>An ADR on its own reaches an agent only if the agent opens it. Copied into a prompt, <code>CLAUDE.md</code> or <code>.cursorrules</code>, it becomes guidance, which works when the model reads it, gives it more weight than the rest of its context and follows it. A check runs on the code after it exists and returns a verdict whatever the prompt said.</p>
+    <p>A CI check doesn&rsquo;t care what the model read. It looks at the files in the pull request. So it also covers contractor laptops, bots that open pull requests, and decisions written after the model was trained.</p>
 
-    <p>Giving agents the decisions does help: in our <a href="https://www.oreilly.com/radar/when-architecture-decisions-actually-apply/">O&rsquo;Reilly Radar experiment</a> it raised first-attempt compliance on architecture-sensitive tasks from 6 of 15 runs to 10 of 15, which still left five non-compliant attempts for review to catch.</p>
+    <h2>What a test run showed</h2>
 
-    <p>Only part of a decision like this one can become a check. &ldquo;No <code>db.session.execute(</code> in controllers&rdquo; is a string a tool can look for, and it gets the same answer every time. &ldquo;Go through the service layer&rdquo; describes an approved path, which a text match can&rsquo;t confirm, so that half stays with review.</p>
-
-    <p>The CI step reads the file, not the author. It checks against decisions stored in the memory file (<code>.mneme/project_memory.json</code>), which is committed with the code. Two things follow from running it there rather than in a prompt:</p>
-
-    <ul>
-      <li><strong>Changes from agents nobody configured.</strong> Contractor laptops, agent workflows triggered from issues and autonomous pull request bots all go through the same CI step.</li>
-      <li><strong>Decisions newer than the model.</strong> A model trained before a team wrote ADR-027 last month still fails the check if its change contains text a rule in ADR-027 forbids, because the memory file is read when the check runs, not at training time.</li>
-    </ul>
-
-    <p>Each check returns PASS, WARN or FAIL for a file, and the CI step runs in one of two modes. In warn mode the findings go to the job log and the command exits 0 on all three; in strict mode a WARN or FAIL fails the job.</p>
-
-    <h2>The controller rule in a test run</h2>
-
-    <p>A test run with mneme-hq 0.11.0 used a rule that forbids the exact text <code>db.session.execute(</code> in files under <code>app/controllers/**</code>:</p>
+    <p>We ran mneme-hq 0.11.0 in a test repository we built, with a rule that bans the exact text <code>db.session.execute(</code> in <code>app/controllers/**</code>:</p>
 
     <ul>
       <li><strong>A controller that made the call:</strong> FAIL.</li>
-      <li><strong>The same call in <code>app/services/</code>:</strong> reported <code>PATH EXCLUDED</code>, outside the rule&rsquo;s paths, and passed.</li>
+      <li><strong>The same call in <code>app/services/</code>:</strong> passed, because the rule only covers controllers (<code>PATH EXCLUDED</code>).</li>
     </ul>
 
-    <p>Under strict mode the FAIL fails the CI job, and the pull request can&rsquo;t pass that check until the call is removed. The service layer, where the team allows the call, isn&rsquo;t affected. Nothing in the result depends on which agent or model produced the change, or on how many sessions were running in parallel.</p>
+    <p>In strict mode the CI job fails, and the pull request stays red until the call is gone. The service layer can still use it.</p>
 
-    <h2>Limits of a per-file text match</h2>
-
-    <p>The same run shows where the check stops. Because the match is exact and case-sensitive, <code>db.session.execute (</code> with a space passed, and each spelling a team wants to catch needs its own rule. The matcher doesn&rsquo;t separate code from comments either, so the forbidden text inside a comment fails.</p>
-
-    <p>Mneme reads one file at a time. A controller that reaches the database through a helper in another module passes, because the forbidden text never appears in the controller, and whether that design is sound is a question for review.</p>
-
-    <p>Naming a dependency gives a looser signal. An ADR line such as <code>FORBID_DEPENDENCY: requests</code> reports WARN, never FAIL, on a changed file that contains the word, and it has no path scope. A one-word name like this matches anywhere in the file, including a docstring that mentions requests without importing anything. There&rsquo;s no list of approved packages, so a package nobody named passes. Forbidding the import line as exact text gives a precise, path-scoped FAIL instead.</p>
-
-    <p>Layering, allowed imports, naming conventions, logger usage, error-handling conventions and placement rules such as &ldquo;auth code stays in <code>/security/</code>&rdquo; aren&rsquo;t enforced, and stay with review. Turning security decisions into rules is covered in <a href="/use-cases/security-compliance-guardrails/">Architectural security governance</a>; this page is about the CI step that runs them.</p>
-
-    <h2>Adding the check to a pipeline</h2>
-
-    <p><code>mneme adr import</code> reads a team&rsquo;s ADRs and writes their decisions into <code>.mneme/project_memory.json</code>, which is committed like any other file. Only an ADR&rsquo;s typed constraint lines change a verdict: lines such as <code>FORBID_LITERAL</code> that state a rule Mneme can check. The rest of the ADR is context that agents can look up.</p>
-
-    <h3>Rule kinds the CI step evaluates</h3>
+    <h2>What it won&rsquo;t catch</h2>
 
     <ul>
-      <li><strong>Exact text in named paths (<code>FORBID_LITERAL</code>).</strong> FAIL. Case-sensitive text, limited to the paths in <code>include_paths</code>; a rule without <code>include_paths</code> applies to every file.</li>
-      <li><strong>Forbidden dependency names (<code>FORBID_DEPENDENCY</code>).</strong> WARN. A word match in the file&rsquo;s text, with no path scope. A one-word name such as <code>requests</code> is checked on every file. A multi-word name, such as <code>google-cloud-bigquery</code>, is checked only when the <code>--query</code> text retrieves its decision by keyword, so in a test run the loop below didn&rsquo;t check it.</li>
-      <li><strong>Numeric limits in Python (<code>FORBID_NUMERIC_ABOVE</code>).</strong> FAIL. A numeric rule caps the value of a Python constant, such as a timeout. Only a check of a whole Python file can decide it, so it belongs in a CI step that runs <code>mneme check --source-file</code>; the Claude Code hook skips it on edits to existing files. The snippets below use <code>--input</code>, so if the memory file holds a numeric rule, checking a changed file inside that rule&rsquo;s paths returns <code>Result: INCOMPLETE</code> and exits 2, even in warn mode, which fails the job. Files outside those paths check normally. Exclude the numeric rule&rsquo;s paths from the loop and check them in a separate <code>--source-file</code> step.</li>
+      <li><strong>Other spellings.</strong> The match is exact and case-sensitive. <code>db.session.execute (</code> with a space got through, so each spelling needs its own rule. The banned text inside a comment still fails.</li>
+      <li><strong>Code in other files.</strong> Mneme reads one file at a time. A controller that reaches the database through a helper module gets through.</li>
+      <li><strong>Design.</strong> Whether code uses the right layer, which imports are required, naming, logging, error handling and where code lives (say, auth code in <code>/security/</code>) stay with review.</li>
+      <li><strong>Package bans.</strong> A <code>FORBID_DEPENDENCY: requests</code> rule returns WARN, never FAIL, and it can&rsquo;t be limited to certain folders. It flags the word anywhere in the file, docstrings included. Packages nobody named get through. To fail one import in one folder, ban the import line as exact text.</li>
     </ul>
 
-    <p><code>FORBID_PATH</code> and <code>REQUIRE_PATH</code> lines are stored but change no verdict.</p>
+    <p>For security rules, see <a href="/use-cases/security-compliance-guardrails/">Architectural security governance</a>.</p>
 
-    <h3>Before the write and before the merge</h3>
+    <h2>How to set it up</h2>
 
-    <ol>
-      <li><strong>Before the write.</strong> The Claude Code <code>PreToolUse</code> hook, a script Claude Code runs before a tool changes a file, checks <code>Edit</code>, <code>Write</code>, and <code>MultiEdit</code>. On a FAIL the hook exits 2 and the file is not written; it also refuses a write on WARN. This is pre-write, not pre-generation: the model has already produced the code. Codex CLI (OpenAI&rsquo;s command-line coding agent), Google Antigravity and Kiro CLI also have pre-write adapters; <a href="/integrations/">Integrations</a> lists what each one checks. Cursor gets <code>mneme cursor generate</code>, which writes a rules file the editor may load as context (<code>alwaysApply: false</code>). That file is advisory and checks nothing. Most writes an agent makes through shell commands aren&rsquo;t checked before they run.</li>
-      <li><strong>Before the merge.</strong> <code>mneme check</code> runs in CI on each file the pull request adds or modifies. It covers changes that never went through a pre-write check: other agents, shell writes, edits outside a hooked session, and human edits. GitHub Copilot, Cursor, Windsurf and other assistants without a Mneme adapter rely on this step alone.</li>
-    </ol>
+    <p><code>mneme adr import</code> reads your ADRs and writes their rules into the memory file, <code>.mneme/project_memory.json</code>. Commit that file with your code. Only the rule lines in an ADR&rsquo;s Constraints section, such as <code>FORBID_LITERAL</code>, affect pass or fail. Agents can look up the rest as context.</p>
 
-    <p>The hook and the CI step read the same memory file. The Cursor rules file is generated from it for one <code>--query</code> (the top three decisions by default), so regenerate it when decisions change.</p>
+    <h3>Before the write, and in CI</h3>
+
+    <p>Claude Code&rsquo;s hook runs before its Edit, Write and MultiEdit tools save a file, and blocks the save on a FAIL or a WARN. The model has already written the code by then; the hook keeps it off disk. Codex CLI, Google Antigravity and Kiro CLI have pre-write adapters too, listed on <a href="/integrations/">Integrations</a>. Most shell writes aren&rsquo;t checked before they run.</p>
+
+    <p>CI checks the rest: shell writes, edits outside a hooked session, human edits, and tools without a Mneme adapter, like GitHub Copilot, Cursor and Windsurf. <code>mneme cursor generate</code> writes a Cursor rules file (<code>alwaysApply: false</code>). That file is context only and checks nothing, so regenerate it when decisions change.</p>
 
     <h3>A GitHub Actions workflow</h3>
 
-    <p>Mneme doesn&rsquo;t publish a packaged GitHub Action. The workflow below is a reference to copy into a repository and maintain there.</p>
+    <p>There&rsquo;s no packaged Action. Copy this workflow into your repository and own it.</p>
 
     <pre tabindex="0"><code># .github/workflows/mneme.yml
 name: Mneme governance
@@ -375,13 +350,11 @@ jobs:
                 --query "PR change: $f" --mode warn
             done</code></pre>
 
-    <p>See <a href="/integrations/github-actions/">GitHub Actions AI Governance</a> for the full integration page.</p>
-
-    <p>The loop passes each added or modified file to <code>mneme check</code> whole, not only the changed lines. A file that already broke a rule on <code>main</code> is reported when a pull request touches it, even if the pull request only edits a comment. To block merges, change <code>--mode warn</code> to <code>--mode strict</code>. In strict mode, WARN exits 1 and FAIL exits 2, so a forbidden-dependency WARN fails the job too. GitHub Actions runs a <code>shell: bash</code> step with <code>-e</code> and <code>pipefail</code>, so in strict mode the step fails at the first file that exits non-zero and checks no further files.</p>
+    <p>Each changed file is checked whole, so an old violation shows up when a pull request touches that file. To block merges, switch to <code>--mode strict</code>. GitHub runs <code>bash</code> steps with <code>-e</code> and <code>pipefail</code>, so strict mode stops at the first failing file. More on the <a href="/integrations/github-actions/">GitHub Actions AI Governance</a> page.</p>
 
     <h3>A GitLab CI job</h3>
 
-    <p>The same loop as a merge request job, to copy into a pipeline.</p>
+    <p>The same loop, for merge requests. More on the <a href="/integrations/gitlab/">GitLab CI integration</a> page.</p>
 
     <pre tabindex="0"><code># .gitlab-ci.yml
 mneme-check:
@@ -403,52 +376,52 @@ mneme-check:
           --query "MR change: $f" --mode warn
       done &lt; changes.txt</code></pre>
 
-    <p>In warn mode, PASS, WARN and FAIL all exit 0, so findings appear in the job log without blocking. A file Mneme can&rsquo;t evaluate (INCOMPLETE, a path it can&rsquo;t find, or a file that isn&rsquo;t UTF-8) exits non-zero, fails the job, and stops the loop at that file.</p>
+    <h3>Details</h3>
 
-    <p>See <a href="/integrations/gitlab/">GitLab CI integration</a> for the full page.</p>
+    <ul>
+      <li><strong>Exact text (<code>FORBID_LITERAL</code>):</strong> fails. Case-sensitive, limited to the paths in <code>include_paths</code>, or every file if there are none.</li>
+      <li><strong>Package names (<code>FORBID_DEPENDENCY</code>):</strong> returns WARN, never FAIL. A one-word name like <code>requests</code> is checked on every file. A multi-word name like <code>google-cloud-bigquery</code> is only checked when the <code>--query</code> text pulls up its decision by keyword. In our test run, the loop above didn&rsquo;t check it.</li>
+      <li><strong>Numeric limits (<code>FORBID_NUMERIC_ABOVE</code>):</strong> fails. It caps a Python constant, such as a timeout. Check these in CI with <code>mneme check --source-file</code>; the Claude Code hook skips them on edits to existing files. If the memory file has a numeric rule, the <code>--input</code> loops above return INCOMPLETE and exit 2 for files in that rule&rsquo;s paths, even in warn mode. Leave those paths out of the loop and check them in a separate step.</li>
+      <li><strong><code>FORBID_PATH</code> and <code>REQUIRE_PATH</code>:</strong> accepted in an ADR but not enforced. They don&rsquo;t affect pass or fail.</li>
+      <li><strong>Exit codes:</strong> warn mode exits 0 on PASS, WARN and FAIL. Strict mode exits 1 on WARN and 2 on FAIL, so a package warning fails a strict job. Even in warn mode, a file Mneme can&rsquo;t check (INCOMPLETE, missing, or not UTF-8) exits non-zero, fails the job and stops the loop there.</li>
+    </ul>
 
     <h3>Moving from warn to strict</h3>
 
-    <p>A staged rollout shows where the rules in the memory file are exact and where they&rsquo;re approximate before the gate blocks anyone&rsquo;s merge.</p>
-
     <ol>
-      <li><strong>Warn mode in CI.</strong> Run <code>mneme check --mode warn</code> on every pull request. Findings appear in the job log; merges proceed. Use this phase to find pre-existing violations in files pull requests touch, and to tune rules against real changes.</li>
-      <li><strong>Strict mode on the most stable repos first.</strong> Promote to <code>--mode strict</code> on services where the rules in the memory file have settled. Other repos stay in warn. Remember that a forbidden-dependency WARN fails a strict job too.</li>
-      <li><strong>Pre-write checks in Claude Code.</strong> Once those rules are trusted, wire the Claude Code hook so a violating write is refused in the editor rather than at pull request time.</li>
+      <li><strong>Warn mode first.</strong> Run it on every pull request. Findings go to the job log and merges carry on. Fix rules that fire on harmless text, and look at old violations in files people touch.</li>
+      <li><strong>Strict on settled repos.</strong> Switch the repos with the most stable rules first. The others stay in warn.</li>
+      <li><strong>Then the editor.</strong> Turn on the Claude Code hook, so a bad write is blocked before it reaches review.</li>
     </ol>
-
-    <div class="callout">
-      <p><strong>What warn mode shows.</strong> The job log lists every finding a strict gate would have blocked, including files that already broke a rule on <code>main</code>, once a pull request touches them. That&rsquo;s the list to work through, fixing rules that fire on harmless text, before strict mode starts blocking merges.</p>
-    </div>
 
     <h2>Questions about the CI step</h2>
 
     <div class="faq-list">
       <details class="faq-item">
         <summary>Why isn&rsquo;t code review enough for AI-generated code?</summary>
-        <div class="faq-body">Review depends on how much a person can read closely, and agents produce more change than that. As the volume grows, approvals get shallower. The CI check doesn&rsquo;t depend on reviewer attention: it runs on every file a pull request adds or modifies, against the decisions in the memory file. It checks for the exact text the ADRs forbid and says nothing about design quality, so review still has work to do.</div>
+        <div class="faq-body">Reviewers can only read so much, and agents write a lot of code. The CI check runs on every file a pull request adds or changes, however busy the reviewer is. It only looks for the exact text your ADRs ban, so design review still matters.</div>
       </details>
       <details class="faq-item">
         <summary>Does this replace the Claude Code hook?</summary>
-        <div class="faq-body">No. The Claude Code PreToolUse hook refuses an Edit, Write or MultiEdit that breaks a rule before the file reaches disk. CI is the second layer, for changes that never went through that hook: other agents, Cursor (whose Mneme rules file is advisory context and checks nothing), edits made outside a hooked session, and human edits.</div>
+        <div class="faq-body">No. The Claude Code hook blocks a bad Edit, Write or MultiEdit before the file is saved. CI catches what never went through the hook: other agents, Cursor (its Mneme rules file is advice, not a check), edits outside a hooked session, and human edits.</div>
       </details>
       <details class="faq-item">
         <summary>Will it block my pull requests in warn mode?</summary>
-        <div class="faq-body">Not on findings. In warn mode PASS, WARN and FAIL all exit 0 and the findings appear in the CI job log; Mneme doesn&rsquo;t post pull request comments. A file it can&rsquo;t evaluate (<code>Result: INCOMPLETE</code>) still exits 2, and an error such as a missing or non-UTF-8 file exits non-zero, so either one fails the job. Teams run warn mode to see existing drift before switching a repository to strict mode.</div>
+        <div class="faq-body">Not on findings. Warn mode reports them in the job log without failing the job, and Mneme doesn&rsquo;t comment on the pull request. A file it can&rsquo;t check still fails the job; see the exit codes under Details.</div>
       </details>
       <details class="faq-item">
         <summary>Does it check only the lines a pull request changed?</summary>
-        <div class="faq-body">No. The workflow passes each added or modified file to <code>mneme check</code> whole. A file that already broke a rule on <code>main</code> is reported when a pull request touches it, even if the change only edits a comment, which is worth planning for before strict mode goes on.</div>
+        <div class="faq-body">No. It checks each changed file whole, so plan for old violations before you switch to strict.</div>
       </details>
     </div>
 
-    <h2>When a CI check is worth adding</h2>
+    <h2>Where to start</h2>
 
-    <p>The check pays off in repositories where several assistants and people open pull requests, and where a few prohibitions keep coming up in review that can each be written as a string. It needs at least one ADR with a rule in its Constraints section, the part of the ADR that lists typed rules, imported with <code>mneme adr import</code>. A few pull requests in warn mode show how often the rule fires before it blocks anything.</p>
+    <p>This pays off when people and several assistants open pull requests, and reviewers keep leaving the same comment. Pick one ADR whose ban you can write as exact text. Import it, then run warn mode on a few pull requests to see how often it fires.</p>
 
     <div class="cta-block">
-      <h3>Installing Mneme or starting a pilot</h3>
-      <p>Mneme&rsquo;s command-line tool is open source. In a pilot, we review a repository or an Architecture Audit result, then turn 3 to 5 recommendations into controls and test them in observe mode, which reports violations without blocking anything.</p>
+      <h3>Install Mneme or ask for a pilot</h3>
+      <p>The command-line tool is open source. In a pilot, we review a repository or an Architecture Audit result, turn 3 to 5 of its recommendations into checks, and run them in observe mode, which reports violations without blocking anything.</p>
       <div class="cta-row">
         <a href="/docs/#quickstart" class="cta-btn-primary" data-cta-intent="install" data-cta-position="end" data-cta-component="end_block">Install Mneme</a>
         <a href="https://github.com/MnemeHQ/mneme" class="cta-btn-outline" data-cta-intent="github" data-cta-position="end" data-cta-component="end_block">View GitHub</a>
