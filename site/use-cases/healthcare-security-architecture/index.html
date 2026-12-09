@@ -315,7 +315,7 @@
     include_paths:
       - <span class="cs">"src/records/**"</span></pre>
     </div>
-    <p class="prose">We built a test repo for this page and ran mneme-hq 0.11.0 on 8 December 2026. After <code>mneme init</code> and <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code>, we checked the agent’s file in strict mode, which fails on a warning or a failure.</p>
+    <p class="prose">We built a test repo for this page and ran mneme-hq 0.11.0 on 8 December 2026. After <code>mneme init</code> and <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code>, we checked the agent’s file in strict mode, which exits non-zero on a warning or a failure.</p>
     <div class="code-block">
       <div class="code-block-label">The agent’s file, inside the records service (exit code 2, blank lines removed)</div>
 <pre><span class="cc">$ mneme check --memory .mneme/project_memory.json --input src/records/reminders.py --query "reminder opt-out" --mode strict</span>
@@ -367,7 +367,7 @@ Result: PASS</pre>
   <div class="section-wrap" id="rule-kinds">
     <div class="section-eyebrow">Setup</div>
     <h2 class="section-title">How to set it up</h2>
-    <p class="prose">From here on, the page is for the engineers who would set this up: steps, commands and rule details.</p>
+    <p class="prose">From here on, the page is for the engineers who would set this up: steps, commands and rule details. The last section covers where to start and the pilot.</p>
     <p class="prose">Write the decision as an ADR with a Constraints section. <code>mneme init</code> creates the memory file, <code>.mneme/project_memory.json</code>, and <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> turns the constraints into rules. With the memory file in that spot, paths match from the repository root; a memory file anywhere else matches from its own folder.</p>
     <p class="prose" style="margin-top:1rem;"><strong>Before the write.</strong> In Claude Code, a hook (a script the assistant runs before a tool acts) checks changes made through its Edit, Write and MultiEdit tools. The Codex command-line interface (CLI) checks <code>apply_patch</code> edits before they land, and shell writes when the agent ends its turn. Google Antigravity and Kiro CLI also have shipped pre-write adapters; see <a href="/integrations/" style="color:var(--teal);">integrations</a>.</p>
     <p class="prose" style="margin-top:1rem;"><strong>On the pull request.</strong> For assistants without a Mneme adapter, like GitHub Copilot and Cursor, <code>mneme check</code> in CI is the gate once your team adds it. Strict mode exits 0 on PASS, 1 on WARN and 2 on FAIL. Warn mode exits 0 on all three, and 2 when a rule couldn’t be checked (INCOMPLETE). A non-UTF-8 file is an error and exits 1.</p>
