@@ -369,7 +369,7 @@
     <h2 id="failure-heading">Why decisions get broken</h2>
     <p class="hub-intro">Your team wrote an architecture decision record (ADR): new services don&rsquo;t import SQLAlchemy directly. The agent reads it, then adds <code>from sqlalchemy import</code> to a new service anyway.</p>
     <p class="hub-intro">Someone has to spot that in review. Multiply it by every decision and every agent, and reviewers leave the same comments all week. Some get missed.</p>
-    <p class="hub-intro">Mneme turns those bans into checks. In Claude Code or Codex CLI, a banned change made with the agent&rsquo;s own editing tools is blocked before it&rsquo;s saved. In CI, in strict mode, it fails the check on the pull request, whichever assistant wrote it. And you can see which decisions are checked and which are still just guidance.</p>
+    <p class="hub-intro">Mneme turns those bans into checks. In Claude Code or Codex CLI, a banned change made with the agent&rsquo;s own editing tools is blocked before it&rsquo;s saved. In CI, strict mode (which fails the job on a warning or a failure) fails the check on the pull request, whichever assistant wrote it. And you can see which decisions are checked and which are still just guidance.</p>
     <p class="hub-intro">Mneme runs on our own repositories and on pilot repositories. It&rsquo;s early, and we&rsquo;re still collecting results from teams&rsquo; own code.</p>
     <p class="hub-intro">It looks for the exact line you ban, so <code>import sqlalchemy</code> written another way gets past it. A decision like &ldquo;use the existing persistence layer&rdquo; has nothing exact to look for, so it stays with review.</p>
     <aside class="cta-band hub-band" aria-label="See a check run">
@@ -532,6 +532,7 @@
   <!-- Where the check runs -->
   <section class="diagram-wrap" aria-labelledby="diagram-heading">
     <h2 id="diagram-heading" style="font-family:'Instrument Serif',serif;font-size:clamp(1.5rem,3vw,2rem);font-weight:400;letter-spacing:-0.02em;text-align:center;margin-bottom:1rem;">How a check works</h2>
+    <p class="hub-intro" style="text-align:center;">From here on, the page is for the engineers who would set this up: how a check works, what it can and can&rsquo;t check, and how it compares with memory tools.</p>
     <div class="diagram-frame">
       <svg viewBox="0 0 760 240" role="img" aria-label="An AI coding agent proposes a change. Mneme checks it against rules compiled from the Constraints in your ADRs and returns PASS, WARN or FAIL. In Claude Code and Codex CLI a failing file edit is refused before the write; for assistants without a Mneme adapter the CI job fails. The agent then revises the change.">
         <defs>

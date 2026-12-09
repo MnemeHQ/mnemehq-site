@@ -308,7 +308,7 @@
 PATH  APPLIED  [ADR-012] app/handlers/invoices.py via app/handlers/** -- an include selector matched
 Result: FAIL</code></pre>
 
-    <p>The output shows ADR-012, the rule and the file. It exits with code 2 in the default strict mode, so the CI job fails. The same import in <code>app/repositories/</code> is fine, since ADR-012 only covers handlers. So is a handler that calls <code>InvoiceRepository</code>.</p>
+    <p>The output shows ADR-012, the rule and the file. It exits with code 2 in the default strict mode, which fails the CI job on a warning or a failure. The same import in <code>app/repositories/</code> is fine, since ADR-012 only covers handlers. So is a handler that calls <code>InvoiceRepository</code>.</p>
 
     <p><a href="/docs/how-to/adr-to-enforceable-decision/">Run this example yourself, step by step &rarr;</a></p>
 
@@ -362,6 +362,7 @@ Result: FAIL</code></pre>
     <p>Mneme-ready means the Audit can write the guardrail without guessing. Usually that&rsquo;s a single significant term. A decision like &ldquo;no vector DBs, agent loops, or LiteLLM&rdquo; is harder. We tried splitting it into five banned words (<code>vector</code>, <code>dbs</code>, <code>agent</code>, <code>loops</code>, <code>litellm</code>) on our own work. It flagged ordinary uses of those words, and teams switch off a check that does that. So we split or narrow decisions like that first.</p>
 
     <h2>How to set it up</h2>
+    <p>From here on, the page is for the engineers who would set this up: steps, commands and rule details.</p>
 
     <ol>
       <li><strong>Add the ban to the ADR.</strong> A <code>## Constraints</code> section holds a <code>FORBID_LITERAL</code> rule with the exact text and, optionally, <code>include_paths</code>. With the memory file at <code>.mneme/project_memory.json</code>, paths match from the repository root. Any other memory file matches them from its own folder.</li>
