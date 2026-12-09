@@ -452,6 +452,10 @@ sequence itself still requires a production GA4 session.
       production deploy. The result view's link to `/audit/` sends
       `cta_click` with `cta_intent=audit`, `cta_position=mid`,
       `cta_component=context`, which is the pilot's result-to-Audit metric
+- [ ] 2026-12-08 — governance ROI calculator (`/tools/governance-roi-calculator/`):
+      `tool_calc_start`, `tool_calc_complete`, `tool_calc_copy` and
+      `tool_calc_cta` added to the contract (section 12). Pending: the
+      container change listed there and the page's production deploy.
 - [x] 2026-08-30 — six low-cardinality GA4 dimensions created
 - [ ] date — pilot success verified and legacy tags paused
 
@@ -628,3 +632,45 @@ Container work before the page ships:
 Pilot thresholds (30 days, from `scripts/audit_health_report.py`): 30
 `tool_check_start`, 20 `tool_check_complete`, 4 result-to-Audit
 `cta_click` events, 1 qualified pilot inquiry.
+
+## 12. Governance ROI calculator events — contract added, container change pending
+
+`/tools/governance-roi-calculator/` is a static page. The calculation runs in
+the browser (`roi-calc-v1.js`) and nothing the visitor enters is sent
+anywhere. It pushes four events of its own, with the same dev-host
+suppression as `cta-analytics.js`. No event carries an input value, a result
+or anything derived from them: not the violation count, hours, hourly cost,
+coverage, break-even count or whether the estimate clears it.
+
+| Event | Meaning | Parameters beyond `page_type`/`source_page` |
+|---|---|---|
+| `tool_calc_start` | The first input change in a page view | `tool` |
+| `tool_calc_complete` | A valid result was on screen after the visitor changed the example values (once per page view) | `tool` |
+| `tool_calc_copy` | The "Copy the business case" button was used | `tool` |
+| `tool_calc_cta` | A click on the page's pilot or Audit button | `tool`, `cta_target` |
+
+Allowed values:
+
+```
+tool:        governance_roi_calc
+cta_target:  pilot|audit
+```
+
+`page_type` is `other`, as for the ADR checker (section 11). The pilot and
+Audit buttons also send the canonical `cta_click` through `cta-analytics.js`;
+`tool_calc_cta` exists so the tool's own funnel reads from one event family.
+Report `tool_calc_cta` next to `cta_click`, never added to it.
+
+Container work before the page ships:
+
+1. Add `tool_calc_start|tool_calc_complete|tool_calc_copy|tool_calc_cta`
+   to the `Custom Event - Canonical Analytics` regex.
+2. Add a version-2 Data Layer Variable for `cta_target` (`tool` exists from
+   section 11) and map it on `GA4 - Canonical dataLayer event`.
+3. Publish, record the version here, and verify in Tag Assistant on the
+   live page.
+
+Provisional 30-day thresholds (sales-enablement asset with no search channel;
+see the scope in `mneme-growth-ops`): 15 `tool_calc_complete`, 5
+`tool_calc_copy`, 3 `tool_calc_cta`, and at least 1 pilot conversation where
+the prospect used the calculator.
