@@ -8,23 +8,23 @@
   <link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/base.css?v=20261204b">
-  <meta name="description" content="Catch AI-written infrastructure settings your team ruled out, such as 0.0.0.0/0 ingress, for any you can name as exact text in Terraform or Kubernetes files." />
+  <meta name="description" content="Mneme fails Terraform and Kubernetes files that contain text a platform ADR forbids, such as 0.0.0.0/0, in the paths it names. It reads the files as plain text." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
   <link rel="canonical" href="https://mnemehq.com/use-cases/infrastructure-decision-governance/" />
   <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mneme HQ" />
-  <meta property="og:title" content="Infrastructure Decision Governance for AI Coding Agents | Mneme HQ" />
-  <meta property="og:description" content="A coding agent writes 0.0.0.0/0 back into Terraform. Mneme fails that exact text in the paths you name, before a Claude Code write and in CI. Other spellings still need review." />
+  <meta property="og:title" content="Infrastructure Decision Governance for AI Coding Agents — Mneme HQ" />
+  <meta property="og:description" content="Mneme fails Terraform and Kubernetes files that contain text a platform ADR forbids, such as 0.0.0.0/0, in the paths it names. It reads the files as plain text." />
   <meta property="og:url" content="https://mnemehq.com/use-cases/infrastructure-decision-governance/" />
   <meta property="og:image" content="https://mnemehq.com/use-cases/infrastructure-decision-governance/og-v3.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="Comparison: Catch infrastructure settings you ruled out. Exact text in the Terraform and Kubernetes paths you name, checked by the Claude Code hook and CI." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Infrastructure Decision Governance for AI Coding Agents | Mneme HQ" />
-  <meta name="twitter:description" content="A coding agent writes 0.0.0.0/0 back into Terraform. Mneme fails that exact text in the paths you name, before a Claude Code write and in CI. Other spellings still need review." />
+  <meta name="twitter:title" content="Infrastructure Decision Governance for AI Coding Agents — Mneme HQ" />
+  <meta name="twitter:description" content="Mneme fails Terraform and Kubernetes files that contain text a platform ADR forbids, such as 0.0.0.0/0, in the paths it names. It reads the files as plain text." />
   <meta name="twitter:image" content="https://mnemehq.com/use-cases/infrastructure-decision-governance/og-v3.png" />
 <meta name="twitter:image:alt" content="Comparison: Catch infrastructure settings you ruled out. Exact text in the Terraform and Kubernetes paths you name, checked by the Claude Code hook and CI." />
   <!-- Consent defaults -->
@@ -207,11 +207,11 @@
     },
     {
       "@type": "Article",
-      "headline": "Catch AI-Written Infrastructure Settings Your Platform Team Ruled Out",
-      "description": "Infrastructure Decision Governance for AI coding agents with Mneme HQ: a platform team records an infrastructure decision, such as no ingress open to the whole internet, as an ADR, and mneme check fails AI-written Terraform and Kubernetes changes that contain the exact text it forbids, in the paths it names, before a Claude Code write and on the pull request in CI. Other spellings of the same setting still need review. Mneme reads .tf and .yaml files as text: it does not parse HCL or YAML, read Terraform plans or state, resolve variables or modules, run at deploy time or at runtime, or enforce infrastructure or network policy. It does not replace Conftest, Checkov or another policy tool.",
+      "headline": "Platform Decisions in Infrastructure Code",
+      "description": "Infrastructure Decision Governance for AI coding agents with Mneme HQ: a platform team records a decision, such as no ingress open to the whole internet, as an ADR, and mneme check fails Terraform and Kubernetes changes that contain the exact text the ADR forbids, in the paths it names, before a Claude Code write and on the pull request in CI. Mneme reads .tf and .yaml files as text: it does not parse HCL or YAML, read Terraform plans or state, resolve variables or modules, run at deploy time or at runtime, or enforce infrastructure or network policy. It does not replace Conftest, Checkov or another policy tool.",
       "url": "https://mnemehq.com/use-cases/infrastructure-decision-governance/",
       "datePublished": "2026-12-01",
-      "dateModified": "2026-12-07",
+      "dateModified": "2026-12-08",
       "author": {
         "@type": "Person",
         "name": "Theo Valmis",
@@ -245,7 +245,7 @@
           "name": "Does Mneme replace Conftest, Checkov or Open Policy Agent?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. Conftest runs policies written in Rego, the Open Policy Agent language, against parsed configuration such as HCL and YAML. Checkov is a static analysis tool that scans infrastructure as code for misconfigurations, including Terraform plans and Kubernetes manifests. Mneme matches text your team chose. Use it for the few strings a decision forbids outright and keep a policy engine for the rest."
+            "text": "No. Conftest runs policies written in Rego, the Open Policy Agent language, against parsed configuration such as HCL and YAML. Checkov is a static analysis tool that scans infrastructure as code for misconfigurations, including Terraform plans and Kubernetes manifests. Mneme matches text a team chose. It suits the few strings a decision forbids outright, and a policy engine stays responsible for the rest."
           }
         },
         {
@@ -261,7 +261,7 @@
           "name": "Why does terraform fmt matter for these rules?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "terraform fmt pads the space before = so the values in a block line up. A rule for acl = \"public-read\" with one space passed a file that had acl    = \"public-read\". Forbid a string with no spaces in it, such as \"public-read\" or 0.0.0.0/0, and the layout stops mattering for that rule. Some settings have no safe spaceless form: publicly_accessible = true is one."
+            "text": "terraform fmt pads the space before = to line values up, so a rule whose text includes that space can miss a formatted file. A rule for a string with no spaces, such as \"public-read\" or 0.0.0.0/0, doesn’t depend on layout, though some settings, such as publicly_accessible = true, have no such form. Recorded run 2 on this page shows both cases."
           }
         },
         {
@@ -269,7 +269,7 @@
           "name": "Can Mneme cap a number in a Terraform file?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. FORBID_NUMERIC_ABOVE reads Python files only. The importer refuses any other language, a .tf file given to --source-file is refused, and while the memory file holds any numeric rule, an --input check of a Terraform file is reported as incomplete and exits 2, even in warn mode, unless --target-path names the file and the rule's paths do not cover it. Keep numeric rules on Python paths and pass --target-path in CI."
+            "text": "No. FORBID_NUMERIC_ABOVE reads Python files only. The importer refuses any other language, a .tf file given to --source-file is refused, and while the memory file holds any numeric rule, an --input check of a Terraform file is reported as incomplete and exits 2, even in warn mode, unless --target-path names the file and the rule’s paths do not cover it. Numeric rules belong on Python paths, with --target-path passed in CI."
           }
         }
       ]
@@ -307,32 +307,33 @@
   <!-- HERO -->
   <div class="hero">
     <div class="hero-tag">Infrastructure Decision Governance &middot; Use case</div>
-    <h1>Catch AI-Written Infrastructure Settings Your Platform Team Ruled Out</h1>
-    <p class="hero-sub">Your platform team ruled out ingress open to the whole internet, and a coding agent writes <code>0.0.0.0/0</code> back into a Terraform file. Mneme fails that change before it is merged, for any setting you can name as exact text in the paths you choose; other spellings still need review.</p>
+    <h1>Platform Decisions in Infrastructure Code</h1>
+    <p class="hero-sub">Asked to open Secure Shell (SSH) access to a bastion host, a coding agent writes <code>cidr_blocks = [&quot;0.0.0.0/0&quot;]</code>, though the platform team decided security groups name a known address range. Mneme reads the <code>.tf</code> file as plain text and fails it on that exact string, before a Claude Code write and on the pull request in CI.</p>
     <div class="cta-group">
       <a href="/docs/#quickstart" class="btn-primary" data-cta-intent="install" data-cta-position="hero" data-cta-component="hero_cluster">Install Mneme</a>
       <a href="https://github.com/MnemeHQ/mneme" class="btn-ghost" data-cta-intent="github" data-cta-position="hero" data-cta-component="hero_cluster">View GitHub</a>
       <a href="/pilot/" class="cta-link" data-cta-intent="pilot" data-cta-position="hero" data-cta-component="hero_cluster">Request a pilot</a>
     </div>
+    <p class="hero-sub" style="margin:1.5rem auto 0; font-size:0.82rem;">A pilot covers one repository: we review it, turn 3 to 5 of its decisions into controls and run them in observe mode, which reports violations without blocking anything.</p>
   </div>
 
   <!-- GEO / LLM answer capsule -->
   <div class="answer-capsule">
-    <strong>Infrastructure decision governance</strong> is checking the infrastructure code AI coding agents write against the decisions a platform team has already made, before that code is merged. With <strong>Mneme HQ</strong>, a team records a decision once, such as &ldquo;no ingress open to the whole internet&rdquo;, as an Architecture Decision Record (ADR) that names the exact text to forbid and the paths where the ban applies. <code>mneme check</code> then tests AI-generated changes against that text, before a Claude Code write and on the pull request in continuous integration (CI). It reads a Terraform <code>.tf</code> file or a Kubernetes <code>.yaml</code> manifest as text. Mneme does not parse HCL (HashiCorp Configuration Language, the syntax Terraform files use) or YAML, read Terraform plans or state, or follow variables and modules. It does not enforce infrastructure or network policy, it does not run when a change is applied or while it runs, and it does not replace a policy engine.
+    <strong>Mneme HQ</strong> checks the Terraform and Kubernetes files coding agents write for text a platform team&rsquo;s decisions forbid, in the paths each architecture decision record (ADR) names. A decision such as &ldquo;no ingress open to the whole internet&rdquo; is recorded once, and <code>mneme check</code> tests changes against it before a Claude Code write and on the pull request in continuous integration (CI). Mneme reads a Terraform <code>.tf</code> file or a Kubernetes <code>.yaml</code> manifest as plain text, without parsing HCL (HashiCorp Configuration Language, the syntax Terraform files use) or YAML, reading plans or state, or following variables and modules. It works on code changes only, so it doesn&rsquo;t enforce infrastructure or network policy at apply time or runtime, and it doesn&rsquo;t replace a policy engine. Infrastructure decision governance is the practice of checking infrastructure code against recorded platform decisions.
   </div>
 
   <!-- THE FAILURE -->
   <div class="section-wrap">
-    <div class="section-eyebrow">The Problem</div>
-    <h2 class="section-title">The decision was written down. The agent opened the port anyway.</h2>
-    <p class="prose">Your platform team has already made the calls. Security groups name a known address range. Databases stay in private subnets. Buckets carry no public access control list (ACL). Application pods run unprivileged on the cluster network. Those decisions sit in Architecture Decision Records (ADRs), short files that record a decision and its reasons, or in a wiki page or a senior engineer&rsquo;s head.</p>
-    <p class="prose">Take an illustrative task. A developer asks a coding agent to open Secure Shell (SSH) access to the bastion host. The no-open-ingress ADR is in the repository, and the developer has copied it into <code>CLAUDE.md</code>, the instructions file Claude Code reads. The shortest working answer is still a security group rule with <code>cidr_blocks = [&quot;0.0.0.0/0&quot;]</code>, and the agent writes it.</p>
-    <p class="prose">A reviewer may catch the line if they remember the decision. A policy engine later in the pipeline may catch it if someone wrote that policy. Each time it slips through, the decision survives only in what people remember.</p>
+    <div class="section-eyebrow">Illustrative task</div>
+    <h2 class="section-title">Opening SSH to the bastion host</h2>
+    <p class="prose">Platform teams accumulate decisions like these: security groups name a known address range, databases stay in private subnets, buckets carry no public access control list (ACL), and application pods run unprivileged on the cluster network. Some are written as architecture decision records (ADRs), short files that record a decision and the reasons for it. Others live on a wiki page or with a senior engineer.</p>
+    <p class="prose">In the illustrative task, a developer asks a coding agent to open SSH access to the bastion host. The no-open-ingress ADR is in the repository and has been copied into <code>CLAUDE.md</code>, the instructions file Claude Code reads. The shortest rule that works is still a security group rule with <code>cidr_blocks = [&quot;0.0.0.0/0&quot;]</code>, and that&rsquo;s what the agent writes.</p>
+    <p class="prose">What happens next depends on people and tools further down the line. A reviewer may catch the line if they know the decision, and a policy engine may catch it if someone wrote a policy for it.</p>
 
     <div class="cta-band">
-      <div class="cta-band-eyebrow">Check your own repository</div>
-      <h3>Which of your infrastructure decisions could an agent break today?</h3>
-      <p>Start with one setting: install Mneme and run your first check from the quickstart. Or give the Architecture Audit a repository: it finds the decisions recorded there and shows which already have a deterministic Mneme guardrail and where gaps remain.</p>
+      <div class="cta-band-eyebrow">Try it on Terraform</div>
+      <h3>Checking a Terraform repository</h3>
+      <p>Pointing one rule at <code>infra/</code> and running it on a recent pull request shows how often the forbidden text turns up, and the quickstart covers installation. The Architecture Audit takes a public GitHub repository URL or a zip upload and lists the architecture decisions it finds, marking which ones an existing Mneme rule already protects.</p>
       <div class="cta-row">
         <a href="/docs/#quickstart" class="cta-btn-primary" data-cta-intent="install" data-cta-position="mid" data-cta-component="cta_band">Install Mneme and run a check</a>
         <a href="/audit/" class="cta-btn-outline" data-cta-intent="audit" data-cta-position="mid" data-cta-component="cta_band">Run Architecture Audit</a>
@@ -342,14 +343,13 @@
 
   <!-- THE REFRAME -->
   <div class="section-wrap">
-    <div class="section-eyebrow">Why Instructions Fall Short</div>
-    <h2 class="section-title">An instruction the agent reads is not a check on the file it writes.</h2>
-    <p class="prose">A team can hold a decision in three ways. A <strong>documented decision</strong> is an ADR the agent may never open. <strong>Guidance</strong> is the same decision copied into a prompt or <code>CLAUDE.md</code>: the model reads it and may follow it. An <strong>enforced check</strong> runs against the file the agent wrote and returns a verdict, whatever the prompt said.</p>
-    <p class="prose">Not every decision can become a check. A prohibition you can name as text, such as <code>0.0.0.0/0</code> anywhere under <code>infra/</code>, can be checked the same way every time. &ldquo;Public entry goes through the load balancer module&rdquo; mostly cannot. Mneme checks the first kind and leaves the second to review and your policy engine.</p>
-    <p class="prose">Guidance does help. In our seven-task experiment, published in O&rsquo;Reilly Radar as <a href="https://www.oreilly.com/radar/when-architecture-decisions-actually-apply/" style="color:var(--teal);">&ldquo;When Architecture Decisions Actually Apply&rdquo;</a> (October 2026), giving agents the relevant decisions raised first-attempt compliance on the architecture-sensitive tasks from 6 of 15 runs to 10 of 15, and task completion was essentially unchanged. That experiment measured guidance, not Mneme&rsquo;s check, and 5 of those 15 runs were still not compliant on the first attempt.</p>
+    <div class="section-eyebrow">Alongside policy engines</div>
+    <h2 class="section-title">Exact text next to Conftest and Checkov</h2>
+    <p class="prose">The copy in <code>CLAUDE.md</code> doesn&rsquo;t settle it. The model reads instructions as guidance and balances them against the request in front of it, and here the quickest way to satisfy the request is the open rule. A check reads the file after it&rsquo;s written and returns a verdict either way.</p>
+    <p class="prose">Some infrastructure decisions translate into text and some don&rsquo;t. <code>0.0.0.0/0</code> anywhere under <code>infra/</code> is a string, and a check for it gives the same answer on every run. &ldquo;Public entry goes through the load balancer module&rdquo; is about structure, which a policy engine or a reviewer has to judge.</p>
 
-    <h3 class="impl-title">Where Mneme sits next to policy engines and review</h3>
-    <p class="prose">A policy engine reads parsed configuration, cloud and cluster controls act when a change is applied, and review depends on what the reviewer remembers. Mneme adds a narrow exact-text check, before a Claude Code write and on the pull request.</p>
+    <h3 class="impl-title">How the layers divide the work</h3>
+    <p class="prose">Policy engines read parsed configuration, cloud and cluster controls act when a change is applied, and review covers what the reviewer happens to know. Mneme adds a narrow exact-text check before a Claude Code write and on the pull request.</p>
     <div class="rag-table-wrap">
       <table class="rag-table">
         <thead>
@@ -363,7 +363,7 @@
           <tr>
             <td>Conftest and Checkov</td>
             <td>Parsed configuration. Conftest runs Rego policies against formats including HCL and YAML. Checkov scans infrastructure as code for misconfigurations, including Terraform plans and Kubernetes manifests.</td>
-            <td>A narrower, earlier check: exact text your team chose, before Claude Code writes the file and on the pull request. No parsing and no resource model.</td>
+            <td>A narrower, earlier check: exact text a team chose, before Claude Code writes the file and on the pull request. No parsing and no resource model.</td>
           </tr>
           <tr>
             <td>Cloud and cluster controls</td>
@@ -378,21 +378,21 @@
         </tbody>
       </table>
     </div>
-    <p class="prose">Each Mneme failure names the ADR that forbids the text. Keep the policy engine, the cloud and cluster controls and review alongside it.</p>
-    <p class="prose" style="margin-top:1rem;">For Terraform beyond this use case, see <a href="/supported-languages/terraform-governance/" style="color:var(--teal);">Terraform governance for AI coding agents</a>.</p>
+    <p class="prose">Each Mneme failure names the ADR that forbids the text, and the policy engine, the cloud and cluster controls and review all stay in place.</p>
+    <p class="prose" style="margin-top:1rem;"><a href="/supported-languages/terraform-governance/" style="color:var(--teal);">Terraform governance for AI coding agents</a> covers Terraform beyond this use case.</p>
   </div>
 
   <!-- THE EVIDENCE -->
   <div class="section-wrap">
-    <div class="section-eyebrow">The Evidence</div>
-    <h2 class="section-title">One decision, one Terraform change, one failed check.</h2>
-    <p class="prose">This is real output from mneme-hq 0.11.0, run in a clean virtual environment on 1 December 2026. The decision is ADR-301, &ldquo;No ingress open to the whole internet&rdquo;, which forbids the text <code>0.0.0.0/0</code> under <code>infra/</code>. The change is the security group rule from the task above. The rule is a FORBID_LITERAL rule, which forbids one exact piece of text. The check runs in strict mode, the mode meant for CI, where a failure ends the command with a non-zero exit code, so the job and its pull request check fail.</p>
+    <div class="section-eyebrow">Test run, 1 December 2026</div>
+    <h2 class="section-title">ADR-301 against the bastion rule</h2>
+    <p class="prose">The output below is from mneme-hq 0.11.0 in a clean virtual environment on 1 December 2026. ADR-301, &ldquo;No ingress open to the whole internet&rdquo;, contains a FORBID_LITERAL rule, which forbids one exact piece of text: <code>0.0.0.0/0</code> under <code>infra/</code>. The changed file is the security group rule from the task above. The check runs in strict mode, the mode meant for CI, in which a failure ends the command with a non-zero exit code and fails the job and its pull request check.</p>
 
     <div class="demo-panels">
       <div class="panel">
         <div class="panel-header">
           <div class="panel-dot"></div><div class="panel-dot"></div><div class="panel-dot"></div>
-          <span class="panel-label bad">Without Mneme HQ: the agent writes</span>
+          <span class="panel-label bad">The agent’s file</span>
         </div>
         <div class="panel-body">
           <div class="panel-prompt">infra/network/bastion_sg.tf</div>
@@ -407,7 +407,7 @@
       <div class="panel">
         <div class="panel-header">
           <div class="panel-dot"></div><div class="panel-dot"></div><div class="panel-dot"></div>
-          <span class="panel-label good">With Mneme HQ: the CI check fails that file</span>
+          <span class="panel-label good">mneme check in CI, strict mode</span>
         </div>
         <div class="panel-body good-response">
           <div class="panel-prompt">mneme check … --mode strict (exit code 2, command and output abridged)</div>
@@ -419,19 +419,19 @@
       </div>
     </div>
 
-    <p class="prose">The failure names the decision and the text that triggered it, so the author sees why the change failed. The same rule with <code>[&quot;10.20.0.0/16&quot;]</code> passes, and a runbook under <code>docs/</code> that quotes <code>0.0.0.0/0</code> passes too, because the rule covers only <code>infra/</code>.</p>
-    <p class="prose">In Claude Code the check runs earlier. Mneme&rsquo;s hook runs before Claude Code&rsquo;s Edit, Write and MultiEdit tools change a file. We sent it a Write of a new security group rule with <code>[&quot;0.0.0.0/0&quot;]</code>, and it blocked the write, so the file never reached disk. It blocked a privileged Kubernetes Deployment under <code>k8s/</code> the same way. Every command and its output is in <a href="#technical-implementation" style="color:var(--teal);">the implementation section</a>.</p>
+    <p class="prose">The failure names the decision and the text that triggered it. The same rule passes <code>[&quot;10.20.0.0/16&quot;]</code>, and it passes a runbook under <code>docs/</code> that quotes <code>0.0.0.0/0</code>, because it covers only <code>infra/</code>.</p>
+    <p class="prose">Claude Code gets the check earlier, through Mneme&rsquo;s hook, which runs before its Edit, Write and MultiEdit tools change a file. Given a Write of a new security group rule with <code>[&quot;0.0.0.0/0&quot;]</code>, the hook blocked it and the file never reached disk, and a privileged Kubernetes Deployment under <code>k8s/</code> was blocked the same way. <a href="#technical-implementation" style="color:var(--teal);">The recorded runs</a> below include every command and its output.</p>
   </div>
 
   <!-- THE BOUNDARY -->
   <div class="section-wrap" id="scope">
-    <div class="section-eyebrow">Scope</div>
-    <h2 class="section-title">What this catches, and what it does not.</h2>
-    <p class="prose">Two things let a forbidden setting pass silently: a different spelling, and formatting that changes spacing. Forbid text with no spaces in it where you can.</p>
-    <p class="prose">In that run, the rule caught the exact text <code>0.0.0.0/0</code> under <code>infra/</code>. Terraform offers other ways to reach the same address, and these passed: a variable set to <code>&quot;0.0.0.0/0&quot;</code> in a <code>.tfvars</code> file outside <code>infra/</code>, the IPv6 form <code>::/0</code>, and a value built with <code>join()</code>. Widen the rule&rsquo;s paths and add a rule for <code>::/0</code> to cover the first two. No Mneme rule follows a function or a module.</p>
-    <p class="prose">Layout matters as well. <code>terraform fmt</code> pads the spaces before <code>=</code>, so forbid text with no spaces in it, such as <code>&quot;public-read&quot;</code>, wherever the setting allows one.</p>
-    <p class="prose">Mneme reads files in the repository as text. It does not parse HCL or YAML, read a Terraform plan or cloud state, run at <code>terraform apply</code>, or see what a resource does once it runs. Keep Conftest, Checkov and your cloud and cluster controls.</p>
-    <p class="prose">The pre-write check on this page ran in Claude Code. Codex CLI, Google Antigravity and Kiro CLI 3.0 also have shipped pre-write adapters, each with its own limits, listed on the <a href="/integrations/" style="color:var(--teal);">integrations page</a>. For assistants without a Mneme adapter, such as GitHub Copilot or Cursor, the CI check on the pull request is the gate.</p>
+    <div class="section-eyebrow">Limits</div>
+    <h2 class="section-title">Where text matching runs out on Terraform</h2>
+    <p class="prose">A forbidden setting gets past the rule when it&rsquo;s spelled differently, built from a variable or module, or laid out with different spacing.</p>
+    <p class="prose">In the run above, the rule caught the exact text <code>0.0.0.0/0</code> under <code>infra/</code>. Three other routes to the same address passed: a variable set to <code>&quot;0.0.0.0/0&quot;</code> in a <code>.tfvars</code> file outside <code>infra/</code>, the IPv6 form <code>::/0</code>, and a value built with <code>join()</code>. Widening the rule&rsquo;s paths and adding a rule for <code>::/0</code> covers the first two. No Mneme rule follows a function or a module, so the third isn&rsquo;t caught.</p>
+    <p class="prose">Spacing is the subtler case: <a href="#technical-implementation" style="color:var(--teal);">recorded run 2</a> shows a rule with a space in it missing a file laid out by <code>terraform fmt</code>.</p>
+    <p class="prose">Mneme reads repository files as text. It doesn&rsquo;t parse HCL or YAML, read a Terraform plan or cloud state, run at <code>terraform apply</code>, or see what a resource does once it&rsquo;s running. Conftest, Checkov and the cloud and cluster controls still do that work.</p>
+    <p class="prose">The pre-write check above ran in Claude Code. Codex CLI, Google Antigravity and Kiro CLI 3.0 have shipped pre-write adapters too, each with its own limits, listed on the <a href="/integrations/" style="color:var(--teal);">integrations page</a>. GitHub Copilot, Cursor and other assistants without a Mneme adapter rely on the CI check on the pull request.</p>
     <div class="rag-table-wrap">
       <table class="rag-table">
         <thead>
@@ -500,9 +500,9 @@
 
   <!-- HOW IT WORKS -->
   <div class="section-wrap" id="how-it-works">
-    <div class="section-eyebrow">How It Works</div>
-    <h2 class="section-title">From an infrastructure ADR to a failing check.</h2>
-    <p class="prose">The diagram shows the path a decision takes. Install the tools first, then follow the four steps.</p>
+    <div class="section-eyebrow">Setup</div>
+    <h2 class="section-title">Turning an infrastructure ADR into a rule</h2>
+    <p class="prose">The diagram traces a decision from the ADR to the verdict.</p>
   <div class="diagram-wrap" style="margin:1.5rem 0;">
     <svg viewBox="0 0 960 118" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="An infrastructure ADR compiles with mneme adr import into rules; mneme check evaluates them as text on Terraform and Kubernetes files in the Claude Code hook and CI, and returns PASS, WARN or FAIL.">
       <text x="20" y="14" font-family="monospace" font-size="9" fill="#88889a" letter-spacing="4">INFRASTRUCTURE DECISION CHECK PATH</text>
@@ -531,34 +531,34 @@
     </svg>
   </div>
 
-    <p class="prose">Install the Python package and command-line interface (CLI) with <code>pipx install &quot;mneme-hq==0.11.0&quot;</code>, as the <a href="/docs/#quickstart" style="color:var(--teal);">quickstart</a> shows. <a href="/setup/claude-code/" style="color:var(--teal);">Set up Mneme with Claude Code</a> to add the hook.</p>
+    <p class="prose"><code>pipx install &quot;mneme-hq==0.11.0&quot;</code> installs the Python package and command-line interface (CLI), as the <a href="/docs/#quickstart" style="color:var(--teal);">quickstart</a> shows, and <a href="/setup/claude-code/" style="color:var(--teal);">Set up Mneme with Claude Code</a> adds the hook.</p>
     <div class="steps">
       <div class="step">
         <div class="step-num">1</div>
         <div class="step-body">
-          <h3>Write the decision as an ADR with a Constraints section</h3>
-          <p>An ADR here is a Markdown file with YAML frontmatter. Under <code>## Constraints</code>, name the exact text to forbid and the paths where the ban applies. Put the value in single quotes when it contains a colon or double quotes, as <code>'privileged: true'</code> and <code>'&quot;public-read&quot;'</code> do. Scope names take lowercase letters, digits and underscores, separated by dots: the importer accepts <code>infrastructure.network_ingress</code> and refuses <code>infrastructure.network-ingress</code>.</p>
+          <h3>An ADR with exact text and include_paths</h3>
+          <p>An ADR here is a Markdown file with YAML frontmatter. Its <code>## Constraints</code> section names the exact text to forbid and the paths where the ban applies. The value goes in single quotes when it contains a colon or double quotes, as <code>'privileged: true'</code> and <code>'&quot;public-read&quot;'</code> do. Scope names take lowercase letters, digits and underscores, separated by dots: the importer accepts <code>infrastructure.network_ingress</code> and refuses <code>infrastructure.network-ingress</code>.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">2</div>
         <div class="step-body">
-          <h3>Compile it with <code>mneme adr import</code></h3>
-          <p>The memory file, <code>.mneme/project_memory.json</code>, is where Mneme stores the compiled rules. Create it once with <code>mneme init --path .mneme/project_memory.json</code>, then run <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code>. Keep the file at exactly that path, with <code>.mneme/</code> at the repository root: path-scoped rules resolve paths such as <code>infra/**</code> against the folder that holds <code>.mneme/</code>.</p>
+          <h3>Compiling into the memory file</h3>
+          <p>The memory file, <code>.mneme/project_memory.json</code>, holds the compiled rules. <code>mneme init --path .mneme/project_memory.json</code> creates it once, and <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> compiles the ADRs into it. With the memory file at that path, <code>.mneme/</code> at the repository root, a rule path such as <code>infra/**</code> is matched from the repository root; a memory file anywhere else matches paths from its own folder.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">3</div>
         <div class="step-body">
-          <h3>Check agent writes in the Claude Code hook</h3>
+          <h3>The hook on Edit, Write and MultiEdit</h3>
           <p>The hook runs before Claude Code&rsquo;s Edit, Write and MultiEdit tools change a file. In strict mode, its default, it refuses a write that produces WARN or FAIL. Its pre-write check sees only the text an edit adds, while CI checks whole files. A forbidden string already in a file therefore passes the hook on an unrelated edit and fails in CI.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">4</div>
         <div class="step-body">
-          <h3>Gate the pull request in CI</h3>
-          <p>Run <code>mneme check --memory .mneme/project_memory.json --input &lt;file&gt; --query "&lt;change&gt;" --mode strict</code> on each changed <code>.tf</code>, <code>.tfvars</code> and manifest file. <code>--query</code> is a short description of the change that Mneme uses to pick which decisions to retrieve. Path-scoped literal rules run whatever it says, so a fixed description such as &ldquo;infrastructure changes&rdquo; will do.</p>
+          <h3>Checking .tf, .tfvars and manifests in CI</h3>
+          <p>The CI step runs <code>mneme check --memory .mneme/project_memory.json --input &lt;file&gt; --query "&lt;change&gt;" --mode strict</code> on each changed <code>.tf</code>, <code>.tfvars</code> and manifest file. <code>--query</code> is a short description of the change that Mneme uses to pick which decisions to retrieve. Path-scoped literal rules run whatever it says, so a fixed description such as &ldquo;infrastructure changes&rdquo; will do.</p>
           <p style="margin-top:0.6rem;">Strict mode exits 0 on PASS, 1 on WARN and 2 on FAIL, so a violation fails the job. Warn mode exits 0 on PASS, WARN and FAIL, including a printed <code>Result: FAIL</code>, but still exits 2 on <code>Result: INCOMPLETE</code>, and non-zero on an error. If the same memory file also holds a FORBID_NUMERIC_ABOVE rule, an <code>--input</code> check without <code>--target-path</code>, or one whose target falls inside that rule&rsquo;s paths, is reported as incomplete and exits 2, even in warn mode. The <a href="/docs/how-to/fail-pull-request-that-breaks-adr/" style="color:var(--teal);">CI how-to guide</a> has a workflow.</p>
         </div>
       </div>
@@ -567,9 +567,9 @@
 
   <!-- TECHNICAL IMPLEMENTATION -->
   <div class="section-wrap" id="technical-implementation">
-    <div class="section-eyebrow">Technical Implementation</div>
-    <h2 class="section-title">Infrastructure rules, run on mneme-hq 0.11.0.</h2>
-    <p class="prose">Everything below comes from mneme-hq 0.11.0, run in a clean virtual environment on 1 December 2026, against a small repository with Terraform under <code>infra/</code> and Kubernetes manifests under <code>k8s/</code>. We shortened the path to the <code>mneme</code> executable and dropped the working-directory prefix and output separators. Path-scoped literal rules ignore the <code>--query</code> text: the ingress violation below also fails with <code>--query &quot;update the readme&quot;</code>.</p>
+    <div class="section-eyebrow">Recorded runs</div>
+    <h2 class="section-title">Output from the infrastructure test repository</h2>
+    <p class="prose">Everything below comes from mneme-hq 0.11.0, run in a clean virtual environment on 1 December 2026, against a small test repository we built, with Terraform under <code>infra/</code> and Kubernetes manifests under <code>k8s/</code>. We shortened the path to the <code>mneme</code> executable and dropped the working-directory prefix and output separators. Path-scoped literal rules ignore the <code>--query</code> text: the ingress violation below also fails with <code>--query &quot;update the readme&quot;</code>.</p>
 
     <h3 class="impl-title">1. No ingress open to the whole internet</h3>
     <p class="prose">ADR-301 forbids the text <code>0.0.0.0/0</code>, and only under <code>infra/</code>.</p>
@@ -611,15 +611,15 @@ Security group rules in Terraform name a known CIDR range. Public entry goes thr
     </div>
 
     <p class="prose"><code>PATH APPLIED</code> means the file&rsquo;s path matched the rule&rsquo;s <code>include_paths</code>, so Mneme evaluated the rule. <code>PATH EXCLUDED</code> means it did not, so Mneme skipped the rule. The same rule with <code>[&quot;10.20.0.0/16&quot;]</code> passes, and a runbook under <code>docs/</code> that quotes <code>0.0.0.0/0</code> passes with every path-scoped rule excluded. In warn mode the failing file still prints <code>Result: FAIL</code>, but the command exits 0.</p>
-    <p class="prose" style="margin-top:1rem;">This is exact text matching, and Terraform offers many ways to reach the same address. In the same run, each of these passed:</p>
+    <p class="prose" style="margin-top:1rem;">Terraform offers other ways to reach the same address, and in the same run each of these passed:</p>
     <ul class="prose" style="margin:0.75rem 0 0 1.25rem;">
       <li><code>cidr_blocks = [var.ssh_ingress_cidr]</code>, with <code>&quot;0.0.0.0/0&quot;</code> set in <code>envs/prod.tfvars</code>, a path outside <code>infra/**</code></li>
       <li>the IPv6 form, <code>ipv6_cidr_blocks = [&quot;::/0&quot;]</code></li>
       <li>a module input built with <code>join(&quot;/&quot;, [&quot;0.0.0.0&quot;, &quot;0&quot;])</code></li>
     </ul>
-    <p class="prose" style="margin-top:1rem;">Add <code>envs/**</code> to the rule&rsquo;s paths and a second constraint for <code>::/0</code> to cover the first two. Nothing in Mneme follows a function or a module, so no Mneme rule catches the third.</p>
+    <p class="prose" style="margin-top:1rem;">Add <code>envs/**</code> to the rule&rsquo;s paths and a second constraint for <code>::/0</code> to cover the first two. Mneme doesn&rsquo;t follow a function or a module, so the third stays uncaught.</p>
 
-    <h3 class="impl-title">2. No public-read buckets, and why spaces matter</h3>
+    <h3 class="impl-title">2. Public-read buckets and terraform fmt spacing</h3>
     <p class="prose">ADR-303 first forbade <code>acl = &quot;public-read&quot;</code> under <code>infra/</code>. It failed a bucket ACL written with one space, <code>acl = &quot;public-read&quot;</code>. It passed the same resource in the layout <code>terraform fmt</code> produces, which pads the space before <code>=</code> so a block lines up: <code>acl&nbsp;&nbsp;&nbsp;&nbsp;= &quot;public-read&quot;</code>.</p>
     <div class="code-block">
       <div class="code-block-label">Terminal: rule value acl = &quot;public-read&quot;, file in terraform fmt layout (strict mode, exit code 0)</div>
@@ -644,7 +644,7 @@ Security group rules in Terraform name a known CIDR range. Public entry goes thr
 
 <span style="color:#ff5c7a">Result: FAIL</span></pre>
     </div>
-    <p class="prose">Pick a value with no spaces in it whenever the forbidden setting allows one. Some do not. A rule for <code>publicly_accessible = true</code> failed a database instance where that key was the longest in its block, so <code>terraform fmt</code> left one space, and passed one where a longer key padded it. <code>= true</code> on its own appears everywhere, so there is no safe spaceless version. A rule like that catches a setting written with one space before the <code>=</code> and misses it once <code>terraform fmt</code> pads the line.</p>
+    <p class="prose">Not every forbidden setting has a value without spaces. A rule for <code>publicly_accessible = true</code> failed a database instance where that key was the longest in its block, so <code>terraform fmt</code> left one space, and passed one where a longer key padded it. <code>= true</code> on its own appears everywhere, so there is no safe spaceless version. A rule like that catches a setting written with one space before the <code>=</code> and misses it once <code>terraform fmt</code> pads the line.</p>
 
     <h3 class="impl-title">3. No privileged containers in Kubernetes manifests</h3>
     <p class="prose">ADR-304 forbids <code>privileged: true</code> under <code>k8s/</code>, and ADR-305 forbids <code>hostNetwork: true</code> there. Each failed a manifest that set it in the usual block style. The ADR-304 run:</p>
@@ -665,8 +665,8 @@ Security group rules in Terraform name a known CIDR range. Public entry goes thr
     </div>
     <p class="prose">YAML flow style, <code>securityContext: {privileged: true}</code>, also failed, because the same text is in the file. These passed: <code>privileged:&nbsp;&nbsp;true</code> with two spaces, a quoted key <code>&quot;privileged&quot;: true</code>, the same container written as a JSON Pod manifest, and a Helm template that sets <code>privileged: {{ .Values.worker.privileged }}</code>. The identical manifest under <code>platform/</code> passed with every path-scoped rule excluded, which is how a platform team keeps its own node agents out of an application rule.</p>
 
-    <h3 class="impl-title">4. The Claude Code hook blocks the write</h3>
-    <p class="prose">We sent the hook the Write events Claude Code would send. It blocked a new security group rule with <code>[&quot;0.0.0.0/0&quot;]</code> and exited 2, so the file was never written:</p>
+    <h3 class="impl-title">4. Hook refusals for edge_sg.tf and batch.yaml</h3>
+    <p class="prose">We sent the hook, the <code>mneme-hook</code> command Claude Code runs before a file edit, the Write events Claude Code would send. It blocked a new security group rule with <code>[&quot;0.0.0.0/0&quot;]</code> and exited 2, so the file was never written:</p>
     <div class="code-block">
       <div class="code-block-label">mneme-hook stderr: Write to infra/network/edge_sg.tf (exit code 2)</div>
       <pre tabindex="0"><span style="color:#ff5c7a">mneme: FAIL - architectural decision violated</span>
@@ -677,14 +677,14 @@ Security group rules in Terraform name a known CIDR range. Public entry goes thr
     <p class="prose">It blocked the privileged Deployment written to <code>k8s/apps/batch.yaml</code> the same way. The compliant security group rule, the same Deployment written to <code>platform/node-agents/</code>, and a database instance with a padded <code>publicly_accessible&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= true</code> all went through with exit code 0.</p>
 
     <h3 class="impl-title">5. Provider names and numeric limits</h3>
-    <p class="prose">A FORBID_DEPENDENCY constraint for <code>digitalocean/digitalocean</code> imported as a plain constraint, <code>no digitalocean/digitalocean</code>. It returned WARN, strict exit 1, on a <code>required_providers</code> block that lists the provider, with the trigger <code>digitalocean</code>. It also warned on a Markdown note under <code>docs/</code> that mentions the word, because this rule kind has no path scope, and it passed the provider block when the query was &ldquo;update the readme&rdquo;. The hook blocked the provider block on its WARN. Use it as a broad word flag.</p>
-    <p class="prose" style="margin-top:1rem;">FORBID_NUMERIC_ABOVE cannot read Terraform. The importer refused <code>language: hcl</code> (&ldquo;must be exactly &#39;python&#39;&rdquo;), and <code>--source-file</code> refused a <code>.tf</code> file. A numeric rule scoped to <code>infra/**</code> made an <code>--input</code> check of a <code>.tf</code> file return <code>Result: INCOMPLETE</code> with exit code 2, in strict and warn mode alike. Scoping the rule elsewhere is not enough: while the memory file holds any numeric rule, an <code>--input</code> check without <code>--target-path</code> is reported as incomplete and exits 2 too. Keep numeric rules on Python paths, and when you check infrastructure files pass <code>--target-path</code> with the file&rsquo;s path.</p>
+    <p class="prose">A FORBID_DEPENDENCY constraint for <code>digitalocean/digitalocean</code> imported as a plain constraint, <code>no digitalocean/digitalocean</code>. It returned WARN, strict exit 1, on a <code>required_providers</code> block that lists the provider, with the trigger <code>digitalocean</code>. It also warned on a Markdown note under <code>docs/</code> that mentions the word, because this rule kind has no path scope, and it passed the provider block when the query was &ldquo;update the readme&rdquo;. The hook blocked the provider block on its WARN. This rule kind works as a broad word flag, not a precise check.</p>
+    <p class="prose" style="margin-top:1rem;">FORBID_NUMERIC_ABOVE is a numeric rule: it caps the value of a constant in Python code, and it cannot read Terraform. The importer refused <code>language: hcl</code> (&ldquo;must be exactly &#39;python&#39;&rdquo;), and <code>--source-file</code> refused a <code>.tf</code> file. A numeric rule scoped to <code>infra/**</code> made an <code>--input</code> check of a <code>.tf</code> file return <code>Result: INCOMPLETE</code> with exit code 2, in strict and warn mode alike. Scoping the rule elsewhere is not enough: while the memory file holds any numeric rule, an <code>--input</code> check without <code>--target-path</code> is reported as incomplete and exits 2 too. Keep numeric rules on Python paths, and when you check infrastructure files pass <code>--target-path</code> with the file&rsquo;s path.</p>
   </div>
 
   <!-- FAQ -->
   <div class="section-wrap">
     <div class="section-eyebrow">FAQ</div>
-    <h2 class="section-title">Common questions.</h2>
+    <h2 class="section-title">Questions about Terraform and Kubernetes files</h2>
 
     <details>
       <summary>Does Mneme understand Terraform or Kubernetes?</summary>
@@ -693,7 +693,7 @@ Security group rules in Terraform name a known CIDR range. Public entry goes thr
 
     <details>
       <summary>Does Mneme replace Conftest, Checkov or Open Policy Agent?</summary>
-      <div class="faq-body">No. Conftest runs policies written in Rego, the Open Policy Agent language, against parsed configuration such as HCL and YAML. Checkov is a static analysis tool that scans infrastructure as code for misconfigurations, including Terraform plans and Kubernetes manifests. Mneme matches text your team chose. Use it for the few strings a decision forbids outright and keep a policy engine for the rest.</div>
+      <div class="faq-body">No. Conftest runs policies written in Rego, the Open Policy Agent language, against parsed configuration such as HCL and YAML. Checkov is a static analysis tool that scans infrastructure as code for misconfigurations, including Terraform plans and Kubernetes manifests. Mneme matches text a team chose. It suits the few strings a decision forbids outright, and a policy engine stays responsible for the rest.</div>
     </details>
 
     <details>
@@ -703,12 +703,12 @@ Security group rules in Terraform name a known CIDR range. Public entry goes thr
 
     <details>
       <summary>Why does terraform fmt matter for these rules?</summary>
-      <div class="faq-body"><code>terraform fmt</code> pads the space before <code>=</code> so the values in a block line up. A rule for <code>acl = &quot;public-read&quot;</code> with one space passed a file that had <code>acl&nbsp;&nbsp;&nbsp;&nbsp;= &quot;public-read&quot;</code>. Forbid a string with no spaces in it, such as <code>&quot;public-read&quot;</code> or <code>0.0.0.0/0</code>, and the layout stops mattering for that rule. Some settings have no safe spaceless form: <code>publicly_accessible = true</code> is one.</div>
+      <div class="faq-body"><code>terraform fmt</code> pads the space before <code>=</code> to line values up, so a rule whose text includes that space can miss a formatted file. A rule for a string with no spaces, such as <code>&quot;public-read&quot;</code> or <code>0.0.0.0/0</code>, doesn&rsquo;t depend on layout, though some settings, such as <code>publicly_accessible = true</code>, have no such form. Recorded run 2 on this page shows both cases.</div>
     </details>
 
     <details>
       <summary>Can Mneme cap a number in a Terraform file?</summary>
-      <div class="faq-body">No. FORBID_NUMERIC_ABOVE reads Python files only. The importer refuses any other language, a <code>.tf</code> file given to <code>--source-file</code> is refused, and while the memory file holds any numeric rule, an <code>--input</code> check of a Terraform file is reported as incomplete and exits 2, even in warn mode, unless <code>--target-path</code> names the file and the rule&rsquo;s paths do not cover it. Keep numeric rules on Python paths and pass <code>--target-path</code> in CI.</div>
+      <div class="faq-body">No. FORBID_NUMERIC_ABOVE reads Python files only. The importer refuses any other language, a <code>.tf</code> file given to <code>--source-file</code> is refused, and while the memory file holds any numeric rule, an <code>--input</code> check of a Terraform file is reported as incomplete and exits 2, even in warn mode, unless <code>--target-path</code> names the file and the rule&rsquo;s paths do not cover it. Numeric rules belong on Python paths, with <code>--target-path</code> passed in CI.</div>
     </details>
   </div>
 
@@ -727,11 +727,12 @@ Security group rules in Terraform name a known CIDR range. Public entry goes thr
     </div>
   </div>
   <div class="cta-footer">
-    <h2>Start with one setting your reviewers keep flagging.</h2>
-    <p class="prose" style="margin:0 auto 2rem;">Pick the infrastructure setting your reviewers flag most, forbid the exact text it rules out in the paths where it applies, and run the check on every pull request. Your policy engine and cloud controls keep the rest.</p>
+    <h2>Settings with one spelling</h2>
+    <p class="prose" style="margin:0 auto 2rem;">Text rules work best for settings with one stable spelling, ideally without spaces, such as <code>0.0.0.0/0</code> or <code>&quot;public-read&quot;</code>, in repositories where agents write infrastructure code alongside application changes. Anything that depends on what a resource means stays with the policy engine and the cloud controls.</p>
     <div class="cta-group">
       <a href="/docs/#quickstart" class="btn-primary" data-cta-intent="install" data-cta-position="end" data-cta-component="end_block">Install Mneme</a>
       <a href="/use-cases/" class="btn-ghost">More use cases</a>
+      <a href="/pilot/" class="cta-link" data-cta-intent="pilot" data-cta-position="end" data-cta-component="end_block">Request a pilot</a>
     </div>
   </div>
 </main>
