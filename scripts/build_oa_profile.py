@@ -719,6 +719,17 @@ SOURCE_KIND_LABELS = {"adr": "ADR", "principles": "design principles", "readme":
 SOURCE_LEGEND = ("Source is the kind of file it comes from, such as an ADR (architecture decision record),"
                  " design principles, a README or a guide.")
 
+# Scope is free text and null on most decisions. It is shown only on a profile where at least one decision
+# records it; there, a decision without it says so quietly, so its absence is never read as "applies everywhere".
+SCOPE_LABEL = "Applies to"
+SCOPE_ABSENT = "not recorded"
+SCOPE_LEGEND = ("Applies to is where the project says the decision holds, quoted or closely paraphrased from the"
+                " cited lines; it is not something Mneme enforces.")
+
+
+def profile_has_scope(profile: dict[str, Any]) -> bool:
+    return any(dec["scope"] is not None for dec in profile["decisions"])
+
 
 def source_kind(path: str) -> str:
     low = path.lower().replace("\\", "/")
@@ -741,11 +752,14 @@ def source_label(paths: list[str]) -> str:
 
 
 def render_decision(index: int, dec: dict[str, Any], evidence: dict[str, dict[str, Any]],
-                    manifest: dict[str, Any], profile: dict[str, Any], indent: str = "      ") -> str:
+                    manifest: dict[str, Any], profile: dict[str, Any], indent: str = "      ",
+                    show_scope: bool = False) -> str:
     """One calm panel: title, two or three plain chips, statement and a list of folds, with a quiet review link top right.
 
     Facts live once: the chips carry interpretation, lifecycle, scope and review status. The
-    labels are explained once above the list, so the panel has no information bubbles.
+    labels are explained once above the list, so the panel has no information bubbles. The
+    "Applies to" chip appears only when show_scope is set (some decision on the profile has a scope);
+    a decision without one then shows a quiet "Applies to: not recorded".
     """
     dec_id = dec["id"]
     inferred = dec["interpretation"] == "inferred"
@@ -757,8 +771,9 @@ def render_decision(index: int, dec: dict[str, Any], evidence: dict[str, dict[st
         _chip(f"Lifecycle: {lifecycle}" if lifecycle is not None else "Lifecycle: unknown",
               "" if lifecycle is not None else "quiet"),
     ]
-    if dec["scope"] is not None:
-        chips.append(_chip(f"Scope: {dec['scope']}"))
+    if show_scope:
+        chips.append(_chip(f"{SCOPE_LABEL}: {dec['scope']}") if dec["scope"] is not None
+                     else _chip(f"{SCOPE_LABEL}: {SCOPE_ABSENT}", "quiet"))
     if dec["review_status"] != "unreviewed":
         chips.append(_chip(REVIEW_STATUS_LABELS[dec["review_status"]], "ok"))
     i2 = indent + "  "
@@ -846,6 +861,8 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
 
     # Decisions: one scannable panel each, details folded away.
     decisions = profile["decisions"]
+    show_scope = profile_has_scope(profile)
+    scope_legend = f" {SCOPE_LEGEND}" if show_scope else ""
     out.append(
         '  <section class="oa-decisions" id="decisions" aria-labelledby="decisions-heading">\n'
         '    <div class="oa-section-head">\n'
@@ -853,7 +870,7 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
         f"      <p>{e(_plural(len(decisions), 'decision'))}. Documented means the project's own documents state it."
         f" Inferred means our reading across several sources. {SOURCE_LEGEND} Lifecycle is the status the project"
         " gives it, such as accepted; unknown means we show no status. Each panel has its own link, so you can"
-        " point to a single decision.</p>\n"
+        f" point to a single decision.{scope_legend}</p>\n"
 "    </div>\n"
         f'    <details class="oa-toc"><summary>Jump to a decision ({len(decisions)})</summary>\n'
         "      <ol>\n"
@@ -862,7 +879,7 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
     out.append("      </ol>\n    </details>\n")
     out.append('    <div class="oa-dec-list">\n')
     for i, dec in enumerate(decisions, start=1):
-        out.append(render_decision(i, dec, evidence, manifest, profile))
+        out.append(render_decision(i, dec, evidence, manifest, profile, show_scope=show_scope))
     out.append("    </div>\n  </section>\n\n")
 
     # Components and relationships: the accessible text equivalent, stated edges only.

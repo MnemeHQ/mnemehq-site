@@ -162,9 +162,9 @@ block fails with `approval_missing` even when every digest matches.
   catch `</script>`, so output escaping is the real defence. JSON-LD is
   serialised with `ensure_ascii=True` and `<`, `>` and `&` written as `<`,
   `>` and `&`.
-- A null `rationale`, `scope` or `lifecycle` renders as "Unknown" (a null
-  rationale shows as "Why: Unknown" on the decision panel). Nothing is invented
-  to fill it.
+- A null `rationale` or `lifecycle` renders as "Unknown" (a null rationale shows
+  as "Why: Unknown" on the decision panel); a null `scope` follows the Applies to
+  rule below. Nothing is invented to fill it.
 - Empty `components`, `relationships` or `controls` omit the whole section,
   with no "none found" wording. An empty array is not a negative claim about
   the project.
@@ -254,10 +254,17 @@ block fails with `approval_missing` even when every digest matches.
   shows them in a fixed order ("README + guide"). It judges nothing and adds no
   data to the bundle.
 - Decision panels have no information bubbles: the labels are explained once in
-  the line above the list (Documented, Inferred, Source, Lifecycle, unknown). The Scope
-  chip appears only for a decision whose scope is known.
+  the line above the list (Documented, Inferred, Source, Lifecycle, unknown). Scope
+  shows as an "Applies to: <scope>" chip, and only on a profile where at least one
+  decision records a scope (`profile_has_scope`). There, a decision without one shows a
+  quiet "Applies to: not recorded" chip (not "not stated": some sources do state scope),
+  and the line above the list adds one sentence: "Applies to is where the project says
+  the decision holds, quoted or closely paraphrased from the cited lines; it is not
+  something Mneme enforces." A profile with no scope anywhere shows no scope chip and no
+  extra sentence. The Evidence fold is the same either way.
 - Each decision panel keeps its `#dec-...` anchor and shows chips (Documented or
-  Inferred, Source, Lifecycle, and Scope or review status when known), the statement,
+  Inferred, Source, Lifecycle, Applies to under the rule above, and review status when
+  known), the statement,
   a list of folds (Why, Limits, Evidence) and one action row: the pinned cited
   lines and "Review this decision". The Evidence fold ends with "Check it still
   holds at the latest version" (`blob/HEAD/<path>`, the latest version, not the
