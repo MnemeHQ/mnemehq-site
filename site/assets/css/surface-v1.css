@@ -1,0 +1,206 @@
+/* surface-v1.css: page background and section-header system (v1).
+ *
+ * Opt-in: every rule is scoped to body.surface, so no page changes until it
+ * adds the class. Linked after base.css and before a page's inline <style>.
+ * House tokens only (base.css :root). Four parts:
+ *   1. hero background: a line field and two soft glows, in the hero's height only
+ *   2. hero mark: the logo's three bars over a photograph (flat below 1240px)
+ *   3. sections: full-width alternating bands (a solid surface step), a hairline
+ *   4. one numbered header (eyebrow + title) shared by every page
+ * Coral stays reserved for the primary action; the markers use sage, as the
+ * existing numbered section markers do.
+ */
+
+body.surface {
+  --mark-img: url('/assets/images/photo-sketch-flow.webp');
+  --mark-pos: 63% 50%;
+  --band: var(--surface2);
+  --line: color-mix(in srgb, var(--text) 6%, transparent);
+  position: relative;
+  overflow-x: clip;
+}
+html:has(> body.surface) { overflow-x: clip; }
+
+/* 1. Hero background ---------------------------------------------------------- */
+body.surface::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 760px;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    radial-gradient(50rem 24rem at 6% -2%, color-mix(in srgb, var(--action) 9%, transparent), transparent 70%),
+    radial-gradient(44rem 26rem at 98% 4%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%);
+  background-size: 120px 100%, auto, auto;
+  background-position: center top, 0 0, 0 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 45%, transparent 100%);
+}
+
+/* 2. Hero mark: three bars at the right edge of the viewport, never behind text */
+body.surface .hero { position: relative; isolation: isolate; }
+@media (min-width: 1000px) {
+  body.surface .hero::before,
+  body.surface main:has(> .article-wrap)::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    right: calc(50% - 50vw);
+    width: clamp(140px, calc(50vw - 410px), 300px);
+    aspect-ratio: 5 / 6;
+    transform: translateY(-50%);
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 360'%3E%3Crect x='0' y='0' width='76' height='360' rx='16' fill='%23ea735e' fill-opacity='.10'/%3E%3Crect x='112' y='65' width='76' height='230' rx='16' fill='%23ea735e' fill-opacity='.065'/%3E%3Crect x='224' y='0' width='76' height='360' rx='16' fill='%23ea735e' fill-opacity='.13'/%3E%3C/svg%3E") no-repeat center / contain;
+  }
+}
+
+/* Article-layout pages (integration, concept): no .hero, so the mark hangs off <main>,
+ * anchored to the body's right edge beside the header card. */
+@media (min-width: 1000px) {
+  body.surface main:has(> .article-wrap)::before { top: var(--mark-top, 190px); right: 0; transform: none; z-index: 1; }
+}
+
+/* Reference pages (surface-flat) keep the line field and headers but no mark: their tinted
+ * header band would hide it. */
+body.surface.surface-flat main:has(> .article-wrap)::before { display: none; }
+
+/* 3. Section bands --------------------------------------------------------------
+ * Full width without touching markup: a spread box-shadow and a clip-path that
+ * is open sideways only. Alternation counts section wrappers, not other children. */
+body.surface main > :is(.section-wrap, .section-block, .cards-wrap, .diagram-wrap, .disambig-wrap, .hub-links-wrap, .faq-wrap) {
+  position: relative;
+  border-top: 0;
+  clip-path: inset(0 -100vmax);
+}
+body.surface main > :is(.section-wrap, .section-block, .cards-wrap, .diagram-wrap, .disambig-wrap, .hub-links-wrap, .faq-wrap):nth-child(even of :is(.section-wrap, .section-block, .cards-wrap, .diagram-wrap, .disambig-wrap, .hub-links-wrap, .faq-wrap)) {
+  background: var(--band);
+  box-shadow: 0 0 0 100vmax var(--band);
+}
+/* hairline across the full width */
+body.surface main > :is(.section-wrap, .section-block, .cards-wrap, .diagram-wrap, .disambig-wrap, .hub-links-wrap, .faq-wrap)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100vmax;
+  right: -100vmax;
+  height: 1px;
+  background: var(--border2);
+  pointer-events: none;
+}
+/* short sage tick on the column edge, left-aligned pages only */
+body.surface main > .section-wrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 2rem;
+  width: 40px;
+  height: 2px;
+  background: color-mix(in srgb, var(--accent) 65%, transparent);
+  pointer-events: none;
+}
+body.surface main > .section-wrap { padding-top: 5.5rem; padding-bottom: 5rem; }
+body.surface main > .section-block { padding-top: 5rem; padding-bottom: 2rem; }
+/* cards sit inset against a band */
+body.surface main > :nth-child(even of :is(.section-wrap, .section-block, .cards-wrap, .diagram-wrap, .disambig-wrap, .hub-links-wrap, .faq-wrap)) :is(.case-card, .governs-tile, .hub-link) {
+  background: var(--surface);
+  border-color: var(--border2);
+}
+
+/* 4. Numbered section header ---------------------------------------------------- */
+body.surface main { counter-reset: surfsec; }
+body.surface main > .section-wrap > .section-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1.1rem;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text) 72%, transparent);
+}
+body.surface main > .section-wrap > .section-eyebrow::before {
+  counter-increment: surfsec;
+  content: counter(surfsec, decimal-leading-zero);
+  padding: 2px 7px;
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+}
+body.surface main > .section-wrap > .section-eyebrow::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--border2), transparent);
+}
+body.surface main > .section-wrap > .section-title {
+  max-width: 26ch;
+  margin-bottom: 2rem;
+  font-size: clamp(1.8rem, 3.4vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+/* Hub headings (centred serif): a short sage bar above each, larger */
+body.surface main :is(.section-block > h2, .cases-heading, #hub-heading, #diagram-heading, #disambig-heading) {
+  font-size: clamp(2rem, 4vw, 2.7rem);
+}
+body.surface main :is(.section-block > h2, .cases-heading, #hub-heading, #diagram-heading, #disambig-heading)::before {
+  content: "";
+  display: block;
+  width: 36px;
+  height: 3px;
+  margin: 0 auto 1rem;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+@media (max-width: 700px) {
+  body.surface main > .section-wrap::after { left: 1.25rem; }
+  body.surface main > .section-wrap { padding-top: 4rem; padding-bottom: 3.5rem; }
+  body.surface main > .section-block { padding-top: 3.5rem; }
+  body.surface::before { background-size: 80px 100%, auto, auto; }
+}
+
+/* Photo mark (from 1240px up; narrower screens keep the flat bars above): the logo's bars
+ * as a mask over a photograph, so the mark is an illustration and still reads as the logo.
+ * A page picks its image with --mark-img and the crop with --mark-pos on <body>. */
+@media (min-width: 1240px) {
+  body.surface:not(.surface-flat) .hero::before,
+  body.surface:not(.surface-flat) main:has(> .article-wrap)::before {
+    width: clamp(200px, calc(50vw - 430px), 400px);
+    right: calc(50% - 50vw + 28px);
+    background:
+      linear-gradient(90deg, transparent 62%, color-mix(in srgb, var(--action) 55%, transparent) 100%),
+      var(--mark-img) var(--mark-pos) / auto 100% no-repeat;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 360'%3E%3Crect x='0' y='0' width='76' height='360' rx='34'/%3E%3Crect x='112' y='65' width='76' height='230' rx='34'/%3E%3Crect x='224' y='0' width='76' height='360' rx='34'/%3E%3C/svg%3E"), linear-gradient(to bottom, #000 60%, transparent 100%);
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 360'%3E%3Crect x='0' y='0' width='76' height='360' rx='34'/%3E%3Crect x='112' y='65' width='76' height='230' rx='34'/%3E%3Crect x='224' y='0' width='76' height='360' rx='34'/%3E%3C/svg%3E"), linear-gradient(to bottom, #000 60%, transparent 100%);
+    -webkit-mask-size: 100% 100%, 100% 100%;
+    mask-size: 100% 100%, 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+    opacity: 0.7;
+    filter: contrast(1.05);
+  }
+}
+
+@media (min-width: 1240px) {
+  body.surface:not(.surface-flat) main:has(> .article-wrap)::before { right: 28px; }
+}
+
+@media print {
+  body.surface::before, body.surface .hero::before, body.surface main:has(> .article-wrap)::before { display: none; }
+  body.surface main > :is(.section-wrap, .section-block, .cards-wrap, .diagram-wrap, .disambig-wrap, .hub-links-wrap, .faq-wrap) { box-shadow: none !important; background: none !important; clip-path: none; }
+}
