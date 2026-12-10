@@ -297,7 +297,7 @@
 
   <section class="tool-section" aria-labelledby="inputs-title">
     <h2 id="inputs-title">Your assumptions</h2>
-    <p class="group-note">Every field starts with an example value. Replace each one with your own figure.</p>
+    <p class="group-note">Every field starts with an example value, not a measurement or a Mneme result. Replace each one with your own figure.</p>
     <noscript><p class="tool-note">The calculator needs JavaScript. The result below is for the example values. <a href="#method">How the estimate works</a> gives every formula, so you can work your own numbers by hand.</p></noscript>
     <form id="roi-form" class="tool-form" novalidate>
       <fieldset class="calc-group">
@@ -504,7 +504,7 @@
   <section class="tool-section" aria-labelledby="measure">
     <h2 id="measure">Replace your assumptions with measurements</h2>
     <ol class="tool-list">
-      <li><strong>Coverage:</strong> run the Architecture Audit on your repository.</li>
+      <li><strong>Coverage:</strong> run the Architecture Audit on your repository. It counts decisions that can become rules, not violations, so treat it as a starting point.</li>
       <li><strong>Violations a month:</strong> start a guided pilot with 3 to 5 rules in warn mode.</li>
     </ol>
     <div class="tool-actions">
@@ -526,7 +526,7 @@
         <p>Agent spend: a rework cycle is one more round of agent work after a late catch: the agent reads the feedback, regenerates the change and the checks run again. Take the cost of one typical agent session from your agent billing.</p>
         <p>In a pilot, <code>mneme check</code> lists every violation in each run but keeps no count across runs, so tally them from the CI job logs.</p>
         <h3>Formulas</h3>
-        <p>V is violations a month and c is coverage, from 0 to 1. t_now is the hours per catch today: t_ci if an existing CI check catches them, otherwise t_late. t_hook is the hours per catch with Mneme: 0 for agents with a Mneme hook, t_ci for agents that Mneme reaches only in CI. t_fb is the hours per false block.</p>
+        <p>V is violations a month and c is coverage, from 0 to 1. t_now is the hours per catch today: t_ci if an existing CI check catches them, otherwise t_late. t_hook is the hours per catch with Mneme: 0 for agents with a Mneme hook, t_ci for agents that Mneme reaches only in CI. t_fb is the hours per false block. upkeep_h is rule upkeep hours a month, false_blocks is false blocks a month, setup_h is one-time setup hours, rate is the fully loaded cost of an engineering hour, agent_$ is agent spend per rework cycle (counted only for agents with a Mneme hook) and tooling_$ is other tooling cost a year.</p>
 <pre class="tool-code"><code>saved_h_month = V x c x (t_now - t_hook)
 cost_h_month  = upkeep_h + false_blocks x t_fb
 net_month     = (saved_h_month - cost_h_month) x rate + V x c x agent_$
