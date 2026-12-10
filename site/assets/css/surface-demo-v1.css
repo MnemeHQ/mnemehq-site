@@ -1,0 +1,60 @@
+/* surface-demo-v1.css: the surface system on the demo pages and the reference pages
+ * grouped with them (benchmark, roadmap, security, qa-glossary). Linked after surface-v1.css.
+ *
+ * Demo detail pages: the hero is main.demo-detail > header, a tinted full-width band whose
+ * ::before is its own grid. A z-index:-1 mark would sit under that band, so the photo mark
+ * goes on the header's ::after at z-index 0: above the band's background, below its content
+ * (demos.css lifts every header child to z-index 1). It never touches the player below.
+ */
+
+/* Two demo pages load demos.css without base.css. demos.css restates the base tokens on
+ * body.demo-page; --action (base.css :root) is the one surface-v1.css also needs. */
+body.surface.demo-page { --action: #ea735e; }
+
+@media (min-width: 1000px) {
+  body.surface:not(.surface-flat) main.demo-detail > header::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: 50%;
+    right: 0;
+    width: clamp(140px, calc(50vw - 410px), 300px);
+    aspect-ratio: 5 / 6;
+    transform: translateY(-50%);
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, transparent 62%, color-mix(in srgb, var(--action) 55%, transparent) 100%),
+      var(--mark-img) var(--mark-pos) / auto 100% no-repeat;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 360'%3E%3Crect x='0' y='0' width='76' height='360' rx='34'/%3E%3Crect x='112' y='65' width='76' height='230' rx='34'/%3E%3Crect x='224' y='0' width='76' height='360' rx='34'/%3E%3C/svg%3E"), linear-gradient(to bottom, #000 60%, transparent 100%);
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 360'%3E%3Crect x='0' y='0' width='76' height='360' rx='34'/%3E%3Crect x='112' y='65' width='76' height='230' rx='34'/%3E%3Crect x='224' y='0' width='76' height='360' rx='34'/%3E%3C/svg%3E"), linear-gradient(to bottom, #000 60%, transparent 100%);
+    -webkit-mask-size: 100% 100%, 100% 100%;
+    mask-size: 100% 100%, 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+    opacity: 0.7;
+    filter: contrast(1.05);
+  }
+}
+@media (min-width: 1240px) {
+  body.surface:not(.surface-flat) main.demo-detail > header::after {
+    width: clamp(200px, calc(50vw - 430px), 400px);
+    right: 28px;
+  }
+}
+
+/* Reference pages (surface-flat): line field only. surface-v1.css still paints its flat
+ * coral bars on a .hero (roadmap); remove them here. */
+body.surface.surface-flat :is(.hero, .for-hero)::before { display: none; }
+
+/* qa-glossary nests left-aligned .section-block sections inside .article-wrap; the hub
+ * heading treatment (centred sage bar, larger size) is for centred hub pages, so keep the
+ * page's own heading (base.css "Section heads", .article-body h2: 1.9rem). !important because
+ * the surface-v1 selector list includes an id, which outranks any class-only selector here. */
+body.surface.surface-flat main .section-block > h2 { font-size: 1.9rem !important; }
+body.surface.surface-flat main .section-block > h2::before { display: none !important; }
+
+@media print {
+  body.surface main.demo-detail > header::after { display: none; }
+}
