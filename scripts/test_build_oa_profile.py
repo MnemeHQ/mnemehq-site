@@ -533,7 +533,7 @@ def test_intent_risk_accountability_lines_come_from_bundle_counts():
     assert list(pts) == ["Intent", "Risk", "Accountability"]
     assert pts["Intent"] == "Why is recorded for 1 of 2 decisions."
     assert pts["Risk"] == "Not recorded. Profiles do not capture a decision's consequences or risks."
-    assert pts["Accountability"] == ("No decision confirmed by the maintainers yet. Profiles do not record who"
+    assert pts["Accountability"] == ("No decision confirmed or corrected by the maintainers yet. Profiles do not record who"
                                      " decided or owns a decision.")
     p = copy.deepcopy(P0)
     for d in p["decisions"]:
@@ -541,7 +541,7 @@ def test_intent_risk_accountability_lines_come_from_bundle_counts():
     p["decisions"][0]["review_status"] = "maintainer_confirmed"
     pts = dict(b.irt_points(p, M0))
     assert pts["Intent"] == "Why is recorded for all 2 decisions."
-    assert pts["Accountability"].startswith("1 of 2 decisions confirmed by the maintainers.")
+    assert pts["Accountability"].startswith("1 of 2 decisions confirmed or corrected by the maintainers.")
     for d in p["decisions"]:
         d.update(rationale=None)
     assert dict(b.irt_points(p, M0))["Intent"] == "Why is not recorded for any of the 2 decisions."

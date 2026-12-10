@@ -669,8 +669,8 @@ def irt_points(profile: dict[str, Any], manifest: dict[str, Any]) -> list[tuple[
         intent = f"Why is not recorded for any of the {n} decisions."
     else:
         intent = f"Why is recorded for {why} of {n} decisions."
-    acct = ("No decision confirmed by the maintainers yet." if rev == 0
-            else f"{rev} of {n} decisions confirmed by the maintainers.")
+    acct = ("No decision confirmed or corrected by the maintainers yet." if rev == 0
+            else f"{rev} of {n} decisions confirmed or corrected by the maintainers.")
     return [
         ("Intent", intent),
         ("Risk", "Not recorded. Profiles do not capture a decision's consequences or risks."),
