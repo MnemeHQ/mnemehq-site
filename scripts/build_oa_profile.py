@@ -174,7 +174,7 @@ CONTROL_STATUS_LABELS = {
 
 # Page styles live in a versioned stylesheet, loaded only by these pages; the
 # small script clamps long decision statements behind "Show more".
-STYLESHEET_PATH = "/assets/css/open-architecture-v4.css"
+STYLESHEET_PATH = "/assets/css/open-architecture-v5.css"
 STYLESHEET_LINK = f'  <link rel="stylesheet" href="{STYLESHEET_PATH}">\n'
 PROFILE_SCRIPT = '  <script src="/assets/js/oa-profile-v3.js" defer></script>\n'
 
@@ -592,7 +592,7 @@ def tier1_text(profile: dict[str, Any], manifest: dict[str, Any], presentation: 
     if proposed:
         first += f" Of these, {proposed} {'is a proposal' if proposed == 1 else 'are proposals'} the project has not adopted."
     if rev == 0:
-        second = f"The {name} maintainers have not confirmed this reading. It reports what the documents say and does not check the code."
+        second = f"The {name} maintainers have not confirmed this reading. We read the documents only and did not check the code."
     else:
         second = (f"{rev} of {n} {'has' if rev == 1 else 'have'} been confirmed or corrected by the {name}"
                   " maintainers; the rest are our reading. It reports what the documents say and does not check"
@@ -619,7 +619,7 @@ def render_tier1(profile: dict[str, Any], manifest: dict[str, Any], presentation
         + _stat_plain("Documented", str(doc), f"of {n}, stated in the documents", i3)
         + _stat_plain("Inferred", str(inf), "our reading, not stated" if inf else f"of {n}", i3,
                       "inferred" if inf else "")
-        + _stat_plain("Confirmed by maintainers", str(rev), f"of {n}", i3)
+        + _stat_plain("Confirmed by maintainers", str(rev), f"of {n}, open for review", i3, "open")
         + f"{i2}</dl>\n"
         f"{indent}</section>\n\n"
     )
@@ -688,7 +688,7 @@ def render_tier2(profile: dict[str, Any], manifest: dict[str, Any], presentation
         f"<li><strong>Maintainers:</strong> {review_link(page_review_url(profile, manifest), 'confirm or correct this page', 'oa-act')}"
         " or " + missing_decision_link(profile, "suggest a missing decision", "oa-act")
         + " on GitHub. Reviews are public.</li>"
-        '<li><strong>Evaluators:</strong> <a href="#decisions" class="oa-act">open the evidence</a>'
+        '<li><strong>Readers:</strong> <a href="#decisions" class="oa-act">open a decision\'s evidence</a>'
         " and treat the cited source lines as the authority.</li>"
         "</ul></dd></div>\n"
     )
@@ -1301,30 +1301,30 @@ def render_programme_summary(bundles: list[tuple[dict[str, Any], dict[str, Any]]
     reviewed = sum(x["maintainer_reviewed"] for x in facts)
     inferred = sum(x["inferred"] for x in facts)
     unchecked = all(p["independent_validation"] == "deferred" for p, _ in bundles)
-    checks = []
-    checks.append("no maintainer has confirmed them" if reviewed == 0
-                  else f"{reviewed} of {decisions} {'has' if reviewed == 1 else 'have'} been confirmed by the"
-                       " maintainers")
-    if unchecked:
-        checks.append("no outside reviewer has checked them")
-    checks.append("we have no affiliation with the projects")
-    status = ("The profiles are exploratory. " + (checks[0] + (" and " + checks[1] if len(checks) > 2 else ""))
-              .capitalize() + ". " + checks[-1].capitalize() + ".")
+    status = "They are exploratory: any maintainer can confirm or correct a decision in public on GitHub"
+    if reviewed == 0:
+        status += ", and no maintainer" + (" or independent reviewer" if unchecked else "") + " has done so yet. "
+    else:
+        status += f". {reviewed} of {decisions} {'has' if reviewed == 1 else 'have'} been confirmed by the maintainers. "
+    status += "We have no affiliation with the projects."
+    review = (f'<a href="{e(REVIEW_README_URL)}" class="oa-act" {REVIEW_LINK_ATTRS}'
+              f' data-oa-event="oa_maintainer_review_click">Confirm or correct a decision on GitHub{NEW_TAB_NOTE}</a>')
     i3 = "      "
     return (
         '  <section class="oa-exec oa-tier1" id="summary" aria-labelledby="summary-heading">\n'
         '    <h2 class="oa-kicker" id="summary-heading">In short</h2>\n'
         f'    <p class="oa-exec-lead">{e(PURPOSE_LINE)}</p>\n'
-        f'    <p class="oa-exec-lead">So far we have published {_plural(projects, "profile")} covering'
+        f'    <p class="oa-exec-lead">We published {_plural(projects, "profile")} covering'
         f" {_plural(decisions, 'decision')}. {e(status)}"
         ' <a href="#about" data-oa-event="oa_methodology_click">How we make these</a>.</p>\n'
         '    <dl class="oa-stats oa-stats--facts">\n'
         + _stat_plain("Projects", str(projects), "each read at one exact commit", i3)
         + _stat_plain("Decisions", str(decisions), "a selection from each project", i3)
-        + _stat_plain("Inferred", str(inferred), "our own reading" if inferred else f"of {decisions}", i3,
+        + _stat_plain("Inferred", str(inferred), "not stated outright" if inferred else f"of {decisions}", i3,
                       "inferred" if inferred else "")
-        + _stat_plain("Confirmed by maintainers", str(reviewed), f"of {decisions}", i3)
+        + _stat_plain("Confirmed by maintainers", str(reviewed), f"of {decisions}, open for review", i3, "open")
         + "    </dl>\n"
+        f'    <p class="oa-exec-review">Maintain one of these projects? {review}.</p>\n'
         "  </section>\n"
     )
 

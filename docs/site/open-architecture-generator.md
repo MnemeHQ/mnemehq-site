@@ -198,8 +198,9 @@ block fails with `approval_missing` even when every digest matches.
      (`tier1_text`: what we read, whether maintainers reviewed it, that it shows
      documents and not code), four plain stats (decisions with "read from X of the
      project's Y", documented, inferred in amber when above zero, confirmed by
-     maintainers; no bubbles). No buttons: the Architecture Audit
-     is offered once, in the end block;
+     maintainers as a neutral tile, never amber, captioned "of N, open for
+     review"; no bubbles). The zero is shown as it is. No buttons: the
+     Architecture Audit is offered once, in the end block;
   2. **Tier 2, heads of department** (`render_tier2`, `id="meaning"`): selected
      examples (only when the presentation file has a record, plain links), up to
      three "how far to trust it" points (`trust_points`) and next steps for
@@ -213,12 +214,20 @@ block fails with `approval_missing` even when every digest matches.
   The hub (`templates/open-architecture/index.html`) follows the same cascade:
   a first view (`render_programme_summary`: the purpose line, one status
   sentence, four plain tiles for projects, decisions, inferred and confirmed by
-  maintainers; no buttons, no bubbles), then calm cards (`render_profile_cards`:
-  project, one plain line from `card_line` using the presentation file, a link),
-  one note for maintainers, "How to read a profile", and the purpose and method
-  copy in one closed `<details id="about">` fold. The Architecture Audit is
-  offered once, in the end block. Styles live in
-  `site/assets/css/open-architecture-v4.css`; the script clamps long statements,
+  maintainers, the last neutral and captioned "of N, open for review", then the
+  one maintainer note, "Maintain one of these projects?", with a coral `oa-act`
+  link to the review repository's README; no buttons, no bubbles), then calm
+  cards (`render_profile_cards`: project, one plain line from `card_line` using
+  the presentation file, a link), "How to read a profile", and the purpose and
+  method copy in one closed `<details id="about">` fold. The status sentence is
+  built from the data: it says the profiles are exploratory and open for
+  review, then either that no maintainer has confirmed a decision yet (adding
+  "or independent reviewer" only while every profile's `independent_validation`
+  is `deferred`) or how many of the decisions the maintainers have confirmed,
+  then the non-affiliation line. The
+  Architecture Audit is offered once, in the end block. Styles live in
+  `site/assets/css/open-architecture-v5.css` (v4 stays served unchanged; a
+  changed stylesheet ships under a new name); the script clamps long statements,
   drives the information bubbles on hub cards, the badge Copy buttons and opens the fold for deep links.
 - Presentation file (`data/open-architecture/presentation.json`, version
   `oa-presentation/0.1`): editorial choices kept outside the approved bundles and
@@ -346,9 +355,10 @@ publisher must re-run the verification. CI does not re-read upstream bytes.
 6. A correction is a new version (`v<N+1>`) whose manifest names the previous
    snapshot digest; never edit a committed bundle.
 
-The index and methodology copy lives in `templates/open-architecture/`. Their
-status sentences ("no profiled project ... has reviewed its profile") are
-static: update them when a maintainer review is recorded.
+The index and methodology copy lives in `templates/open-architecture/`. The
+hub's first-view status sentence and tiles are generated from the bundles; the
+methodology's status sentences ("no profiled project ... has reviewed its
+profile") are static: update them when a maintainer review is recorded.
 
 ### CTAs
 
