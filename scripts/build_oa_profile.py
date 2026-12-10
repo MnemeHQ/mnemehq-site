@@ -626,7 +626,7 @@ def render_tier1(profile: dict[str, Any], manifest: dict[str, Any], presentation
 
 
 def trust_points(profile: dict[str, Any], manifest: dict[str, Any]) -> list[str]:
-    """At most three short lines on how far to trust the page. Counts and recorded fields only."""
+    """At most three short, plain lines on how far to trust the page. Counts and recorded fields only."""
     f = profile_facts(profile, manifest)
     n, inf = f["decisions"], f["inferred"]
     name = profile["project_name"]
@@ -634,25 +634,32 @@ def trust_points(profile: dict[str, Any], manifest: dict[str, Any]) -> list[str]
     pts: list[str] = []
     if inferred:
         titles = ", ".join(f"\u201c<a href=\"#{e(d['id'])}\">{e(d['title'])}</a>\u201d" for d in inferred)
-        pts.append(e(f"{inf} of the {n} decisions {'is' if inf == 1 else 'are'} our reading across the cited"
-                     " sources, not stated in the documents. Start with the evidence for ") + titles + ".")
+        pts.append(e(f"{inf} of the {n} decisions {'is' if inf == 1 else 'are'} our own reading across several"
+                     " sources, not something the documents state. Check the evidence for ") + titles + " first.")
+
+    def count(k: int) -> str:
+        return f"all {n}" if k == n else f"{k} of the {n}"
+
     no_status, no_why = n - f["lifecycle_stated"], n - f["rationale_stated"]
-    gaps = []
-    if no_status:
-        gaps.append(f"{'All ' if no_status == n else ''}{no_status} {'lists' if no_status == 1 else 'list'} no status")
-    if no_why:
-        gaps.append(f"{'All ' if no_why == n else ''}{no_why} {'lists' if no_why == 1 else 'list'} no rationale")
-    if gaps:
-        pts.append(e(f"Of the {n} decisions, {' and '.join(gaps)}. We mark them unknown; the cited source may"
-                     " say more."))
+    if no_status and no_why:
+        gap = (f"For {count(no_status)} decisions the documents give no status (accepted, replaced and so on),"
+               f" and for {'all' if no_why == n else no_why} no reason.")
+    elif no_status:
+        gap = f"For {count(no_status)} decisions the documents give no status (accepted, replaced and so on)."
+    elif no_why:
+        gap = f"For {count(no_why)} decisions the documents give no reason."
+    else:
+        gap = ""
+    if gap:
+        pts.append(e(f"{gap} We show these as unknown instead of guessing."))
     pins = " ".join(
         _link(_tree_url(r["repository"], r["commit_sha"]), r["commit_sha"][:7]) for r in profile["source_revisions"]
     )
-    tail = (f", so the project may have changed. Mneme HQ did this research independently, unaffiliated with"
-            f" {name}")
-    tail += (", and no outside reviewer has checked it against the source." if profile["independent_validation"]
-             == "deferred" else ".")
-    pts.append("We read commit " + pins + e(tail))
+    tail = (f", and the project may have changed since. This is independent work by Mneme HQ, not affiliated"
+            f" with {name}")
+    tail += (", and no outside reviewer has checked it." if profile["independent_validation"] == "deferred"
+             else ".")
+    pts.append("We read the documents at commit " + pins + e(tail))
     return pts
 
 
@@ -702,7 +709,7 @@ def _chip(text: str, modifier: str = "", bubble: str = "") -> str:
 
 def render_decision(index: int, dec: dict[str, Any], evidence: dict[str, dict[str, Any]],
                     manifest: dict[str, Any], profile: dict[str, Any], indent: str = "      ") -> str:
-    """One calm panel: title, two or three plain chips, statement, a list of folds, one action row.
+    """One calm panel: title, two or three plain chips, statement and a list of folds, with a quiet review link top right.
 
     Facts live once: the chips carry interpretation, lifecycle, scope and review status. The
     labels are explained once above the list, so the panel has no information bubbles.
@@ -730,6 +737,7 @@ def render_decision(index: int, dec: dict[str, Any], evidence: dict[str, dict[st
         f'{i2}    <h3 id="{e(dec_id)}-title"><a href="#{e(dec_id)}">{e(dec["title"])}</a></h3>\n',
         f'{i2}    <ul class="oa-chips" aria-label="Decision facts">{"".join(chips)}</ul>\n',
         f"{i2}  </div>\n",
+        f'{i2}  {review_link(decision_review_url(profile, manifest, dec_id), "Review this decision", "oa-review-link")}\n',
         f"{i2}</header>\n",
         f'{i2}<div class="oa-dec-body">\n',
         f'{i2}  <p class="oa-stmt" id="{e(dec_id)}-statement" data-oa-clamp>{e(dec["statement"])}</p>\n',
@@ -764,15 +772,6 @@ def render_decision(index: int, dec: dict[str, Any], evidence: dict[str, dict[st
         + f"{i2}        {latest}\n{i2}      </div>\n{i2}    </details>\n"
     )
     out.append(f"{i2}  </div>\n")
-    steps = []
-    if ids:
-        steps.append(_link(contract.pinned_github_url(evidence[ids[0]]), "Read the cited lines"))
-    steps.append(review_link(decision_review_url(profile, manifest, dec_id), "Review this decision", "oa-review-btn"))
-    out.append(
-        f'{i2}  <ul class="oa-dec-next" aria-label="Actions for this decision">'
-        + "".join(f"<li>{x}</li>" for x in steps)
-        + "</ul>\n"
-    )
     out.append(f"{i2}</div>\n{indent}</article>\n")
     return "".join(out)
 

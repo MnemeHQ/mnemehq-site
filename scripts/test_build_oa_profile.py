@@ -365,7 +365,7 @@ def test_components_without_relationships_omit_the_relationship_list(tmp_path):
 def test_required_wording_is_present():
     body = main_region(GOLDEN.read_text(encoding="utf-8"))
     assert "<h1>Synthetic Example (fixture) Architecture and Engineering Decisions</h1>" in body
-    assert "Mneme HQ did this research independently, unaffiliated with Synthetic Example (fixture)" in body
+    assert "independent work by Mneme HQ, not affiliated with Synthetic Example (fixture)" in body
     assert "<dt>Independent validation</dt><dd>Deferred</dd>" in body
     assert "Observed, not enforcement proof" in body
     assert "Neither is enforcement proof." in body
@@ -500,18 +500,23 @@ def test_ring_geometry_is_the_exact_fraction():
 def test_trust_points_appear_only_when_the_data_supports_them():
     pts = b.trust_points(P0, M0)
     assert len(pts) == 3
-    assert pts[0].startswith("1 of the 2 decisions is our reading across the cited sources, not stated in the documents.")
-    assert "Start with the evidence for \u201c<a href=\"#" in pts[0]
-    assert pts[1] == ("Of the 2 decisions, 1 lists no status and 1 lists no rationale. We mark them unknown; the"
-                      " cited source may say more.")
-    assert pts[2].startswith("We read commit <a href=") and f">{SHA[:7]}{b.NEW_TAB_NOTE}</a>" in pts[2]
-    assert "and no outside reviewer has checked it against the source." in pts[2]
+    assert pts[0].startswith("1 of the 2 decisions is our own reading across several sources, not something the"
+                             " documents state. Check the evidence for \u201c<a href=\"#")
+    assert pts[0].endswith("</a>\u201d first.")
+    assert pts[1] == ("For 1 of the 2 decisions the documents give no status (accepted, replaced and so on), and"
+                      " for 1 no reason. We show these as unknown instead of guessing.")
+    assert pts[2].startswith("We read the documents at commit <a href=") and f">{SHA[:7]}{b.NEW_TAB_NOTE}</a>" in pts[2]
+    assert ", and no outside reviewer has checked it." in pts[2]
 
     p = copy.deepcopy(P0)
     for d in p["decisions"]:
         d.update(interpretation="documented", lifecycle="Accepted", rationale="Stated.")
     pts = b.trust_points(p, M0)
-    assert len(pts) == 1 and pts[0].startswith("We read commit")
+    assert len(pts) == 1 and pts[0].startswith("We read the documents at commit")
+    for d in p["decisions"]:
+        d.update(lifecycle=None, rationale=None)
+    assert b.trust_points(p, M0)[0] == ("For all 2 decisions the documents give no status (accepted, replaced and so"
+                                        " on), and for all 2 no reason. We show these as unknown instead of guessing.")
 
 
 def test_tier1_review_sentence_follows_review_statuses(tmp_path):
@@ -527,7 +532,7 @@ def test_tier1_review_sentence_follows_review_statuses(tmp_path):
     assert has_stat(tier(body, 'id="summary"', 'id="meaning"'), "Confirmed by maintainers", "1")
 
 
-def test_decision_panels_keep_anchors_and_link_evaluator_steps():
+def test_decision_panels_keep_anchors_evidence_and_a_quiet_review_link():
     body = main_region(GOLDEN.read_text(encoding="utf-8"))
     evidence = {ev["id"]: ev for ev in P0["evidence"]}
     for i, dec in enumerate(P0["decisions"], start=1):
@@ -544,7 +549,7 @@ def test_decision_panels_keep_anchors_and_link_evaluator_steps():
             f"&amp;title=Review%3A%20synthetic-example%20{dec['id']}&amp;profile=synthetic-example"
             f"&amp;snapshot=synthetic-example%40v1&amp;decision={dec['id']}"
         )
-        assert (f'<a href="{review}" class="oa-review-btn" rel="noopener" target="_blank"'
+        assert (f'<a href="{review}" class="oa-review-link" rel="noopener" target="_blank"'
                 f' data-oa-event="oa_maintainer_review_click">Review this decision{b.NEW_TAB_NOTE}</a>') in body
     assert ">or email</a>" not in body, "the email fallback is page-level, not repeated on every panel"
     assert body.count(f'href="mailto:{b.REVIEW_EMAIL}?subject=') == 1
