@@ -469,8 +469,8 @@ def render_related(siblings: list[tuple[str, str]], indent: str = "  ") -> str:
 
 # Why this section exists, in one plain line (owner copy; used on every OA page).
 PURPOSE_LINE = (
-    "Open Architecture makes the architectural decisions behind well-known open-source projects"
-    " visible and checkable, so engineers can see what was decided and check it against the source."
+    "Open Architecture reads the design documents of open-source projects, lists the architecture"
+    " decisions they record, and links each one to its source lines so you can check it."
 )
 
 # Information bubbles: what a number or label means, and why it matters to a
@@ -493,14 +493,14 @@ TIPS = {
                 " The project may have changed since, so compare with the latest version before you act."),
     "repository": ("The public repository this page reads. We are independent and not affiliated"
                    " with the project."),
-    "profile_date": ("The date we wrote this profile. The page may be published on a later date, shown in"
-                     " the byline. Anything the project changed after the profile date is not covered."),
+    "profile_date": ("The date we wrote this profile. It covers only the version we read; later changes"
+                     " to the project are not covered. The byline shows the publication date, which can differ."),
     "validation": ("No independent reviewer has checked this page against the source yet."
                    " Treat it as a careful first reading."),
     "sources": ("How many line ranges back this decision. Each one opens the exact lines in the version"
                 " we read."),
-    "lifecycle_chip": ("The status the project records for this decision, such as accepted."
-                       " Unknown means we do not record one: the cited lines state no status, or the source's own"
+    "lifecycle_chip": ("The status the project states for this decision, such as accepted."
+                       " Unknown means we show no status: the cited lines give no status, or the source's own"
                        " status wording is not one we assess."),
     "review_chip": ("Who has reviewed this decision. A maintainer review covers this decision only,"
                     " not the whole page."),
@@ -646,7 +646,7 @@ def render_exec_summary(profile: dict[str, Any], manifest: dict[str, Any], inden
         f"{i2}  <div><dt>Why this page exists</dt><dd>{e(PURPOSE_LINE)}"
         f' <a href="{METHODOLOGY_URL_PATH}" data-oa-event="oa_methodology_click">How we build these pages</a>.'
         "</dd></div>\n"
-        f"{i2}  <div><dt>What {e(name)} has recorded</dt><dd>"
+        f"{i2}  <div><dt>What we read in {e(name)}</dt><dd>"
         f'<ul class="oa-chips oa-exec-titles" aria-label="Decision titles">{chips}</ul>{more}</dd></div>\n'
         f"{i2}  <div><dt>How solid this is</dt><dd>{e(how_solid_text(profile, manifest))}</dd></div>\n"
         f"{i2}  <div><dt>What to do</dt><dd>"
