@@ -230,7 +230,7 @@ def test_published_tiers_show_exact_bundle_counts():
         if "coverage" in pres:
             assert f"<dt>Selection basis</dt><dd>{b.e(pres['coverage']['basis'])}</dd>" in page
             assert f"read from {pres['coverage']['cited']} of the project&#x27;s {pres['coverage']['total']}" in t1
-        assert f"The {b.e(profile['project_name'])} maintainers have not reviewed this reading" in t1
+        assert f"The {b.e(profile['project_name'])} maintainers have not confirmed this reading" in t1
         index = (SECTION / "index.html").read_text(encoding="utf-8")
         assert f'<article class="oa-pcard" id="profile-{entry["slug"]}">' in index
     index = (SECTION / "index.html").read_text(encoding="utf-8")

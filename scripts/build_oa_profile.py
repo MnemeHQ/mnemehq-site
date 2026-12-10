@@ -592,7 +592,7 @@ def tier1_text(profile: dict[str, Any], manifest: dict[str, Any], presentation: 
     if proposed:
         first += f" Of these, {proposed} {'is a proposal' if proposed == 1 else 'are proposals'} the project has not adopted."
     if rev == 0:
-        second = f"The {name} maintainers have not reviewed this reading. It reports what the documents say and does not check the code."
+        second = f"The {name} maintainers have not confirmed this reading. It reports what the documents say and does not check the code."
     else:
         second = (f"{rev} of {n} {'has' if rev == 1 else 'have'} been confirmed or corrected by the {name}"
                   " maintainers; the rest are our reading. It reports what the documents say and does not check"

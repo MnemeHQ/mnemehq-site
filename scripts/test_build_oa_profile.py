@@ -382,7 +382,7 @@ def test_required_wording_is_present():
             f' data-oa-event="oa_missing_decision_click">suggest a missing decision{b.NEW_TAB_NOTE}</a>') in body
     assert b.REVIEW_EFFORT_LINE in body
     assert "Request a review or correction" not in body
-    assert "maintainers have not reviewed this reading" in body
+    assert "maintainers have not confirmed this reading" in body
     for item in M0["exclusions"]:
         assert b.e(item) in body
 
@@ -458,7 +458,7 @@ def test_tier1_sentence_and_actions_then_tier2_trust_and_next_steps():
     assert b.e(b.tier1_text(P0, M0, None)) in t1
     assert b.tier1_text(P0, M0, None) == (
         f"We read {name}'s public documents and selected 2 decisions. The {name} maintainers have not"
-        " reviewed this reading. It reports what the documents say and does not check the code."
+        " confirmed this reading. It reports what the documents say and does not check the code."
     )
     assert 'class="cta-btn-primary"' not in t1 and "cta-row" not in t1, "the Audit CTA appears once, at the bottom"
     assert b.e(b.PURPOSE_LINE) not in body, "the purpose line lives on the hub, not on profile pages"
@@ -521,13 +521,13 @@ def test_trust_points_appear_only_when_the_data_supports_them():
 
 def test_tier1_review_sentence_follows_review_statuses(tmp_path):
     body = main_region(GOLDEN.read_text(encoding="utf-8"))
-    assert "maintainers have not reviewed this reading" in body
+    assert "maintainers have not confirmed this reading" in body
 
     def fn(p):
         p["decisions"][0]["review_status"] = "maintainer_confirmed"
         p["decisions"][0]["maintainer_consent_ref"] = "consent-record-7f3a"
     body = main_region(render(make_bundle(tmp_path, p_fn=fn)))
-    assert "have not reviewed this reading" not in body
+    assert "have not confirmed this reading" not in body
     assert "1 of 2 has been confirmed or corrected by the Synthetic Example (fixture) maintainers" in body
     assert has_stat(tier(body, 'id="summary"', 'id="meaning"'), "Confirmed by maintainers", "1")
 
