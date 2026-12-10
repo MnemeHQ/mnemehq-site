@@ -151,7 +151,7 @@ def test_published_pages_carry_required_wording_and_ctas():
         name = profile["project_name"]
         assert b.DISCLAIMER in profile["limitations"]
         assert b.e(b.DISCLAIMER) in page
-        assert f"independent work by Mneme HQ, not affiliated with {b.e(name)}" in page
+        assert f"Mneme HQ did this work independently. {b.e(name)} is not affiliated" in page
         assert "<dt>Independent validation</dt><dd>Deferred</dd>" in page
         for rev in profile["source_revisions"]:
             assert rev["commit_sha"] in page
@@ -226,6 +226,9 @@ def test_published_tiers_show_exact_bundle_counts():
         t2 = page[page.index('id="meaning"'):page.index('id="decisions"')]
         for point in b.trust_points(profile, manifest):
             assert point in t2
+        for label, line in b.irt_points(profile, manifest):
+            assert f"<strong>{label}:</strong> {b.e(line)}" in t2, (entry["slug"], label)
+        assert "none" not in t2.lower(), entry["slug"]
         assert 'aria-label="Examples"' in t2 and b.e(pres["selection_note"]) in t2
         for dec_id in pres["selected_findings"]:
             assert f'<a href="#{dec_id}">' in t2

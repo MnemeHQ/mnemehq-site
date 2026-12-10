@@ -202,8 +202,14 @@ block fails with `approval_missing` even when every digest matches.
      review"; no bubbles). The zero is shown as it is. No buttons: the
      Architecture Audit is offered once, in the end block;
   2. **Tier 2, heads of department** (`render_tier2`, `id="meaning"`): selected
-     examples (only when the presentation file has a record, plain links), up to
-     three "how far to trust it" points (`trust_points`) and next steps for
+     examples (only when the presentation file has a record, plain links), an
+     "Intent, risk, accountability" row (`irt_points`: intent counts decisions
+     with a stated rationale; risk is stated as not recorded; accountability
+     counts maintainer-reviewed decisions and says deciders and owners are not
+     recorded; no "none", no "not yet" promise for fields the schema lacks; see
+     the methodology section `#intent-risk-accountability`), up to three "how
+     far to trust it" points (`trust_points`; the gap point covers missing
+     status only, since a missing reason is on the Intent line) and next steps for
      maintainers and evaluators, whose links use the coral action colour
      (`oa-act`; coral marks actions on these pages);
   3. **Tier 3, team leads, engineers and analysts**: one panel per decision, then
