@@ -218,6 +218,9 @@ def test_published_tiers_show_exact_bundle_counts():
             ("Confirmed by maintainers", str(facts["maintainer_reviewed"])),
         ):
             assert f'<dt>{label}</dt><dd class="oa-stat-value">{value}</dd>' in t1, (entry["slug"], label)
+        assert (f'<div class="oa-stat oa-stat--open"><dt>Confirmed by maintainers</dt>'
+                f'<dd class="oa-stat-value">{facts["maintainer_reviewed"]}</dd>'
+                f'<dd class="oa-stat-caption">of {facts["decisions"]}, open for review</dd></div>') in t1
         assert b.e(b.tier1_text(profile, manifest, pres)) in t1
         assert 'class="oa-tip-btn"' not in t1
         t2 = page[page.index('id="meaning"'):page.index('id="decisions"')]
@@ -251,6 +254,15 @@ def test_hub_is_a_three_tier_cascade():
                          ("Confirmed by maintainers", 0)):
         assert f'<dt>{label}</dt><dd class="oa-stat-value">{value}</dd>' in t1, label
     assert t1.count('<div class="oa-stat') == 4 and "cta-btn" not in t1 and "oa-tip-btn" not in t1
+    assert (f'<div class="oa-stat oa-stat--open"><dt>Confirmed by maintainers</dt><dd class="oa-stat-value">0</dd>'
+            f'<dd class="oa-stat-caption">of {total}, open for review</dd></div>') in t1
+    assert ("The profiles are exploratory and open for review: any maintainer can confirm or correct a decision"
+            " in public on GitHub. None has been confirmed or independently checked yet. We have no affiliation"
+            " with the projects.") in t1
+    # The maintainer note appears once, in the first view, not again under the cards.
+    assert main.count("Maintain one of these projects?") == 1 and "Maintain one of these projects?" in t1
+    assert "oa-pcards-note" not in main
+    assert t1.count('href="https://github.com/MnemeHQ/open-architecture#readme" class="oa-act"') == 1
     # Tier 2: calm cards. Name, one plain line, a link. Detail lives on the profile page.
     for (profile, manifest), entry in zip(loaded, REAL["profiles"]):
         card = main[main.index(f'id="profile-{entry["slug"]}"'):]

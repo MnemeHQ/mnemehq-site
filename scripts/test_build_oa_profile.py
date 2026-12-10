@@ -431,7 +431,11 @@ def test_tier1_stats_are_exact_counts_from_the_bundle():
     assert has_stat(t1, "Decisions", str(n))
     assert has_stat(t1, "Documented", str(documented))
     assert has_stat(t1, "Confirmed by maintainers", "0")
-    assert t1.count('<div class="oa-stat">') == 3
+    # The zero stays, but it reads as an open slot: a neutral tile, never amber, with "open for review".
+    assert (f'<div class="oa-stat oa-stat--open"><dt>Confirmed by maintainers</dt><dd class="oa-stat-value">0</dd>'
+            f'<dd class="oa-stat-caption">of {n}, open for review</dd></div>') in t1
+    assert t1.count('<div class="oa-stat">') == 2
+    assert "none" not in t1.lower()
     assert 'class="oa-tip-btn"' not in t1, "Tier 1 must read without hovering"
     # Low-value numbers live in the Snapshot section, not in the tiers.
     assert "Unique evidence links" not in t1 and "Licence" not in t1 and M0["snapshot_digest"] not in t1
@@ -530,6 +534,44 @@ def test_tier1_review_sentence_follows_review_statuses(tmp_path):
     assert "have not confirmed this reading" not in body
     assert "1 of 2 has been confirmed or corrected by the Synthetic Example (fixture) maintainers" in body
     assert has_stat(tier(body, 'id="summary"', 'id="meaning"'), "Confirmed by maintainers", "1")
+    assert "of 2, open for review" in tier(body, 'id="summary"', 'id="meaning"')
+
+
+def _hub_bundles(reviewed: int = 0, validation: str = "deferred"):
+    p = copy.deepcopy(P0)
+    p["independent_validation"] = validation
+    for d in p["decisions"][:reviewed]:
+        d["review_status"] = "maintainer_confirmed"
+        d["maintainer_consent_ref"] = "consent-record-7f3a"
+    return [(p, M0)]
+
+
+def test_hub_first_view_status_sentence_and_review_line():
+    out = b.render_programme_summary(_hub_bundles())
+    assert ("The profiles are exploratory and open for review: any maintainer can confirm or correct a decision"
+            " in public on GitHub. None has been confirmed or independently checked yet. We have no affiliation"
+            " with the projects.") in out
+    assert out.index("We have no affiliation") < out.index('data-oa-event="oa_methodology_click">How we make these')
+    assert ('<div class="oa-stat oa-stat--open"><dt>Confirmed by maintainers</dt><dd class="oa-stat-value">0</dd>'
+            '<dd class="oa-stat-caption">of 2, open for review</dd></div>') in out
+    labels = re.findall(r"<dt>([^<]+)</dt>", out)
+    assert labels == ["Projects", "Decisions", "Inferred", "Confirmed by maintainers"]
+    assert (f'<p class="oa-exec-review">Maintain one of these projects? <a href="{b.REVIEW_README_URL}"'
+            f' class="oa-act" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">'
+            f'Confirm or correct a decision on GitHub{b.NEW_TAB_NOTE}</a>.</p>') in out
+    assert out.index("</dl>") < out.index('class="oa-exec-review"')
+    assert "cta-btn" not in out and "oa-tip-btn" not in out
+
+
+def test_hub_status_sentence_follows_the_data():
+    out = b.render_programme_summary(_hub_bundles(validation="not_deferred"))
+    assert "None has been confirmed yet. We have no affiliation" in out
+    assert "independently checked" not in out
+    out = b.render_programme_summary(_hub_bundles(reviewed=1))
+    assert "1 of 2 has been confirmed by the maintainers. We have no affiliation" in out
+    assert "None has been confirmed" not in out
+    out = b.render_programme_summary(_hub_bundles(reviewed=2))
+    assert "2 of 2 have been confirmed by the maintainers." in out
 
 
 def test_decision_panels_keep_anchors_evidence_and_a_quiet_review_link():
