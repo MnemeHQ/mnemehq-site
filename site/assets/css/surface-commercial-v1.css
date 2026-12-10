@@ -1,0 +1,115 @@
+/* surface-commercial-v1.css: the surface photo mark for the commercial pages whose heroes
+ * are not .hero (pricing, audit, tools, pilot). Linked after surface-v1.css; every rule is
+ * scoped to body.surface. The mask and background are copied from surface-v1.css part 2.
+ *
+ * These heroes are centred columns, so the mark only appears where the space beside the
+ * column holds it with a 40px gap: from 1240px up, its width is what is left of the half
+ * viewport after the column (--mark-half), the 28px inset and the gap.
+ *   .pricing-hero, .audit-hero, .tool-hero: hero mark at the right edge
+ *   pilot (body.surface-pilot): the mark hangs off <main> beside the heading
+ *   pricing .cta-banner: the mirrored closing mark at the left edge (as surface-bookend)
+ *   audit .audit-section: full-width bands and a numbered chip on the title
+ */
+
+body.surface .pricing-hero { --mark-half: 400px; }
+body.surface .audit-hero { --mark-half: 340px; }
+body.surface .tool-hero { --mark-half: 390px; }
+body.surface.surface-pilot main { --mark-half: 340px; }
+body.surface main > .cta-banner { --mark-half: 410px; }
+
+body.surface :is(.pricing-hero, .audit-hero, .tool-hero) { position: relative; isolation: isolate; }
+
+@media (min-width: 1240px) {
+  body.surface :is(.pricing-hero, .audit-hero, .tool-hero)::before,
+  body.surface.surface-pilot main::before,
+  body.surface main > .cta-banner::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    right: calc(50% - 50vw + 28px);
+    width: clamp(160px, calc(50vw - var(--mark-half) - 68px), 360px);
+    aspect-ratio: 5 / 6;
+    transform: translateY(-50%);
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, transparent 62%, color-mix(in srgb, var(--action) 55%, transparent) 100%),
+      var(--mark-img) var(--mark-pos) / auto 100% no-repeat;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 360'%3E%3Crect x='0' y='0' width='76' height='360' rx='34'/%3E%3Crect x='112' y='65' width='76' height='230' rx='34'/%3E%3Crect x='224' y='0' width='76' height='360' rx='34'/%3E%3C/svg%3E"), linear-gradient(to bottom, #000 60%, transparent 100%);
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 360'%3E%3Crect x='0' y='0' width='76' height='360' rx='34'/%3E%3Crect x='112' y='65' width='76' height='230' rx='34'/%3E%3Crect x='224' y='0' width='76' height='360' rx='34'/%3E%3C/svg%3E"), linear-gradient(to bottom, #000 60%, transparent 100%);
+    -webkit-mask-size: 100% 100%, 100% 100%;
+    mask-size: 100% 100%, 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+    opacity: 0.7;
+    filter: contrast(1.05);
+  }
+
+  /* pilot: no hero element, so the mark hangs off the full-width <main> beside the h1 */
+  body.surface.surface-pilot main { position: relative; isolation: isolate; }
+  body.surface.surface-pilot main::before { top: var(--mark-top, 150px); right: 28px; transform: none; }
+
+  /* pricing closing card: mirrored at the left edge of the viewport, beside the card */
+  body.surface main > .cta-banner { position: relative; isolation: isolate; }
+  body.surface main > .cta-banner::before {
+    right: auto;
+    left: calc(50% - 50vw + 28px);
+    background:
+      linear-gradient(270deg, transparent 62%, color-mix(in srgb, var(--action) 55%, transparent) 100%),
+      var(--mark-img-2, var(--mark-img)) var(--mark-pos-2, 40% 50%) / auto 100% no-repeat;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 360'%3E%3Crect x='0' y='0' width='76' height='360' rx='34'/%3E%3Crect x='112' y='65' width='76' height='230' rx='34'/%3E%3Crect x='224' y='0' width='76' height='360' rx='34'/%3E%3C/svg%3E"), linear-gradient(to top, #000 55%, transparent 100%);
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 360'%3E%3Crect x='0' y='0' width='76' height='360' rx='34'/%3E%3Crect x='112' y='65' width='76' height='230' rx='34'/%3E%3Crect x='224' y='0' width='76' height='360' rx='34'/%3E%3C/svg%3E"), linear-gradient(to top, #000 55%, transparent 100%);
+  }
+}
+
+/* Audit: the plain sections become full-width alternating bands with a hairline, and each
+ * title gets the numbered chip. The distinction card keeps its own card styling. */
+body.surface main > .audit-section:not(.audit-distinction) {
+  position: relative;
+  clip-path: inset(0 -100vmax);
+}
+body.surface main > .audit-section:nth-child(even of .audit-section:not(.audit-distinction)) {
+  background: var(--band);
+  box-shadow: 0 0 0 100vmax var(--band);
+}
+body.surface main > .audit-section:not(.audit-distinction)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100vmax;
+  right: -100vmax;
+  height: 1px;
+  background: var(--border2);
+  pointer-events: none;
+}
+body.surface main > .audit-section:not(.audit-distinction) { padding-top: 4.5rem; padding-bottom: 4rem; }
+body.surface main { counter-reset: surfaudit; }
+body.surface main > .audit-section:not(.audit-distinction) > .audit-section-title::before {
+  counter-increment: surfaudit;
+  content: counter(surfaudit, decimal-leading-zero);
+  display: block;
+  width: fit-content;
+  margin-bottom: 0.85rem;
+  padding: 2px 7px;
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  color: var(--accent);
+}
+
+@media (max-width: 700px) {
+  body.surface main > .audit-section:not(.audit-distinction) { padding-top: 3rem; padding-bottom: 2.5rem; }
+}
+
+@media print {
+  body.surface :is(.pricing-hero, .audit-hero, .tool-hero)::before,
+  body.surface.surface-pilot main::before,
+  body.surface main > .cta-banner::before { display: none; }
+  body.surface main > .audit-section { box-shadow: none !important; background: none !important; clip-path: none; }
+}
