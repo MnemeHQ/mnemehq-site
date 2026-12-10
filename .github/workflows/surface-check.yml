@@ -1,0 +1,33 @@
+name: surface check
+
+# Every page in a tiered section must opt in to the page surface system
+# (site/assets/css/surface-v1.css). Opt-in is by classes on <body>, so a new page
+# silently ships without it unless this runs. Also catches a missing --mark-img
+# photo, surface CSS on one page with an old ?v=, and a builder that would drop
+# the classes on regeneration.
+#
+# See scripts/check_surface.py and the site-ux skill, "Page surface system".
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check-surface:
+    name: Check the page surface system
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run surface check
+        run: python scripts/check_surface.py

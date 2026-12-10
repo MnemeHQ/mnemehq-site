@@ -28,6 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_howto_page as howto  # noqa: E402
+import surface_assets  # noqa: E402
 
 W = Path(__file__).resolve().parents[1]
 SRC = W / "templates" / "setup"
@@ -131,6 +132,8 @@ def build(slug: str) -> Path:
         body = body.replace("<!-- setup:fallback -->", fallback_html(chooser_data()))
     body = howto.decorate_blocks(howto.fill_blocks(body, FIXTURE))
     head_start, consent, icon, style, body_start, tail = howto.chrome_parts()
+    # Reference tier: the hub gets the line field only, the guides add the numbered chips.
+    body_start = body_start.replace("<body>", f'<body class="{surface_assets.reference_body_class(chips=not is_hub)}">', 1)
     e = lambda s: html.escape(s, quote=True)
     og_img = howto.og_image_url(path_part)
     head = (
@@ -140,6 +143,7 @@ def build(slug: str) -> Path:
         + '  <link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>\n'
         + '  <link rel="stylesheet" href="/assets/css/fonts.css">\n'
         + '  <link rel="stylesheet" href="/assets/css/base.css?v=20261204b">\n'
+        + surface_assets.reference_links()
         + SETUP_CSS
         + f'  <meta name="description" content="{e(meta["description"])}" />\n'
         + '  <meta name="robots" content="index, follow" />\n'
