@@ -151,7 +151,7 @@ def test_published_pages_carry_required_wording_and_ctas():
         name = profile["project_name"]
         assert b.DISCLAIMER in profile["limitations"]
         assert b.e(b.DISCLAIMER) in page
-        assert f"Independent research, not affiliated with {b.e(name)}" in page
+        assert f"independent research, not affiliated with {b.e(name)}" in page
         assert "<dt>Independent validation</dt><dd>Deferred</dd>" in page
         for rev in profile["source_revisions"]:
             assert rev["commit_sha"] in page
@@ -214,7 +214,7 @@ def test_published_tiers_show_exact_bundle_counts():
         t1 = page[page.index('id="summary"'):page.index('id="meaning"')]
         for label, value in (
             ("Decisions", str(facts["decisions"])),
-            ("Stated directly", str(facts["documented"])),
+            ("Documented", str(facts["documented"])),
             ("Confirmed by maintainers", str(facts["maintainer_reviewed"])),
         ):
             assert f'<dt>{label}</dt><dd class="oa-stat-value">{value}</dd>' in t1, (entry["slug"], label)
@@ -229,8 +229,8 @@ def test_published_tiers_show_exact_bundle_counts():
         assert f"<dt>Unique evidence links</dt><dd>{len(profile['evidence'])}</dd>" in page
         if "coverage" in pres:
             assert f"<dt>Selection basis</dt><dd>{b.e(pres['coverage']['basis'])}</dd>" in page
-            assert f"selected from {pres['coverage']['total']}" in t1
-        assert f"The {b.e(profile['project_name'])} maintainers have not reviewed them" in t1
+            assert f"drawn from {pres['coverage']['cited']} of {pres['coverage']['total']}" in t1
+        assert f"The {b.e(profile['project_name'])} maintainers have not reviewed this reading" in t1
         index = (SECTION / "index.html").read_text(encoding="utf-8")
         assert f'<article class="oa-pcard" id="profile-{entry["slug"]}">' in index
     index = (SECTION / "index.html").read_text(encoding="utf-8")
@@ -258,6 +258,7 @@ def test_presentation_with_a_stale_digest_or_unknown_decision_fails_closed(tmp_p
         lambda d: d["profiles"][0].update(snapshot_digest="sha256:" + "0" * 64),
         lambda d: d["profiles"][0].update(selected_findings=["dec-not-real", "a", "b"]),
         lambda d: d["profiles"][0].update(selected_findings=d["profiles"][0]["selected_findings"][:2]),
+        lambda d: d["profiles"][0]["coverage"].update(cited=d["profiles"][0]["coverage"]["total"] + 1),
         lambda d: d.update(presentation_version="oa-presentation/9"),
     ):
         data = copy.deepcopy(good)
@@ -283,6 +284,10 @@ def test_generated_copy_does_not_assume_decision_records():
         manifest = c.load_json_file(REPO / entry["bundle"] / "manifest.json")
         approved = [profile["summary"], *profile["limitations"], *(manifest.get("exclusions") or [])]
         approved += [d[k] for d in profile["decisions"] for k in ("title", "statement", "rationale") if d[k]]
+        pres = {r["slug"]: r for r in c.load_json_file(REPO / "data" / "open-architecture" / "presentation.json")["profiles"]}[entry["slug"]]
+        for part in (pres.get("coverage") or {}).values():
+            approved.append(str(part))
+        approved += [pres["selection_note"], *(pres.get("inventory") or {}).values()]
         for text in sorted(approved, key=len, reverse=True):
             body = body.replace(b.e(text), "")
         assert "decision record" not in body.lower(), entry["slug"]

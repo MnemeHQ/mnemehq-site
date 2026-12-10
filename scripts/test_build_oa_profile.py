@@ -365,7 +365,7 @@ def test_components_without_relationships_omit_the_relationship_list(tmp_path):
 def test_required_wording_is_present():
     body = main_region(GOLDEN.read_text(encoding="utf-8"))
     assert "<h1>Synthetic Example (fixture) Architecture and Engineering Decisions</h1>" in body
-    assert "Independent research, not affiliated with Synthetic Example (fixture)" in body
+    assert "independent research, not affiliated with Synthetic Example (fixture)" in body
     assert "<dt>Independent validation</dt><dd>Deferred</dd>" in body
     assert "Observed, not enforcement proof" in body
     assert "Neither is enforcement proof." in body
@@ -382,7 +382,7 @@ def test_required_wording_is_present():
             ' data-oa-event="oa_missing_decision_click">suggest a missing decision</a>') in body
     assert b.REVIEW_EFFORT_LINE in body
     assert "Request a review or correction" not in body
-    assert "maintainers have not reviewed them" in body
+    assert "maintainers have not reviewed this reading" in body
     for item in M0["exclusions"]:
         assert b.e(item) in body
 
@@ -429,7 +429,7 @@ def test_tier1_stats_are_exact_counts_from_the_bundle():
     documented = sum(1 for d in decisions if d["interpretation"] == "documented")
     t1 = tier(body, 'id="summary"', 'id="meaning"')
     assert has_stat(t1, "Decisions", str(n))
-    assert has_stat(t1, "Stated directly", str(documented))
+    assert has_stat(t1, "Documented", str(documented))
     assert has_stat(t1, "Confirmed by maintainers", "0")
     assert t1.count('<div class="oa-stat">') == 3
     assert 'class="oa-tip-btn"' not in t1, "Tier 1 must read without hovering"
@@ -460,8 +460,7 @@ def test_tier1_sentence_and_actions_then_tier2_trust_and_next_steps():
     assert b.e(b.tier1_text(P0, M0, None)) in t1
     assert b.tier1_text(P0, M0, None) == (
         f"We read {name}'s public documents and selected 2 decisions. The {name} maintainers have not"
-        " reviewed them, so this is our reading, not theirs. It shows what the documents say, not whether"
-        " the code follows them."
+        " reviewed this reading, and it reports what the documents say, not whether the code follows them."
     )
     assert t1.count('class="cta-btn-primary"') == 1 and 'data-cta-position="hero"' in t1
     assert 'data-oa-event="oa_maintainer_review_click">Review this page on GitHub</a>' in t1
@@ -470,7 +469,7 @@ def test_tier1_sentence_and_actions_then_tier2_trust_and_next_steps():
     for point in b.trust_points(P0, M0):
         assert point in t2
     assert 'data-oa-event="oa_maintainer_review_click">confirm or correct this page</a>' in t2
-    assert 'data-oa-event="oa_audit_cta_click">check your own repository</a>' in t2
+    assert 'data-oa-event="oa_audit_cta_click">run the Architecture Audit on your own repository</a>' in t2
     assert 'class="cta-btn-primary"' not in t2
 
 
@@ -483,9 +482,15 @@ def test_tier2_selected_findings_come_only_from_the_presentation_record():
     for dec in P0["decisions"][:2]:
         assert f'<a href="#{dec["id"]}">{b.e(dec["title"])}</a>' in out
     assert "Chosen by us." in out and "See all 2 decisions" in out
-    cov = {"coverage": {"total": 7, "noun": "ADRs", "basis": "7 ADRs at the pin."}}
+    cov = {"coverage": {"total": 7, "cited": 2, "unit": "ADRs", "noun": "records", "basis": "7 ADRs at the pin."}}
     t1 = b.render_tier1(P0, M0, cov)
-    assert "from 7 ADRs." in t1 and "selected from 7" in t1
+    assert "drawn from 2 of its 7 records." in t1 and "drawn from 2 of 7 ADRs" in t1
+    inv = {"inventory": {"clause": "drawn from 2 general documents", "caption": "from 2 general documents"}}
+    t1 = b.render_tier1(P0, M0, inv)
+    assert "selected 2 decisions, drawn from 2 general documents." in t1 and "from 2 general documents<" in t1
+    prop = copy.deepcopy(P0)
+    prop["decisions"][0]["lifecycle"] = "proposed"
+    assert "1 is a proposal, not an adopted decision." in b.tier1_text(prop, M0, None)
 
 
 def test_ring_geometry_is_the_exact_fraction():
@@ -500,10 +505,10 @@ def test_trust_points_appear_only_when_the_data_supports_them():
     assert len(pts) == 3
     assert pts[0].startswith("1 of 2 decisions are stated directly in the project&#x27;s documents; 1 is our reading")
     assert "Read the evidence first for <a href=" in pts[0]
-    assert pts[1] == ("We leave the status of 1 decision and the rationale of 1 unknown rather than guess."
-                      " Unknown means we show nothing, not that the project lacks one.")
-    assert pts[2].startswith("We read version <a href=") and f">{SHA[:7]}</a>" in pts[2]
-    assert "No outside reviewer has checked it against the source yet." in pts[2]
+    assert pts[1] == ("1 state no status and 1 state no rationale. We show these as unknown, which means we show"
+                      " nothing, not that the project lacks one.")
+    assert pts[2].startswith("We read commit <a href=") and f">{SHA[:7]}</a>" in pts[2]
+    assert "no outside reviewer has checked it against the source." in pts[2]
 
     p = copy.deepcopy(P0)
     for d in p["decisions"]:
@@ -514,13 +519,13 @@ def test_trust_points_appear_only_when_the_data_supports_them():
 
 def test_tier1_review_sentence_follows_review_statuses(tmp_path):
     body = main_region(GOLDEN.read_text(encoding="utf-8"))
-    assert "maintainers have not reviewed them" in body
+    assert "maintainers have not reviewed this reading" in body
 
     def fn(p):
         p["decisions"][0]["review_status"] = "maintainer_confirmed"
         p["decisions"][0]["maintainer_consent_ref"] = "consent-record-7f3a"
     body = main_region(render(make_bundle(tmp_path, p_fn=fn)))
-    assert "have not reviewed them" not in body
+    assert "have not reviewed this reading" not in body
     assert "1 of 2 has been confirmed or corrected by the Synthetic Example (fixture) maintainers" in body
     assert has_stat(tier(body, 'id="summary"', 'id="meaning"'), "Confirmed by maintainers", "1")
 

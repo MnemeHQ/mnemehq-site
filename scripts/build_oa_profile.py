@@ -436,7 +436,7 @@ def glance_text(profile: dict[str, Any], manifest: dict[str, Any]) -> str:
         split = (f"Of these, {documented} {d_verb} documented in the cited source and {inferred} {i_verb}"
                  " inferred from it.")
     return (
-        f"This page summarises {_plural(n, 'decision')} recorded in the public repository {revs}"
+        f"This page summarises {_plural(n, 'decision')} read from the public repository {revs}"
         f" (snapshot {manifest['snapshot_id']}). {split} Every statement links to the source lines it rests on."
         f" Here, {name} means the GitHub repository {repos}, not any other project with a similar name."
     )
@@ -584,19 +584,35 @@ def coverage_of(presentation: dict[str, Any] | None) -> dict[str, Any] | None:
     return cov if isinstance(cov, dict) else None
 
 
+def inventory_of(presentation: dict[str, Any] | None) -> dict[str, str] | None:
+    """For a project with nothing to count: a clause and a short caption, both written by hand."""
+    inv = (presentation or {}).get("inventory")
+    return inv if isinstance(inv, dict) else None
+
+
 def tier1_text(profile: dict[str, Any], manifest: dict[str, Any], presentation: dict[str, Any] | None) -> str:
     """The 10-second answer: what we read, whether anyone has checked it, what it does not show."""
     f = profile_facts(profile, manifest)
     name, n, rev = profile["project_name"], f["decisions"], f["maintainer_reviewed"]
-    cov = coverage_of(presentation)
-    clause = f" from {cov['total']} {cov['noun']}" if cov else ""
+    cov, inv = coverage_of(presentation), inventory_of(presentation)
+    if cov:
+        clause = f", drawn from {cov['cited']} of its {cov['total']} {cov['noun']}"
+    elif inv:
+        clause = f", {inv['clause']}"
+    else:
+        clause = ""
+    proposed = sum(1 for d in profile["decisions"] if d["lifecycle"] == "proposed")
     first = f"We read {name}'s public documents and selected {_plural(n, 'decision')}{clause}."
+    if proposed:
+        first += (f" {proposed} {'is a proposal' if proposed == 1 else 'are proposals'}, not"
+                  f" {'an adopted decision' if proposed == 1 else 'adopted decisions'}.")
     if rev == 0:
-        second = f"The {name} maintainers have not reviewed them, so this is our reading, not theirs."
+        second = f"The {name} maintainers have not reviewed this reading, and it reports what the documents say, not whether the code follows them."
     else:
         second = (f"{rev} of {n} {'has' if rev == 1 else 'have'} been confirmed or corrected by the {name}"
-                  " maintainers; the rest are our reading.")
-    return f"{first} {second} It shows what the documents say, not whether the code follows them."
+                  " maintainers; the rest are our reading. It reports what the documents say, not whether the"
+                  " code follows them.")
+    return f"{first} {second}"
 
 
 def render_tier1(profile: dict[str, Any], manifest: dict[str, Any], presentation: dict[str, Any] | None,
@@ -606,9 +622,9 @@ def render_tier1(profile: dict[str, Any], manifest: dict[str, Any], presentation
     n, doc, inf, rev = f["decisions"], f["documented"], f["inferred"], f["maintainer_reviewed"]
     cov = coverage_of(presentation)
     i2, i3 = indent + "  ", indent + "    "
-    note = (presentation or {}).get("inventory_note")
-    decisions_caption = (f"selected from {cov['total']}" if cov
-                         else note or "selected, not exhaustive")
+    inv = inventory_of(presentation)
+    decisions_caption = (f"drawn from {cov['cited']} of {cov['total']} {cov['unit']}" if cov
+                         else inv["caption"] if inv else "selected, not exhaustive")
     inferred_caption = f"of {n}; {inf} inferred from the sources"
     return (
         f'{indent}<section class="oa-exec oa-tier1" id="summary" aria-labelledby="summary-heading">\n'
@@ -616,7 +632,7 @@ def render_tier1(profile: dict[str, Any], manifest: dict[str, Any], presentation
         f'{i2}<p class="oa-exec-lead">{e(tier1_text(profile, manifest, presentation))}</p>\n'
         f'{i2}<dl class="oa-stats oa-stats--facts">\n'
         + _stat_plain("Decisions", str(n), decisions_caption, i3)
-        + _stat_plain("Stated directly", str(doc), inferred_caption, i3)
+        + _stat_plain("Documented", str(doc), inferred_caption, i3)
         + _stat_plain("Confirmed by maintainers", str(rev), f"of {n}", i3)
         + f"{i2}</dl>\n"
         f'{i2}<div class="cta-row">\n'
@@ -644,22 +660,22 @@ def trust_points(profile: dict[str, Any], manifest: dict[str, Any]) -> list[str]
         first = (f"{doc} of {n} decisions are stated directly in the project's documents; {inf}"
                  f" {'is' if inf == 1 else 'are'} our reading across the cited sources.")
     pts = [e(first) + (" Read the evidence first for " + _decision_links(inferred) + "." if inferred else "")]
-    unknown = []
-    if n - f["lifecycle_stated"]:
-        unknown.append(f"the status of {_plural(n - f['lifecycle_stated'], 'decision')}")
-    if n - f["rationale_stated"]:
-        unknown.append(f"the rationale of {n - f['rationale_stated']}" if unknown
-                       else f"the rationale of {_plural(n - f['rationale_stated'], 'decision')}")
-    if unknown:
-        pts.append(e(f"We leave {' and '.join(unknown)} unknown rather than guess. Unknown means we show"
+    no_status, no_why = n - f["lifecycle_stated"], n - f["rationale_stated"]
+    gaps = []
+    if no_status:
+        gaps.append(f"{no_status} state no status")
+    if no_why:
+        gaps.append(f"{no_why} state no rationale")
+    if gaps:
+        pts.append(e(f"{' and '.join(gaps).capitalize()}. We show these as unknown, which means we show"
                      " nothing, not that the project lacks one."))
     pins = " ".join(
         _link(_tree_url(r["repository"], r["commit_sha"]), r["commit_sha"][:7]) for r in profile["source_revisions"]
     )
-    tail = f"; the project may have changed since. Independent research, not affiliated with {name}."
-    if profile["independent_validation"] == "deferred":
-        tail += " No outside reviewer has checked it against the source yet."
-    pts.append("We read version " + pins + e(tail))
+    tail = f", and the project may have changed since. This is independent research, not affiliated with {name}"
+    tail += (", and no outside reviewer has checked it against the source." if profile["independent_validation"]
+             == "deferred" else ".")
+    pts.append("We read commit " + pins + e(tail))
     return pts
 
 
@@ -686,12 +702,12 @@ def render_tier2(profile: dict[str, Any], manifest: dict[str, Any], presentation
         f"{i2}  <div><dt>What to do</dt><dd>"
         '<ul class="oa-exec-actions">'
         f"<li><strong>Maintainers:</strong> {review_link(page_review_url(profile, manifest), 'confirm or correct this page')}"
-        " on GitHub, or " + missing_decision_link(profile, "suggest a missing decision")
-        + ". Reviews happen in public on GitHub.</li>"
+        ", or " + missing_decision_link(profile, "suggest a missing decision")
+        + ", on GitHub. Reviews happen in public on GitHub.</li>"
         '<li><strong>Evaluators:</strong> <a href="#decisions">open the evidence</a> for the decisions you'
         " depend on. The cited source lines are the authority, not our summary.</li>"
         f'<li><strong>Teams:</strong> <a href="{AUDIT_URL_PATH}" data-cta-intent="audit" data-cta-position="mid"'
-        ' data-cta-component="context" data-oa-event="oa_audit_cta_click">check your own repository</a>.</li>'
+        ' data-cta-component="context" data-oa-event="oa_audit_cta_click">run the Architecture Audit on your own repository</a>.</li>'
         "</ul></dd></div>\n"
     )
     return (
@@ -837,7 +853,7 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
     out.append(
         '  <section class="oa-decisions" id="decisions" aria-labelledby="decisions-heading">\n'
         '    <div class="oa-section-head">\n'
-        f'      <h2 id="decisions-heading">Selected decisions recorded in {e(name)}</h2>\n'
+        f'      <h2 id="decisions-heading">Selected decisions read from {e(name)}</h2>\n'
         f"      <p>{e(_plural(len(decisions), 'decision'))}, in profile order. Open Why, Limits or Evidence"
         " on any panel for the detail. Each panel has a stable anchor, so a link can point at a single"
         " decision.</p>\n"
@@ -1650,7 +1666,7 @@ def render_all(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
 PRESENTATION_VERSION = "oa-presentation/0.1"
 PRESENTATION_PATH = REPO / "data" / "open-architecture" / "presentation.json"
 _PRESENTATION_KEYS = {"slug", "snapshot_digest", "curated_by", "selected_findings", "selection_note", "coverage",
-                      "inventory_note"}
+                      "inventory"}
 
 
 def load_presentation(path: Path, loaded: list[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]]
@@ -1690,12 +1706,20 @@ def load_presentation(path: Path, loaded: list[tuple[dict[str, Any], dict[str, A
                     or not rec.get("selection_note") or not rec.get("curated_by")):
             details.append(f"{where}: selected_findings must be 3 to 5 distinct decision ids with a note and curator")
             continue
-        cov = rec.get("coverage")
+        cov, inv = rec.get("coverage"), rec.get("inventory")
         if cov is not None and not (
-            isinstance(cov, dict) and set(cov) == {"total", "noun", "basis"} and isinstance(cov["total"], int)
-            and cov["total"] > 0 and isinstance(cov["noun"], str) and cov["noun"] and cov["basis"]
+            isinstance(cov, dict) and set(cov) == {"total", "cited", "unit", "noun", "basis"}
+            and all(isinstance(cov[k], int) and not isinstance(cov[k], bool) for k in ("total", "cited"))
+            and 0 < cov["cited"] <= cov["total"]
+            and all(isinstance(cov[k], str) and cov[k] for k in ("unit", "noun", "basis"))
         ):
-            details.append(f"{where}: coverage needs a positive integer total, a noun and a basis")
+            details.append(f"{where}: coverage needs total, cited (0 < cited <= total), unit, noun and basis")
+            continue
+        if inv is not None and (cov is not None or not (
+            isinstance(inv, dict) and set(inv) == {"clause", "caption"}
+            and all(isinstance(v, str) and v for v in inv.values())
+        )):
+            details.append(f"{where}: inventory needs a clause and a caption, and excludes coverage")
             continue
         out[slug] = rec
     if details:
