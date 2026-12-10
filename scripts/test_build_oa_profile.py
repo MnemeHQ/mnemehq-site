@@ -462,7 +462,7 @@ def test_tier1_sentence_and_actions_then_tier2_trust_and_next_steps():
     assert b.e(b.tier1_text(P0, M0, None)) in t1
     assert b.tier1_text(P0, M0, None) == (
         f"We read {name}'s public documents and selected 2 decisions. The {name} maintainers have not"
-        " confirmed this reading. It reports what the documents say and does not check the code."
+        " confirmed this reading. We read the documents only and did not check the code."
     )
     assert 'class="cta-btn-primary"' not in t1 and "cta-row" not in t1, "the Audit CTA appears once, at the bottom"
     assert b.e(b.PURPOSE_LINE) not in body, "the purpose line lives on the hub, not on profile pages"
@@ -548,9 +548,8 @@ def _hub_bundles(reviewed: int = 0, validation: str = "deferred"):
 
 def test_hub_first_view_status_sentence_and_review_line():
     out = b.render_programme_summary(_hub_bundles())
-    assert ("The profiles are exploratory and open for review: any maintainer can confirm or correct a decision"
-            " in public on GitHub. None has been confirmed or independently checked yet. We have no affiliation"
-            " with the projects.") in out
+    assert ("They are exploratory: any maintainer can confirm or correct a decision in public on GitHub, and no"
+            " maintainer or independent reviewer has done so yet. We have no affiliation with the projects.") in out
     assert out.index("We have no affiliation") < out.index('data-oa-event="oa_methodology_click">How we make these')
     assert ('<div class="oa-stat oa-stat--open"><dt>Confirmed by maintainers</dt><dd class="oa-stat-value">0</dd>'
             '<dd class="oa-stat-caption">of 2, open for review</dd></div>') in out
@@ -565,11 +564,11 @@ def test_hub_first_view_status_sentence_and_review_line():
 
 def test_hub_status_sentence_follows_the_data():
     out = b.render_programme_summary(_hub_bundles(validation="not_deferred"))
-    assert "None has been confirmed yet. We have no affiliation" in out
-    assert "independently checked" not in out
+    assert ", and no maintainer has done so yet. We have no affiliation" in out
+    assert "independent reviewer" not in out
     out = b.render_programme_summary(_hub_bundles(reviewed=1))
     assert "1 of 2 has been confirmed by the maintainers. We have no affiliation" in out
-    assert "None has been confirmed" not in out
+    assert "has done so yet" not in out
     out = b.render_programme_summary(_hub_bundles(reviewed=2))
     assert "2 of 2 have been confirmed by the maintainers." in out
 

@@ -249,16 +249,15 @@ def test_hub_is_a_three_tier_cascade():
     # Tier 1: one purpose line, one status sentence, four plain tiles, no buttons and no bubbles.
     t1 = main[main.index('id="summary"'):main.index('id="profiles"')]
     assert b.e(b.PURPOSE_LINE) in t1
-    assert f"So far we have published {len(loaded)} profiles covering {total} decisions." in t1
+    assert f"We published {len(loaded)} profiles covering {total} decisions." in t1
     for label, value in (("Projects", len(loaded)), ("Decisions", total), ("Inferred", inferred),
                          ("Confirmed by maintainers", 0)):
         assert f'<dt>{label}</dt><dd class="oa-stat-value">{value}</dd>' in t1, label
     assert t1.count('<div class="oa-stat') == 4 and "cta-btn" not in t1 and "oa-tip-btn" not in t1
     assert (f'<div class="oa-stat oa-stat--open"><dt>Confirmed by maintainers</dt><dd class="oa-stat-value">0</dd>'
             f'<dd class="oa-stat-caption">of {total}, open for review</dd></div>') in t1
-    assert ("The profiles are exploratory and open for review: any maintainer can confirm or correct a decision"
-            " in public on GitHub. None has been confirmed or independently checked yet. We have no affiliation"
-            " with the projects.") in t1
+    assert ("They are exploratory: any maintainer can confirm or correct a decision in public on GitHub, and no"
+            " maintainer or independent reviewer has done so yet. We have no affiliation with the projects.") in t1
     # The maintainer note appears once, in the first view, not again under the cards.
     assert main.count("Maintain one of these projects?") == 1 and "Maintain one of these projects?" in t1
     assert "oa-pcards-note" not in main
