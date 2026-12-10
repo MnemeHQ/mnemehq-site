@@ -640,20 +640,11 @@ def trust_points(profile: dict[str, Any], manifest: dict[str, Any]) -> list[str]
     def count(k: int) -> str:
         return f"all {n}" if k == n else f"{k} of the {n}"
 
-    no_status, no_why = n - f["lifecycle_stated"], n - f["rationale_stated"]
-    if no_status == n and no_why == n:
-        gap = f"For all {n} decisions the documents give neither a status (accepted, replaced and so on) nor a reason."
-    elif no_status and no_why:
-        gap = (f"For {count(no_status)} decisions the documents give no status (accepted, replaced and so on),"
-               f" and for {'all' if no_why == n else no_why} no reason.")
-    elif no_status:
-        gap = f"For {count(no_status)} decisions the documents give no status (accepted, replaced and so on)."
-    elif no_why:
-        gap = f"For {count(no_why)} decisions the documents give no reason."
-    else:
-        gap = ""
-    if gap:
-        pts.append(e(f"{gap} We show these as unknown instead of guessing."))
+    # Reasons are counted on the Intent line (irt_points), so this line covers status only.
+    no_status = n - f["lifecycle_stated"]
+    if no_status:
+        pts.append(e(f"For {count(no_status)} decisions the documents give no status (accepted, replaced and so"
+                     " on). We mark them unknown; the cited source may say more."))
     pins = " ".join(
         _link(_tree_url(r["repository"], r["commit_sha"]), r["commit_sha"][:7]) for r in profile["source_revisions"]
     )
@@ -663,6 +654,28 @@ def trust_points(profile: dict[str, Any], manifest: dict[str, Any]) -> list[str]
              else ".")
     pts.append("We read the documents at commit " + pins + e(tail))
     return pts
+
+
+def irt_points(profile: dict[str, Any], manifest: dict[str, Any]) -> list[tuple[str, str]]:
+    """Intent, risk, accountability: (label, line) pairs from bundle counts only.
+
+    Profiles have no risk or owner fields, so those lines say what is missing without promising it.
+    """
+    f = profile_facts(profile, manifest)
+    n, why, rev = f["decisions"], f["rationale_stated"], f["maintainer_reviewed"]
+    if why == n:
+        intent = f"Why is recorded for all {n} decisions."
+    elif why == 0:
+        intent = f"Why is not recorded for any of the {n} decisions."
+    else:
+        intent = f"Why is recorded for {why} of {n} decisions."
+    acct = ("No decision confirmed by the maintainers yet." if rev == 0
+            else f"{rev} of {n} decisions confirmed by the maintainers.")
+    return [
+        ("Intent", intent),
+        ("Risk", "Not recorded. Profiles do not capture a decision's consequences or risks."),
+        ("Accountability", f"{acct} Profiles do not record who decided or owns a decision."),
+    ]
 
 
 def render_tier2(profile: dict[str, Any], manifest: dict[str, Any], presentation: dict[str, Any] | None,
@@ -680,6 +693,8 @@ def render_tier2(profile: dict[str, Any], manifest: dict[str, Any], presentation
             f'<li><a href="#decisions">All {len(by_id)} decisions</a></li></ul>'
             f'<p class="oa-exec-note">{e(presentation["selection_note"])}</p></dd></div>\n'
         )
+    irt = "".join(f"<li><strong>{e(k)}:</strong> {e(v)}</li>" for k, v in irt_points(profile, manifest))
+    rows.append(f'{i2}  <div><dt>Intent, risk, accountability</dt><dd><ul class="oa-exec-actions">{irt}</ul></dd></div>\n')
     points = "".join(f"<li>{p}</li>" for p in trust_points(profile, manifest))
     rows.append(f'{i2}  <div><dt>How far to trust it</dt><dd><ul class="oa-exec-actions">{points}</ul></dd></div>\n')
     rows.append(

@@ -226,6 +226,9 @@ def test_published_tiers_show_exact_bundle_counts():
         t2 = page[page.index('id="meaning"'):page.index('id="decisions"')]
         for point in b.trust_points(profile, manifest):
             assert point in t2
+        for label, line in b.irt_points(profile, manifest):
+            assert f"<strong>{label}:</strong> {b.e(line)}" in t2, (entry["slug"], label)
+        assert "none" not in t2.lower(), entry["slug"]
         assert 'aria-label="Examples"' in t2 and b.e(pres["selection_note"]) in t2
         for dec_id in pres["selected_findings"]:
             assert f'<a href="#{dec_id}">' in t2

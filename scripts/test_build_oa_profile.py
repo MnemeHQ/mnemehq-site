@@ -469,6 +469,8 @@ def test_tier1_sentence_and_actions_then_tier2_trust_and_next_steps():
     t2 = tier(body, 'id="meaning"', 'id="decisions"')
     for point in b.trust_points(P0, M0):
         assert point in t2
+    for label, line in b.irt_points(P0, M0):
+        assert f"<strong>{label}:</strong> {b.e(line)}" in t2
     assert f'data-oa-event="oa_maintainer_review_click">confirm or correct this page{b.NEW_TAB_NOTE}</a>' in t2
     assert "oa_audit_cta_click" not in t2 and "Architecture Audit" not in t2
     assert 'class="cta-btn-primary"' not in t2
@@ -507,8 +509,8 @@ def test_trust_points_appear_only_when_the_data_supports_them():
     assert pts[0].startswith("1 of the 2 decisions is our own reading across several sources, not something the"
                              " documents state. Check the evidence for \u201c<a href=\"#")
     assert pts[0].endswith("</a>\u201d first.")
-    assert pts[1] == ("For 1 of the 2 decisions the documents give no status (accepted, replaced and so on), and"
-                      " for 1 no reason. We show these as unknown instead of guessing.")
+    assert pts[1] == ("For 1 of the 2 decisions the documents give no status (accepted, replaced and so on)."
+                      " We mark them unknown; the cited source may say more.")
     assert pts[2].startswith("We read the documents at commit <a href=") and f">{SHA[:7]}{b.NEW_TAB_NOTE}</a>" in pts[2]
     assert ", and no outside reviewer has checked it." in pts[2]
 
@@ -519,8 +521,35 @@ def test_trust_points_appear_only_when_the_data_supports_them():
     assert len(pts) == 1 and pts[0].startswith("We read the documents at commit")
     for d in p["decisions"]:
         d.update(lifecycle=None, rationale=None)
-    assert b.trust_points(p, M0)[0] == ("For all 2 decisions the documents give neither a status (accepted, replaced"
-                                        " and so on) nor a reason. We show these as unknown instead of guessing.")
+    assert b.trust_points(p, M0)[0] == ("For all 2 decisions the documents give no status (accepted, replaced"
+                                        " and so on). We mark them unknown; the cited source may say more.")
+    for d in p["decisions"]:
+        d.update(lifecycle="Accepted")
+    assert len(b.trust_points(p, M0)) == 1, "a missing reason is counted on the Intent line, not here"
+
+
+def test_intent_risk_accountability_lines_come_from_bundle_counts():
+    pts = dict(b.irt_points(P0, M0))
+    assert list(pts) == ["Intent", "Risk", "Accountability"]
+    assert pts["Intent"] == "Why is recorded for 1 of 2 decisions."
+    assert pts["Risk"] == "Not recorded. Profiles do not capture a decision's consequences or risks."
+    assert pts["Accountability"] == ("No decision confirmed by the maintainers yet. Profiles do not record who"
+                                     " decided or owns a decision.")
+    p = copy.deepcopy(P0)
+    for d in p["decisions"]:
+        d.update(rationale="Stated.")
+    p["decisions"][0]["review_status"] = "maintainer_confirmed"
+    pts = dict(b.irt_points(p, M0))
+    assert pts["Intent"] == "Why is recorded for all 2 decisions."
+    assert pts["Accountability"].startswith("1 of 2 decisions confirmed by the maintainers.")
+    for d in p["decisions"]:
+        d.update(rationale=None)
+    assert dict(b.irt_points(p, M0))["Intent"] == "Why is not recorded for any of the 2 decisions."
+    for k, v in b.irt_points(p, M0) + b.irt_points(P0, M0):
+        assert "none" not in v.lower() and "not yet" not in v.lower()
+    out = b.render_tier2(P0, M0, None)
+    assert "<dt>Intent, risk, accountability</dt>" in out
+    assert "<li><strong>Risk:</strong> Not recorded." in out
 
 
 def test_tier1_review_sentence_follows_review_statuses(tmp_path):
