@@ -709,6 +709,37 @@ def _chip(text: str, modifier: str = "", bubble: str = "") -> str:
     return f'<li class="{cls}">{e(text)}{bubble}</li>'
 
 
+# Source type: the kind of file a decision comes from, read from the paths it cites. Nothing is judged:
+# a path either looks like a decision record, a principles document, a README or a guide, or it does not.
+SOURCE_KIND_ORDER = ("adr", "principles", "readme", "guide", "document")
+SOURCE_KIND_LABELS = {"adr": "ADR", "principles": "design principles", "readme": "README",
+                      "guide": "guide", "document": "document"}
+
+
+SOURCE_LEGEND = ("Source is the kind of file it comes from, such as an ADR (architecture decision record),"
+                 " design principles, a README or a guide.")
+
+
+def source_kind(path: str) -> str:
+    low = path.lower().replace("\\", "/")
+    name = low.rsplit("/", 1)[-1]
+    if re.search(r"(^|/)(adr|adrs|architecture-decisions?)/", low):
+        return "adr"
+    if "principles" in name:
+        return "principles"
+    if name.startswith("readme"):
+        return "readme"
+    if name.startswith("contributing") or "guide" in name:
+        return "guide"
+    return "document"
+
+
+def source_label(paths: list[str]) -> str:
+    """"ADR", "README + guide": the distinct kinds of file a decision cites, in a fixed order."""
+    kinds = {source_kind(p) for p in paths}
+    return " + ".join(SOURCE_KIND_LABELS[k] for k in SOURCE_KIND_ORDER if k in kinds)
+
+
 def render_decision(index: int, dec: dict[str, Any], evidence: dict[str, dict[str, Any]],
                     manifest: dict[str, Any], profile: dict[str, Any], indent: str = "      ") -> str:
     """One calm panel: title, two or three plain chips, statement and a list of folds, with a quiet review link top right.
@@ -722,6 +753,7 @@ def render_decision(index: int, dec: dict[str, Any], evidence: dict[str, dict[st
     lifecycle = dec["lifecycle"]
     chips = [
         _chip("Inferred", "inf") if inferred else _chip("Documented", "doc"),
+        _chip(f"Source: {source_label([evidence[i]['path'] for i in ids])}"),
         _chip(f"Lifecycle: {lifecycle}" if lifecycle is not None else "Lifecycle: unknown",
               "" if lifecycle is not None else "quiet"),
     ]
@@ -819,8 +851,9 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
         '    <div class="oa-section-head">\n'
         f'      <h2 id="decisions-heading">Selected decisions read from {e(name)}</h2>\n'
         f"      <p>{e(_plural(len(decisions), 'decision'))}, in profile order. Documented means the project's own"
-        " documents state it. Inferred means our reading across the sources. Lifecycle is the status the"
-        " project states; unknown means we show no status. Each panel has a stable anchor.</p>\n"
+        f" documents state it. Inferred means our reading across the sources. {SOURCE_LEGEND}"
+        " Lifecycle is the status the project states; unknown means we show no status. Each panel has a"
+        " stable anchor.</p>\n"
         "    </div>\n"
         f'    <details class="oa-toc"><summary>Jump to a decision ({len(decisions)})</summary>\n'
         "      <ol>\n"
