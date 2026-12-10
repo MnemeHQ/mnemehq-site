@@ -78,6 +78,7 @@ MISSING_DECISION_FORM = f"{REVIEW_REPO_URL}/issues/new?template=missing-decision
 REVIEW_EFFORT_LINE = "Takes about two minutes per decision. A GitHub account is needed; reviews are public."
 # Review links open the GitHub form in a new tab.
 REVIEW_LINK_ATTRS = 'rel="noopener" target="_blank"'
+NEW_TAB_NOTE = '<span class="oa-sr"> (opens in a new tab)</span>'
 ANALYTICS_SCRIPT = '  <script src="/assets/js/oa-analytics-v1.js" defer></script>\n'
 
 # The visible disclaimer every published profile carries in its limitations.
@@ -320,14 +321,14 @@ def review_link(url: str, text: str, cls: str = "") -> str:
     """A GitHub review link: new tab, noopener, maintainer review click event."""
     class_attr = f' class="{cls}"' if cls else ""
     return (f'<a href="{e(url)}"{class_attr} {REVIEW_LINK_ATTRS}'
-            f' data-oa-event="oa_maintainer_review_click">{e(text)}</a>')
+            f' data-oa-event="oa_maintainer_review_click">{e(text)}{NEW_TAB_NOTE}</a>')
 
 
 def missing_decision_link(profile: dict[str, Any], text: str, cls: str = "") -> str:
     """A link to the missing-decision form, with its own click event."""
     class_attr = f' class="{cls}"' if cls else ""
     return (f'<a href="{e(missing_decision_url(profile))}"{class_attr} {REVIEW_LINK_ATTRS}'
-            f' data-oa-event="oa_missing_decision_click">{e(text)}</a>')
+            f' data-oa-event="oa_missing_decision_click">{e(text)}{NEW_TAB_NOTE}</a>')
 
 
 def email_link(manifest: dict[str, Any], text: str = "or email us", href: str | None = None) -> str:
@@ -346,7 +347,8 @@ def _blob_url(repository: str, commit_sha: str, path: str) -> str:
 
 def _link(url: str, text: str) -> str:
     """A link to upstream source; every one reports oa_source_click."""
-    return f'<a href="{e(url)}" rel="nofollow noopener" data-oa-event="oa_source_click">{e(text)}</a>'
+    return (f'<a href="{e(url)}" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">'
+            f'{e(text)}{NEW_TAB_NOTE}</a>')
 
 
 def _evidence_list(ids: list[str], evidence: dict[str, dict[str, Any]], indent: str) -> str:
@@ -554,10 +556,11 @@ def _decision_links(decisions: list[dict[str, Any]]) -> str:
     return ", ".join(f'<a href="#{e(d["id"])}">{e(d["title"])}</a>' for d in decisions)
 
 
-def _stat_plain(label: str, value: str, caption: str, indent: str) -> str:
+def _stat_plain(label: str, value: str, caption: str, indent: str, modifier: str = "") -> str:
     """A stat with no information bubble: Tier 1 must read without hovering."""
+    cls = f"oa-stat oa-stat--{modifier}" if modifier else "oa-stat"
     return (
-        f'{indent}<div class="oa-stat"><dt>{e(label)}</dt><dd class="oa-stat-value">{e(value)}</dd>'
+        f'{indent}<div class="{cls}"><dt>{e(label)}</dt><dd class="oa-stat-value">{e(value)}</dd>'
         f'<dd class="oa-stat-caption">{e(caption)}</dd></div>\n'
     )
 
@@ -599,22 +602,23 @@ def tier1_text(profile: dict[str, Any], manifest: dict[str, Any], presentation: 
 
 def render_tier1(profile: dict[str, Any], manifest: dict[str, Any], presentation: dict[str, Any] | None,
                  indent: str = "  ") -> str:
-    """First view (senior leaders): one sentence, three numbers, one primary action."""
+    """First view (senior leaders): one sentence and four plain numbers. No buttons."""
     f = profile_facts(profile, manifest)
     n, doc, inf, rev = f["decisions"], f["documented"], f["inferred"], f["maintainer_reviewed"]
     cov = coverage_of(presentation)
     i2, i3 = indent + "  ", indent + "    "
     inv = inventory_of(presentation)
-    decisions_caption = (f"a sample, from {cov['cited']} of {cov['total']} {cov['unit']}" if cov
+    decisions_caption = (f"read from {cov['cited']} of the project's {cov['total']} {cov['unit']}" if cov
                          else inv["caption"] if inv else "selected, not exhaustive")
-    inferred_caption = f"of {n}; {inf} inferred from the sources"
     return (
         f'{indent}<section class="oa-exec oa-tier1" id="summary" aria-labelledby="summary-heading">\n'
         f'{i2}<h2 class="oa-kicker" id="summary-heading">In short</h2>\n'
         f'{i2}<p class="oa-exec-lead">{e(tier1_text(profile, manifest, presentation))}</p>\n'
         f'{i2}<dl class="oa-stats oa-stats--facts">\n'
         + _stat_plain("Decisions", str(n), decisions_caption, i3)
-        + _stat_plain("Documented", str(doc), inferred_caption, i3)
+        + _stat_plain("Documented", str(doc), f"of {n}, stated in the documents", i3)
+        + _stat_plain("Inferred", str(inf), "our reading, not stated" if inf else f"of {n}", i3,
+                      "inferred" if inf else "")
         + _stat_plain("Confirmed by maintainers", str(rev), f"of {n}", i3)
         + f"{i2}</dl>\n"
         f"{indent}</section>\n\n"
@@ -622,7 +626,7 @@ def render_tier1(profile: dict[str, Any], manifest: dict[str, Any], presentation
 
 
 def trust_points(profile: dict[str, Any], manifest: dict[str, Any]) -> list[str]:
-    """At most three plain lines on how far to trust the page. Counts and recorded fields only."""
+    """At most three short lines on how far to trust the page. Counts and recorded fields only."""
     f = profile_facts(profile, manifest)
     n, inf = f["decisions"], f["inferred"]
     name = profile["project_name"]
@@ -635,50 +639,48 @@ def trust_points(profile: dict[str, Any], manifest: dict[str, Any]) -> list[str]
     no_status, no_why = n - f["lifecycle_stated"], n - f["rationale_stated"]
     gaps = []
     if no_status:
-        gaps.append(f"{no_status} {'has' if no_status == 1 else 'have'} no status here")
+        gaps.append(f"{'All ' if no_status == n else ''}{no_status} {'lists' if no_status == 1 else 'list'} no status")
     if no_why:
-        gaps.append(f"{no_why} {'has' if no_why == 1 else 'have'} no rationale here")
+        gaps.append(f"{'All ' if no_why == n else ''}{no_why} {'lists' if no_why == 1 else 'list'} no rationale")
     if gaps:
-        pts.append(e(f"Of the {n} decisions, {' and '.join(gaps)}. We leave them unknown rather than guess."
-                     " The cited source may say more."))
+        pts.append(e(f"Of the {n} decisions, {' and '.join(gaps)}. We mark them unknown; the cited source may"
+                     " say more."))
     pins = " ".join(
         _link(_tree_url(r["repository"], r["commit_sha"]), r["commit_sha"][:7]) for r in profile["source_revisions"]
     )
-    tail = (f"; the project may have changed since. This is independent research by Mneme HQ, not affiliated"
-            f" with {name}.")
-    if profile["independent_validation"] == "deferred":
-        tail += " No outside reviewer has checked it against the source."
+    tail = (f", so the project may have changed. Mneme HQ did this research independently, unaffiliated with"
+            f" {name}")
+    tail += (", and no outside reviewer has checked it against the source." if profile["independent_validation"]
+             == "deferred" else ".")
     pts.append("We read commit " + pins + e(tail))
     return pts
 
 
 def render_tier2(profile: dict[str, Any], manifest: dict[str, Any], presentation: dict[str, Any] | None,
                  indent: str = "  ") -> str:
-    """Second view (heads of department): what was found, how far to trust it, what to do."""
+    """Second view (heads of department): examples, how far to trust it, what to do."""
     by_id = {d["id"]: d for d in profile["decisions"]}
     i2 = indent + "  "
     rows = []
     picks = (presentation or {}).get("selected_findings") or []
     if picks:
-        chips = "".join(
-            f'<li class="oa-chip oa-chip--link"><a href="#{e(i)}">{e(by_id[i]["title"])}</a></li>' for i in picks
-        )
+        items = "".join(f'<li><a href="#{e(i)}">{e(by_id[i]["title"])}</a></li>' for i in picks)
         rows.append(
-            f"{i2}  <div><dt>Selected findings</dt><dd>"
-            f'<ul class="oa-chips oa-exec-titles" aria-label="Selected findings">{chips}</ul>'
-            f' <a class="oa-exec-more" href="#decisions">See all {len(by_id)} decisions</a>'
+            f"{i2}  <div><dt>Examples</dt><dd>"
+            f'<ul class="oa-exec-actions" aria-label="Examples">{items}'
+            f'<li><a href="#decisions">All {len(by_id)} decisions</a></li></ul>'
             f'<p class="oa-exec-note">{e(presentation["selection_note"])}</p></dd></div>\n'
         )
     points = "".join(f"<li>{p}</li>" for p in trust_points(profile, manifest))
     rows.append(f'{i2}  <div><dt>How far to trust it</dt><dd><ul class="oa-exec-actions">{points}</ul></dd></div>\n')
     rows.append(
-        f"{i2}  <div><dt>What to do</dt><dd>"
+        f'{i2}  <div class="oa-exec-do"><dt>What to do</dt><dd>'
         '<ul class="oa-exec-actions">'
-        f"<li><strong>Maintainers:</strong> {review_link(page_review_url(profile, manifest), 'confirm or correct this page')}"
-        ", or " + missing_decision_link(profile, "suggest a missing decision")
-        + ", on GitHub. Reviews are public.</li>"
-        '<li><strong>Evaluators:</strong> <a href="#decisions">open the evidence</a> for the decisions you'
-        " depend on, and treat the cited source lines as the authority.</li>"
+        f"<li><strong>Maintainers:</strong> {review_link(page_review_url(profile, manifest), 'confirm or correct this page', 'oa-act')}"
+        " or " + missing_decision_link(profile, "suggest a missing decision", "oa-act")
+        + " on GitHub. Reviews are public.</li>"
+        '<li><strong>Evaluators:</strong> <a href="#decisions" class="oa-act">open the evidence</a>'
+        " and treat the cited source lines as the authority.</li>"
         "</ul></dd></div>\n"
     )
     return (
@@ -739,7 +741,7 @@ def render_decision(index: int, dec: dict[str, Any], evidence: dict[str, dict[st
             f'<div class="oa-fold-body"><p>{e(dec["rationale"])}</p></div></details>\n'
         )
     else:
-        out.append(f'{i2}    <p class="oa-fold-unknown">Why <span>unknown</span></p>\n')
+        out.append(f'{i2}    <p class="oa-fold-unknown">Why is <span>unknown</span></p>\n')
     if dec["limitations"]:
         items = "".join(f"<li>{e(item)}</li>" for item in dec["limitations"])
         out.append(

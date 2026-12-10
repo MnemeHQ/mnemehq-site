@@ -338,7 +338,7 @@ def test_evidence_paths_are_percent_encoded(tmp_path):
 
 def test_nulls_render_as_unknown():
     body = main_region(GOLDEN.read_text(encoding="utf-8"))
-    assert '<p class="oa-fold-unknown">Why <span>unknown</span></p>' in body
+    assert '<p class="oa-fold-unknown">Why is <span>unknown</span></p>' in body
     assert "Lifecycle: unknown" in body
     assert "Scope: Unknown" not in body and "<dt>Scope</dt>" not in body
 
@@ -365,21 +365,21 @@ def test_components_without_relationships_omit_the_relationship_list(tmp_path):
 def test_required_wording_is_present():
     body = main_region(GOLDEN.read_text(encoding="utf-8"))
     assert "<h1>Synthetic Example (fixture) Architecture and Engineering Decisions</h1>" in body
-    assert "independent research by Mneme HQ, not affiliated with Synthetic Example (fixture)" in body
+    assert "Mneme HQ did this research independently, unaffiliated with Synthetic Example (fixture)" in body
     assert "<dt>Independent validation</dt><dd>Deferred</dd>" in body
     assert "Observed, not enforcement proof" in body
     assert "Neither is enforcement proof." in body
     assert ">Documented</li>" in body and ">Inferred</li>" in body
     for value in ("synthetic-example@v1", M0["snapshot_digest"], "2026-12-04", "oa-mvp-method/0.1-synthetic",
-                  f">{SHA[:7]}</a>", f"{REPO_NAME} at {SHA}"):
+                  f">{SHA[:7]}{b.NEW_TAB_NOTE}</a>", f"{REPO_NAME} at {SHA}"):
         assert value in body
     assert 'href="/open-architecture/methodology/" data-oa-event="oa_methodology_click"' in body
     assert 'href="/audit/" class="cta-btn-primary" data-cta-intent="audit"' in body
     page_review = b.e(b.page_review_url(P0, M0))
     assert (f'<a href="{page_review}" class="cta-btn-outline" rel="noopener" target="_blank"'
-            ' data-oa-event="oa_maintainer_review_click">Review this page on GitHub</a>') in body
-    assert (f'<a href="{b.e(b.missing_decision_url(P0))}" rel="noopener" target="_blank"'
-            ' data-oa-event="oa_missing_decision_click">suggest a missing decision</a>') in body
+            f' data-oa-event="oa_maintainer_review_click">Review this page on GitHub{b.NEW_TAB_NOTE}</a>') in body
+    assert (f'<a href="{b.e(b.missing_decision_url(P0))}" class="oa-act" rel="noopener" target="_blank"'
+            f' data-oa-event="oa_missing_decision_click">suggest a missing decision{b.NEW_TAB_NOTE}</a>') in body
     assert b.REVIEW_EFFORT_LINE in body
     assert "Request a review or correction" not in body
     assert "maintainers have not reviewed this reading" in body
@@ -465,7 +465,7 @@ def test_tier1_sentence_and_actions_then_tier2_trust_and_next_steps():
     t2 = tier(body, 'id="meaning"', 'id="decisions"')
     for point in b.trust_points(P0, M0):
         assert point in t2
-    assert 'data-oa-event="oa_maintainer_review_click">confirm or correct this page</a>' in t2
+    assert f'data-oa-event="oa_maintainer_review_click">confirm or correct this page{b.NEW_TAB_NOTE}</a>' in t2
     assert "oa_audit_cta_click" not in t2 and "Architecture Audit" not in t2
     assert 'class="cta-btn-primary"' not in t2
 
@@ -478,10 +478,10 @@ def test_tier2_selected_findings_come_only_from_the_presentation_record():
     out = b.render_tier2(P0, M0, pres)
     for dec in P0["decisions"][:2]:
         assert f'<a href="#{dec["id"]}">{b.e(dec["title"])}</a>' in out
-    assert "Chosen by us." in out and "See all 2 decisions" in out
+    assert "Chosen by us." in out and "All 2 decisions" in out and 'aria-label="Examples"' in out
     cov = {"coverage": {"total": 7, "cited": 2, "unit": "ADRs", "noun": "records", "basis": "7 ADRs at the pin."}}
     t1 = b.render_tier1(P0, M0, cov)
-    assert "drawn from 2 of its 7 records." in t1 and "a sample, from 2 of 7 ADRs" in t1
+    assert "drawn from 2 of its 7 records." in t1 and "read from 2 of the project&#x27;s 7 ADRs" in t1
     inv = {"inventory": {"clause": "drawn from 2 general documents", "caption": "from 2 general documents"}}
     t1 = b.render_tier1(P0, M0, inv)
     assert "selected 2 decisions, drawn from 2 general documents." in t1 and "from 2 general documents<" in t1
@@ -502,10 +502,10 @@ def test_trust_points_appear_only_when_the_data_supports_them():
     assert len(pts) == 3
     assert pts[0].startswith("1 of the 2 decisions is our reading across the cited sources, not stated in the documents.")
     assert "Start with the evidence for \u201c<a href=\"#" in pts[0]
-    assert pts[1] == ("Of the 2 decisions, 1 has no status here and 1 has no rationale here. We leave them unknown"
-                      " rather than guess. The cited source may say more.")
-    assert pts[2].startswith("We read commit <a href=") and f">{SHA[:7]}</a>" in pts[2]
-    assert "No outside reviewer has checked it against the source." in pts[2]
+    assert pts[1] == ("Of the 2 decisions, 1 lists no status and 1 lists no rationale. We mark them unknown; the"
+                      " cited source may say more.")
+    assert pts[2].startswith("We read commit <a href=") and f">{SHA[:7]}{b.NEW_TAB_NOTE}</a>" in pts[2]
+    assert "and no outside reviewer has checked it against the source." in pts[2]
 
     p = copy.deepcopy(P0)
     for d in p["decisions"]:
@@ -537,15 +537,15 @@ def test_decision_panels_keep_anchors_and_link_evaluator_steps():
         first = evidence[dec["evidence_ids"][0]]
         assert b.e(c.pinned_github_url(first)) in body
         current = f'https://github.com/{REPO_NAME}/blob/HEAD/{first["path"]}'
-        assert (f'<p class="oa-fold-latest"><a href="{current}" rel="nofollow noopener"'
-                ' data-oa-event="oa_source_click">Check it still holds at the latest version</a></p>') in body
+        assert (f'<p class="oa-fold-latest"><a href="{current}" rel="nofollow noopener" target="_blank"'
+                f' data-oa-event="oa_source_click">Check it still holds at the latest version{b.NEW_TAB_NOTE}</a></p>') in body
         review = (
             "https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml"
             f"&amp;title=Review%3A%20synthetic-example%20{dec['id']}&amp;profile=synthetic-example"
             f"&amp;snapshot=synthetic-example%40v1&amp;decision={dec['id']}"
         )
         assert (f'<a href="{review}" class="oa-review-btn" rel="noopener" target="_blank"'
-                ' data-oa-event="oa_maintainer_review_click">Review this decision</a>') in body
+                f' data-oa-event="oa_maintainer_review_click">Review this decision{b.NEW_TAB_NOTE}</a>') in body
     assert ">or email</a>" not in body, "the email fallback is page-level, not repeated on every panel"
     assert body.count(f'href="mailto:{b.REVIEW_EMAIL}?subject=') == 1
     assert "Ask the maintainers to confirm" not in body
@@ -688,7 +688,7 @@ def test_every_review_route_offers_github_not_only_mailto():
     mailto = [u for u in review_links if u.startswith("mailto:")]
     assert set(review_links) == set(github) | set(mailto)
     # One GitHub button per decision, plus the page-level links; email is always the fallback.
-    assert body.count('>Review this decision</a>') == len(P0["decisions"])
+    assert body.count(f'>Review this decision{b.NEW_TAB_NOTE}</a>') == len(P0["decisions"])
     # Tier 2 and the end block each carry a page-level GitHub route, never mailto alone.
     assert len(github) == len(P0["decisions"]) + 2
     for start, end in (('id="meaning"', 'id="decisions"'), ('id="review"', "</aside>")):

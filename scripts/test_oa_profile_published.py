@@ -151,7 +151,7 @@ def test_published_pages_carry_required_wording_and_ctas():
         name = profile["project_name"]
         assert b.DISCLAIMER in profile["limitations"]
         assert b.e(b.DISCLAIMER) in page
-        assert f"independent research by Mneme HQ, not affiliated with {b.e(name)}" in page
+        assert f"Mneme HQ did this research independently, unaffiliated with {b.e(name)}" in page
         assert "<dt>Independent validation</dt><dd>Deferred</dd>" in page
         for rev in profile["source_revisions"]:
             assert rev["commit_sha"] in page
@@ -166,13 +166,13 @@ def test_published_pages_carry_required_wording_and_ctas():
         slug, snap = entry["slug"], entry["snapshot_id"].replace("@", "%40")
         assert (f'href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml'
                 f'&amp;profile={slug}&amp;snapshot={snap}" class="cta-btn-outline" rel="noopener"'
-                ' target="_blank" data-oa-event="oa_maintainer_review_click">Review this page on GitHub</a>') in page
+                f' target="_blank" data-oa-event="oa_maintainer_review_click">Review this page on GitHub{b.NEW_TAB_NOTE}</a>') in page
         assert page.count('class="cta-btn-primary"') == 1, "one primary action: the Audit, in the end block"
         for dec in profile["decisions"]:
             assert (f'href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml'
                     f'&amp;title=Review%3A%20{slug}%20{dec["id"]}&amp;profile={slug}&amp;snapshot={snap}'
                     f'&amp;decision={dec["id"]}" class="oa-review-btn"') in page
-        assert page.count(">Review this decision</a>") == len(profile["decisions"])
+        assert page.count(f">Review this decision{b.NEW_TAB_NOTE}</a>") == len(profile["decisions"])
         assert (f'href="https://github.com/MnemeHQ/open-architecture/issues/new?template=missing-decision.yml'
                 f'&amp;profile={slug}"') in page
         assert 'href="/audit/" class="cta-btn-primary"' in page and "Analyse your own repository" in page
@@ -223,13 +223,13 @@ def test_published_tiers_show_exact_bundle_counts():
         t2 = page[page.index('id="meaning"'):page.index('id="decisions"')]
         for point in b.trust_points(profile, manifest):
             assert point in t2
-        assert 'aria-label="Selected findings"' in t2 and b.e(pres["selection_note"]) in t2
+        assert 'aria-label="Examples"' in t2 and b.e(pres["selection_note"]) in t2
         for dec_id in pres["selected_findings"]:
             assert f'<a href="#{dec_id}">' in t2
         assert f"<dt>Unique evidence links</dt><dd>{len(profile['evidence'])}</dd>" in page
         if "coverage" in pres:
             assert f"<dt>Selection basis</dt><dd>{b.e(pres['coverage']['basis'])}</dd>" in page
-            assert f"from {pres['coverage']['cited']} of {pres['coverage']['total']}" in t1
+            assert f"read from {pres['coverage']['cited']} of the project&#x27;s {pres['coverage']['total']}" in t1
         assert f"The {b.e(profile['project_name'])} maintainers have not reviewed this reading" in t1
         index = (SECTION / "index.html").read_text(encoding="utf-8")
         assert f'<article class="oa-pcard" id="profile-{entry["slug"]}">' in index

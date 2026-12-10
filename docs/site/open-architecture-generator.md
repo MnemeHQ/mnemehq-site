@@ -196,13 +196,15 @@ block fails with `approval_missing` even when every digest matches.
   information bubbles), then
   1. **Tier 1, senior leaders** (`render_tier1`, `id="summary"`): one plain sentence
      (`tier1_text`: what we read, whether maintainers reviewed it, that it shows
-     documents and not code), three plain stats (decisions, stated directly,
-     confirmed by maintainers; no bubbles). No buttons: the Architecture Audit
+     documents and not code), four plain stats (decisions with "read from X of the
+     project's Y", documented, inferred in amber when above zero, confirmed by
+     maintainers; no bubbles). No buttons: the Architecture Audit
      is offered once, in the end block;
   2. **Tier 2, heads of department** (`render_tier2`, `id="meaning"`): selected
-     findings (only when the presentation file has a record), up to three
-     "how far to trust it" points (`trust_points`) and next steps for
-     maintainers and evaluators;
+     examples (only when the presentation file has a record, plain links), up to
+     three "how far to trust it" points (`trust_points`) and next steps for
+     maintainers and evaluators, whose links use the coral action colour
+     (`oa-act`; coral marks actions on these pages);
   3. **Tier 3, team leads, engineers and analysts**: one panel per decision, then
      components and controls, then the badge card (`render_badge`, outside the
      fold), then one closed `<details id="method">` fold holding About this
@@ -226,6 +228,9 @@ block fails with `approval_missing` even when every digest matches.
 - Tier 1 stats are exact counts from the bundle (`profile_facts`). Evidence link
   count, licence, digest and profile version sit in the Snapshot section. There
   are no scores, ratings or percentages.
+- Every external GitHub link (source lines, repository, review forms) opens in a
+  new tab with `rel="noopener"` and a visually hidden "(opens in a new tab)" note;
+  internal anchors and the Audit link stay in the same tab.
 - Decision panels have no information bubbles: the labels are explained once in
   the line above the list (Documented, Inferred, Lifecycle, unknown). The Scope
   chip appears only for a decision whose scope is known.
