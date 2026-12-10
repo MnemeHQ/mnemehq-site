@@ -165,6 +165,31 @@ body.surface main :is(.section-block > h2, .cases-heading, #hub-heading, #diagra
   background: color-mix(in srgb, var(--accent) 70%, transparent);
 }
 
+/* 5. Document pages (body.surface-doc): integrations. Their sections are already cards
+ * (integration-system-v2.css builds .integration-reading-section from the article body),
+ * so no bands: each card heading gets a numbered chip and a slightly larger size. */
+body.surface.surface-doc { counter-reset: surfdoc; }
+body.surface.surface-doc :is(.integration-reading-section, main > section.section) > h2:first-child {
+  font-size: clamp(1.5rem, 2.6vw, 1.85rem);
+  line-height: 1.2;
+}
+body.surface.surface-doc :is(.integration-reading-section, main > section.section) > h2:first-child::before {
+  counter-increment: surfdoc;
+  content: counter(surfdoc, decimal-leading-zero);
+  display: block;
+  width: fit-content;
+  margin-bottom: 0.85rem;
+  padding: 2px 7px;
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  color: var(--accent);
+}
+
 @media (max-width: 700px) {
   body.surface main > .section-wrap::after { left: 1.25rem; }
   body.surface main > .section-wrap { padding-top: 4rem; padding-bottom: 3.5rem; }
