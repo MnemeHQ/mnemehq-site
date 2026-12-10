@@ -230,7 +230,54 @@ body.surface.surface-doc :is(.integration-reading-section, main > section.sectio
   body.surface:not(.surface-flat) main:has(> .article-wrap)::before { right: 28px; }
 }
 
+/* 6. Bookend (body.surface-bookend): the photo mark once more at the left of
+ * the closing band, and the faint line field running the full height of the page. */
+body.surface-bookend::after {
+  content: "";
+  position: absolute;
+  top: 760px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: linear-gradient(to right, color-mix(in srgb, var(--text) 4%, transparent) 1px, transparent 1px);
+  background-size: 120px 100%;
+  background-position: center top;
+}
+@media (min-width: 1000px) {
+  body.surface-bookend main > .cta-footer { position: relative; isolation: isolate; }
+  body.surface-bookend main > .cta-footer::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 1.75rem;
+    bottom: 1.75rem;
+    left: 0;
+    width: auto;
+    aspect-ratio: 5 / 6;
+    max-width: clamp(140px, calc(50vw - 410px), 300px);
+    pointer-events: none;
+    background:
+      linear-gradient(270deg, transparent 62%, color-mix(in srgb, var(--action) 55%, transparent) 100%),
+      var(--mark-img-2, var(--mark-img)) var(--mark-pos-2, 40% 50%) / auto 100% no-repeat;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 360'%3E%3Crect x='0' y='0' width='76' height='360' rx='34'/%3E%3Crect x='112' y='65' width='76' height='230' rx='34'/%3E%3Crect x='224' y='0' width='76' height='360' rx='34'/%3E%3C/svg%3E"), linear-gradient(to top, #000 55%, transparent 100%);
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 360'%3E%3Crect x='0' y='0' width='76' height='360' rx='34'/%3E%3Crect x='112' y='65' width='76' height='230' rx='34'/%3E%3Crect x='224' y='0' width='76' height='360' rx='34'/%3E%3C/svg%3E"), linear-gradient(to top, #000 55%, transparent 100%);
+    -webkit-mask-size: 100% 100%, 100% 100%;
+    mask-size: 100% 100%, 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+    opacity: 0.7;
+    filter: contrast(1.05);
+  }
+}
+@media (min-width: 1240px) {
+  body.surface-bookend main > .cta-footer::before { left: 28px; max-width: clamp(200px, calc(50vw - 430px), 400px); }
+}
+
 @media print {
-  body.surface::before, body.surface :is(.hero, .for-hero)::before, body.surface main:has(> .article-wrap)::before { display: none; }
+  body.surface::before, body.surface::after, body.surface :is(.hero, .for-hero)::before, body.surface main:has(> .article-wrap)::before { display: none; }
   body.surface main > :is(.section-wrap, .section-block, .cards-wrap, .diagram-wrap, .disambig-wrap, .hub-links-wrap, .faq-wrap) { box-shadow: none !important; background: none !important; clip-path: none; }
 }
