@@ -42,9 +42,9 @@ body.surface::before {
 }
 
 /* 2. Hero mark: three bars at the right edge of the viewport, never behind text */
-body.surface .hero { position: relative; isolation: isolate; }
+body.surface :is(.hero, .for-hero) { position: relative; isolation: isolate; }
 @media (min-width: 1000px) {
-  body.surface .hero::before,
+  body.surface :is(.hero, .for-hero)::before,
   body.surface main:has(> .article-wrap)::before {
     content: "";
     position: absolute;
@@ -201,7 +201,7 @@ body.surface.surface-doc :is(.integration-reading-section, main > section.sectio
  * as a mask over a photograph, so the mark is an illustration and still reads as the logo.
  * A page picks its image with --mark-img and the crop with --mark-pos on <body>. */
 @media (min-width: 1240px) {
-  body.surface:not(.surface-flat) .hero::before,
+  body.surface:not(.surface-flat) :is(.hero, .for-hero)::before,
   body.surface:not(.surface-flat) main:has(> .article-wrap)::before {
     width: clamp(200px, calc(50vw - 430px), 400px);
     right: calc(50% - 50vw + 28px);
@@ -226,6 +226,6 @@ body.surface.surface-doc :is(.integration-reading-section, main > section.sectio
 }
 
 @media print {
-  body.surface::before, body.surface .hero::before, body.surface main:has(> .article-wrap)::before { display: none; }
+  body.surface::before, body.surface :is(.hero, .for-hero)::before, body.surface main:has(> .article-wrap)::before { display: none; }
   body.surface main > :is(.section-wrap, .section-block, .cards-wrap, .diagram-wrap, .disambig-wrap, .hub-links-wrap, .faq-wrap) { box-shadow: none !important; background: none !important; clip-path: none; }
 }
