@@ -192,39 +192,58 @@ block fails with `approval_missing` even when every digest matches.
   `SECTION_DATES`), never the clock. They drive the JSON-LD dates, the
   `article:*` meta and the visible byline. A snapshot with no entry renders
   undated.
-- Page structure (summary and dashboard first, long copy lower down): hero with
-  identity chips; an "In short" exec summary (`render_exec_summary`: the
-  `PURPOSE_LINE`, up to `EXEC_TITLES` decision titles as anchor links,
-  `how_solid_text` and role-based next actions); "This page at a glance"
-  scorecards; a review-status banner; a "Signals" list beside "What should an
-  evaluator do next?"; one panel per decision; then About this profile,
-  Limitations, Source, Snapshot, How to cite, Related and the end CTA block.
-  The index adds a programme summary (`<!-- oa:summary -->`: purpose line and
-  exact project, decision and maintainer-review totals) above the cards.
-  Styles live in `site/assets/css/open-architecture-v1.css`;
-  `site/assets/js/oa-profile-v1.js` clamps long statements behind "Show more"
-  and adds tap, Escape and edge nudging to the information bubbles. Without it
-  every statement shows in full and bubbles still open on hover and focus.
-- Scorecards are exact counts from the bundle (`profile_facts`), limited to
-  numbers a reader can act on: decisions, stated directly (ring), inferred,
-  lifecycle known (ring), maintainer reviewed (ring) and the exact version read
-  with the profile date. Evidence link count, licence, digest and profile
-  version sit in the Snapshot section. Rings are drawn only for true fractions
-  of the decision count. There are no scores, ratings or percentages.
-- Every scorecard, chip and signal carries an information bubble (`tip()`: a
-  button with `aria-describedby` pointing at a `role="tooltip"` element; copy in
-  `TIPS` and `SIGNAL_TIPS`). Bubble copy explains the label and why it matters
-  to a reviewer; it never says anything about the profiled project.
-- Signals (`profile_signals`) restate a count or a recorded field and appear
-  only when the data supports them: inferred decisions, unknown lifecycle,
-  unknown rationale, the disclaimer's "implementation not assessed" scope,
-  manifest exclusions, and the exact version read (freshness).
-- Each decision panel keeps its `#dec-...` anchor and shows chips (Documented
-  or Inferred, lifecycle, number of sources), the statement, folded Why /
-  Limits / Evidence, and evaluator next steps: the pinned evidence lines, the
-  same file on the repository's current default branch (`blob/HEAD/<path>`,
-  labelled as the latest version, not the one read) and a review mailto with the decision id in
-  the subject. None of this adds a claim about the profiled project.
+- Page structure, a three-tier cascade (profile pages): hero with identity chips (no
+  information bubbles), then
+  1. **Tier 1, senior leaders** (`render_tier1`, `id="summary"`): one plain sentence
+     (`tier1_text`: what we read, whether maintainers reviewed it, that it shows
+     documents and not code), four plain stats (decisions with "read from X of the
+     project's Y", documented, inferred in amber when above zero, confirmed by
+     maintainers; no bubbles). No buttons: the Architecture Audit
+     is offered once, in the end block;
+  2. **Tier 2, heads of department** (`render_tier2`, `id="meaning"`): selected
+     examples (only when the presentation file has a record, plain links), up to
+     three "how far to trust it" points (`trust_points`) and next steps for
+     maintainers and evaluators, whose links use the coral action colour
+     (`oa-act`; coral marks actions on these pages);
+  3. **Tier 3, team leads, engineers and analysts**: one panel per decision, then
+     components and controls, then the badge card (`render_badge`, outside the
+     fold), then one closed `<details id="method">` fold holding About this
+     profile, Limitations, Source, Snapshot and How to cite. `oa-profile-v3.js` opens the fold when a link or address
+     points inside it. Related and the end CTA block follow outside the fold.
+  The hub page is unchanged here. Styles live in
+  `site/assets/css/open-architecture-v4.css`; the script clamps long statements,
+  drives the information bubbles on hub cards, the badge Copy buttons and opens the fold for deep links.
+- Presentation file (`data/open-architecture/presentation.json`, version
+  `oa-presentation/0.1`): editorial choices kept outside the approved bundles and
+  bound to each snapshot digest. Per profile: 3 to 5 `selected_findings` (decision
+  ids, with a `selection_note`; selection, not ranking by importance), an optional
+  `coverage` (`total`, `cited`, `unit`, `noun`, `basis`: "drawn from `cited` of
+  `total` `noun`", derived from the pinned source tree, shown with its basis under
+  Snapshot) or, for projects with nothing to count, an `inventory` (`clause`,
+  `caption`). A stale
+  digest, unknown decision id or malformed record fails the build
+  (`presentation_invalid`); a missing file renders without these items. It never
+  changes a bundle, a manifest or a digest. A new snapshot version needs a new
+  record.
+- Tier 1 stats are exact counts from the bundle (`profile_facts`). Evidence link
+  count, licence, digest and profile version sit in the Snapshot section. There
+  are no scores, ratings or percentages.
+- Every external GitHub link (source lines, repository, review forms) opens in a
+  new tab with `rel="noopener"` and a visually hidden "(opens in a new tab)" note;
+  internal anchors and the Audit link stay in the same tab.
+- Decision panels have no information bubbles: the labels are explained once in
+  the line above the list (Documented, Inferred, Lifecycle, unknown). The Scope
+  chip appears only for a decision whose scope is known.
+- Each decision panel keeps its `#dec-...` anchor and shows chips (Documented or
+  Inferred, Lifecycle, and Scope or review status when known), the statement,
+  a list of folds (Why, Limits, Evidence) and one action row: the pinned cited
+  lines and "Review this decision". The Evidence fold ends with "Check it still
+  holds at the latest version" (`blob/HEAD/<path>`, the latest version, not the
+  one read). The email fallback is page-level only. None of this adds a claim
+  about the profiled project.
+- The badge (`oa-badge-v3.svg`, 220 by 20, the size of a README status badge;
+  v2 stays served for badges already in use) has Markdown and HTML snippets,
+  each with a Copy button (`data-copy-label`).
 - Profile pages add an answer-first summary built only from profile fields
   (decision count, documented/inferred split, repository and commit, a
   same-name disambiguation line), a decision list linking each stable
@@ -329,19 +348,20 @@ static: update them when a maintainer review is recorded.
 - **Analyse your own repository**: `/audit/` (the Architecture Protection
   Audit landing page), primary button, `data-cta-intent="audit"` so the
   canonical `cta_click` fires as on every page.
-- **Review this decision** (each decision panel, primary): the public review
+- **Review this decision** (each decision panel, outline): the public review
   repository's decision-review issue form, prefilled with
   `title=Review: <slug> <decision id>`, `profile`, `snapshot` and `decision`
   (every value percent-encoded), opened in a new tab with `rel="noopener"`.
   Owner decision 2026-12-07: reviews happen in public in
   `MnemeHQ/open-architecture`.
-- **Review this page on GitHub** (banner, summary, next steps, end block): the
-  same form prefilled with `profile` and `snapshot` only.
-- **Suggest a missing decision** (banner): the missing-decision form prefilled
+- **Review this page on GitHub** (tier 2 "confirm or correct this page", end
+  block): the same form prefilled with `profile` and `snapshot` only. The Audit
+  is the only primary button, once, in the end block.
+- **Suggest a missing decision** (tier 2): the missing-decision form prefilled
   with `profile`.
 - **Email fallback** ("or email us"): `mailto:theo@mnemehq.com` (the Mneme
   domain contact also used on `/pilot/`) with the subject
-  `Open Architecture review: <snapshot id>[ <decision id>]`. Never the only
+  `Open Architecture review: <snapshot id>`, in the end block. Never the only
   review route.
 - **Methodology**: `/open-architecture/methodology/`.
 

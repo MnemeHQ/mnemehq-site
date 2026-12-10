@@ -338,9 +338,9 @@ def test_evidence_paths_are_percent_encoded(tmp_path):
 
 def test_nulls_render_as_unknown():
     body = main_region(GOLDEN.read_text(encoding="utf-8"))
-    assert "<dt>Scope</dt><dd>Unknown</dd>" in body
-    assert '<span class="oa-fold-unknown">Why: Unknown</span>' in body
-    assert "<dt>Lifecycle</dt><dd>Unknown</dd>" in body
+    assert '<p class="oa-fold-unknown">Why is <span>unknown</span></p>' in body
+    assert "Lifecycle: unknown" in body
+    assert "Scope: Unknown" not in body and "<dt>Scope</dt>" not in body
 
 
 def test_empty_arrays_omit_their_sections(tmp_path):
@@ -365,24 +365,24 @@ def test_components_without_relationships_omit_the_relationship_list(tmp_path):
 def test_required_wording_is_present():
     body = main_region(GOLDEN.read_text(encoding="utf-8"))
     assert "<h1>Synthetic Example (fixture) Architecture and Engineering Decisions</h1>" in body
-    assert "Independent research, not affiliated with Synthetic Example (fixture)" in body
-    assert "Independent validation: deferred" in body
+    assert "independent work by Mneme HQ, not affiliated with Synthetic Example (fixture)" in body
+    assert "<dt>Independent validation</dt><dd>Deferred</dd>" in body
     assert "Observed, not enforcement proof" in body
     assert "Neither is enforcement proof." in body
-    assert "Documented in the cited source" in body and "Inferred from the cited source" in body
+    assert ">Documented</li>" in body and ">Inferred</li>" in body
     for value in ("synthetic-example@v1", M0["snapshot_digest"], "2026-12-04", "oa-mvp-method/0.1-synthetic",
-                  f">{SHA[:7]}</a>", f"{REPO_NAME} at {SHA}"):
+                  f">{SHA[:7]}{b.NEW_TAB_NOTE}</a>", f"{REPO_NAME} at {SHA}"):
         assert value in body
     assert 'href="/open-architecture/methodology/" data-oa-event="oa_methodology_click"' in body
     assert 'href="/audit/" class="cta-btn-primary" data-cta-intent="audit"' in body
     page_review = b.e(b.page_review_url(P0, M0))
-    assert (f'<a href="{page_review}" class="cta-btn-primary" rel="noopener" target="_blank"'
-            ' data-oa-event="oa_maintainer_review_click">Review this page on GitHub</a>') in body
-    assert (f'<a href="{b.e(b.missing_decision_url(P0))}" class="cta-btn-outline" rel="noopener"'
-            ' target="_blank" data-oa-event="oa_missing_decision_click">Suggest a missing decision</a>') in body
+    assert (f'<a href="{page_review}" class="cta-btn-outline" rel="noopener" target="_blank"'
+            f' data-oa-event="oa_maintainer_review_click">Review this page on GitHub{b.NEW_TAB_NOTE}</a>') in body
+    assert (f'<a href="{b.e(b.missing_decision_url(P0))}" class="oa-act" rel="noopener" target="_blank"'
+            f' data-oa-event="oa_missing_decision_click">suggest a missing decision{b.NEW_TAB_NOTE}</a>') in body
     assert b.REVIEW_EFFORT_LINE in body
     assert "Request a review or correction" not in body
-    assert "No review by the project has been recorded." in body
+    assert "maintainers have not confirmed this reading" in body
     for item in M0["exclusions"]:
         assert b.e(item) in body
 
@@ -413,63 +413,81 @@ def test_no_scores_coverage_or_protected_labels():
 
 
 def has_stat(body: str, label: str, value: str) -> bool:
-    """A scorecard: its label, an information bubble, then the exact value."""
-    pattern = (f'<dt>{re.escape(label)} <span class="oa-tip">.*?</span></span></dt>'
-               f'<dd class="oa-stat-(?:value|text)">{re.escape(value)}</dd>')
+    """A Tier 1 stat: its label, then the exact value. No information bubble."""
+    pattern = (f'<dt>{re.escape(label)}</dt><dd class="oa-stat-value">{re.escape(value)}</dd>')
     return re.search(pattern, body) is not None
 
 
-def test_scorecards_are_exact_counts_from_the_bundle():
+def tier(body: str, start: str, end: str) -> str:
+    return body[body.index(start):body.index(end)]
+
+
+def test_tier1_stats_are_exact_counts_from_the_bundle():
     body = main_region(GOLDEN.read_text(encoding="utf-8"))
     decisions = P0["decisions"]
     n = len(decisions)
     documented = sum(1 for d in decisions if d["interpretation"] == "documented")
-    lifecycle = sum(1 for d in decisions if d["lifecycle"] is not None)
-    assert has_stat(body, "Decisions", str(n))
-    assert has_stat(body, "Stated directly", b._ring(documented, n))
-    assert has_stat(body, "Inferred", str(n - documented))
-    assert has_stat(body, "Lifecycle known", b._ring(lifecycle, n))
-    assert has_stat(body, "Maintainer reviewed", b._ring(0, n))
-    assert f'<span class="oa-ring-text">{documented}<small>of {n}</small></span><svg' in body
-    assert f">{SHA[:7]}</a>" in body and "Apache" not in body
-    assert "Independent validation: deferred" in body
-    # Low-value numbers live in the Snapshot section, not on the dashboard.
-    dash = body[body.index('id="at-a-glance"'):body.index('id="review-status"')]
-    assert "Unique evidence links" not in dash and "Licence" not in dash and M0["snapshot_digest"] not in dash
+    t1 = tier(body, 'id="summary"', 'id="meaning"')
+    assert has_stat(t1, "Decisions", str(n))
+    assert has_stat(t1, "Documented", str(documented))
+    assert has_stat(t1, "Confirmed by maintainers", "0")
+    assert t1.count('<div class="oa-stat">') == 3
+    assert 'class="oa-tip-btn"' not in t1, "Tier 1 must read without hovering"
+    # Low-value numbers live in the Snapshot section, not in the tiers.
+    assert "Unique evidence links" not in t1 and "Licence" not in t1 and M0["snapshot_digest"] not in t1
     snapshot = body[body.index('id="snapshot"'):body.index('id="cite"')]
     assert f"<dt>Unique evidence links</dt><dd>{len(P0['evidence'])}</dd>" in snapshot
     assert "<dt>Licence</dt><dd>MIT</dd>" in snapshot
+    assert "<dt>Independent validation</dt><dd>Deferred</dd>" in snapshot
 
 
-def test_every_scorecard_chip_and_signal_has_an_accessible_bubble():
+def test_decision_panels_have_no_information_bubbles_and_the_labels_are_explained_once():
     body = main_region(GOLDEN.read_text(encoding="utf-8"))
-    buttons = re.findall(r'<button type="button" class="oa-tip-btn" aria-label="What [^"]+ means"'
-                         r' aria-describedby="([^"]+)">i</button>', body)
-    tooltips = re.findall(r'<span class="oa-tip-text" role="tooltip" id="([^"]+)">', body)
-    assert buttons and buttons == tooltips and len(set(buttons)) == len(buttons)
-    dash = body[body.index('id="at-a-glance"'):body.index('id="review-status"')]
-    assert dash.count('class="oa-tip-btn"') == dash.count('<div class="oa-stat">') == 6
-    signals = body[body.index('id="signals"'):body.index('id="next-steps"')]
-    assert signals.count('class="oa-tip-btn"') == len(b.profile_signals(P0, M0))
-    for dec in P0["decisions"]:
-        for key in ("interpretation", "lifecycle", "sources"):
-            assert f'aria-describedby="tip-{dec["id"]}-{key}"' in body
-    assert b.e(b.TIPS["maintainer"]) in body and b.e(b.TIPS["documented"]) in body
+    panels = tier(body, 'id="decisions"', 'id="method"')
+    assert 'class="oa-tip-btn"' not in panels and 'class="oa-dec-meta"' not in panels
+    assert "Documented means the project's own documents state it." in panels
+    assert "unknown means we show no status" in panels
+    # Every fact appears once per panel: the chips carry interpretation and lifecycle.
+    assert panels.count("Lifecycle: ") == len(P0["decisions"])
 
 
-def test_exec_summary_leads_with_purpose_titles_solidity_and_actions():
+def test_tier1_sentence_and_actions_then_tier2_trust_and_next_steps():
     body = main_region(GOLDEN.read_text(encoding="utf-8"))
-    summary = body[body.index('id="summary"'):body.index('id="at-a-glance"')]
-    assert b.e(b.PURPOSE_LINE) in summary
-    for dec in P0["decisions"][:b.EXEC_TITLES]:
-        assert f'<a href="#{dec["id"]}">{b.e(dec["title"])}</a>' in summary
-    assert b.e(b.how_solid_text(P0, M0)) in summary
-    assert b.how_solid_text(P0, M0) == (
-        "1 of 2 decisions are stated directly in the project's documents; 1 is inferred, meaning our reading"
-        " across the cited sources. No decision has been confirmed by the maintainers yet."
+    t1 = tier(body, 'id="summary"', 'id="meaning"')
+    name = P0["project_name"]
+    assert b.e(b.tier1_text(P0, M0, None)) in t1
+    assert b.tier1_text(P0, M0, None) == (
+        f"We read {name}'s public documents and selected 2 decisions. The {name} maintainers have not"
+        " confirmed this reading. It reports what the documents say and does not check the code."
     )
-    assert 'data-oa-event="oa_maintainer_review_click">confirm or correct this page</a>' in summary
-    assert 'data-oa-event="oa_audit_cta_click">check your own repository</a>' in summary
+    assert 'class="cta-btn-primary"' not in t1 and "cta-row" not in t1, "the Audit CTA appears once, at the bottom"
+    assert b.e(b.PURPOSE_LINE) not in body, "the purpose line lives on the hub, not on profile pages"
+    t2 = tier(body, 'id="meaning"', 'id="decisions"')
+    for point in b.trust_points(P0, M0):
+        assert point in t2
+    assert f'data-oa-event="oa_maintainer_review_click">confirm or correct this page{b.NEW_TAB_NOTE}</a>' in t2
+    assert "oa_audit_cta_click" not in t2 and "Architecture Audit" not in t2
+    assert 'class="cta-btn-primary"' not in t2
+
+
+def test_tier2_selected_findings_come_only_from_the_presentation_record():
+    body = main_region(GOLDEN.read_text(encoding="utf-8"))
+    assert "Selected findings" not in body
+    ids = [d["id"] for d in P0["decisions"]]
+    pres = {"selected_findings": ids[:2], "selection_note": "Chosen by us.", "curated_by": "test"}
+    out = b.render_tier2(P0, M0, pres)
+    for dec in P0["decisions"][:2]:
+        assert f'<a href="#{dec["id"]}">{b.e(dec["title"])}</a>' in out
+    assert "Chosen by us." in out and "All 2 decisions" in out and 'aria-label="Examples"' in out
+    cov = {"coverage": {"total": 7, "cited": 2, "unit": "ADRs", "noun": "records", "basis": "7 ADRs at the pin."}}
+    t1 = b.render_tier1(P0, M0, cov)
+    assert "drawn from 2 of its 7 records." in t1 and "read from 2 of the project&#x27;s 7 ADRs" in t1
+    inv = {"inventory": {"clause": "drawn from 2 general documents", "caption": "from 2 general documents"}}
+    t1 = b.render_tier1(P0, M0, inv)
+    assert "selected 2 decisions, drawn from 2 general documents." in t1 and "from 2 general documents<" in t1
+    prop = copy.deepcopy(P0)
+    prop["decisions"][0]["lifecycle"] = "proposed"
+    assert "Of these, 1 is a proposal the project has not adopted." in b.tier1_text(prop, M0, None)
 
 
 def test_ring_geometry_is_the_exact_fraction():
@@ -479,42 +497,42 @@ def test_ring_geometry_is_the_exact_fraction():
     assert "%" not in b._ring(1, 3)
 
 
-def test_signals_appear_only_when_the_data_supports_them(tmp_path):
-    signals = [(cat, title) for _, cat, title, _ in b.profile_signals(P0, M0)]
-    assert signals == [
-        ("Interpretation", "1 decision is inferred, not stated directly"),
-        ("Lifecycle", "Lifecycle left unknown for 1 of 2 decisions"),
-        ("Rationale", "Rationale left unknown for 1 of 2 decisions"),
-        ("Selection", "Excluded from this profile: 3 items"),
-        ("Freshness", f"We read version {SHA[:7]}; the project may have changed since"),
-    ]
+def test_trust_points_appear_only_when_the_data_supports_them():
+    pts = b.trust_points(P0, M0)
+    assert len(pts) == 3
+    assert pts[0].startswith("1 of the 2 decisions is our own reading across several sources, not something the"
+                             " documents state. Check the evidence for \u201c<a href=\"#")
+    assert pts[0].endswith("</a>\u201d first.")
+    assert pts[1] == ("For 1 of the 2 decisions the documents give no status (accepted, replaced and so on), and"
+                      " for 1 no reason. We show these as unknown instead of guessing.")
+    assert pts[2].startswith("We read the documents at commit <a href=") and f">{SHA[:7]}{b.NEW_TAB_NOTE}</a>" in pts[2]
+    assert ", and no outside reviewer has checked it." in pts[2]
 
-    def all_stated(p):
-        for d in p["decisions"]:
-            d.update(interpretation="documented", lifecycle="Accepted", rationale="Stated.")
-        p["limitations"].append(b.DISCLAIMER)
     p = copy.deepcopy(P0)
-    all_stated(p)
-    m = copy.deepcopy(M0)
-    m["exclusions"] = []
-    cats = [cat for _, cat, _, _ in b.profile_signals(p, m)]
-    assert cats == ["Scope", "Freshness"]
+    for d in p["decisions"]:
+        d.update(interpretation="documented", lifecycle="Accepted", rationale="Stated.")
+    pts = b.trust_points(p, M0)
+    assert len(pts) == 1 and pts[0].startswith("We read the documents at commit")
+    for d in p["decisions"]:
+        d.update(lifecycle=None, rationale=None)
+    assert b.trust_points(p, M0)[0] == ("For all 2 decisions the documents give neither a status (accepted, replaced"
+                                        " and so on) nor a reason. We show these as unknown instead of guessing.")
 
 
-def test_review_banner_follows_review_statuses(tmp_path):
+def test_tier1_review_sentence_follows_review_statuses(tmp_path):
     body = main_region(GOLDEN.read_text(encoding="utf-8"))
-    assert "Not yet reviewed by the Synthetic Example (fixture) maintainers" in body
+    assert "maintainers have not confirmed this reading" in body
 
     def fn(p):
         p["decisions"][0]["review_status"] = "maintainer_confirmed"
         p["decisions"][0]["maintainer_consent_ref"] = "consent-record-7f3a"
     body = main_region(render(make_bundle(tmp_path, p_fn=fn)))
-    assert "Not yet reviewed by" not in body
-    assert "1 of 2 decisions reviewed by the Synthetic Example (fixture) maintainers" in body
-    assert "No review by the project has been recorded." not in body
+    assert "have not confirmed this reading" not in body
+    assert "1 of 2 has been confirmed or corrected by the Synthetic Example (fixture) maintainers" in body
+    assert has_stat(tier(body, 'id="summary"', 'id="meaning"'), "Confirmed by maintainers", "1")
 
 
-def test_decision_panels_keep_anchors_and_link_evaluator_steps():
+def test_decision_panels_keep_anchors_evidence_and_a_quiet_review_link():
     body = main_region(GOLDEN.read_text(encoding="utf-8"))
     evidence = {ev["id"]: ev for ev in P0["evidence"]}
     for i, dec in enumerate(P0["decisions"], start=1):
@@ -524,38 +542,55 @@ def test_decision_panels_keep_anchors_and_link_evaluator_steps():
         first = evidence[dec["evidence_ids"][0]]
         assert b.e(c.pinned_github_url(first)) in body
         current = f'https://github.com/{REPO_NAME}/blob/HEAD/{first["path"]}'
-        assert f'href="{current}" rel="nofollow noopener" data-oa-event="oa_source_click">Check it still holds' in body
+        assert (f'<p class="oa-fold-latest"><a href="{current}" rel="nofollow noopener" target="_blank"'
+                f' data-oa-event="oa_source_click">Check it still holds at the latest version{b.NEW_TAB_NOTE}</a></p>') in body
         review = (
             "https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml"
             f"&amp;title=Review%3A%20synthetic-example%20{dec['id']}&amp;profile=synthetic-example"
             f"&amp;snapshot=synthetic-example%40v1&amp;decision={dec['id']}"
         )
-        assert (f'<a href="{review}" class="oa-review-btn" rel="noopener" target="_blank"'
-                ' data-oa-event="oa_maintainer_review_click">Review this decision</a>') in body
-        subject = f"Open%20Architecture%20review%3A%20synthetic-example%40v1%20{dec['id']}"
-        assert (f'<small><a href="mailto:{b.REVIEW_EMAIL}?subject={subject}" class="oa-email-link"'
-                ' data-oa-event="oa_maintainer_review_click">or email</a></small>') in body
+        assert (f'<a href="{review}" class="oa-review-link" rel="noopener" target="_blank"'
+                f' data-oa-event="oa_maintainer_review_click">Review this decision{b.NEW_TAB_NOTE}</a>') in body
+    assert ">or email</a>" not in body, "the email fallback is page-level, not repeated on every panel"
+    assert body.count(f'href="mailto:{b.REVIEW_EMAIL}?subject=') == 1
     assert "Ask the maintainers to confirm" not in body
     assert '<details class="oa-fold"><summary>Why</summary>' in body
     assert '<summary>Limits <span class="oa-count">1</span></summary>' in body
-    assert 'Documented<span class="oa-tip">' in body and 'Inferred<span class="oa-tip">' in body
+    assert ">Documented</li>" in body and ">Inferred</li>" in body
     assert "Lifecycle: Accepted" in body and "Lifecycle: unknown" in body
 
 
-def test_page_order_puts_the_dashboard_before_the_long_copy():
+def test_page_order_is_tier1_tier2_decisions_then_the_folded_method():
     body = main_region(GOLDEN.read_text(encoding="utf-8"))
-    order = ['id="summary"', 'id="at-a-glance"', 'id="review-status"', 'id="readme-badge"', 'id="signals"',
-             'id="next-steps"', 'id="decisions"', 'id="about-this-profile"', 'id="limitations"', 'id="source"',
-             'id="snapshot"', 'id="cite"', 'id="related"', 'id="review"']
+    order = ['id="summary"', 'id="meaning"', 'id="decisions"', 'id="readme-badge"', 'id="method"',
+             'id="about-this-profile"', 'id="limitations"', 'id="source"', 'id="snapshot"', 'id="cite"',
+             'id="related"', 'id="review"']
     positions = [body.index(marker) for marker in order]
     assert positions == sorted(positions)
+    for gone in ('id="at-a-glance"', 'id="review-status"', 'id="signals"', 'id="next-steps"'):
+        assert gone not in body
     assert b.e(b.glance_text(P0, M0)) in body
+    assert 'id="readme-badge"' not in body[body.index('id="method"'):body.index('id="related"')], \
+        "the badge sits above the fold, not inside it"
+    method = body[body.index('id="method"'):body.index('id="related"')]
+    assert method.startswith('id="method"') and "<summary>Method, limits and citation</summary>" in method
+    assert '<details class="oa-fold oa-method" id="method" open' not in body, "the fold starts closed"
+    assert body.count("Read this first") == 0
+
+
+def test_scope_chip_appears_only_when_scope_is_known(tmp_path):
+    def fn(p):
+        for d in p["decisions"]:
+            d["scope"] = None
+    assert "Scope: " not in main_region(render(make_bundle(tmp_path, p_fn=fn)))
+    known = [d["scope"] for d in P0["decisions"] if d["scope"] is not None]
+    assert known and f"Scope: {known[0]}" in main_region(GOLDEN.read_text(encoding="utf-8"))
 
 
 def test_profile_pages_load_the_section_stylesheet_and_script():
     page = GOLDEN.read_text(encoding="utf-8")
     assert b.STYLESHEET_LINK in page and b.PROFILE_SCRIPT in page
-    for asset in (b.STYLESHEET_PATH, "/assets/js/oa-profile-v2.js"):
+    for asset in (b.STYLESHEET_PATH, "/assets/js/oa-profile-v3.js"):
         assert (REPO / "site" / asset.lstrip("/")).is_file()
 
 
@@ -658,15 +693,14 @@ def test_every_review_route_offers_github_not_only_mailto():
     mailto = [u for u in review_links if u.startswith("mailto:")]
     assert set(review_links) == set(github) | set(mailto)
     # One GitHub button per decision, plus the page-level links; email is always the fallback.
-    assert body.count('>Review this decision</a>') == len(P0["decisions"])
-    # Banner, summary, next steps and end block each carry a GitHub route, never mailto alone.
-    assert len(github) == len(P0["decisions"]) + 4
-    for start, end in (('id="review-status"', 'id="signals"'), ('id="summary"', 'id="at-a-glance"'),
-                       ('id="next-steps"', 'id="decisions"'), ('id="review"', "</aside>")):
+    assert body.count(f'>Review this decision{b.NEW_TAB_NOTE}</a>') == len(P0["decisions"])
+    # Tier 2 and the end block each carry a page-level GitHub route, never mailto alone.
+    assert len(github) == len(P0["decisions"]) + 2
+    for start, end in (('id="meaning"', 'id="decisions"'), ('id="review"', "</aside>")):
         region = body[body.index(start):body.index(end, body.index(start))]
         assert b.REVIEW_REPO_URL in region, start
     for tag in re.findall(r'<a [^>]*href="https://github\.com/MnemeHQ/open-architecture[^>]*>', body):
         assert 'rel="noopener" target="_blank"' in tag
         assert 'data-oa-event="oa_maintainer_review_click"' in tag or 'data-oa-event="oa_missing_decision_click"' in tag
     assert body.count('data-oa-event="oa_missing_decision_click"') == 1
-    assert "Reviews happen in public on GitHub." in body
+    assert "Reviews are public." in body

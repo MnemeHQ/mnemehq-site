@@ -8,7 +8,7 @@
   <link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/base.css?v=20261204b">
-  <link rel="stylesheet" href="/assets/css/open-architecture-v3.css">
+  <link rel="stylesheet" href="/assets/css/open-architecture-v4.css">
   <meta name="description" content="Exploratory, not validated profile of Backstage: ten decisions from its ADRs at one pinned commit, each linked to public evidence. Unaffiliated." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
@@ -40,7 +40,7 @@
   <script>if(location.hostname==='mnemehq.com'&&location.protocol==='https:')(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-KL7FB67N');</script>
   <link rel="icon" href="/favicon-v2.png" type="image/png">
   <script src="/assets/js/oa-analytics-v1.js" defer></script>
-  <script src="/assets/js/oa-profile-v2.js" defer></script>
+  <script src="/assets/js/oa-profile-v3.js" defer></script>
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -256,87 +256,36 @@
   <div class="section-eyebrow">Open Architecture profile</div>
   <h1>Backstage Architecture and Engineering Decisions</h1>
   <p class="lede">Exploratory, unreviewed draft profile of Backstage built only from the architecture decision records in its repository at one pinned commit. Independent validation is deferred.</p>
-  <ul class="oa-chips" aria-label="Profile identity"><li class="oa-chip"><a href="https://github.com/backstage/backstage" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage</a><span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Repository means" aria-describedby="tip-repository-1">i</button><span class="oa-tip-text" role="tooltip" id="tip-repository-1">The public repository this page reads. We are independent and not affiliated with the project.</span></span></li><li class="oa-chip">Profile date 2026-12-06<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Profile date means" aria-describedby="tip-profile-date">i</button><span class="oa-tip-text" role="tooltip" id="tip-profile-date">The date we wrote this profile. It covers only the version we read; later changes to the project are not covered. The byline shows the publication date, which can differ.</span></span></li><li class="oa-chip oa-chip--quiet">Independent validation: deferred<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Independent validation means" aria-describedby="tip-validation">i</button><span class="oa-tip-text" role="tooltip" id="tip-validation">No independent reviewer has checked this page against the source yet. Treat it as a careful first reading.</span></span></li></ul>
+  <ul class="oa-chips" aria-label="Profile identity"><li class="oa-chip"><a href="https://github.com/backstage/backstage" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage<span class="oa-sr"> (opens in a new tab)</span></a></li><li class="oa-chip">Profile date 2026-12-06</li></ul>
   <p class="byline">Published <time datetime="2026-12-07">7 December 2026</time> &middot; By <a href="/open-architecture/methodology/">Mneme HQ Open Architecture research</a></p>
 </section>
 
 <div class="wrap">
 
-  <section class="oa-exec" id="summary" aria-labelledby="summary-heading">
+  <section class="oa-exec oa-tier1" id="summary" aria-labelledby="summary-heading">
     <h2 class="oa-kicker" id="summary-heading">In short</h2>
+    <p class="oa-exec-lead">We read Backstage&#x27;s public documents and selected 10 decisions, drawn from 11 of its 15 architecture decision records (ADRs). The Backstage maintainers have not confirmed this reading. It reports what the documents say and does not check the code.</p>
+    <dl class="oa-stats oa-stats--facts">
+      <div class="oa-stat"><dt>Decisions</dt><dd class="oa-stat-value">10</dd><dd class="oa-stat-caption">read from 11 of the project&#x27;s 15 ADRs</dd></div>
+      <div class="oa-stat"><dt>Documented</dt><dd class="oa-stat-value">10</dd><dd class="oa-stat-caption">of 10, stated in the documents</dd></div>
+      <div class="oa-stat"><dt>Inferred</dt><dd class="oa-stat-value">0</dd><dd class="oa-stat-caption">of 10</dd></div>
+      <div class="oa-stat"><dt>Confirmed by maintainers</dt><dd class="oa-stat-value">0</dd><dd class="oa-stat-caption">of 10</dd></div>
+    </dl>
+  </section>
+
+  <section class="oa-exec oa-tier2" id="meaning" aria-labelledby="meaning-heading">
+    <h2 class="oa-kicker" id="meaning-heading">What this means</h2>
     <dl class="oa-exec-list">
-      <div><dt>Why this page exists</dt><dd>Open Architecture reads the design documents of open-source projects, lists the architecture decisions they record, and links each one to its source lines so you can check it. <a href="/open-architecture/methodology/" data-oa-event="oa_methodology_click">How we build these pages</a>.</dd></div>
-      <div><dt>What we read in Backstage</dt><dd><ul class="oa-chips oa-exec-titles" aria-label="Decision titles"><li class="oa-chip oa-chip--link"><a href="#dec-catalog-descriptors-in-yaml">Catalog descriptor files use YAML</a></li><li class="oa-chip oa-chip--link"><a href="#dec-catalog-file-default-name">Default catalog file name is catalog-info.yaml</a></li><li class="oa-chip oa-chip--link"><a href="#dec-entity-reference-forms">Entity references by kind, namespace and name</a></li><li class="oa-chip oa-chip--link"><a href="#dec-index-file-export-chain">Exports are traceable through index files</a></li><li class="oa-chip oa-chip--link"><a href="#dec-luxon-standard-dates">Luxon is the standard date library</a></li></ul> <a class="oa-exec-more" href="#decisions">See all 10 decisions</a></dd></div>
-      <div><dt>How solid this is</dt><dd>All 10 decisions are stated directly in the project&#x27;s documents. No decision has been confirmed by the maintainers yet.</dd></div>
-      <div><dt>What to do</dt><dd><ul class="oa-exec-actions"><li><strong>Maintainers:</strong> <a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;profile=backstage&amp;snapshot=backstage%40v1" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">confirm or correct this page</a> on GitHub.</li><li><strong>Evaluators:</strong> <a href="#decisions">open the evidence</a> for the decisions you depend on.</li><li><strong>Teams:</strong> <a href="/audit/" data-cta-intent="audit" data-cta-position="hero" data-cta-component="context" data-oa-event="oa_audit_cta_click">check your own repository</a>.</li></ul></dd></div>
+      <div><dt>Examples</dt><dd><ul class="oa-exec-actions" aria-label="Examples"><li><a href="#dec-plugin-package-roles">Plugin code lives in plugins/ with role-named packages</a></li><li><a href="#dec-catalog-descriptors-in-yaml">Catalog descriptor files use YAML</a></li><li><a href="#dec-named-exports-preferred">Named exports instead of default exports</a></li><li><a href="#decisions">All 10 decisions</a></li></ul><p class="oa-exec-note">Chosen by us, not ranked by importance.</p></dd></div>
+      <div><dt>How far to trust it</dt><dd><ul class="oa-exec-actions"><li>For all 10 decisions the documents give no status (accepted, replaced and so on), and for 2 no reason. We show these as unknown instead of guessing.</li><li>We read the documents at commit <a href="https://github.com/backstage/backstage/tree/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">feeadd4<span class="oa-sr"> (opens in a new tab)</span></a>, and the project may have changed since. This is independent work by Mneme HQ, not affiliated with Backstage, and no outside reviewer has checked it.</li></ul></dd></div>
+      <div class="oa-exec-do"><dt>What to do</dt><dd><ul class="oa-exec-actions"><li><strong>Maintainers:</strong> <a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;profile=backstage&amp;snapshot=backstage%40v1" class="oa-act" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">confirm or correct this page<span class="oa-sr"> (opens in a new tab)</span></a> or <a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=missing-decision.yml&amp;profile=backstage" class="oa-act" rel="noopener" target="_blank" data-oa-event="oa_missing_decision_click">suggest a missing decision<span class="oa-sr"> (opens in a new tab)</span></a> on GitHub. Reviews are public.</li><li><strong>Evaluators:</strong> <a href="#decisions" class="oa-act">open the evidence</a> and treat the cited source lines as the authority.</li></ul></dd></div>
     </dl>
   </section>
-
-  <section class="oa-dash" id="at-a-glance" aria-labelledby="at-a-glance-heading">
-    <h2 class="oa-kicker" id="at-a-glance-heading">This page at a glance</h2>
-    <dl class="oa-stats">
-      <div class="oa-stat"><dt>Decisions <span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Decisions means" aria-describedby="tip-decisions">i</button><span class="oa-tip-text" role="tooltip" id="tip-decisions">Decisions: how many of the project&#x27;s recorded decisions this page covers. It is a selection, so check the project&#x27;s own documents for anything missing.</span></span></dt><dd class="oa-stat-value">10</dd></div>
-      <div class="oa-stat"><dt>Stated directly <span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Stated directly means" aria-describedby="tip-documented">i</button><span class="oa-tip-text" role="tooltip" id="tip-documented">Stated directly: the decision is written down in the project&#x27;s own documents. Higher means less interpretation on our side.</span></span></dt><dd class="oa-stat-value"><span class="oa-ring"><span class="oa-ring-text">10<small>of 10</small></span><svg viewBox="0 0 36 36" aria-hidden="true" focusable="false"><circle class="oa-ring-track" cx="18" cy="18" r="15.9155"/><circle class="oa-ring-fill" cx="18" cy="18" r="15.9155" stroke-dasharray="100 100"/></svg></span></dd></div>
-      <div class="oa-stat"><dt>Inferred <span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Inferred means" aria-describedby="tip-inferred">i</button><span class="oa-tip-text" role="tooltip" id="tip-inferred">Inferred: our reading across the cited sources, not something they state in so many words. Read the evidence before you rely on one of these.</span></span></dt><dd class="oa-stat-value">0</dd></div>
-      <div class="oa-stat"><dt>Lifecycle known <span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Lifecycle known means" aria-describedby="tip-lifecycle">i</button><span class="oa-tip-text" role="tooltip" id="tip-lifecycle">Lifecycle known: decisions whose status, such as accepted, is recorded. Where it is unknown, check the cited source before you treat the decision as current.</span></span></dt><dd class="oa-stat-value"><span class="oa-ring oa-ring--zero"><span class="oa-ring-text">0<small>of 10</small></span><svg viewBox="0 0 36 36" aria-hidden="true" focusable="false"><circle class="oa-ring-track" cx="18" cy="18" r="15.9155"/><circle class="oa-ring-fill" cx="18" cy="18" r="15.9155" stroke-dasharray="0 100"/></svg></span></dd></div>
-      <div class="oa-stat"><dt>Maintainer reviewed <span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Maintainer reviewed means" aria-describedby="tip-maintainer">i</button><span class="oa-tip-text" role="tooltip" id="tip-maintainer">Maintainer reviewed: how many decisions the project&#x27;s maintainers have confirmed. Reviews happen in public on GitHub. Until a maintainer confirms a decision, treat it as our reading, not theirs.</span></span></dt><dd class="oa-stat-value"><span class="oa-ring oa-ring--zero"><span class="oa-ring-text">0<small>of 10</small></span><svg viewBox="0 0 36 36" aria-hidden="true" focusable="false"><circle class="oa-ring-track" cx="18" cy="18" r="15.9155"/><circle class="oa-ring-fill" cx="18" cy="18" r="15.9155" stroke-dasharray="0 100"/></svg></span></dd></div>
-      <div class="oa-stat"><dt>Exact version we read <span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Exact version we read means" aria-describedby="tip-version">i</button><span class="oa-tip-text" role="tooltip" id="tip-version">The exact version we read: every link on this page points to this commit. The project may have changed since, so compare with the latest version before you act.</span></span></dt><dd class="oa-stat-text"><a href="https://github.com/backstage/backstage/tree/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17" rel="nofollow noopener" data-oa-event="oa_source_click">feeadd4</a></dd><dd class="oa-stat-caption">Profile date 2026-12-06. The project may have changed since.</dd></div>
-    </dl>
-  </section>
-
-  <div class="oa-banner" role="note" id="review-status">
-    <span class="oa-banner-icon" aria-hidden="true">!</span>
-    <div>
-      <p class="oa-banner-title">Not yet reviewed by the Backstage maintainers</p>
-      <p>No review by the project has been recorded. Every statement here is our reading of the project&#x27;s public documents, linked to the exact lines. Independent research, not affiliated with Backstage.</p>
-      <p class="oa-banner-note">Takes about two minutes per decision. A GitHub account is needed; reviews are public.</p>
-    </div>
-    <div class="oa-banner-actions">
-      <a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;profile=backstage&amp;snapshot=backstage%40v1" class="cta-btn-primary" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">Review this page on GitHub</a>
-      <a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=missing-decision.yml&amp;profile=backstage" class="cta-btn-outline" rel="noopener" target="_blank" data-oa-event="oa_missing_decision_click">Suggest a missing decision</a>
-      <a href="mailto:theo@mnemehq.com?subject=Open%20Architecture%20review%3A%20backstage%40v1" class="oa-email-link" data-oa-event="oa_maintainer_review_click">or email us</a>
-    </div>
-  </div>
-
-  <section class="oa-badge-card" id="readme-badge" aria-labelledby="readme-badge-heading">
-    <div class="oa-badge-copy">
-      <h2 id="readme-badge-heading">Add the badge to your README</h2>
-      <p>Maintainers can link to this profile from their README with this badge. It is optional and can be removed at any time. It points readers to this page. It is not a certification, and it does not mean the project has reviewed or endorsed the profile.</p>
-    </div>
-    <p class="oa-badge-preview"><img src="/assets/images/oa/oa-badge-v2.svg" alt="Open Architecture: View profile" width="278" height="28"></p>
-    <div class="oa-badge-snippet">
-      <p class="oa-sub" id="readme-badge-md">Markdown</p>
-      <pre class="oa-badge-code" aria-labelledby="readme-badge-md"><code>[![Open Architecture: View profile](https://mnemehq.com/assets/images/oa/oa-badge-v2.svg)](https://mnemehq.com/open-architecture/backstage/)</code></pre>
-    </div>
-  </section>
-
-  <div class="oa-grid">
-    <section class="oa-panel" id="signals" aria-labelledby="signals-heading">
-      <h2 id="signals-heading">Signals</h2>
-      <p class="oa-panel-caption">Plain facts from this page&#x27;s own data. Read these before you rely on a decision.</p>
-      <ul class="oa-signal-list">
-        <li class="oa-signal oa-signal--check"><span class="oa-signal-dot" aria-hidden="true"></span><div><p class="oa-signal-title"><span class="oa-sr">Check: </span>Lifecycle left unknown for 10 of 10 decisions <span class="oa-chip">Lifecycle</span><span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Lifecycle means" aria-describedby="tip-signal-lifecycle">i</button><span class="oa-tip-text" role="tooltip" id="tip-signal-lifecycle">Without a recorded status you cannot tell from this page whether a decision still applies. The project&#x27;s own documents may say more.</span></span></p><p class="oa-signal-text">We leave the status unknown rather than guess whether a decision is accepted, proposed or replaced. This includes records whose own status line is not one we assess. Check the cited source itself.</p></div></li>
-        <li class="oa-signal oa-signal--check"><span class="oa-signal-dot" aria-hidden="true"></span><div><p class="oa-signal-title"><span class="oa-sr">Check: </span>Rationale left unknown for 2 of 10 decisions <span class="oa-chip">Rationale</span><span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Rationale means" aria-describedby="tip-signal-rationale">i</button><span class="oa-tip-text" role="tooltip" id="tip-signal-rationale">The reason behind a decision helps you judge whether it fits your case. Where it is unknown, read the cited source yourself.</span></span></p><p class="oa-signal-text">We fill in a reason only when the cited lines give one. Unknown does not mean the project lacks one.</p></div></li>
-        <li class="oa-signal oa-signal--note"><span class="oa-signal-dot" aria-hidden="true"></span><div><p class="oa-signal-title"><span class="oa-sr">Note: </span>Implementation not assessed: this profile reads the project&#x27;s documents, not code <span class="oa-chip">Scope</span><span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Scope means" aria-describedby="tip-signal-scope">i</button><span class="oa-tip-text" role="tooltip" id="tip-signal-scope">This page shows what the project wrote down, not whether its code follows it. Check the code before you count on it.</span></span></p><p class="oa-signal-text">It does not show whether the code follows or enforces these decisions.</p></div></li>
-        <li class="oa-signal oa-signal--note"><span class="oa-signal-dot" aria-hidden="true"></span><div><p class="oa-signal-title"><span class="oa-sr">Note: </span>Excluded from this profile: 3 items <span class="oa-chip">Selection</span><span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Selection means" aria-describedby="tip-signal-selection">i</button><span class="oa-tip-text" role="tooltip" id="tip-signal-selection">This page covers a selection. The list under Limitations shows what was left out.</span></span></p><p class="oa-signal-text">This is a selection, not every recorded decision. What was left out is listed under <a href="#limitations">Limitations</a>.</p></div></li>
-        <li class="oa-signal oa-signal--note"><span class="oa-signal-dot" aria-hidden="true"></span><div><p class="oa-signal-title"><span class="oa-sr">Note: </span>We read version feeadd4; the project may have changed since <span class="oa-chip">Freshness</span><span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Freshness means" aria-describedby="tip-signal-freshness">i</button><span class="oa-tip-text" role="tooltip" id="tip-signal-freshness">We read one exact version. Projects change, so compare with the latest version before you act on this.</span></span></p><p class="oa-signal-text">Profile date 2026-12-06. Each decision links to the latest version of its cited file so you can compare.</p></div></li>
-      </ul>
-    </section>
-    <section class="oa-panel" id="next-steps" aria-labelledby="next-steps-heading">
-      <h2 id="next-steps-heading">What should an evaluator do next?</h2>
-      <ol class="oa-steps">
-        <li><div><strong>Scan the signals.</strong> They show what this page does not prove.</div></li>
-        <li><div><strong>Open the evidence for decisions you depend on.</strong> Each <a href="#decisions">decision panel</a> links to the exact lines. Those lines count, not our summary.</div></li>
-        <li><div><strong>Compare with your own repository.</strong> See which decisions recorded in your repository a deterministic check covers today.<br><a href="/audit/" class="cta-btn-primary" data-cta-intent="audit" data-cta-position="mid" data-cta-component="context" data-oa-event="oa_audit_cta_click">Analyse your own repository</a></div></li>
-        <li><div><strong>Report a correction.</strong> If a statement does not match its source, press Review this decision on its panel, or <a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;profile=backstage&amp;snapshot=backstage%40v1" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">review this page on GitHub</a>. Takes about two minutes per decision. A GitHub account is needed; reviews are public. No GitHub account? <a href="mailto:theo@mnemehq.com?subject=Open%20Architecture%20review%3A%20backstage%40v1" class="oa-email-link" data-oa-event="oa_maintainer_review_click">Email a correction</a>.</div></li>
-      </ol>
-    </section>
-  </div>
 
   <section class="oa-decisions" id="decisions" aria-labelledby="decisions-heading">
     <div class="oa-section-head">
-      <h2 id="decisions-heading">Selected decisions recorded in Backstage</h2>
-      <p>10 decisions, in profile order. Open Why, Limits or Evidence on any panel for the detail. Each panel has a stable anchor, so a link can point at a single decision.</p>
+      <h2 id="decisions-heading">Selected decisions read from Backstage</h2>
+      <p>10 decisions, in profile order. Documented means the project's own documents state it. Inferred means our reading across the sources. Lifecycle is the status the project states; unknown means we show no status. Each panel has a stable anchor.</p>
     </div>
     <details class="oa-toc"><summary>Jump to a decision (10)</summary>
       <ol>
@@ -358,24 +307,24 @@
           <span class="oa-dec-num" aria-hidden="true">01</span>
           <div>
             <h3 id="dec-catalog-descriptors-in-yaml-title"><a href="#dec-catalog-descriptors-in-yaml">Catalog descriptor files use YAML</a></h3>
-            <ul class="oa-chips" aria-label="Decision facts"><li class="oa-chip oa-chip--doc">Documented<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Documented means" aria-describedby="tip-dec-catalog-descriptors-in-yaml-interpretation">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-catalog-descriptors-in-yaml-interpretation">Documented: this decision is written down in the project&#x27;s own documents. It needs less interpretation on our side than an inferred one.</span></span></li><li class="oa-chip oa-chip--quiet">Lifecycle: unknown<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Lifecycle means" aria-describedby="tip-dec-catalog-descriptors-in-yaml-lifecycle">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-catalog-descriptors-in-yaml-lifecycle">The status the project states for this decision, such as accepted. Unknown means we show no status: the cited lines give no status, or the source&#x27;s own status wording is not one we assess.</span></span></li><li class="oa-chip">1 source<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Sources means" aria-describedby="tip-dec-catalog-descriptors-in-yaml-sources">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-catalog-descriptors-in-yaml-sources">How many line ranges back this decision. Each one opens the exact lines in the version we read.</span></span></li></ul>
+            <ul class="oa-chips" aria-label="Decision facts"><li class="oa-chip oa-chip--doc">Documented</li><li class="oa-chip oa-chip--quiet">Lifecycle: unknown</li></ul>
           </div>
+          <a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;title=Review%3A%20backstage%20dec-catalog-descriptors-in-yaml&amp;profile=backstage&amp;snapshot=backstage%40v1&amp;decision=dec-catalog-descriptors-in-yaml" class="oa-review-link" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">Review this decision<span class="oa-sr"> (opens in a new tab)</span></a>
         </header>
         <div class="oa-dec-body">
           <p class="oa-stmt" id="dec-catalog-descriptors-in-yaml-statement" data-oa-clamp>Software catalog descriptor files are written in YAML; one file can hold several YAML documents, and each document describes one entity.</p>
           <div class="oa-folds">
-            <span class="oa-fold-unknown">Why: Unknown</span>
+            <p class="oa-fold-unknown">Why is <span>unknown</span></p>
             <details class="oa-fold"><summary>Limits <span class="oa-count">2</span></summary><div class="oa-fold-body"><ul><li>The ADR also specifies envelope and metadata field rules that this statement does not cover.</li><li>The ADR has no Decision heading; this statement relies on its Format section (lines 44-49).</li></ul></div></details>
             <details class="oa-fold"><summary>Evidence <span class="oa-count">1</span></summary>
               <div class="oa-fold-body">
                 <ul class="oa-list">
-                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr002-default-catalog-file-format.md#L44-L49" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr002-default-catalog-file-format.md, lines 44–49</a></li>
+                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr002-default-catalog-file-format.md#L44-L49" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr002-default-catalog-file-format.md, lines 44–49<span class="oa-sr"> (opens in a new tab)</span></a></li>
                 </ul>
+                <p class="oa-fold-latest"><a href="https://github.com/backstage/backstage/blob/HEAD/docs/architecture-decisions/adr002-default-catalog-file-format.md" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">Check it still holds at the latest version<span class="oa-sr"> (opens in a new tab)</span></a></p>
               </div>
             </details>
           </div>
-          <dl class="oa-dec-meta"><div><dt>Interpretation</dt><dd>Documented in the cited source</dd></div><div><dt>Scope</dt><dd>Unknown</dd></div><div><dt>Lifecycle</dt><dd>Unknown</dd></div><div><dt>Review status</dt><dd>Not reviewed</dd></div></dl>
-          <ul class="oa-dec-next" aria-label="Evaluator next steps for this decision"><li class="oa-dec-next-label" aria-hidden="true">Next steps</li><li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr002-default-catalog-file-format.md#L44-L49" rel="nofollow noopener" data-oa-event="oa_source_click">Read the cited lines</a></li><li><a href="https://github.com/backstage/backstage/blob/HEAD/docs/architecture-decisions/adr002-default-catalog-file-format.md" rel="nofollow noopener" data-oa-event="oa_source_click">Check it still holds at the latest version</a> <small>(latest version, not the one we read)</small></li><li><a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;title=Review%3A%20backstage%20dec-catalog-descriptors-in-yaml&amp;profile=backstage&amp;snapshot=backstage%40v1&amp;decision=dec-catalog-descriptors-in-yaml" class="oa-review-btn" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">Review this decision</a> <small><a href="mailto:theo@mnemehq.com?subject=Open%20Architecture%20review%3A%20backstage%40v1%20dec-catalog-descriptors-in-yaml" class="oa-email-link" data-oa-event="oa_maintainer_review_click">or email</a></small></li></ul>
         </div>
       </article>
       <article class="oa-dec" id="dec-catalog-file-default-name" aria-labelledby="dec-catalog-file-default-name-title">
@@ -383,24 +332,24 @@
           <span class="oa-dec-num" aria-hidden="true">02</span>
           <div>
             <h3 id="dec-catalog-file-default-name-title"><a href="#dec-catalog-file-default-name">Default catalog file name is catalog-info.yaml</a></h3>
-            <ul class="oa-chips" aria-label="Decision facts"><li class="oa-chip oa-chip--doc">Documented<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Documented means" aria-describedby="tip-dec-catalog-file-default-name-interpretation">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-catalog-file-default-name-interpretation">Documented: this decision is written down in the project&#x27;s own documents. It needs less interpretation on our side than an inferred one.</span></span></li><li class="oa-chip oa-chip--quiet">Lifecycle: unknown<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Lifecycle means" aria-describedby="tip-dec-catalog-file-default-name-lifecycle">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-catalog-file-default-name-lifecycle">The status the project states for this decision, such as accepted. Unknown means we show no status: the cited lines give no status, or the source&#x27;s own status wording is not one we assess.</span></span></li><li class="oa-chip">1 source<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Sources means" aria-describedby="tip-dec-catalog-file-default-name-sources">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-catalog-file-default-name-sources">How many line ranges back this decision. Each one opens the exact lines in the version we read.</span></span></li></ul>
+            <ul class="oa-chips" aria-label="Decision facts"><li class="oa-chip oa-chip--doc">Documented</li><li class="oa-chip oa-chip--quiet">Lifecycle: unknown</li></ul>
           </div>
+          <a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;title=Review%3A%20backstage%20dec-catalog-file-default-name&amp;profile=backstage&amp;snapshot=backstage%40v1&amp;decision=dec-catalog-file-default-name" class="oa-review-link" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">Review this decision<span class="oa-sr"> (opens in a new tab)</span></a>
         </header>
         <div class="oa-dec-body">
           <p class="oa-stmt" id="dec-catalog-file-default-name-statement" data-oa-clamp>The recommended name for a catalog descriptor file is catalog-info.yaml, but this is a convention only: Backstage accepts the file under any name.</p>
           <div class="oa-folds">
-            <span class="oa-fold-unknown">Why: Unknown</span>
+            <p class="oa-fold-unknown">Why is <span>unknown</span></p>
             <details class="oa-fold"><summary>Limits <span class="oa-count">1</span></summary><div class="oa-fold-body"><ul><li>The ADR has no Decision heading; this statement relies on its Name section (lines 17-26).</li></ul></div></details>
             <details class="oa-fold"><summary>Evidence <span class="oa-count">1</span></summary>
               <div class="oa-fold-body">
                 <ul class="oa-list">
-                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr008-default-catalog-file-name.md#L17-L26" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr008-default-catalog-file-name.md, lines 17–26</a></li>
+                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr008-default-catalog-file-name.md#L17-L26" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr008-default-catalog-file-name.md, lines 17–26<span class="oa-sr"> (opens in a new tab)</span></a></li>
                 </ul>
+                <p class="oa-fold-latest"><a href="https://github.com/backstage/backstage/blob/HEAD/docs/architecture-decisions/adr008-default-catalog-file-name.md" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">Check it still holds at the latest version<span class="oa-sr"> (opens in a new tab)</span></a></p>
               </div>
             </details>
           </div>
-          <dl class="oa-dec-meta"><div><dt>Interpretation</dt><dd>Documented in the cited source</dd></div><div><dt>Scope</dt><dd>Unknown</dd></div><div><dt>Lifecycle</dt><dd>Unknown</dd></div><div><dt>Review status</dt><dd>Not reviewed</dd></div></dl>
-          <ul class="oa-dec-next" aria-label="Evaluator next steps for this decision"><li class="oa-dec-next-label" aria-hidden="true">Next steps</li><li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr008-default-catalog-file-name.md#L17-L26" rel="nofollow noopener" data-oa-event="oa_source_click">Read the cited lines</a></li><li><a href="https://github.com/backstage/backstage/blob/HEAD/docs/architecture-decisions/adr008-default-catalog-file-name.md" rel="nofollow noopener" data-oa-event="oa_source_click">Check it still holds at the latest version</a> <small>(latest version, not the one we read)</small></li><li><a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;title=Review%3A%20backstage%20dec-catalog-file-default-name&amp;profile=backstage&amp;snapshot=backstage%40v1&amp;decision=dec-catalog-file-default-name" class="oa-review-btn" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">Review this decision</a> <small><a href="mailto:theo@mnemehq.com?subject=Open%20Architecture%20review%3A%20backstage%40v1%20dec-catalog-file-default-name" class="oa-email-link" data-oa-event="oa_maintainer_review_click">or email</a></small></li></ul>
         </div>
       </article>
       <article class="oa-dec" id="dec-entity-reference-forms" aria-labelledby="dec-entity-reference-forms-title">
@@ -408,8 +357,9 @@
           <span class="oa-dec-num" aria-hidden="true">03</span>
           <div>
             <h3 id="dec-entity-reference-forms-title"><a href="#dec-entity-reference-forms">Entity references by kind, namespace and name</a></h3>
-            <ul class="oa-chips" aria-label="Decision facts"><li class="oa-chip oa-chip--doc">Documented<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Documented means" aria-describedby="tip-dec-entity-reference-forms-interpretation">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-entity-reference-forms-interpretation">Documented: this decision is written down in the project&#x27;s own documents. It needs less interpretation on our side than an inferred one.</span></span></li><li class="oa-chip oa-chip--quiet">Lifecycle: unknown<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Lifecycle means" aria-describedby="tip-dec-entity-reference-forms-lifecycle">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-entity-reference-forms-lifecycle">The status the project states for this decision, such as accepted. Unknown means we show no status: the cited lines give no status, or the source&#x27;s own status wording is not one we assess.</span></span></li><li class="oa-chip">3 sources<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Sources means" aria-describedby="tip-dec-entity-reference-forms-sources">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-entity-reference-forms-sources">How many line ranges back this decision. Each one opens the exact lines in the version we read.</span></span></li></ul>
+            <ul class="oa-chips" aria-label="Decision facts"><li class="oa-chip oa-chip--doc">Documented</li><li class="oa-chip oa-chip--quiet">Lifecycle: unknown</li></ul>
           </div>
+          <a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;title=Review%3A%20backstage%20dec-entity-reference-forms&amp;profile=backstage&amp;snapshot=backstage%40v1&amp;decision=dec-entity-reference-forms" class="oa-review-link" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">Review this decision<span class="oa-sr"> (opens in a new tab)</span></a>
         </header>
         <div class="oa-dec-body">
           <p class="oa-stmt" id="dec-entity-reference-forms-statement" data-oa-clamp>Entities are referenced by kind, namespace and name, written either as a compact string or as a nested object; the name is always required, and whether kind and namespace may be left out depends on the context. Where the frontend references an entity by name in a URL, all three parts are required, in namespace, kind, name order.</p>
@@ -419,15 +369,14 @@
             <details class="oa-fold"><summary>Evidence <span class="oa-count">3</span></summary>
               <div class="oa-fold-body">
                 <ul class="oa-list">
-                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr009-entity-references.md#L54-L69" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr009-entity-references.md, lines 54–69</a></li>
-                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr009-entity-references.md#L19-L49" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr009-entity-references.md, lines 19–49</a></li>
-                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr009-entity-references.md#L1-L69" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr009-entity-references.md, lines 1–69</a></li>
+                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr009-entity-references.md#L54-L69" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr009-entity-references.md, lines 54–69<span class="oa-sr"> (opens in a new tab)</span></a></li>
+                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr009-entity-references.md#L19-L49" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr009-entity-references.md, lines 19–49<span class="oa-sr"> (opens in a new tab)</span></a></li>
+                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr009-entity-references.md#L1-L69" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr009-entity-references.md, lines 1–69<span class="oa-sr"> (opens in a new tab)</span></a></li>
                 </ul>
+                <p class="oa-fold-latest"><a href="https://github.com/backstage/backstage/blob/HEAD/docs/architecture-decisions/adr009-entity-references.md" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">Check it still holds at the latest version<span class="oa-sr"> (opens in a new tab)</span></a></p>
               </div>
             </details>
           </div>
-          <dl class="oa-dec-meta"><div><dt>Interpretation</dt><dd>Documented in the cited source</dd></div><div><dt>Scope</dt><dd>Unknown</dd></div><div><dt>Lifecycle</dt><dd>Unknown</dd></div><div><dt>Review status</dt><dd>Not reviewed</dd></div></dl>
-          <ul class="oa-dec-next" aria-label="Evaluator next steps for this decision"><li class="oa-dec-next-label" aria-hidden="true">Next steps</li><li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr009-entity-references.md#L54-L69" rel="nofollow noopener" data-oa-event="oa_source_click">Read the cited lines</a></li><li><a href="https://github.com/backstage/backstage/blob/HEAD/docs/architecture-decisions/adr009-entity-references.md" rel="nofollow noopener" data-oa-event="oa_source_click">Check it still holds at the latest version</a> <small>(latest version, not the one we read)</small></li><li><a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;title=Review%3A%20backstage%20dec-entity-reference-forms&amp;profile=backstage&amp;snapshot=backstage%40v1&amp;decision=dec-entity-reference-forms" class="oa-review-btn" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">Review this decision</a> <small><a href="mailto:theo@mnemehq.com?subject=Open%20Architecture%20review%3A%20backstage%40v1%20dec-entity-reference-forms" class="oa-email-link" data-oa-event="oa_maintainer_review_click">or email</a></small></li></ul>
         </div>
       </article>
       <article class="oa-dec" id="dec-index-file-export-chain" aria-labelledby="dec-index-file-export-chain-title">
@@ -435,8 +384,9 @@
           <span class="oa-dec-num" aria-hidden="true">04</span>
           <div>
             <h3 id="dec-index-file-export-chain-title"><a href="#dec-index-file-export-chain">Exports are traceable through index files</a></h3>
-            <ul class="oa-chips" aria-label="Decision facts"><li class="oa-chip oa-chip--doc">Documented<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Documented means" aria-describedby="tip-dec-index-file-export-chain-interpretation">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-index-file-export-chain-interpretation">Documented: this decision is written down in the project&#x27;s own documents. It needs less interpretation on our side than an inferred one.</span></span></li><li class="oa-chip oa-chip--quiet">Lifecycle: unknown<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Lifecycle means" aria-describedby="tip-dec-index-file-export-chain-lifecycle">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-index-file-export-chain-lifecycle">The status the project states for this decision, such as accepted. Unknown means we show no status: the cited lines give no status, or the source&#x27;s own status wording is not one we assess.</span></span></li><li class="oa-chip">2 sources<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Sources means" aria-describedby="tip-dec-index-file-export-chain-sources">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-index-file-export-chain-sources">How many line ranges back this decision. Each one opens the exact lines in the version we read.</span></span></li></ul>
+            <ul class="oa-chips" aria-label="Decision facts"><li class="oa-chip oa-chip--doc">Documented</li><li class="oa-chip oa-chip--quiet">Lifecycle: unknown</li></ul>
           </div>
+          <a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;title=Review%3A%20backstage%20dec-index-file-export-chain&amp;profile=backstage&amp;snapshot=backstage%40v1&amp;decision=dec-index-file-export-chain" class="oa-review-link" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">Review this decision<span class="oa-sr"> (opens in a new tab)</span></a>
         </header>
         <div class="oa-dec-body">
           <p class="oa-stmt" id="dec-index-file-export-chain-statement" data-oa-clamp>Every symbol a package exports must be reachable through a chain of index files up to src/index.ts; an index file re-exports only its direct children, and only index files contain re-exports.</p>
@@ -446,14 +396,13 @@
             <details class="oa-fold"><summary>Evidence <span class="oa-count">2</span></summary>
               <div class="oa-fold-body">
                 <ul class="oa-list">
-                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr004-module-export-structure.md#L7-L23" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr004-module-export-structure.md, lines 7–23</a></li>
-                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr004-module-export-structure.md#L25-L84" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr004-module-export-structure.md, lines 25–84</a></li>
+                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr004-module-export-structure.md#L7-L23" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr004-module-export-structure.md, lines 7–23<span class="oa-sr"> (opens in a new tab)</span></a></li>
+                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr004-module-export-structure.md#L25-L84" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr004-module-export-structure.md, lines 25–84<span class="oa-sr"> (opens in a new tab)</span></a></li>
                 </ul>
+                <p class="oa-fold-latest"><a href="https://github.com/backstage/backstage/blob/HEAD/docs/architecture-decisions/adr004-module-export-structure.md" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">Check it still holds at the latest version<span class="oa-sr"> (opens in a new tab)</span></a></p>
               </div>
             </details>
           </div>
-          <dl class="oa-dec-meta"><div><dt>Interpretation</dt><dd>Documented in the cited source</dd></div><div><dt>Scope</dt><dd>Unknown</dd></div><div><dt>Lifecycle</dt><dd>Unknown</dd></div><div><dt>Review status</dt><dd>Not reviewed</dd></div></dl>
-          <ul class="oa-dec-next" aria-label="Evaluator next steps for this decision"><li class="oa-dec-next-label" aria-hidden="true">Next steps</li><li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr004-module-export-structure.md#L7-L23" rel="nofollow noopener" data-oa-event="oa_source_click">Read the cited lines</a></li><li><a href="https://github.com/backstage/backstage/blob/HEAD/docs/architecture-decisions/adr004-module-export-structure.md" rel="nofollow noopener" data-oa-event="oa_source_click">Check it still holds at the latest version</a> <small>(latest version, not the one we read)</small></li><li><a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;title=Review%3A%20backstage%20dec-index-file-export-chain&amp;profile=backstage&amp;snapshot=backstage%40v1&amp;decision=dec-index-file-export-chain" class="oa-review-btn" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">Review this decision</a> <small><a href="mailto:theo@mnemehq.com?subject=Open%20Architecture%20review%3A%20backstage%40v1%20dec-index-file-export-chain" class="oa-email-link" data-oa-event="oa_maintainer_review_click">or email</a></small></li></ul>
         </div>
       </article>
       <article class="oa-dec" id="dec-luxon-standard-dates" aria-labelledby="dec-luxon-standard-dates-title">
@@ -461,8 +410,9 @@
           <span class="oa-dec-num" aria-hidden="true">05</span>
           <div>
             <h3 id="dec-luxon-standard-dates-title"><a href="#dec-luxon-standard-dates">Luxon is the standard date library</a></h3>
-            <ul class="oa-chips" aria-label="Decision facts"><li class="oa-chip oa-chip--doc">Documented<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Documented means" aria-describedby="tip-dec-luxon-standard-dates-interpretation">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-luxon-standard-dates-interpretation">Documented: this decision is written down in the project&#x27;s own documents. It needs less interpretation on our side than an inferred one.</span></span></li><li class="oa-chip oa-chip--quiet">Lifecycle: unknown<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Lifecycle means" aria-describedby="tip-dec-luxon-standard-dates-lifecycle">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-luxon-standard-dates-lifecycle">The status the project states for this decision, such as accepted. Unknown means we show no status: the cited lines give no status, or the source&#x27;s own status wording is not one we assess.</span></span></li><li class="oa-chip">3 sources<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Sources means" aria-describedby="tip-dec-luxon-standard-dates-sources">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-luxon-standard-dates-sources">How many line ranges back this decision. Each one opens the exact lines in the version we read.</span></span></li></ul>
+            <ul class="oa-chips" aria-label="Decision facts"><li class="oa-chip oa-chip--doc">Documented</li><li class="oa-chip oa-chip--quiet">Lifecycle: unknown</li></ul>
           </div>
+          <a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;title=Review%3A%20backstage%20dec-luxon-standard-dates&amp;profile=backstage&amp;snapshot=backstage%40v1&amp;decision=dec-luxon-standard-dates" class="oa-review-link" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">Review this decision<span class="oa-sr"> (opens in a new tab)</span></a>
         </header>
         <div class="oa-dec-body">
           <p class="oa-stmt" id="dec-luxon-standard-dates-statement" data-oa-clamp>The ADR recommends that Backstage core packages and plugins use Luxon for date manipulation or formatting that the native Date object cannot easily handle.</p>
@@ -472,15 +422,14 @@
             <details class="oa-fold"><summary>Evidence <span class="oa-count">3</span></summary>
               <div class="oa-fold-body">
                 <ul class="oa-list">
-                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr010-luxon-date-library.md#L7-L18" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr010-luxon-date-library.md, lines 7–18</a></li>
-                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr010-luxon-date-library.md#L20-L28" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr010-luxon-date-library.md, lines 20–28</a></li>
-                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr010-luxon-date-library.md#L30-L36" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr010-luxon-date-library.md, lines 30–36</a></li>
+                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr010-luxon-date-library.md#L7-L18" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr010-luxon-date-library.md, lines 7–18<span class="oa-sr"> (opens in a new tab)</span></a></li>
+                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr010-luxon-date-library.md#L20-L28" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr010-luxon-date-library.md, lines 20–28<span class="oa-sr"> (opens in a new tab)</span></a></li>
+                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr010-luxon-date-library.md#L30-L36" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr010-luxon-date-library.md, lines 30–36<span class="oa-sr"> (opens in a new tab)</span></a></li>
                 </ul>
+                <p class="oa-fold-latest"><a href="https://github.com/backstage/backstage/blob/HEAD/docs/architecture-decisions/adr010-luxon-date-library.md" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">Check it still holds at the latest version<span class="oa-sr"> (opens in a new tab)</span></a></p>
               </div>
             </details>
           </div>
-          <dl class="oa-dec-meta"><div><dt>Interpretation</dt><dd>Documented in the cited source</dd></div><div><dt>Scope</dt><dd>Unknown</dd></div><div><dt>Lifecycle</dt><dd>Unknown</dd></div><div><dt>Review status</dt><dd>Not reviewed</dd></div></dl>
-          <ul class="oa-dec-next" aria-label="Evaluator next steps for this decision"><li class="oa-dec-next-label" aria-hidden="true">Next steps</li><li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr010-luxon-date-library.md#L7-L18" rel="nofollow noopener" data-oa-event="oa_source_click">Read the cited lines</a></li><li><a href="https://github.com/backstage/backstage/blob/HEAD/docs/architecture-decisions/adr010-luxon-date-library.md" rel="nofollow noopener" data-oa-event="oa_source_click">Check it still holds at the latest version</a> <small>(latest version, not the one we read)</small></li><li><a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;title=Review%3A%20backstage%20dec-luxon-standard-dates&amp;profile=backstage&amp;snapshot=backstage%40v1&amp;decision=dec-luxon-standard-dates" class="oa-review-btn" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">Review this decision</a> <small><a href="mailto:theo@mnemehq.com?subject=Open%20Architecture%20review%3A%20backstage%40v1%20dec-luxon-standard-dates" class="oa-email-link" data-oa-event="oa_maintainer_review_click">or email</a></small></li></ul>
         </div>
       </article>
       <article class="oa-dec" id="dec-msw-for-http-mocks" aria-labelledby="dec-msw-for-http-mocks-title">
@@ -488,8 +437,9 @@
           <span class="oa-dec-num" aria-hidden="true">06</span>
           <div>
             <h3 id="dec-msw-for-http-mocks-title"><a href="#dec-msw-for-http-mocks">HTTP requests in tests are mocked with msw</a></h3>
-            <ul class="oa-chips" aria-label="Decision facts"><li class="oa-chip oa-chip--doc">Documented<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Documented means" aria-describedby="tip-dec-msw-for-http-mocks-interpretation">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-msw-for-http-mocks-interpretation">Documented: this decision is written down in the project&#x27;s own documents. It needs less interpretation on our side than an inferred one.</span></span></li><li class="oa-chip oa-chip--quiet">Lifecycle: unknown<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Lifecycle means" aria-describedby="tip-dec-msw-for-http-mocks-lifecycle">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-msw-for-http-mocks-lifecycle">The status the project states for this decision, such as accepted. Unknown means we show no status: the cited lines give no status, or the source&#x27;s own status wording is not one we assess.</span></span></li><li class="oa-chip">3 sources<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Sources means" aria-describedby="tip-dec-msw-for-http-mocks-sources">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-msw-for-http-mocks-sources">How many line ranges back this decision. Each one opens the exact lines in the version we read.</span></span></li></ul>
+            <ul class="oa-chips" aria-label="Decision facts"><li class="oa-chip oa-chip--doc">Documented</li><li class="oa-chip oa-chip--quiet">Lifecycle: unknown</li></ul>
           </div>
+          <a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;title=Review%3A%20backstage%20dec-msw-for-http-mocks&amp;profile=backstage&amp;snapshot=backstage%40v1&amp;decision=dec-msw-for-http-mocks" class="oa-review-link" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">Review this decision<span class="oa-sr"> (opens in a new tab)</span></a>
         </header>
         <div class="oa-dec-body">
           <p class="oa-stmt" id="dec-msw-for-http-mocks-statement" data-oa-clamp>Tests mock fetch and XMLHttpRequest traffic with the msw library rather than with ad hoc mocks.</p>
@@ -499,15 +449,14 @@
             <details class="oa-fold"><summary>Evidence <span class="oa-count">3</span></summary>
               <div class="oa-fold-body">
                 <ul class="oa-list">
-                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr007-use-msw-to-mock-service-requests.md#L7-L16" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr007-use-msw-to-mock-service-requests.md, lines 7–16</a></li>
-                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr014-use-fetch.md#L74-L79" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr014-use-fetch.md, lines 74–79</a></li>
-                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr007-use-msw-to-mock-service-requests.md#L18-L58" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr007-use-msw-to-mock-service-requests.md, lines 18–58</a></li>
+                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr007-use-msw-to-mock-service-requests.md#L7-L16" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr007-use-msw-to-mock-service-requests.md, lines 7–16<span class="oa-sr"> (opens in a new tab)</span></a></li>
+                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr014-use-fetch.md#L74-L79" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr014-use-fetch.md, lines 74–79<span class="oa-sr"> (opens in a new tab)</span></a></li>
+                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr007-use-msw-to-mock-service-requests.md#L18-L58" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr007-use-msw-to-mock-service-requests.md, lines 18–58<span class="oa-sr"> (opens in a new tab)</span></a></li>
                 </ul>
+                <p class="oa-fold-latest"><a href="https://github.com/backstage/backstage/blob/HEAD/docs/architecture-decisions/adr007-use-msw-to-mock-service-requests.md" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">Check it still holds at the latest version<span class="oa-sr"> (opens in a new tab)</span></a></p>
               </div>
             </details>
           </div>
-          <dl class="oa-dec-meta"><div><dt>Interpretation</dt><dd>Documented in the cited source</dd></div><div><dt>Scope</dt><dd>Unknown</dd></div><div><dt>Lifecycle</dt><dd>Unknown</dd></div><div><dt>Review status</dt><dd>Not reviewed</dd></div></dl>
-          <ul class="oa-dec-next" aria-label="Evaluator next steps for this decision"><li class="oa-dec-next-label" aria-hidden="true">Next steps</li><li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr007-use-msw-to-mock-service-requests.md#L7-L16" rel="nofollow noopener" data-oa-event="oa_source_click">Read the cited lines</a></li><li><a href="https://github.com/backstage/backstage/blob/HEAD/docs/architecture-decisions/adr007-use-msw-to-mock-service-requests.md" rel="nofollow noopener" data-oa-event="oa_source_click">Check it still holds at the latest version</a> <small>(latest version, not the one we read)</small></li><li><a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;title=Review%3A%20backstage%20dec-msw-for-http-mocks&amp;profile=backstage&amp;snapshot=backstage%40v1&amp;decision=dec-msw-for-http-mocks" class="oa-review-btn" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">Review this decision</a> <small><a href="mailto:theo@mnemehq.com?subject=Open%20Architecture%20review%3A%20backstage%40v1%20dec-msw-for-http-mocks" class="oa-email-link" data-oa-event="oa_maintainer_review_click">or email</a></small></li></ul>
         </div>
       </article>
       <article class="oa-dec" id="dec-named-exports-preferred" aria-labelledby="dec-named-exports-preferred-title">
@@ -515,8 +464,9 @@
           <span class="oa-dec-num" aria-hidden="true">07</span>
           <div>
             <h3 id="dec-named-exports-preferred-title"><a href="#dec-named-exports-preferred">Named exports instead of default exports</a></h3>
-            <ul class="oa-chips" aria-label="Decision facts"><li class="oa-chip oa-chip--doc">Documented<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Documented means" aria-describedby="tip-dec-named-exports-preferred-interpretation">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-named-exports-preferred-interpretation">Documented: this decision is written down in the project&#x27;s own documents. It needs less interpretation on our side than an inferred one.</span></span></li><li class="oa-chip oa-chip--quiet">Lifecycle: unknown<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Lifecycle means" aria-describedby="tip-dec-named-exports-preferred-lifecycle">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-named-exports-preferred-lifecycle">The status the project states for this decision, such as accepted. Unknown means we show no status: the cited lines give no status, or the source&#x27;s own status wording is not one we assess.</span></span></li><li class="oa-chip">3 sources<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Sources means" aria-describedby="tip-dec-named-exports-preferred-sources">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-named-exports-preferred-sources">How many line ranges back this decision. Each one opens the exact lines in the version we read.</span></span></li></ul>
+            <ul class="oa-chips" aria-label="Decision facts"><li class="oa-chip oa-chip--doc">Documented</li><li class="oa-chip oa-chip--quiet">Lifecycle: unknown</li></ul>
           </div>
+          <a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;title=Review%3A%20backstage%20dec-named-exports-preferred&amp;profile=backstage&amp;snapshot=backstage%40v1&amp;decision=dec-named-exports-preferred" class="oa-review-link" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">Review this decision<span class="oa-sr"> (opens in a new tab)</span></a>
         </header>
         <div class="oa-dec-body">
           <p class="oa-stmt" id="dec-named-exports-preferred-statement" data-oa-clamp>Modules avoid default exports and use named exports, except where a default export is unavoidable, such as modules loaded through React.lazy.</p>
@@ -526,15 +476,14 @@
             <details class="oa-fold"><summary>Evidence <span class="oa-count">3</span></summary>
               <div class="oa-fold-body">
                 <ul class="oa-list">
-                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr003-avoid-default-exports.md#L7-L46" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr003-avoid-default-exports.md, lines 7–46</a></li>
-                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr003-avoid-default-exports.md#L60-L67" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr003-avoid-default-exports.md, lines 60–67</a></li>
-                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr003-avoid-default-exports.md#L48-L58" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr003-avoid-default-exports.md, lines 48–58</a></li>
+                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr003-avoid-default-exports.md#L7-L46" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr003-avoid-default-exports.md, lines 7–46<span class="oa-sr"> (opens in a new tab)</span></a></li>
+                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr003-avoid-default-exports.md#L60-L67" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr003-avoid-default-exports.md, lines 60–67<span class="oa-sr"> (opens in a new tab)</span></a></li>
+                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr003-avoid-default-exports.md#L48-L58" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr003-avoid-default-exports.md, lines 48–58<span class="oa-sr"> (opens in a new tab)</span></a></li>
                 </ul>
+                <p class="oa-fold-latest"><a href="https://github.com/backstage/backstage/blob/HEAD/docs/architecture-decisions/adr003-avoid-default-exports.md" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">Check it still holds at the latest version<span class="oa-sr"> (opens in a new tab)</span></a></p>
               </div>
             </details>
           </div>
-          <dl class="oa-dec-meta"><div><dt>Interpretation</dt><dd>Documented in the cited source</dd></div><div><dt>Scope</dt><dd>Unknown</dd></div><div><dt>Lifecycle</dt><dd>Unknown</dd></div><div><dt>Review status</dt><dd>Not reviewed</dd></div></dl>
-          <ul class="oa-dec-next" aria-label="Evaluator next steps for this decision"><li class="oa-dec-next-label" aria-hidden="true">Next steps</li><li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr003-avoid-default-exports.md#L7-L46" rel="nofollow noopener" data-oa-event="oa_source_click">Read the cited lines</a></li><li><a href="https://github.com/backstage/backstage/blob/HEAD/docs/architecture-decisions/adr003-avoid-default-exports.md" rel="nofollow noopener" data-oa-event="oa_source_click">Check it still holds at the latest version</a> <small>(latest version, not the one we read)</small></li><li><a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;title=Review%3A%20backstage%20dec-named-exports-preferred&amp;profile=backstage&amp;snapshot=backstage%40v1&amp;decision=dec-named-exports-preferred" class="oa-review-btn" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">Review this decision</a> <small><a href="mailto:theo@mnemehq.com?subject=Open%20Architecture%20review%3A%20backstage%40v1%20dec-named-exports-preferred" class="oa-email-link" data-oa-event="oa_maintainer_review_click">or email</a></small></li></ul>
         </div>
       </article>
       <article class="oa-dec" id="dec-native-fetch-on-node" aria-labelledby="dec-native-fetch-on-node-title">
@@ -542,8 +491,9 @@
           <span class="oa-dec-num" aria-hidden="true">08</span>
           <div>
             <h3 id="dec-native-fetch-on-node-title"><a href="#dec-native-fetch-on-node">Node.js code uses the native fetch</a></h3>
-            <ul class="oa-chips" aria-label="Decision facts"><li class="oa-chip oa-chip--doc">Documented<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Documented means" aria-describedby="tip-dec-native-fetch-on-node-interpretation">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-native-fetch-on-node-interpretation">Documented: this decision is written down in the project&#x27;s own documents. It needs less interpretation on our side than an inferred one.</span></span></li><li class="oa-chip oa-chip--quiet">Lifecycle: unknown<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Lifecycle means" aria-describedby="tip-dec-native-fetch-on-node-lifecycle">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-native-fetch-on-node-lifecycle">The status the project states for this decision, such as accepted. Unknown means we show no status: the cited lines give no status, or the source&#x27;s own status wording is not one we assess.</span></span></li><li class="oa-chip">3 sources<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Sources means" aria-describedby="tip-dec-native-fetch-on-node-sources">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-native-fetch-on-node-sources">How many line ranges back this decision. Each one opens the exact lines in the version we read.</span></span></li></ul>
+            <ul class="oa-chips" aria-label="Decision facts"><li class="oa-chip oa-chip--doc">Documented</li><li class="oa-chip oa-chip--quiet">Lifecycle: unknown</li></ul>
           </div>
+          <a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;title=Review%3A%20backstage%20dec-native-fetch-on-node&amp;profile=backstage&amp;snapshot=backstage%40v1&amp;decision=dec-native-fetch-on-node" class="oa-review-link" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">Review this decision<span class="oa-sr"> (opens in a new tab)</span></a>
         </header>
         <div class="oa-dec-body">
           <p class="oa-stmt" id="dec-native-fetch-on-node-statement" data-oa-clamp>Code that runs on Node.js, backends and CLIs included, should use the native fetch, with typeof fetch as the type wherever an implementation can be injected or is referred to. Frontend plugins and packages should prefer fetchApiRef. Isomorphic packages should depend on cross-fetch for mocking and type definitions and, preferably, accept an injected fetch from callers.</p>
@@ -553,15 +503,14 @@
             <details class="oa-fold"><summary>Evidence <span class="oa-count">3</span></summary>
               <div class="oa-fold-body">
                 <ul class="oa-list">
-                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr014-use-fetch.md#L7-L15" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr014-use-fetch.md, lines 7–15</a></li>
-                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr014-use-fetch.md#L17-L72" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr014-use-fetch.md, lines 17–72</a></li>
-                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr013-use-node-fetch.md#L7-L11" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr013-use-node-fetch.md, lines 7–11</a></li>
+                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr014-use-fetch.md#L7-L15" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr014-use-fetch.md, lines 7–15<span class="oa-sr"> (opens in a new tab)</span></a></li>
+                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr014-use-fetch.md#L17-L72" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr014-use-fetch.md, lines 17–72<span class="oa-sr"> (opens in a new tab)</span></a></li>
+                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr013-use-node-fetch.md#L7-L11" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr013-use-node-fetch.md, lines 7–11<span class="oa-sr"> (opens in a new tab)</span></a></li>
                 </ul>
+                <p class="oa-fold-latest"><a href="https://github.com/backstage/backstage/blob/HEAD/docs/architecture-decisions/adr014-use-fetch.md" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">Check it still holds at the latest version<span class="oa-sr"> (opens in a new tab)</span></a></p>
               </div>
             </details>
           </div>
-          <dl class="oa-dec-meta"><div><dt>Interpretation</dt><dd>Documented in the cited source</dd></div><div><dt>Scope</dt><dd>Unknown</dd></div><div><dt>Lifecycle</dt><dd>Unknown</dd></div><div><dt>Review status</dt><dd>Not reviewed</dd></div></dl>
-          <ul class="oa-dec-next" aria-label="Evaluator next steps for this decision"><li class="oa-dec-next-label" aria-hidden="true">Next steps</li><li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr014-use-fetch.md#L7-L15" rel="nofollow noopener" data-oa-event="oa_source_click">Read the cited lines</a></li><li><a href="https://github.com/backstage/backstage/blob/HEAD/docs/architecture-decisions/adr014-use-fetch.md" rel="nofollow noopener" data-oa-event="oa_source_click">Check it still holds at the latest version</a> <small>(latest version, not the one we read)</small></li><li><a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;title=Review%3A%20backstage%20dec-native-fetch-on-node&amp;profile=backstage&amp;snapshot=backstage%40v1&amp;decision=dec-native-fetch-on-node" class="oa-review-btn" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">Review this decision</a> <small><a href="mailto:theo@mnemehq.com?subject=Open%20Architecture%20review%3A%20backstage%40v1%20dec-native-fetch-on-node" class="oa-email-link" data-oa-event="oa_maintainer_review_click">or email</a></small></li></ul>
         </div>
       </article>
       <article class="oa-dec" id="dec-no-react-fc-in-new-code" aria-labelledby="dec-no-react-fc-in-new-code-title">
@@ -569,8 +518,9 @@
           <span class="oa-dec-num" aria-hidden="true">09</span>
           <div>
             <h3 id="dec-no-react-fc-in-new-code-title"><a href="#dec-no-react-fc-in-new-code">New components avoid React.FC and React.SFC</a></h3>
-            <ul class="oa-chips" aria-label="Decision facts"><li class="oa-chip oa-chip--doc">Documented<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Documented means" aria-describedby="tip-dec-no-react-fc-in-new-code-interpretation">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-no-react-fc-in-new-code-interpretation">Documented: this decision is written down in the project&#x27;s own documents. It needs less interpretation on our side than an inferred one.</span></span></li><li class="oa-chip oa-chip--quiet">Lifecycle: unknown<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Lifecycle means" aria-describedby="tip-dec-no-react-fc-in-new-code-lifecycle">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-no-react-fc-in-new-code-lifecycle">The status the project states for this decision, such as accepted. Unknown means we show no status: the cited lines give no status, or the source&#x27;s own status wording is not one we assess.</span></span></li><li class="oa-chip">2 sources<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Sources means" aria-describedby="tip-dec-no-react-fc-in-new-code-sources">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-no-react-fc-in-new-code-sources">How many line ranges back this decision. Each one opens the exact lines in the version we read.</span></span></li></ul>
+            <ul class="oa-chips" aria-label="Decision facts"><li class="oa-chip oa-chip--doc">Documented</li><li class="oa-chip oa-chip--quiet">Lifecycle: unknown</li></ul>
           </div>
+          <a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;title=Review%3A%20backstage%20dec-no-react-fc-in-new-code&amp;profile=backstage&amp;snapshot=backstage%40v1&amp;decision=dec-no-react-fc-in-new-code" class="oa-review-link" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">Review this decision<span class="oa-sr"> (opens in a new tab)</span></a>
         </header>
         <div class="oa-dec-body">
           <p class="oa-stmt" id="dec-no-react-fc-in-new-code-statement" data-oa-clamp>The ADR advises against typing components with React.FC or React.SFC in new code; props, including children, are typed explicitly or through PropsWithChildren instead.</p>
@@ -580,14 +530,13 @@
             <details class="oa-fold"><summary>Evidence <span class="oa-count">2</span></summary>
               <div class="oa-fold-body">
                 <ul class="oa-list">
-                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr006-avoid-react-fc.md#L21-L55" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr006-avoid-react-fc.md, lines 21–55</a></li>
-                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr006-avoid-react-fc.md#L7-L19" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr006-avoid-react-fc.md, lines 7–19</a></li>
+                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr006-avoid-react-fc.md#L21-L55" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr006-avoid-react-fc.md, lines 21–55<span class="oa-sr"> (opens in a new tab)</span></a></li>
+                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr006-avoid-react-fc.md#L7-L19" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr006-avoid-react-fc.md, lines 7–19<span class="oa-sr"> (opens in a new tab)</span></a></li>
                 </ul>
+                <p class="oa-fold-latest"><a href="https://github.com/backstage/backstage/blob/HEAD/docs/architecture-decisions/adr006-avoid-react-fc.md" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">Check it still holds at the latest version<span class="oa-sr"> (opens in a new tab)</span></a></p>
               </div>
             </details>
           </div>
-          <dl class="oa-dec-meta"><div><dt>Interpretation</dt><dd>Documented in the cited source</dd></div><div><dt>Scope</dt><dd>Unknown</dd></div><div><dt>Lifecycle</dt><dd>Unknown</dd></div><div><dt>Review status</dt><dd>Not reviewed</dd></div></dl>
-          <ul class="oa-dec-next" aria-label="Evaluator next steps for this decision"><li class="oa-dec-next-label" aria-hidden="true">Next steps</li><li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr006-avoid-react-fc.md#L21-L55" rel="nofollow noopener" data-oa-event="oa_source_click">Read the cited lines</a></li><li><a href="https://github.com/backstage/backstage/blob/HEAD/docs/architecture-decisions/adr006-avoid-react-fc.md" rel="nofollow noopener" data-oa-event="oa_source_click">Check it still holds at the latest version</a> <small>(latest version, not the one we read)</small></li><li><a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;title=Review%3A%20backstage%20dec-no-react-fc-in-new-code&amp;profile=backstage&amp;snapshot=backstage%40v1&amp;decision=dec-no-react-fc-in-new-code" class="oa-review-btn" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">Review this decision</a> <small><a href="mailto:theo@mnemehq.com?subject=Open%20Architecture%20review%3A%20backstage%40v1%20dec-no-react-fc-in-new-code" class="oa-email-link" data-oa-event="oa_maintainer_review_click">or email</a></small></li></ul>
         </div>
       </article>
       <article class="oa-dec" id="dec-plugin-package-roles" aria-labelledby="dec-plugin-package-roles-title">
@@ -595,8 +544,9 @@
           <span class="oa-dec-num" aria-hidden="true">10</span>
           <div>
             <h3 id="dec-plugin-package-roles-title"><a href="#dec-plugin-package-roles">Plugin code lives in plugins/ with role-named packages</a></h3>
-            <ul class="oa-chips" aria-label="Decision facts"><li class="oa-chip oa-chip--doc">Documented<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Documented means" aria-describedby="tip-dec-plugin-package-roles-interpretation">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-plugin-package-roles-interpretation">Documented: this decision is written down in the project&#x27;s own documents. It needs less interpretation on our side than an inferred one.</span></span></li><li class="oa-chip oa-chip--quiet">Lifecycle: unknown<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Lifecycle means" aria-describedby="tip-dec-plugin-package-roles-lifecycle">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-plugin-package-roles-lifecycle">The status the project states for this decision, such as accepted. Unknown means we show no status: the cited lines give no status, or the source&#x27;s own status wording is not one we assess.</span></span></li><li class="oa-chip">3 sources<span class="oa-tip"><button type="button" class="oa-tip-btn" aria-label="What Sources means" aria-describedby="tip-dec-plugin-package-roles-sources">i</button><span class="oa-tip-text" role="tooltip" id="tip-dec-plugin-package-roles-sources">How many line ranges back this decision. Each one opens the exact lines in the version we read.</span></span></li></ul>
+            <ul class="oa-chips" aria-label="Decision facts"><li class="oa-chip oa-chip--doc">Documented</li><li class="oa-chip oa-chip--quiet">Lifecycle: unknown</li></ul>
           </div>
+          <a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;title=Review%3A%20backstage%20dec-plugin-package-roles&amp;profile=backstage&amp;snapshot=backstage%40v1&amp;decision=dec-plugin-package-roles" class="oa-review-link" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">Review this decision<span class="oa-sr"> (opens in a new tab)</span></a>
         </header>
         <div class="oa-dec-body">
           <p class="oa-stmt" id="dec-plugin-package-roles-statement" data-oa-clamp>The ADR sets naming conventions for plugin packages; not every plugin has every package. Plugin code goes under plugins/, with packages/ reserved for core Backstage packages, and plugin packages carry role-based names for the frontend, the backend, optional frontend and backend modules, and shared React, Node and isomorphic code, all prefixed @backstage/plugin-.</p>
@@ -606,25 +556,40 @@
             <details class="oa-fold"><summary>Evidence <span class="oa-count">3</span></summary>
               <div class="oa-fold-body">
                 <ul class="oa-list">
-                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr011-plugin-package-structure.md#L54-L81" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr011-plugin-package-structure.md, lines 54–81</a></li>
-                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr011-plugin-package-structure.md#L7-L25" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr011-plugin-package-structure.md, lines 7–25</a></li>
-                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr011-plugin-package-structure.md#L27-L52" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr011-plugin-package-structure.md, lines 27–52</a></li>
+                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr011-plugin-package-structure.md#L54-L81" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr011-plugin-package-structure.md, lines 54–81<span class="oa-sr"> (opens in a new tab)</span></a></li>
+                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr011-plugin-package-structure.md#L7-L25" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr011-plugin-package-structure.md, lines 7–25<span class="oa-sr"> (opens in a new tab)</span></a></li>
+                  <li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr011-plugin-package-structure.md#L27-L52" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage: docs/architecture-decisions/adr011-plugin-package-structure.md, lines 27–52<span class="oa-sr"> (opens in a new tab)</span></a></li>
                 </ul>
+                <p class="oa-fold-latest"><a href="https://github.com/backstage/backstage/blob/HEAD/docs/architecture-decisions/adr011-plugin-package-structure.md" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">Check it still holds at the latest version<span class="oa-sr"> (opens in a new tab)</span></a></p>
               </div>
             </details>
           </div>
-          <dl class="oa-dec-meta"><div><dt>Interpretation</dt><dd>Documented in the cited source</dd></div><div><dt>Scope</dt><dd>Unknown</dd></div><div><dt>Lifecycle</dt><dd>Unknown</dd></div><div><dt>Review status</dt><dd>Not reviewed</dd></div></dl>
-          <ul class="oa-dec-next" aria-label="Evaluator next steps for this decision"><li class="oa-dec-next-label" aria-hidden="true">Next steps</li><li><a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/docs/architecture-decisions/adr011-plugin-package-structure.md#L54-L81" rel="nofollow noopener" data-oa-event="oa_source_click">Read the cited lines</a></li><li><a href="https://github.com/backstage/backstage/blob/HEAD/docs/architecture-decisions/adr011-plugin-package-structure.md" rel="nofollow noopener" data-oa-event="oa_source_click">Check it still holds at the latest version</a> <small>(latest version, not the one we read)</small></li><li><a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;title=Review%3A%20backstage%20dec-plugin-package-roles&amp;profile=backstage&amp;snapshot=backstage%40v1&amp;decision=dec-plugin-package-roles" class="oa-review-btn" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">Review this decision</a> <small><a href="mailto:theo@mnemehq.com?subject=Open%20Architecture%20review%3A%20backstage%40v1%20dec-plugin-package-roles" class="oa-email-link" data-oa-event="oa_maintainer_review_click">or email</a></small></li></ul>
         </div>
       </article>
     </div>
   </section>
 
+  <section class="oa-badge-card" id="readme-badge" aria-labelledby="readme-badge-heading">
+    <div class="oa-badge-copy">
+      <h2 id="readme-badge-heading">Add the badge to your README or website</h2>
+      <p>Maintainers can link to this profile with this badge. It is optional and can be removed at any time. It points readers to this page. It is not a certification, and it does not mean the project has reviewed or endorsed the profile.</p>
+    </div>
+    <p class="oa-badge-preview"><img src="/assets/images/oa/oa-badge-v3.svg" alt="Open Architecture: View profile" width="220" height="20"></p>
+    <div class="oa-badge-snippet">
+      <p class="oa-sub" id="readme-badge-md">Markdown, for a README</p>
+      <pre class="oa-badge-code" aria-labelledby="readme-badge-md" data-copy-label="Copy Markdown"><code>[![Open Architecture: View profile](https://mnemehq.com/assets/images/oa/oa-badge-v3.svg)](https://mnemehq.com/open-architecture/backstage/)</code></pre>
+      <p class="oa-sub" id="readme-badge-html">HTML, for a website</p>
+      <pre class="oa-badge-code" aria-labelledby="readme-badge-html" data-copy-label="Copy HTML"><code>&lt;a href=&quot;https://mnemehq.com/open-architecture/backstage/&quot;&gt;&lt;img src=&quot;https://mnemehq.com/assets/images/oa/oa-badge-v3.svg&quot; alt=&quot;Open Architecture: View profile&quot; height=&quot;20&quot;&gt;&lt;/a&gt;</code></pre>
+    </div>
+  </section>
+
+  <details class="oa-fold oa-method" id="method">
+    <summary>Method, limits and citation</summary>
+    <div class="oa-method-body">
   <div class="prose-section oa-about" id="about-this-profile">
     <h2>About this profile</h2>
-    <p class="oa-glance">This page summarises 10 decisions recorded in the public repository backstage/backstage at commit feeadd4d4efc (snapshot backstage@v1). All 10 are documented in the cited source; none is inferred. Every statement links to the source lines it rests on. Here, Backstage means the GitHub repository backstage/backstage, not any other project with a similar name.</p>
+    <p class="oa-glance">This page summarises 10 decisions read from the public repository backstage/backstage at commit feeadd4d4efc (snapshot backstage@v1). All 10 are documented in the cited source; none is inferred. Every statement links to the source lines it rests on. Here, Backstage means the GitHub repository backstage/backstage, not any other project with a similar name.</p>
     <div class="oa-note" role="note">
-      <p><strong>Read this first.</strong> This profile describes selected architectural decisions recorded in the project&#x27;s public repository at one specific revision. It does not establish whether those decisions are implemented or enforced in the codebase, and the interpretations have not been confirmed by the project&#x27;s maintainers.</p>
       <p>Each statement is a paraphrase linked to the exact source lines it rests on; the cited lines are the authority. How profiles are made, checked and corrected: <a href="/open-architecture/methodology/" data-oa-event="oa_methodology_click">Open Architecture methodology</a>.</p>
     </div>
   </div>
@@ -650,10 +615,10 @@
   <div class="oa-ref">
   <div class="prose-section" id="source">
     <h2>Source</h2>
-    <p>Upstream repository: <a href="https://github.com/backstage/backstage" rel="nofollow noopener" data-oa-event="oa_source_click">https://github.com/backstage/backstage</a></p>
+    <p>Upstream repository: <a href="https://github.com/backstage/backstage" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">https://github.com/backstage/backstage<span class="oa-sr"> (opens in a new tab)</span></a></p>
     <p class="oa-sub">Pinned source revisions</p>
     <ul class="oa-list">
-      <li><a href="https://github.com/backstage/backstage/tree/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17" rel="nofollow noopener" data-oa-event="oa_source_click">backstage/backstage at feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17</a> &middot; Licence: Apache-2.0 (<a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/LICENSE" rel="nofollow noopener" data-oa-event="oa_source_click">LICENSE</a>)</li>
+      <li><a href="https://github.com/backstage/backstage/tree/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">backstage/backstage at feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17<span class="oa-sr"> (opens in a new tab)</span></a> &middot; Licence: Apache-2.0 (<a href="https://github.com/backstage/backstage/blob/feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17/LICENSE" rel="nofollow noopener" target="_blank" data-oa-event="oa_source_click">LICENSE<span class="oa-sr"> (opens in a new tab)</span></a>)</li>
     </ul>
     <p>Backstage, Copyright 2020 The Backstage Authors. Licensed under the Apache License, Version 2.0.</p>
   </div>
@@ -670,6 +635,7 @@
       <dt>Licence</dt><dd>Apache-2.0</dd>
       <dt>Methodology</dt><dd>oa-mvp-export/0.1</dd>
       <dt>Independent validation</dt><dd>Deferred</dd>
+      <dt>Selection basis</dt><dd>15 ADRs in docs/architecture-decisions (adr001 to adr015) at the pinned commit. Excludes the template and index. This profile cites 11 of them: 10 are the source of a decision, and ADR013 is cited only for its note that ADR014 replaces it. The project&#x27;s 16 Backstage Enhancement Proposals were not read.</dd>
     </dl>
     <p>A published snapshot is never edited in place. A correction is published as a new profile version with its own snapshot digest.</p>
   </div>
@@ -681,6 +647,9 @@
     <p class="oa-cite">Mneme HQ. Backstage Architecture and Engineering Decisions. Open Architecture profile, snapshot backstage@v1 (profile version 1, sha256:5c6cd4db7b87aa83c7a6ee6245a45d3cb93e0589a0d34f12d3e651e94e1bfc57). Source: backstage/backstage at feeadd4d4efcbda9f1573b95e356e0f3fc0b5d17. Published 7 December 2026. https://mnemehq.com/open-architecture/backstage/</p>
     <p>To cite one decision, add its anchor to the page address, for example <code>https://mnemehq.com/open-architecture/backstage/#dec-catalog-descriptors-in-yaml</code>. Quote the cited source lines, not the paraphrase, when the exact wording matters.</p>
   </div>
+
+    </div>
+  </details>
 
   <nav class="prose-section oa-related" id="related" aria-labelledby="related-heading">
     <h2 id="related-heading">Related on Mneme</h2>
@@ -708,7 +677,7 @@
     <p>To see which decisions recorded in your own repository a deterministic check protects today, run the Architecture Audit on it.</p>
     <div class="cta-row">
       <a href="/audit/" class="cta-btn-primary" data-cta-intent="audit" data-cta-position="end" data-cta-component="end_block" data-oa-event="oa_audit_cta_click">Analyse your own repository</a>
-      <a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;profile=backstage&amp;snapshot=backstage%40v1" class="cta-btn-outline" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">Review this page on GitHub</a>
+      <a href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml&amp;profile=backstage&amp;snapshot=backstage%40v1" class="cta-btn-outline" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">Review this page on GitHub<span class="oa-sr"> (opens in a new tab)</span></a>
     </div>
   </aside>
 
