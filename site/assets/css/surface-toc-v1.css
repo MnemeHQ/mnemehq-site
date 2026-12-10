@@ -1,0 +1,117 @@
+/* surface-toc-v1.css: styles for surface-toc-v1.js (the sticky "On this page" bar).
+ * Opt-in with body.has-surface-toc. House tokens only. */
+
+body.has-surface-toc { --surface-toc-top: 78px; }
+body.has-surface-toc main > .section-wrap { scroll-margin-top: calc(var(--surface-toc-top) + 64px); }
+
+.surface-toc {
+  position: fixed;
+  top: var(--surface-toc-top);
+  left: 0;
+  right: 0;
+  z-index: 90;
+  transform: translateY(-110%);
+  visibility: hidden;
+  transition: transform 0.2s ease, visibility 0s linear 0.2s;
+}
+.surface-toc.is-visible { transform: none; visibility: visible; transition: transform 0.2s ease; }
+
+.surface-toc__bar {
+  position: relative;
+  background: rgba(12, 12, 13, 0.95);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border2);
+}
+.surface-toc__inner { max-width: 1080px; margin: 0 auto; padding: 0 2rem; }
+.surface-toc__btn {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  text-align: left;
+  cursor: pointer;
+}
+.surface-toc__label {
+  flex: none;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.surface-toc__current {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.surface-toc__chev { flex: none; color: var(--muted); transition: transform 0.15s ease; }
+.surface-toc.is-open .surface-toc__chev { transform: rotate(180deg); }
+.surface-toc__btn:hover .surface-toc__chev { color: var(--text); }
+.surface-toc__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+.surface-toc__progress {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 2px;
+  background: color-mix(in srgb, var(--accent) 70%, transparent);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.surface-toc__list {
+  list-style: none;
+  max-width: 1080px;
+  max-height: min(70vh, 30rem);
+  margin: 0 auto;
+  padding: 0.5rem 2rem 0.75rem;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+.surface-toc__list[hidden] { display: none; }
+.surface-toc__list a {
+  display: flex;
+  gap: 0.9rem;
+  align-items: baseline;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.88rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.surface-toc__list li:last-child a { border-bottom: 0; }
+.surface-toc__list a:hover { color: var(--accent); }
+.surface-toc__list a[aria-current] { color: var(--accent); }
+.surface-toc__list a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.surface-toc__n {
+  flex: none;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+@media (max-width: 700px) {
+  .surface-toc__inner, .surface-toc__list { padding-left: 1.25rem; padding-right: 1.25rem; }
+  .surface-toc__label { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .surface-toc, .surface-toc.is-visible, .surface-toc__chev { transition: none; }
+}
+@media print { .surface-toc { display: none; } }
