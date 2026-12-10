@@ -850,11 +850,11 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
         '  <section class="oa-decisions" id="decisions" aria-labelledby="decisions-heading">\n'
         '    <div class="oa-section-head">\n'
         f'      <h2 id="decisions-heading">Selected decisions read from {e(name)}</h2>\n'
-        f"      <p>{e(_plural(len(decisions), 'decision'))}, in profile order. Documented means the project's own"
-        f" documents state it. Inferred means our reading across the sources. {SOURCE_LEGEND}"
-        " Lifecycle is the status the project states; unknown means we show no status. Each panel has a"
-        " stable anchor.</p>\n"
-        "    </div>\n"
+        f"      <p>{e(_plural(len(decisions), 'decision'))}. Documented means the project's own documents state it."
+        f" Inferred means our reading across several sources. {SOURCE_LEGEND} Lifecycle is the status the project"
+        " gives it, such as accepted; unknown means we show no status. Each panel has its own link, so you can"
+        " point to a single decision.</p>\n"
+"    </div>\n"
         f'    <details class="oa-toc"><summary>Jump to a decision ({len(decisions)})</summary>\n'
         "      <ol>\n"
     )
