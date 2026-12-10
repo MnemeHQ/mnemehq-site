@@ -531,25 +531,25 @@ def test_trust_points_appear_only_when_the_data_supports_them():
 def test_intent_risk_accountability_lines_come_from_bundle_counts():
     pts = dict(b.irt_points(P0, M0))
     assert list(pts) == ["Intent", "Risk", "Accountability"]
-    assert pts["Intent"] == "Why is recorded for 1 of 2 decisions."
-    assert pts["Risk"] == "Not recorded. Profiles do not capture a decision's consequences or risks."
-    assert pts["Accountability"] == ("No decision confirmed or corrected by the maintainers yet. Profiles do not record who"
+    assert pts["Intent"] == "We recorded a reason for 1 of 2 decisions."
+    assert pts["Risk"] == "Profiles do not capture a decision's consequences or risks."
+    assert pts["Accountability"] == ("Maintainers have not confirmed or corrected any decision yet. Profiles do not record who"
                                      " decided or owns a decision.")
     p = copy.deepcopy(P0)
     for d in p["decisions"]:
         d.update(rationale="Stated.")
     p["decisions"][0]["review_status"] = "maintainer_confirmed"
     pts = dict(b.irt_points(p, M0))
-    assert pts["Intent"] == "Why is recorded for all 2 decisions."
+    assert pts["Intent"] == "We recorded a reason for all 2 decisions."
     assert pts["Accountability"].startswith("1 of 2 decisions confirmed or corrected by the maintainers.")
     for d in p["decisions"]:
         d.update(rationale=None)
-    assert dict(b.irt_points(p, M0))["Intent"] == "Why is not recorded for any of the 2 decisions."
+    assert dict(b.irt_points(p, M0))["Intent"] == "We recorded no reason for any of the 2 decisions."
     for k, v in b.irt_points(p, M0) + b.irt_points(P0, M0):
         assert "none" not in v.lower() and "not yet" not in v.lower()
     out = b.render_tier2(P0, M0, None)
     assert "<dt>Intent, risk, accountability</dt>" in out
-    assert "<li><strong>Risk:</strong> Not recorded." in out
+    assert "<li><strong>Risk:</strong> Profiles do not capture" in out
 
 
 def test_tier1_review_sentence_follows_review_statuses(tmp_path):
