@@ -622,8 +622,8 @@ neither term may replace the category on any surface. Rules of use:
   infrastructure" as new defined terms ("decision infrastructure" keeps its 2026-09-11 thesis
   meaning only). "Pre-action" names a mechanism, not a category. *Reversed for "decision
   engineering" only: the 2026-11-26 amendment below admits it. The rest of this bullet stands.*
-  *Amended 2026-12-10: the definition sentence above now carries a closing clause; the
-  2026-12-10 entry below is canonical.*
+  *Amended 2026-12-10: the engineering decision governance definition above now carries a closing
+  clause; the 2026-12-10 entry below is canonical.*
 
 **[ED] Terminology amendment, 2026-11-26: "Decision Engineering".** Admitted as a discipline term,
 owned by one canonical concept page, `/concepts/decision-engineering/`. Owner decision 2026-11-26;
@@ -722,8 +722,7 @@ accountability explicit.** Owner decision 2026-12-10. ADR basis: ADR-014 §5.9 (
 2026-12-10, MnemeHQ/mneme#867, merge commit `9e2d703d0bf430fe6a2fac1683f6899f3bc8aaa7`), which is
 the source of truth: if this entry and the ADR disagree, the ADR wins; fix this entry. It amends
 the definition locked by the 2026-10-14 entry (which carries a pointer back here) and restated in
-the 2026-11-26 entry. The canonical
-sentence is now, verbatim:
+the 2026-11-26 entry. The canonical sentence is now, verbatim:
 
 *Engineering decision governance is the system that determines which engineering decisions govern a
 given change, why, and with what evidence, keeping each decision's intent, risk and accountability
