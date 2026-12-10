@@ -619,13 +619,86 @@ def test_page_order_is_tier1_tier2_decisions_then_the_folded_method():
     assert body.count("Read this first") == 0
 
 
-def test_scope_chip_appears_only_when_scope_is_known(tmp_path):
+def _no_scope(p):
+    for d in p["decisions"]:
+        d["scope"] = None
+
+
+def _one_scope(text):
     def fn(p):
-        for d in p["decisions"]:
-            d["scope"] = None
-    assert "Scope: " not in main_region(render(make_bundle(tmp_path, p_fn=fn)))
+        _no_scope(p)
+        p["decisions"][0]["scope"] = text
+    return fn
+
+
+def test_scope_chip_is_absent_when_no_decision_has_a_scope(tmp_path):
+    body = main_region(render(make_bundle(tmp_path, p_fn=_no_scope)))
+    assert "Applies to" not in body and "Scope: " not in body and "not recorded" not in body
+
+
+def test_no_scope_page_matches_the_golden_without_its_scope_marks(tmp_path):
+    """With no scope anywhere the page is the golden with only the scope chips and legend taken out
+    (and the digests of the changed bundle), so profiles without scope render as they did."""
+    bundle = make_bundle(tmp_path, p_fn=_no_scope)
+    page = render(bundle)
+    m = json.loads((bundle / "manifest.json").read_bytes())
+    expected = GOLDEN.read_text(encoding="utf-8")
+    for d in P0["decisions"]:
+        label = d["scope"] if d["scope"] is not None else b.SCOPE_ABSENT
+        modifier = "" if d["scope"] is not None else " oa-chip--quiet"
+        chip = f'<li class="oa-chip{modifier}">{b.e(f"{b.SCOPE_LABEL}: {label}")}</li>'
+        assert expected.count(chip) == 1
+        expected = expected.replace(chip, "")
+    assert expected.count(f" {b.SCOPE_LEGEND}") == 1
+    expected = expected.replace(f" {b.SCOPE_LEGEND}", "")
+    for key in ("profile_sha256", "snapshot_digest"):
+        expected = expected.replace(M0[key], m[key])
+        expected = expected.replace(M0[key][:12], m[key][:12])
+    assert page == expected
+
+
+def test_one_scope_shows_it_and_marks_the_others_not_recorded(tmp_path):
+    body = main_region(render(make_bundle(tmp_path, p_fn=_one_scope("public API only"))))
+    first, rest = P0["decisions"][0]["id"], [d["id"] for d in P0["decisions"][1:]]
+    assert rest
+
+    def panel(dec_id):
+        start = body.index(f'<article class="oa-dec')
+        start = body.index(f'id="{dec_id}"', start)
+        return body[start : body.index("</article>", start)]
+    assert '<li class="oa-chip">Applies to: public API only</li>' in panel(first)
+    assert "not recorded" not in panel(first)
+    for dec_id in rest:
+        assert '<li class="oa-chip oa-chip--quiet">Applies to: not recorded</li>' in panel(dec_id)
+    assert body.count("Applies to: not recorded") == len(rest)
+    chips = "".join(re.findall(r'<ul class="oa-chips" aria-label="Decision facts">.*?</ul>', body))
+    assert "Scope: " not in body and "not stated" not in chips.lower() and "none" not in chips.lower()
+
+
+def test_scope_legend_appears_only_when_a_scope_is_recorded(tmp_path):
+    sentence = ("Applies to is where the project says the decision holds, quoted or closely paraphrased from"
+                " the cited lines; it is not something Mneme enforces.")
+    assert b.SCOPE_LEGEND == sentence and len(sentence.split()) < 30
+    without = main_region(render(make_bundle(tmp_path, "a", p_fn=_no_scope)))
+    with_scope = main_region(render(make_bundle(tmp_path, "b", p_fn=_one_scope("web layer"))))
+    assert sentence not in without
+    assert with_scope.count(sentence) == 1
+    head = with_scope[with_scope.index('id="decisions-heading"') : with_scope.index("</p>", with_scope.index('id="decisions-heading"'))]
+    assert head.endswith(f"point to a single decision. {sentence}")
+
+
+def test_scope_text_is_escaped(tmp_path):
+    for payload in INJECTIONS:
+        body = main_region(render(make_bundle(tmp_path, f"s{INJECTIONS.index(payload)}", p_fn=_one_scope(payload))))
+        assert f"Applies to: {b.e(payload)}</li>" in body
+        assert f"Applies to: {payload}</li>" not in body
+
+
+def test_golden_shows_the_known_scope_under_its_new_label():
     known = [d["scope"] for d in P0["decisions"] if d["scope"] is not None]
-    assert known and f"Scope: {known[0]}" in main_region(GOLDEN.read_text(encoding="utf-8"))
+    body = main_region(GOLDEN.read_text(encoding="utf-8"))
+    assert known and f"Applies to: {b.e(known[0])}" in body
+    assert "Scope: " not in body
 
 
 def test_profile_pages_load_the_section_stylesheet_and_script():
