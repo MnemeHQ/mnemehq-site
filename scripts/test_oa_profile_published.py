@@ -219,7 +219,7 @@ def test_published_dashboards_show_exact_bundle_counts():
             pattern = (f'<dt>{re.escape(label)} <span class="oa-tip">.*?</span></span></dt>'
                        f'<dd class="oa-stat-value">{re.escape(value)}</dd>')
             assert re.search(pattern, page), (entry["slug"], label)
-        assert f"<dt>Evidence links</dt><dd>{len(profile['evidence'])}</dd>" in page
+        assert f"<dt>Unique evidence links</dt><dd>{len(profile['evidence'])}</dd>" in page
         assert b.e(b.how_solid_text(profile, manifest)) in page
         for _, category, title, _ in b.profile_signals(profile, manifest):
             assert f"{b.e(title)} <span class=\"oa-chip\">{category}</span>" in page

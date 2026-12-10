@@ -470,7 +470,7 @@ def render_related(siblings: list[tuple[str, str]], indent: str = "  ") -> str:
 # Why this section exists, in one plain line (owner copy; used on every OA page).
 PURPOSE_LINE = (
     "Open Architecture makes the architectural decisions behind well-known open-source projects"
-    " visible and checkable, so engineers and AI coding agents can work within them."
+    " visible and checkable, so engineers can see what was decided and check it against the source."
 )
 
 # Information bubbles: what a number or label means, and why it matters to a
@@ -493,13 +493,15 @@ TIPS = {
                 " The project may have changed since, so compare with the latest version before you act."),
     "repository": ("The public repository this page reads. We are independent and not affiliated"
                    " with the project."),
-    "profile_date": ("The date we wrote this page. Anything the project changed later is not covered."),
+    "profile_date": ("The date we wrote this profile. The page may be published on a later date, shown in"
+                     " the byline. Anything the project changed after the profile date is not covered."),
     "validation": ("No independent reviewer has checked this page against the source yet."
                    " Treat it as a careful first reading."),
     "sources": ("How many line ranges back this decision. Each one opens the exact lines in the version"
                 " we read."),
     "lifecycle_chip": ("The status the project records for this decision, such as accepted."
-                       " Unknown means the cited lines do not give one."),
+                       " Unknown means we do not record one: the cited lines state no status, or the source's own"
+                       " status wording is not one we assess."),
     "review_chip": ("Who has reviewed this decision. A maintainer review covers this decision only,"
                     " not the whole page."),
     "not_reviewed": ("Nobody from the project has reviewed this page yet. Until they do, it is our"
@@ -644,7 +646,7 @@ def render_exec_summary(profile: dict[str, Any], manifest: dict[str, Any], inden
         f"{i2}  <div><dt>Why this page exists</dt><dd>{e(PURPOSE_LINE)}"
         f' <a href="{METHODOLOGY_URL_PATH}" data-oa-event="oa_methodology_click">How we build these pages</a>.'
         "</dd></div>\n"
-        f"{i2}  <div><dt>What {e(name)} has decided</dt><dd>"
+        f"{i2}  <div><dt>What {e(name)} has recorded</dt><dd>"
         f'<ul class="oa-chips oa-exec-titles" aria-label="Decision titles">{chips}</ul>{more}</dd></div>\n'
         f"{i2}  <div><dt>How solid this is</dt><dd>{e(how_solid_text(profile, manifest))}</dd></div>\n"
         f"{i2}  <div><dt>What to do</dt><dd>"
@@ -719,9 +721,10 @@ def profile_signals(profile: dict[str, Any], manifest: dict[str, Any]) -> list[t
     if missing:
         signals.append((
             "check", "Lifecycle",
-            f"Lifecycle not stated for {missing} of {_plural(n, 'decision')}",
+            f"Lifecycle left unknown for {missing} of {_plural(n, 'decision')}",
             "We leave the status unknown rather than guess whether a decision is accepted, proposed or"
-            " replaced. Check the cited source itself.",
+            " replaced. This includes records whose own status line is not one we assess."
+            " Check the cited source itself.",
         ))
     missing = n - f["rationale_stated"]
     if missing:
@@ -1056,7 +1059,7 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
     rows += [("Pinned revision", f"{r['repository']} at {r['commit_sha']}") for r in profile["source_revisions"]]
     rows += [
         ("Profile date", profile["reviewed_at"]),
-        ("Evidence links", len(profile["evidence"])),
+        ("Unique evidence links", len(profile["evidence"])),
         ("Licence", ", ".join(dict.fromkeys(r["license"] for r in profile["source_revisions"]))),
         ("Methodology", profile["methodology_version"]),
         ("Independent validation", "Deferred"),
