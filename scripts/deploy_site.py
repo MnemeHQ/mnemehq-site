@@ -3,7 +3,7 @@ from pathlib import Path
 
 # Pure verification helpers live alongside this script (importable + unit-tested).
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from deploy_verify import content_needle, classify  # noqa: E402
+from deploy_verify import content_needle, classify, validated_cpanel_host  # noqa: E402
 
 # Load .env if present (never committed — credentials stay local)
 _env = Path(__file__).parent.parent / '.env'
@@ -93,7 +93,9 @@ def purge_cf_cache(urls=None):
 # Endpoint is overridable via env (set CPANEL_HOST/CPANEL_PORT as repo Variables
 # in CI, e.g. cpanel.theovalmis.com / 443). `or` so an empty value falls back to
 # the default rather than blanking the host.
-HOST  = os.environ.get('CPANEL_HOST')  or '152.89.79.37'
+# validated_cpanel_host rejects a bare IP before any request is made: a hostname
+# certificate cannot match one, so it could only work by disabling verification.
+HOST  = validated_cpanel_host(os.environ.get('CPANEL_HOST'))
 PORT  = os.environ.get('CPANEL_PORT')  or '2083'
 USER  = os.environ.get('CPANEL_USER',  'cadafdd1')
 TOKEN = os.environ.get('CPANEL_API_TOKEN', '')
@@ -101,9 +103,9 @@ if not TOKEN:
     raise SystemExit('ERROR: CPANEL_API_TOKEN not set - add it to .env')
 AUTH = f'cpanel {USER}:{TOKEN}'
 
+# Certificate chain and hostname verification stay on: this connection carries
+# the cPanel API token. Do not weaken.
 ctx = ssl.create_default_context()
-ctx.check_hostname = False
-ctx.verify_mode = ssl.CERT_NONE
 
 BASE_REMOTE  = '/home/cadafdd1/mnemehq.com'
 BINARY_EXTS  = {'.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.svg', '.woff2', '.woff', '.ttf', '.otf'}
