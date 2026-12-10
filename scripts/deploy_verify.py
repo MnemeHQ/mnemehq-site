@@ -99,3 +99,53 @@ def classify(status, body: bytes, needle: bytes):
     if needle and needle in norm(body):
         return "ok", ""
     return "fail", "stale 200 (served content does not match uploaded file)"
+
+# ---------------------------------------------------------------------------
+# TLS endpoint validation
+# ---------------------------------------------------------------------------
+# deploy_site.py carries the cPanel API token as an Authorization header. That
+# credential may only travel over a connection whose certificate and hostname
+# are verified, so the endpoint must be a hostname — a bare IP can never match a
+# hostname certificate, and could only "work" by disabling verification.
+
+DEFAULT_CPANEL_HOST = "marco-nyc.krystalhosting.com"
+
+_IPV4 = re.compile(r"^\d{1,3}(?:\.\d{1,3}){3}$")
+
+
+def validated_cpanel_host(host, default=DEFAULT_CPANEL_HOST):
+    """Return a certificate-verifiable cPanel hostname, or raise ValueError.
+
+    Rejects an empty value, a bare IPv4/IPv6 literal, and anything carrying a
+    scheme, port or path (those belong in CPANEL_PORT / the URL, and a stray
+    value here silently changes what SNI is checked against).
+    """
+    value = (host or "").strip()
+    if not value:
+        value = default
+    if not value:
+        raise ValueError("a cPanel hostname is required")
+
+    if "://" in value:
+        raise ValueError(f"CPANEL_HOST must be a bare hostname, not a URL ({value})")
+    if any(ch in value for ch in "/?#@"):
+        raise ValueError(f"CPANEL_HOST must be a hostname only ({value})")
+
+    # Identify an IP literal before the port check, so "::1" reports as an
+    # address rather than as a suspicious colon.
+    candidate = value.strip("[]")
+    if _IPV4.match(candidate):
+        raise ValueError(f"CPANEL_HOST must be a hostname, not an IP address ({value})")
+    try:
+        import ipaddress
+
+        ipaddress.ip_address(candidate)
+        raise ValueError(f"CPANEL_HOST must be a hostname, not an IP address ({value})")
+    except ValueError as exc:
+        if "must be a hostname" in str(exc):
+            raise
+        # Not an IP literal: a hostname so far.
+
+    if ":" in value and not value.startswith("["):
+        raise ValueError(f"CPANEL_HOST must not include a port ({value})")
+    return value
