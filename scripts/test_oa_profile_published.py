@@ -151,7 +151,7 @@ def test_published_pages_carry_required_wording_and_ctas():
         name = profile["project_name"]
         assert b.DISCLAIMER in profile["limitations"]
         assert b.e(b.DISCLAIMER) in page
-        assert f"independent work by Mneme HQ, not affiliated with {b.e(name)}" in page
+        assert f"Mneme HQ did this work independently. {b.e(name)} is not affiliated" in page
         assert "<dt>Independent validation</dt><dd>Deferred</dd>" in page
         for rev in profile["source_revisions"]:
             assert rev["commit_sha"] in page

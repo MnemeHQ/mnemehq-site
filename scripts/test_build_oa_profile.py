@@ -365,7 +365,7 @@ def test_components_without_relationships_omit_the_relationship_list(tmp_path):
 def test_required_wording_is_present():
     body = main_region(GOLDEN.read_text(encoding="utf-8"))
     assert "<h1>Synthetic Example (fixture) Architecture and Engineering Decisions</h1>" in body
-    assert "independent work by Mneme HQ, not affiliated with Synthetic Example (fixture)" in body
+    assert "Mneme HQ did this work independently. Synthetic Example (fixture) is not affiliated" in body
     assert "<dt>Independent validation</dt><dd>Deferred</dd>" in body
     assert "Observed, not enforcement proof" in body
     assert "Neither is enforcement proof." in body

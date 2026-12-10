@@ -648,8 +648,7 @@ def trust_points(profile: dict[str, Any], manifest: dict[str, Any]) -> list[str]
     pins = " ".join(
         _link(_tree_url(r["repository"], r["commit_sha"]), r["commit_sha"][:7]) for r in profile["source_revisions"]
     )
-    tail = (f", and the project may have changed since. This is independent work by Mneme HQ, not affiliated"
-            f" with {name}")
+    tail = f", and the project may have changed since. Mneme HQ did this work independently. {name} is not affiliated"
     tail += (", and no outside reviewer has checked it." if profile["independent_validation"] == "deferred"
              else ".")
     pts.append("We read the documents at commit " + pins + e(tail))
