@@ -1308,7 +1308,8 @@ def render_programme_summary(bundles: list[tuple[dict[str, Any], dict[str, Any]]
     if unchecked:
         checks.append("no outside reviewer has checked them")
     checks.append("we have no affiliation with the projects")
-    status = "The profiles are exploratory: " + ", ".join(checks[:-1]) + ", and " + checks[-1] + "."
+    status = ("The profiles are exploratory. " + (checks[0] + (" and " + checks[1] if len(checks) > 2 else ""))
+              .capitalize() + ". " + checks[-1].capitalize() + ".")
     i3 = "      "
     return (
         '  <section class="oa-exec oa-tier1" id="summary" aria-labelledby="summary-heading">\n'
