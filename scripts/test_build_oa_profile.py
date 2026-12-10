@@ -365,7 +365,7 @@ def test_components_without_relationships_omit_the_relationship_list(tmp_path):
 def test_required_wording_is_present():
     body = main_region(GOLDEN.read_text(encoding="utf-8"))
     assert "<h1>Synthetic Example (fixture) Architecture and Engineering Decisions</h1>" in body
-    assert "independent research, not affiliated with Synthetic Example (fixture)" in body
+    assert "independent research by Mneme HQ, not affiliated with Synthetic Example (fixture)" in body
     assert "<dt>Independent validation</dt><dd>Deferred</dd>" in body
     assert "Observed, not enforcement proof" in body
     assert "Neither is enforcement proof." in body
@@ -460,7 +460,7 @@ def test_tier1_sentence_and_actions_then_tier2_trust_and_next_steps():
     assert b.e(b.tier1_text(P0, M0, None)) in t1
     assert b.tier1_text(P0, M0, None) == (
         f"We read {name}'s public documents and selected 2 decisions. The {name} maintainers have not"
-        " reviewed this reading, and it reports what the documents say, not whether the code follows them."
+        " reviewed this reading. It reports what the documents say and does not check the code."
     )
     assert t1.count('class="cta-btn-primary"') == 1 and 'data-cta-position="hero"' in t1
     assert 'data-oa-event="oa_maintainer_review_click">Review this page on GitHub</a>' in t1
@@ -484,13 +484,13 @@ def test_tier2_selected_findings_come_only_from_the_presentation_record():
     assert "Chosen by us." in out and "See all 2 decisions" in out
     cov = {"coverage": {"total": 7, "cited": 2, "unit": "ADRs", "noun": "records", "basis": "7 ADRs at the pin."}}
     t1 = b.render_tier1(P0, M0, cov)
-    assert "drawn from 2 of its 7 records." in t1 and "drawn from 2 of 7 ADRs" in t1
+    assert "drawn from 2 of its 7 records." in t1 and "a sample, from 2 of 7 ADRs" in t1
     inv = {"inventory": {"clause": "drawn from 2 general documents", "caption": "from 2 general documents"}}
     t1 = b.render_tier1(P0, M0, inv)
     assert "selected 2 decisions, drawn from 2 general documents." in t1 and "from 2 general documents<" in t1
     prop = copy.deepcopy(P0)
     prop["decisions"][0]["lifecycle"] = "proposed"
-    assert "1 is a proposal, not an adopted decision." in b.tier1_text(prop, M0, None)
+    assert "Of these, 1 is a proposal the project has not adopted." in b.tier1_text(prop, M0, None)
 
 
 def test_ring_geometry_is_the_exact_fraction():
@@ -503,18 +503,18 @@ def test_ring_geometry_is_the_exact_fraction():
 def test_trust_points_appear_only_when_the_data_supports_them():
     pts = b.trust_points(P0, M0)
     assert len(pts) == 3
-    assert pts[0].startswith("1 of 2 decisions are stated directly in the project&#x27;s documents; 1 is our reading")
-    assert "Read the evidence first for <a href=" in pts[0]
-    assert pts[1] == ("1 state no status and 1 state no rationale. We show these as unknown, which means we show"
-                      " nothing, not that the project lacks one.")
+    assert pts[0].startswith("1 of the 2 decisions is our reading across the cited sources, not stated in the documents.")
+    assert "Start with the evidence for \u201c<a href=\"#" in pts[0]
+    assert pts[1] == ("Of the 2 decisions, 1 has no status here and 1 has no rationale here. We leave them unknown"
+                      " rather than guess. The cited source may say more.")
     assert pts[2].startswith("We read commit <a href=") and f">{SHA[:7]}</a>" in pts[2]
-    assert "no outside reviewer has checked it against the source." in pts[2]
+    assert "No outside reviewer has checked it against the source." in pts[2]
 
     p = copy.deepcopy(P0)
     for d in p["decisions"]:
         d.update(interpretation="documented", lifecycle="Accepted", rationale="Stated.")
     pts = b.trust_points(p, M0)
-    assert len(pts) == 2 and pts[0].startswith("All 2 decisions are stated directly")
+    assert len(pts) == 1 and pts[0].startswith("We read commit")
 
 
 def test_tier1_review_sentence_follows_review_statuses(tmp_path):
@@ -700,4 +700,4 @@ def test_every_review_route_offers_github_not_only_mailto():
         assert 'rel="noopener" target="_blank"' in tag
         assert 'data-oa-event="oa_maintainer_review_click"' in tag or 'data-oa-event="oa_missing_decision_click"' in tag
     assert body.count('data-oa-event="oa_missing_decision_click"') == 1
-    assert "Reviews happen in public on GitHub." in body
+    assert "Reviews are public." in body

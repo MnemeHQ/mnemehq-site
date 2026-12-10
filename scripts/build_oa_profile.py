@@ -604,14 +604,13 @@ def tier1_text(profile: dict[str, Any], manifest: dict[str, Any], presentation: 
     proposed = sum(1 for d in profile["decisions"] if d["lifecycle"] == "proposed")
     first = f"We read {name}'s public documents and selected {_plural(n, 'decision')}{clause}."
     if proposed:
-        first += (f" {proposed} {'is a proposal' if proposed == 1 else 'are proposals'}, not"
-                  f" {'an adopted decision' if proposed == 1 else 'adopted decisions'}.")
+        first += f" Of these, {proposed} {'is a proposal' if proposed == 1 else 'are proposals'} the project has not adopted."
     if rev == 0:
-        second = f"The {name} maintainers have not reviewed this reading, and it reports what the documents say, not whether the code follows them."
+        second = f"The {name} maintainers have not reviewed this reading. It reports what the documents say and does not check the code."
     else:
         second = (f"{rev} of {n} {'has' if rev == 1 else 'have'} been confirmed or corrected by the {name}"
-                  " maintainers; the rest are our reading. It reports what the documents say, not whether the"
-                  " code follows them.")
+                  " maintainers; the rest are our reading. It reports what the documents say and does not check"
+                  " the code.")
     return f"{first} {second}"
 
 
@@ -623,7 +622,7 @@ def render_tier1(profile: dict[str, Any], manifest: dict[str, Any], presentation
     cov = coverage_of(presentation)
     i2, i3 = indent + "  ", indent + "    "
     inv = inventory_of(presentation)
-    decisions_caption = (f"drawn from {cov['cited']} of {cov['total']} {cov['unit']}" if cov
+    decisions_caption = (f"a sample, from {cov['cited']} of {cov['total']} {cov['unit']}" if cov
                          else inv["caption"] if inv else "selected, not exhaustive")
     inferred_caption = f"of {n}; {inf} inferred from the sources"
     return (
@@ -648,33 +647,30 @@ def render_tier1(profile: dict[str, Any], manifest: dict[str, Any], presentation
 def trust_points(profile: dict[str, Any], manifest: dict[str, Any]) -> list[str]:
     """At most three plain lines on how far to trust the page. Counts and recorded fields only."""
     f = profile_facts(profile, manifest)
-    n, doc, inf = f["decisions"], f["documented"], f["inferred"]
+    n, inf = f["decisions"], f["inferred"]
     name = profile["project_name"]
     inferred = [d for d in profile["decisions"] if d["interpretation"] == "inferred"]
-    if inf == 0:
-        first = f"All {n} decisions are stated directly in the project's documents." if n != 1 else (
-            "The decision is stated directly in the project's documents.")
-    elif doc == 0:
-        first = f"All {n} decisions are our reading across the cited sources, not stated directly."
-    else:
-        first = (f"{doc} of {n} decisions are stated directly in the project's documents; {inf}"
-                 f" {'is' if inf == 1 else 'are'} our reading across the cited sources.")
-    pts = [e(first) + (" Read the evidence first for " + _decision_links(inferred) + "." if inferred else "")]
+    pts: list[str] = []
+    if inferred:
+        titles = ", ".join(f"\u201c<a href=\"#{e(d['id'])}\">{e(d['title'])}</a>\u201d" for d in inferred)
+        pts.append(e(f"{inf} of the {n} decisions {'is' if inf == 1 else 'are'} our reading across the cited"
+                     " sources, not stated in the documents. Start with the evidence for ") + titles + ".")
     no_status, no_why = n - f["lifecycle_stated"], n - f["rationale_stated"]
     gaps = []
     if no_status:
-        gaps.append(f"{no_status} state no status")
+        gaps.append(f"{no_status} {'has' if no_status == 1 else 'have'} no status here")
     if no_why:
-        gaps.append(f"{no_why} state no rationale")
+        gaps.append(f"{no_why} {'has' if no_why == 1 else 'have'} no rationale here")
     if gaps:
-        pts.append(e(f"{' and '.join(gaps).capitalize()}. We show these as unknown, which means we show"
-                     " nothing, not that the project lacks one."))
+        pts.append(e(f"Of the {n} decisions, {' and '.join(gaps)}. We leave them unknown rather than guess."
+                     " The cited source may say more."))
     pins = " ".join(
         _link(_tree_url(r["repository"], r["commit_sha"]), r["commit_sha"][:7]) for r in profile["source_revisions"]
     )
-    tail = f", and the project may have changed since. This is independent research, not affiliated with {name}"
-    tail += (", and no outside reviewer has checked it against the source." if profile["independent_validation"]
-             == "deferred" else ".")
+    tail = (f"; the project may have changed since. This is independent research by Mneme HQ, not affiliated"
+            f" with {name}.")
+    if profile["independent_validation"] == "deferred":
+        tail += " No outside reviewer has checked it against the source."
     pts.append("We read commit " + pins + e(tail))
     return pts
 
@@ -703,9 +699,9 @@ def render_tier2(profile: dict[str, Any], manifest: dict[str, Any], presentation
         '<ul class="oa-exec-actions">'
         f"<li><strong>Maintainers:</strong> {review_link(page_review_url(profile, manifest), 'confirm or correct this page')}"
         ", or " + missing_decision_link(profile, "suggest a missing decision")
-        + ", on GitHub. Reviews happen in public on GitHub.</li>"
+        + ", on GitHub. Reviews are public.</li>"
         '<li><strong>Evaluators:</strong> <a href="#decisions">open the evidence</a> for the decisions you'
-        " depend on. The cited source lines are the authority, not our summary.</li>"
+        " depend on, and treat the cited source lines as the authority.</li>"
         f'<li><strong>Teams:</strong> <a href="{AUDIT_URL_PATH}" data-cta-intent="audit" data-cta-position="mid"'
         ' data-cta-component="context" data-oa-event="oa_audit_cta_click">run the Architecture Audit on your own repository</a>.</li>'
         "</ul></dd></div>\n"

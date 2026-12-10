@@ -151,7 +151,7 @@ def test_published_pages_carry_required_wording_and_ctas():
         name = profile["project_name"]
         assert b.DISCLAIMER in profile["limitations"]
         assert b.e(b.DISCLAIMER) in page
-        assert f"independent research, not affiliated with {b.e(name)}" in page
+        assert f"independent research by Mneme HQ, not affiliated with {b.e(name)}" in page
         assert "<dt>Independent validation</dt><dd>Deferred</dd>" in page
         for rev in profile["source_revisions"]:
             assert rev["commit_sha"] in page
@@ -229,7 +229,7 @@ def test_published_tiers_show_exact_bundle_counts():
         assert f"<dt>Unique evidence links</dt><dd>{len(profile['evidence'])}</dd>" in page
         if "coverage" in pres:
             assert f"<dt>Selection basis</dt><dd>{b.e(pres['coverage']['basis'])}</dd>" in page
-            assert f"drawn from {pres['coverage']['cited']} of {pres['coverage']['total']}" in t1
+            assert f"from {pres['coverage']['cited']} of {pres['coverage']['total']}" in t1
         assert f"The {b.e(profile['project_name'])} maintainers have not reviewed this reading" in t1
         index = (SECTION / "index.html").read_text(encoding="utf-8")
         assert f'<article class="oa-pcard" id="profile-{entry["slug"]}">' in index
