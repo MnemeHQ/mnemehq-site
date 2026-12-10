@@ -435,9 +435,9 @@ def test_scorecards_are_exact_counts_from_the_bundle():
     assert "Independent validation: deferred" in body
     # Low-value numbers live in the Snapshot section, not on the dashboard.
     dash = body[body.index('id="at-a-glance"'):body.index('id="review-status"')]
-    assert "Evidence links" not in dash and "Licence" not in dash and M0["snapshot_digest"] not in dash
+    assert "Unique evidence links" not in dash and "Licence" not in dash and M0["snapshot_digest"] not in dash
     snapshot = body[body.index('id="snapshot"'):body.index('id="cite"')]
-    assert f"<dt>Evidence links</dt><dd>{len(P0['evidence'])}</dd>" in snapshot
+    assert f"<dt>Unique evidence links</dt><dd>{len(P0['evidence'])}</dd>" in snapshot
     assert "<dt>Licence</dt><dd>MIT</dd>" in snapshot
 
 
@@ -483,7 +483,7 @@ def test_signals_appear_only_when_the_data_supports_them(tmp_path):
     signals = [(cat, title) for _, cat, title, _ in b.profile_signals(P0, M0)]
     assert signals == [
         ("Interpretation", "1 decision is inferred, not stated directly"),
-        ("Lifecycle", "Lifecycle not stated for 1 of 2 decisions"),
+        ("Lifecycle", "Lifecycle left unknown for 1 of 2 decisions"),
         ("Rationale", "Rationale left unknown for 1 of 2 decisions"),
         ("Selection", "Excluded from this profile: 3 items"),
         ("Freshness", f"We read version {SHA[:7]}; the project may have changed since"),
