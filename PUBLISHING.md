@@ -622,6 +622,8 @@ neither term may replace the category on any surface. Rules of use:
   infrastructure" as new defined terms ("decision infrastructure" keeps its 2026-09-11 thesis
   meaning only). "Pre-action" names a mechanism, not a category. *Reversed for "decision
   engineering" only: the 2026-11-26 amendment below admits it. The rest of this bullet stands.*
+  *Amended 2026-12-10: the engineering decision governance definition above now carries a closing
+  clause; the 2026-12-10 entry below is canonical.*
 
 **[ED] Terminology amendment, 2026-11-26: "Decision Engineering".** Admitted as a discipline term,
 owned by one canonical concept page, `/concepts/decision-engineering/`. Owner decision 2026-11-26;
@@ -714,6 +716,53 @@ AI-generated code changes. Rules of use:
 - **Where it may appear.** Use-case, concept, comparison, insight and `/for/` pages. Industry pages
   stay placeholders, with an explicit "no case study yet" line, until there is a case study.
 - **Naming customers.** Name a customer or prospect only with written consent.
+
+**[ED] Terminology amendment, 2026-12-10: "engineering decision governance" keeps intent, risk and
+accountability explicit.** Owner decision 2026-12-10. ADR basis: ADR-014 §5.9 (amendment dated
+2026-12-10, MnemeHQ/mneme#867, merge commit `9e2d703d0bf430fe6a2fac1683f6899f3bc8aaa7`), which is
+the source of truth: if this entry and the ADR disagree, the ADR wins; fix this entry. It amends
+the definition locked by the 2026-10-14 entry (which carries a pointer back here) and restated in
+the 2026-11-26 entry. The canonical sentence is now, verbatim:
+
+*Engineering decision governance is the system that determines which engineering decisions govern a
+given change, why, and with what evidence, keeping each decision's intent, risk and accountability
+explicit.*
+
+The first part of the sentence is unchanged; the closing clause is new. Use the sentence verbatim
+wherever the term is defined; the superseded wording (without the closing clause) is no longer
+canonical. Rules of use:
+
+- **Unchanged: ADR-031 stays the product meaning.** ADR-031 (DG1) covers effective resolution, governance
+  change and evidence identity. Intent, risk and accountability are properties the decision's
+  record makes explicit; they are not resolver inputs and add no precedence rule or trace cause,
+  so no governance answer may be described as depending on them. The 2026-10-14 and 2026-11-26
+  rules (concept owner page, not a category, tagline or hero term, the discipline produces it and
+  never the reverse, claim anchoring to the released version) all stand. The Decision Engineering
+  definition sentence is not changed by this amendment.
+- **Intent** is why the decision was made and, separately, how firmly it is worded. Firmness is
+  the statement-intent classification that ADR-026 originates; ADR-028 adds only the public
+  `assess_decision_intent` API that returns that verdict. Do not merge the rationale a record
+  states with the firmness of its wording, and do not attribute the classification to ADR-028.
+- **Risk** means risk context: the consequences and risks that a decision's own record states.
+  Risk context is distinct from enforcement feasibility, which is whether a decision can be
+  checked deterministically (ADR-026 tier semantics, Mneme Potential). Never present enforcement
+  feasibility, a tier or a Mneme Potential figure as a measure of risk. Mneme does not assess or
+  score risk, and no risk field or risk calculation ships in core: never write or imply a risk score
+  or estimate.
+- **Accountability** means the recorded decision authority, ownership and provenance, including who
+  is identified as having accepted the decision (ADR-027 acceptance; ADR-031 precedence and
+  supersession). Recorded identities are preserved claims, never authenticated approvers: Mneme
+  does not attest who approved, and RBAC, SSO, directory and enterprise-policy authority are out
+  of scope. Write "recorded owner" or "recorded approver", never that Mneme establishes,
+  verifies or enforces accountability. This is consistent with the 2026-10-12 "Decision Index"
+  rule that the index records version history, lifecycle and source, not approver identity.
+- **Claims.** Every use of the three terms on a page carries its claim-audit class (SHIPPED /
+  PLANNED / CONCEPTUAL) and follows ADR-001 Claim Levels. Do not imply enforcement that does not
+  ship. Profile pages and Open Architecture surfaces describe decisions; they never confer
+  authority on them.
+- **Where it may appear.** The same surfaces as the 2026-10-14 entry (concept, insight and
+  documentation pages). The category line is unchanged, and the sentence does not move to the
+  homepage, navigation, taglines, pricing or audit pages.
 
 ---
 
