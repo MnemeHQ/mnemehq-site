@@ -745,3 +745,30 @@ def test_every_review_route_offers_github_not_only_mailto():
         assert 'data-oa-event="oa_maintainer_review_click"' in tag or 'data-oa-event="oa_missing_decision_click"' in tag
     assert body.count('data-oa-event="oa_missing_decision_click"') == 1
     assert "Reviews are public." in body
+
+
+def test_source_kind_reads_the_path_and_nothing_else():
+    cases = {
+        "docs/adr/0001-record-architecture-decisions-in-git.md": "adr",
+        "docs/architecture-decisions/adr010-luxon-date-library.md": "adr",
+        "docs/adr/xxx-first-class-store.md": "adr",
+        "docs/development/design-principles.md": "principles",
+        "README.md": "readme",
+        "CONTRIBUTING.md": "guide",
+        "RUNTIME_GUIDE.md": "guide",
+        "docs/notes.md": "document",
+    }
+    for path, kind in cases.items():
+        assert b.source_kind(path) == kind, path
+    assert b.source_label(["README.md", "RUNTIME_GUIDE.md", "CONTRIBUTING.md"]) == "README + guide"
+    assert b.source_label(["docs/adr/0001-a.md", "docs/adr/0004-b.md"]) == "ADR"
+    assert b.source_label(["docs/notes.md", "README.md"]) == "README + document"
+
+
+def test_decision_panels_show_the_source_chip_between_interpretation_and_lifecycle():
+    body = main_region(GOLDEN.read_text(encoding="utf-8"))
+    chips = re.findall(r'<ul class="oa-chips" aria-label="Decision facts">(.*?)</ul>', body)
+    assert chips and all(c_.count("Source: ") == 1 for c_ in chips)
+    for c_ in chips:
+        assert c_.index("Source: ") < c_.index("Lifecycle: ")
+    assert b.SOURCE_LEGEND in body

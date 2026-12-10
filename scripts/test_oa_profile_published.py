@@ -326,6 +326,7 @@ def test_generated_copy_does_not_assume_decision_records():
         for part in (pres.get("coverage") or {}).values():
             approved.append(str(part))
         approved += [pres["selection_note"], *(pres.get("inventory") or {}).values()]
+        approved.append(b.SOURCE_LEGEND)
         for text in sorted(approved, key=len, reverse=True):
             body = body.replace(b.e(text), "")
         assert "decision record" not in body.lower(), entry["slug"]
@@ -589,3 +590,24 @@ def test_published_usage_errors(argv, capsys):
 
 def test_reserved_slug_constant_covers_section_pages():
     assert {rel.split("/")[0] for rel in b.SECTION_PAGES if "/" in rel} <= b.RESERVED_SLUGS
+
+
+def test_source_type_chip_is_derived_from_the_cited_paths():
+    expected = {
+        "adrkit": {"ADR": 9},
+        "backstage": {"ADR": 10},
+        "counterfact": {"ADR": 6, "design principles": 4},
+        "agentruntime": {"guide": 3, "README + guide": 6, "README": 1},
+    }
+    for entry in REAL["profiles"]:
+        profile = c.load_json_file(REPO / entry["bundle"] / "profile.json")
+        evidence = {ev["id"]: ev for ev in profile["evidence"]}
+        labels = [b.source_label([evidence[i]["path"] for i in d["evidence_ids"]]) for d in profile["decisions"]]
+        counts: dict[str, int] = {}
+        for label in labels:
+            counts[label] = counts.get(label, 0) + 1
+        assert counts == expected[entry["slug"]], entry["slug"]
+        page = (SECTION / entry["slug"] / "index.html").read_text(encoding="utf-8")
+        for label in set(labels):
+            assert f'<li class="oa-chip">Source: {label}</li>' in page, (entry["slug"], label)
+        assert page.count(">Source: ") == len(profile["decisions"])

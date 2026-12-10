@@ -247,11 +247,17 @@ block fails with `approval_missing` even when every digest matches.
 - Every external GitHub link (source lines, repository, review forms) opens in a
   new tab with `rel="noopener"` and a visually hidden "(opens in a new tab)" note;
   internal anchors and the Audit link stay in the same tab.
+- The Source chip (`source_label`) is the kind of file a decision comes from, read
+  only from the paths it cites: ADR (a path under `adr/`, `adrs/` or
+  `architecture-decisions/`), design principles, README, guide (CONTRIBUTING or a
+  file with "guide" in its name) or document; a decision that cites several kinds
+  shows them in a fixed order ("README + guide"). It judges nothing and adds no
+  data to the bundle.
 - Decision panels have no information bubbles: the labels are explained once in
-  the line above the list (Documented, Inferred, Lifecycle, unknown). The Scope
+  the line above the list (Documented, Inferred, Source, Lifecycle, unknown). The Scope
   chip appears only for a decision whose scope is known.
 - Each decision panel keeps its `#dec-...` anchor and shows chips (Documented or
-  Inferred, Lifecycle, and Scope or review status when known), the statement,
+  Inferred, Source, Lifecycle, and Scope or review status when known), the statement,
   a list of folds (Why, Limits, Evidence) and one action row: the pinned cited
   lines and "Review this decision". The Evidence fold ends with "Check it still
   holds at the latest version" (`blob/HEAD/<path>`, the latest version, not the
