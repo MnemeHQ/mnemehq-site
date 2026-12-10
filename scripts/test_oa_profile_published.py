@@ -152,7 +152,7 @@ def test_published_pages_carry_required_wording_and_ctas():
         assert b.DISCLAIMER in profile["limitations"]
         assert b.e(b.DISCLAIMER) in page
         assert f"Independent research, not affiliated with {b.e(name)}" in page
-        assert "Independent validation: deferred" in page
+        assert "<dt>Independent validation</dt><dd>Deferred</dd>" in page
         for rev in profile["source_revisions"]:
             assert rev["commit_sha"] in page
         assert entry["snapshot_id"] in page and entry["snapshot_digest"] in page
@@ -165,8 +165,9 @@ def test_published_pages_carry_required_wording_and_ctas():
         assert f'href="mailto:{b.REVIEW_EMAIL}?subject=Open%20Architecture%20review%3A' in page
         slug, snap = entry["slug"], entry["snapshot_id"].replace("@", "%40")
         assert (f'href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml'
-                f'&amp;profile={slug}&amp;snapshot={snap}" class="cta-btn-primary" rel="noopener"'
+                f'&amp;profile={slug}&amp;snapshot={snap}" class="cta-btn-outline" rel="noopener"'
                 ' target="_blank" data-oa-event="oa_maintainer_review_click">Review this page on GitHub</a>') in page
+        assert page.count('class="cta-btn-primary"') == 2, "one primary action per cluster: hero and end block"
         for dec in profile["decisions"]:
             assert (f'href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml'
                     f'&amp;title=Review%3A%20{slug}%20{dec["id"]}&amp;profile={slug}&amp;snapshot={snap}'
@@ -202,34 +203,71 @@ def test_published_pages_carry_required_wording_and_ctas():
 AUDIT_PATH_DIR = b.AUDIT_URL_PATH.strip("/")
 
 
-def test_published_dashboards_show_exact_bundle_counts():
+def test_published_tiers_show_exact_bundle_counts():
+    presentations = {r["slug"]: r for r in c.load_json_file(REPO / "data" / "open-architecture" / "presentation.json")["profiles"]}
     for entry in REAL["profiles"]:
         page = (SECTION / entry["slug"] / "index.html").read_text(encoding="utf-8")
         profile = c.load_json_file(REPO / entry["bundle"] / "profile.json")
         manifest = c.load_json_file(REPO / entry["bundle"] / "manifest.json")
+        pres = presentations[entry["slug"]]
         facts = b.profile_facts(profile, manifest)
-        n = facts["decisions"]
+        t1 = page[page.index('id="summary"'):page.index('id="meaning"')]
         for label, value in (
-            ("Decisions", str(n)),
-            ("Stated directly", b._ring(facts["documented"], n)),
-            ("Inferred", str(facts["inferred"])),
-            ("Lifecycle known", b._ring(facts["lifecycle_stated"], n)),
-            ("Maintainer reviewed", b._ring(facts["maintainer_reviewed"], n)),
+            ("Decisions", str(facts["decisions"])),
+            ("Stated directly", str(facts["documented"])),
+            ("Confirmed by maintainers", str(facts["maintainer_reviewed"])),
         ):
-            pattern = (f'<dt>{re.escape(label)} <span class="oa-tip">.*?</span></span></dt>'
-                       f'<dd class="oa-stat-value">{re.escape(value)}</dd>')
-            assert re.search(pattern, page), (entry["slug"], label)
+            assert f'<dt>{label}</dt><dd class="oa-stat-value">{value}</dd>' in t1, (entry["slug"], label)
+        assert b.e(b.tier1_text(profile, manifest, pres)) in t1
+        assert 'class="oa-tip-btn"' not in t1
+        t2 = page[page.index('id="meaning"'):page.index('id="decisions"')]
+        for point in b.trust_points(profile, manifest):
+            assert point in t2
+        assert 'aria-label="Selected findings"' in t2 and b.e(pres["selection_note"]) in t2
+        for dec_id in pres["selected_findings"]:
+            assert f'<a href="#{dec_id}">' in t2
         assert f"<dt>Unique evidence links</dt><dd>{len(profile['evidence'])}</dd>" in page
-        assert b.e(b.how_solid_text(profile, manifest)) in page
-        for _, category, title, _ in b.profile_signals(profile, manifest):
-            assert f"{b.e(title)} <span class=\"oa-chip\">{category}</span>" in page
-        assert f"Not yet reviewed by the {b.e(profile['project_name'])} maintainers" in page
+        if "coverage" in pres:
+            assert f"<dt>Selection basis</dt><dd>{b.e(pres['coverage']['basis'])}</dd>" in page
+            assert f"selected from {pres['coverage']['total']}" in t1
+        assert f"The {b.e(profile['project_name'])} maintainers have not reviewed them" in t1
         index = (SECTION / "index.html").read_text(encoding="utf-8")
         assert f'<article class="oa-pcard" id="profile-{entry["slug"]}">' in index
     index = (SECTION / "index.html").read_text(encoding="utf-8")
     total = sum(len(c.load_json_file(REPO / e_["bundle"] / "profile.json")["decisions"]) for e_ in REAL["profiles"])
     assert f"So far: <strong>{len(REAL['profiles'])}</strong> projects" in index
     assert f"<strong>{total}</strong> decisions" in index
+
+
+def test_presentation_file_is_bound_to_the_approved_digests_and_never_touches_bundles():
+    data = c.load_json_file(REPO / "data" / "open-architecture" / "presentation.json")
+    assert data["presentation_version"] == b.PRESENTATION_VERSION
+    digests = {e_["slug"]: e_["snapshot_digest"] for e_ in REAL["profiles"]}
+    assert {r["slug"] for r in data["profiles"]} <= set(digests)
+    for rec in data["profiles"]:
+        assert rec["snapshot_digest"] == digests[rec["slug"]]
+    # Presentation edits cannot move a digest: the bundle digests are checked against the allowlist.
+    for entry in REAL["profiles"]:
+        assert c.sha256_digest((REPO / entry["bundle"] / "profile.json").read_bytes()) == entry["profile_sha256"]
+
+
+def test_presentation_with_a_stale_digest_or_unknown_decision_fails_closed(tmp_path):
+    loaded = b.load_published(PUBLISHED)
+    good = c.load_json_file(REPO / "data" / "open-architecture" / "presentation.json")
+    for mutate in (
+        lambda d: d["profiles"][0].update(snapshot_digest="sha256:" + "0" * 64),
+        lambda d: d["profiles"][0].update(selected_findings=["dec-not-real", "a", "b"]),
+        lambda d: d["profiles"][0].update(selected_findings=d["profiles"][0]["selected_findings"][:2]),
+        lambda d: d.update(presentation_version="oa-presentation/9"),
+    ):
+        data = copy.deepcopy(good)
+        mutate(data)
+        path = tmp_path / "presentation.json"
+        path.write_text(json.dumps(data), encoding="utf-8")
+        with pytest.raises(b.BuildError) as err:
+            b.load_presentation(path, loaded)
+        assert "presentation_invalid" in err.value.reasons
+    assert b.load_presentation(tmp_path / "missing.json", loaded) == {}
 
 
 def test_generated_copy_does_not_assume_decision_records():

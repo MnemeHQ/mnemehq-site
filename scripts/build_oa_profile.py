@@ -177,9 +177,9 @@ CONTROL_STATUS_LABELS = {
 
 # Page styles live in a versioned stylesheet, loaded only by these pages; the
 # small script clamps long decision statements behind "Show more".
-STYLESHEET_PATH = "/assets/css/open-architecture-v3.css"
+STYLESHEET_PATH = "/assets/css/open-architecture-v4.css"
 STYLESHEET_LINK = f'  <link rel="stylesheet" href="{STYLESHEET_PATH}">\n'
-PROFILE_SCRIPT = '  <script src="/assets/js/oa-profile-v2.js" defer></script>\n'
+PROFILE_SCRIPT = '  <script src="/assets/js/oa-profile-v3.js" defer></script>\n'
 
 # The Open Architecture mark (brand kit v2, owner-approved 2026-12-08). The hero
 # shows the white symbol, decorative beside the visible section name; the README
@@ -513,20 +513,6 @@ TIPS = {
                        " Reviews happen in public on GitHub. Until then, every page is our reading,"
                        " not theirs."),
 }
-SIGNAL_TIPS = {
-    "Interpretation": ("Some decisions are our reading rather than the project's own words."
-                       " Check those first if you depend on them."),
-    "Lifecycle": ("Without a recorded status you cannot tell from this page whether a decision still"
-                  " applies. The project's own documents may say more."),
-    "Rationale": ("The reason behind a decision helps you judge whether it fits your case."
-                  " Where it is unknown, read the cited source yourself."),
-    "Scope": ("This page shows what the project wrote down, not whether its code follows it."
-              " Check the code before you count on it."),
-    "Selection": ("This page covers a selection. The list under Limitations shows what was left out."),
-    "Freshness": ("We read one exact version. Projects change, so compare with the latest version"
-                  " before you act on this."),
-}
-
 
 def tip(tip_id: str, label: str, text: str) -> str:
     """An accessible information bubble: a button described by a tooltip.
@@ -581,226 +567,138 @@ def _stat(label: str, value_html: str, tip_id: str, tip_text: str, indent: str, 
     )
 
 
-def render_scorecards(profile: dict[str, Any], manifest: dict[str, Any], indent: str = "  ") -> str:
-    """Only numbers a maintainer or evaluator can act on; the rest sits in Snapshot."""
-    f = profile_facts(profile, manifest)
-    n = f["decisions"]
-    i3 = indent + "    "
-    pins = " ".join(
-        _link(_tree_url(r["repository"], r["commit_sha"]), r["commit_sha"][:7]) for r in profile["source_revisions"]
-    )
-    caption = f"Profile date {e(profile['reviewed_at'])}. The project may have changed since."
-    return "".join([
-        f'{indent}<section class="oa-dash" id="at-a-glance" aria-labelledby="at-a-glance-heading">\n',
-        f'{indent}  <h2 class="oa-kicker" id="at-a-glance-heading">This page at a glance</h2>\n',
-        f'{indent}  <dl class="oa-stats">\n',
-        _stat("Decisions", str(n), "tip-decisions", TIPS["decisions"], i3),
-        _stat("Stated directly", _ring(f["documented"], n), "tip-documented", TIPS["documented"], i3),
-        _stat("Inferred", str(f["inferred"]), "tip-inferred", TIPS["inferred"], i3),
-        _stat("Lifecycle known", _ring(f["lifecycle_stated"], n), "tip-lifecycle", TIPS["lifecycle"], i3),
-        _stat("Maintainer reviewed", _ring(f["maintainer_reviewed"], n), "tip-maintainer", TIPS["maintainer"], i3),
-        _stat("Exact version we read", pins, "tip-version", TIPS["version"], i3, text=True, caption=caption),
-        f"{indent}  </dl>\n{indent}</section>\n\n",
-    ])
-
-
-def how_solid_text(profile: dict[str, Any], manifest: dict[str, Any]) -> str:
-    """One plain line on how much of the page is stated vs read, and maintainer review."""
-    f = profile_facts(profile, manifest)
-    n, doc, inf, rev = f["decisions"], f["documented"], f["inferred"], f["maintainer_reviewed"]
-    if inf == 0:
-        first = (f"All {n} decisions are stated directly in the project's documents." if n != 1
-                 else "The decision is stated directly in the project's documents.")
-    elif doc == 0:
-        first = (f"All {n} decisions are inferred, meaning our reading across the cited sources." if n != 1
-                 else "The decision is inferred, meaning our reading across the cited sources.")
-    else:
-        first = (f"{doc} of {n} decisions are stated directly in the project's documents;"
-                 f" {inf} {'is' if inf == 1 else 'are'} inferred, meaning our reading across the cited sources.")
-    if rev == 0:
-        second = "No decision has been confirmed by the maintainers yet."
-    else:
-        second = f"{rev} of {n} {'has' if rev == 1 else 'have'} been confirmed or corrected by the maintainers."
-    return f"{first} {second}"
-
-
-EXEC_TITLES = 5
-
-
-def render_exec_summary(profile: dict[str, Any], manifest: dict[str, Any], indent: str = "  ") -> str:
-    """Four short lines at the top: why, what, how solid, what to do. Titles only, no new claims."""
-    name = profile["project_name"]
-    decisions = profile["decisions"]
-    shown = decisions[:EXEC_TITLES]
-    chips = "".join(
-        f'<li class="oa-chip oa-chip--link"><a href="#{e(d["id"])}">{e(d["title"])}</a></li>' for d in shown
-    )
-    more = ""
-    if len(decisions) > len(shown):
-        more = f' <a class="oa-exec-more" href="#decisions">See all {len(decisions)} decisions</a>'
-    i2 = indent + "  "
-    return (
-        f'{indent}<section class="oa-exec" id="summary" aria-labelledby="summary-heading">\n'
-        f'{i2}<h2 class="oa-kicker" id="summary-heading">In short</h2>\n'
-        f'{i2}<dl class="oa-exec-list">\n'
-        f"{i2}  <div><dt>Why this page exists</dt><dd>{e(PURPOSE_LINE)}"
-        f' <a href="{METHODOLOGY_URL_PATH}" data-oa-event="oa_methodology_click">How we build these pages</a>.'
-        "</dd></div>\n"
-        f"{i2}  <div><dt>What we read in {e(name)}</dt><dd>"
-        f'<ul class="oa-chips oa-exec-titles" aria-label="Decision titles">{chips}</ul>{more}</dd></div>\n'
-        f"{i2}  <div><dt>How solid this is</dt><dd>{e(how_solid_text(profile, manifest))}</dd></div>\n"
-        f"{i2}  <div><dt>What to do</dt><dd>"
-        '<ul class="oa-exec-actions">'
-        f"<li><strong>Maintainers:</strong> {review_link(page_review_url(profile, manifest), 'confirm or correct this page')}"
-        " on GitHub.</li>"
-        '<li><strong>Evaluators:</strong> <a href="#decisions">open the evidence</a> for the decisions you'
-        " depend on.</li>"
-        f'<li><strong>Teams:</strong> <a href="{AUDIT_URL_PATH}" data-cta-intent="audit" data-cta-position="hero"'
-        ' data-cta-component="context" data-oa-event="oa_audit_cta_click">check your own repository</a>.</li>'
-        "</ul></dd></div>\n"
-        f"{i2}</dl>\n"
-        f"{indent}</section>\n\n"
-    )
-
-
-def render_banner(profile: dict[str, Any], manifest: dict[str, Any], indent: str = "  ") -> str:
-    """Review status banner, from per-decision review statuses only."""
-    name = profile["project_name"]
-    f = profile_facts(profile, manifest)
-    if f["maintainer_reviewed"] == 0:
-        cls, icon = "oa-banner", "!"
-        title = f"Not yet reviewed by the {name} maintainers"
-        text = ("No review by the project has been recorded. Every statement here is our reading of the"
-                " project's public documents, linked to the exact lines.")
-    else:
-        cls, icon = "oa-banner oa-banner--ok", "i"
-        title = (f"{f['maintainer_reviewed']} of {_plural(f['decisions'], 'decision')} reviewed by the"
-                 f" {name} maintainers")
-        text = "A maintainer review covers that one decision only, never the whole page."
-    return (
-        f'{indent}<div class="{cls}" role="note" id="review-status">\n'
-        f'{indent}  <span class="oa-banner-icon" aria-hidden="true">{icon}</span>\n'
-        f"{indent}  <div>\n"
-        f'{indent}    <p class="oa-banner-title">{e(title)}</p>\n'
-        f"{indent}    <p>{e(text)} Independent research, not affiliated with {e(name)}.</p>\n"
-        f'{indent}    <p class="oa-banner-note">{e(REVIEW_EFFORT_LINE)}</p>\n'
-        f"{indent}  </div>\n"
-        f'{indent}  <div class="oa-banner-actions">\n'
-        f"{indent}    {review_link(page_review_url(profile, manifest), 'Review this page on GitHub', 'cta-btn-primary')}\n"
-        f"{indent}    {missing_decision_link(profile, 'Suggest a missing decision', 'cta-btn-outline')}\n"
-        f"{indent}    {email_link(manifest)}\n"
-        f"{indent}  </div>\n"
-        f"{indent}</div>\n\n"
-    )
-
-
 def _decision_links(decisions: list[dict[str, Any]]) -> str:
     return ", ".join(f'<a href="#{e(d["id"])}">{e(d["title"])}</a>' for d in decisions)
 
 
-def profile_signals(profile: dict[str, Any], manifest: dict[str, Any]) -> list[tuple[str, str, str, str]]:
-    """(kind, category, title, text_html) for each signal the bundle's own data supports.
-
-    kind is "check" (read before relying on a decision) or "note" (context).
-    Nothing here is a rating: each line restates a count or a recorded field,
-    and a signal is omitted when the data does not support it.
-    """
-    f = profile_facts(profile, manifest)
-    n = f["decisions"]
-    signals: list[tuple[str, str, str, str]] = []
-    inferred = [d for d in profile["decisions"] if d["interpretation"] == "inferred"]
-    if inferred:
-        verb = "is" if len(inferred) == 1 else "are"
-        signals.append((
-            "check", "Interpretation",
-            f"{_plural(len(inferred), 'decision')} {verb} inferred, not stated directly",
-            "It is our reading across the cited sources. Read the evidence first: "
-            + _decision_links(inferred) + ".",
-        ))
-    missing = n - f["lifecycle_stated"]
-    if missing:
-        signals.append((
-            "check", "Lifecycle",
-            f"Lifecycle left unknown for {missing} of {_plural(n, 'decision')}",
-            "We leave the status unknown rather than guess whether a decision is accepted, proposed or"
-            " replaced. This includes records whose own status line is not one we assess."
-            " Check the cited source itself.",
-        ))
-    missing = n - f["rationale_stated"]
-    if missing:
-        signals.append((
-            "check", "Rationale",
-            f"Rationale left unknown for {missing} of {_plural(n, 'decision')}",
-            "We fill in a reason only when the cited lines give one. Unknown does not mean the project"
-            " lacks one.",
-        ))
-    if DISCLAIMER in profile["limitations"]:
-        signals.append((
-            "note", "Scope",
-            "Implementation not assessed: this profile reads the project's documents, not code",
-            "It does not show whether the code follows or enforces these decisions.",
-        ))
-    if f["exclusions"]:
-        signals.append((
-            "note", "Selection",
-            f"Excluded from this profile: {_plural(f['exclusions'], 'item')}",
-            "This is a selection, not every recorded decision. What was left out is listed under"
-            ' <a href="#limitations">Limitations</a>.',
-        ))
-    pins = " and ".join(r["commit_sha"][:7] for r in profile["source_revisions"])
-    signals.append((
-        "note", "Freshness",
-        f"We read version {pins}; the project may have changed since",
-        f"Profile date {e(profile['reviewed_at'])}. Each decision links to the latest version of its"
-        " cited file so you can compare.",
-    ))
-    return signals
-
-
-def render_signals_and_steps(profile: dict[str, Any], manifest: dict[str, Any], indent: str = "  ") -> str:
-    out = [
-        f'{indent}<div class="oa-grid">\n',
-        f'{indent}  <section class="oa-panel" id="signals" aria-labelledby="signals-heading">\n',
-        f'{indent}    <h2 id="signals-heading">Signals</h2>\n',
-        f'{indent}    <p class="oa-panel-caption">Plain facts from this page&#x27;s own data.'
-        " Read these before you rely on a decision.</p>\n",
-        f'{indent}    <ul class="oa-signal-list">\n',
-    ]
-    for kind, category, title, text in profile_signals(profile, manifest):
-        prefix = "Check" if kind == "check" else "Note"
-        bubble = tip(f"tip-signal-{category.lower()}", category, SIGNAL_TIPS[category])
-        out.append(
-            f'{indent}      <li class="oa-signal oa-signal--{kind}">'
-            '<span class="oa-signal-dot" aria-hidden="true"></span><div>'
-            f'<p class="oa-signal-title"><span class="oa-sr">{prefix}: </span>{e(title)}'
-            f' <span class="oa-chip">{e(category)}</span>{bubble}</p>'
-            f'<p class="oa-signal-text">{text}</p></div></li>\n'
-        )
-    out.append(f"{indent}    </ul>\n{indent}  </section>\n")
-    out.append(
-        f'{indent}  <section class="oa-panel" id="next-steps" aria-labelledby="next-steps-heading">\n'
-        f'{indent}    <h2 id="next-steps-heading">What should an evaluator do next?</h2>\n'
-        f'{indent}    <ol class="oa-steps">\n'
-        f'{indent}      <li><div><strong>Scan the signals.</strong> They show what this page does not'
-        " prove.</div></li>\n"
-        f'{indent}      <li><div><strong>Open the evidence for decisions you depend on.</strong> Each'
-        ' <a href="#decisions">decision panel</a> links to the exact lines. Those lines count, not'
-        " our summary.</div></li>\n"
-        f'{indent}      <li><div><strong>Compare with your own repository.</strong> See which decisions'
-        " recorded in your repository a deterministic check covers today.<br>"
-        f'<a href="{AUDIT_URL_PATH}" class="cta-btn-primary" data-cta-intent="audit" data-cta-position="mid"'
-        ' data-cta-component="context" data-oa-event="oa_audit_cta_click">Analyse your own repository</a>'
-        "</div></li>\n"
-        f'{indent}      <li><div><strong>Report a correction.</strong> If a statement does not match its'
-        " source, press Review this decision on its panel, or"
-        f" {review_link(page_review_url(profile, manifest), 'review this page on GitHub')}."
-        f" {e(REVIEW_EFFORT_LINE)} No GitHub account? {email_link(manifest, 'Email a correction')}."
-        "</div></li>\n"
-        f"{indent}    </ol>\n"
-        f"{indent}  </section>\n"
-        f"{indent}</div>\n\n"
+def _stat_plain(label: str, value: str, caption: str, indent: str) -> str:
+    """A stat with no information bubble: Tier 1 must read without hovering."""
+    return (
+        f'{indent}<div class="oa-stat"><dt>{e(label)}</dt><dd class="oa-stat-value">{e(value)}</dd>'
+        f'<dd class="oa-stat-caption">{e(caption)}</dd></div>\n'
     )
-    return "".join(out)
+
+
+def coverage_of(presentation: dict[str, Any] | None) -> dict[str, Any] | None:
+    cov = (presentation or {}).get("coverage")
+    return cov if isinstance(cov, dict) else None
+
+
+def tier1_text(profile: dict[str, Any], manifest: dict[str, Any], presentation: dict[str, Any] | None) -> str:
+    """The 10-second answer: what we read, whether anyone has checked it, what it does not show."""
+    f = profile_facts(profile, manifest)
+    name, n, rev = profile["project_name"], f["decisions"], f["maintainer_reviewed"]
+    cov = coverage_of(presentation)
+    clause = f" from {cov['total']} {cov['noun']}" if cov else ""
+    first = f"We read {name}'s public documents and selected {_plural(n, 'decision')}{clause}."
+    if rev == 0:
+        second = f"The {name} maintainers have not reviewed them, so this is our reading, not theirs."
+    else:
+        second = (f"{rev} of {n} {'has' if rev == 1 else 'have'} been confirmed or corrected by the {name}"
+                  " maintainers; the rest are our reading.")
+    return f"{first} {second} It shows what the documents say, not whether the code follows them."
+
+
+def render_tier1(profile: dict[str, Any], manifest: dict[str, Any], presentation: dict[str, Any] | None,
+                 indent: str = "  ") -> str:
+    """First view (senior leaders): one sentence, three numbers, one primary action."""
+    f = profile_facts(profile, manifest)
+    n, doc, inf, rev = f["decisions"], f["documented"], f["inferred"], f["maintainer_reviewed"]
+    cov = coverage_of(presentation)
+    i2, i3 = indent + "  ", indent + "    "
+    note = (presentation or {}).get("inventory_note")
+    decisions_caption = (f"selected from {cov['total']}" if cov
+                         else note or "selected, not exhaustive")
+    inferred_caption = f"of {n}; {inf} inferred from the sources"
+    return (
+        f'{indent}<section class="oa-exec oa-tier1" id="summary" aria-labelledby="summary-heading">\n'
+        f'{i2}<h2 class="oa-kicker" id="summary-heading">In short</h2>\n'
+        f'{i2}<p class="oa-exec-lead">{e(tier1_text(profile, manifest, presentation))}</p>\n'
+        f'{i2}<dl class="oa-stats oa-stats--facts">\n'
+        + _stat_plain("Decisions", str(n), decisions_caption, i3)
+        + _stat_plain("Stated directly", str(doc), inferred_caption, i3)
+        + _stat_plain("Confirmed by maintainers", str(rev), f"of {n}", i3)
+        + f"{i2}</dl>\n"
+        f'{i2}<div class="cta-row">\n'
+        f'{i3}<a href="{AUDIT_URL_PATH}" class="cta-btn-primary" data-cta-intent="audit"'
+        ' data-cta-position="hero" data-cta-component="context" data-oa-event="oa_audit_cta_click">'
+        "Analyse your own repository</a>\n"
+        f"{i3}{review_link(page_review_url(profile, manifest), 'Review this page on GitHub', 'cta-btn-outline')}\n"
+        f"{i2}</div>\n"
+        f"{indent}</section>\n\n"
+    )
+
+
+def trust_points(profile: dict[str, Any], manifest: dict[str, Any]) -> list[str]:
+    """At most three plain lines on how far to trust the page. Counts and recorded fields only."""
+    f = profile_facts(profile, manifest)
+    n, doc, inf = f["decisions"], f["documented"], f["inferred"]
+    name = profile["project_name"]
+    inferred = [d for d in profile["decisions"] if d["interpretation"] == "inferred"]
+    if inf == 0:
+        first = f"All {n} decisions are stated directly in the project's documents." if n != 1 else (
+            "The decision is stated directly in the project's documents.")
+    elif doc == 0:
+        first = f"All {n} decisions are our reading across the cited sources, not stated directly."
+    else:
+        first = (f"{doc} of {n} decisions are stated directly in the project's documents; {inf}"
+                 f" {'is' if inf == 1 else 'are'} our reading across the cited sources.")
+    pts = [e(first) + (" Read the evidence first for " + _decision_links(inferred) + "." if inferred else "")]
+    unknown = []
+    if n - f["lifecycle_stated"]:
+        unknown.append(f"the status of {_plural(n - f['lifecycle_stated'], 'decision')}")
+    if n - f["rationale_stated"]:
+        unknown.append(f"the rationale of {n - f['rationale_stated']}" if unknown
+                       else f"the rationale of {_plural(n - f['rationale_stated'], 'decision')}")
+    if unknown:
+        pts.append(e(f"We leave {' and '.join(unknown)} unknown rather than guess. Unknown means we show"
+                     " nothing, not that the project lacks one."))
+    pins = " ".join(
+        _link(_tree_url(r["repository"], r["commit_sha"]), r["commit_sha"][:7]) for r in profile["source_revisions"]
+    )
+    tail = f"; the project may have changed since. Independent research, not affiliated with {name}."
+    if profile["independent_validation"] == "deferred":
+        tail += " No outside reviewer has checked it against the source yet."
+    pts.append("We read version " + pins + e(tail))
+    return pts
+
+
+def render_tier2(profile: dict[str, Any], manifest: dict[str, Any], presentation: dict[str, Any] | None,
+                 indent: str = "  ") -> str:
+    """Second view (heads of department): what was found, how far to trust it, what to do."""
+    by_id = {d["id"]: d for d in profile["decisions"]}
+    i2 = indent + "  "
+    rows = []
+    picks = (presentation or {}).get("selected_findings") or []
+    if picks:
+        chips = "".join(
+            f'<li class="oa-chip oa-chip--link"><a href="#{e(i)}">{e(by_id[i]["title"])}</a></li>' for i in picks
+        )
+        rows.append(
+            f"{i2}  <div><dt>Selected findings</dt><dd>"
+            f'<ul class="oa-chips oa-exec-titles" aria-label="Selected findings">{chips}</ul>'
+            f' <a class="oa-exec-more" href="#decisions">See all {len(by_id)} decisions</a>'
+            f'<p class="oa-exec-note">{e(presentation["selection_note"])}</p></dd></div>\n'
+        )
+    points = "".join(f"<li>{p}</li>" for p in trust_points(profile, manifest))
+    rows.append(f'{i2}  <div><dt>How far to trust it</dt><dd><ul class="oa-exec-actions">{points}</ul></dd></div>\n')
+    rows.append(
+        f"{i2}  <div><dt>What to do</dt><dd>"
+        '<ul class="oa-exec-actions">'
+        f"<li><strong>Maintainers:</strong> {review_link(page_review_url(profile, manifest), 'confirm or correct this page')}"
+        " on GitHub, or " + missing_decision_link(profile, "suggest a missing decision")
+        + ". Reviews happen in public on GitHub.</li>"
+        '<li><strong>Evaluators:</strong> <a href="#decisions">open the evidence</a> for the decisions you'
+        " depend on. The cited source lines are the authority, not our summary.</li>"
+        f'<li><strong>Teams:</strong> <a href="{AUDIT_URL_PATH}" data-cta-intent="audit" data-cta-position="mid"'
+        ' data-cta-component="context" data-oa-event="oa_audit_cta_click">check your own repository</a>.</li>'
+        "</ul></dd></div>\n"
+    )
+    return (
+        f'{indent}<section class="oa-exec oa-tier2" id="meaning" aria-labelledby="meaning-heading">\n'
+        f'{i2}<h2 class="oa-kicker" id="meaning-heading">What this means</h2>\n'
+        f'{i2}<dl class="oa-exec-list">\n' + "".join(rows) + f"{i2}</dl>\n{indent}</section>\n\n"
+    )
 
 
 def decision_mailto(manifest: dict[str, Any], dec_id: str) -> str:
@@ -814,7 +712,8 @@ def _chip(text: str, modifier: str = "", bubble: str = "") -> str:
 
 
 def render_decision(index: int, dec: dict[str, Any], evidence: dict[str, dict[str, Any]],
-                    manifest: dict[str, Any], profile: dict[str, Any], indent: str = "      ") -> str:
+                    manifest: dict[str, Any], profile: dict[str, Any], indent: str = "      ",
+                    show_scope: bool = True) -> str:
     """One scannable panel: title, chips, clamped statement, folded detail, next steps."""
     dec_id = dec["id"]
     inferred = dec["interpretation"] == "inferred"
@@ -871,9 +770,9 @@ def render_decision(index: int, dec: dict[str, Any], evidence: dict[str, dict[st
     out.append(
         f'{i2}  <dl class="oa-dec-meta">'
         f"<div><dt>Interpretation</dt><dd>{e(INTERPRETATION_LABELS[dec['interpretation']])}</dd></div>"
-        f"<div><dt>Scope</dt><dd>{_known(dec['scope'])}</dd></div>"
-        f"<div><dt>Lifecycle</dt><dd>{_known(lifecycle)}</dd></div>"
-        f"<div><dt>Review status</dt><dd>{e(REVIEW_STATUS_LABELS[dec['review_status']])}</dd></div>"
+        + (f"<div><dt>Scope</dt><dd>{_known(dec['scope'])}</dd></div>" if show_scope else "")
+        + f"<div><dt>Lifecycle</dt><dd>{_known(lifecycle)}</dd></div>"
+        + f"<div><dt>Review status</dt><dd>{e(REVIEW_STATUS_LABELS[dec['review_status']])}</dd></div>"
         "</dl>\n"
     )
     # Evaluator next steps: generic actions built from the decision's own fields.
@@ -900,7 +799,8 @@ def render_decision(index: int, dec: dict[str, Any], evidence: dict[str, dict[st
 
 
 def render_body(profile: dict[str, Any], manifest: dict[str, Any],
-                siblings: list[tuple[str, str]] | None = None) -> str:
+                siblings: list[tuple[str, str]] | None = None,
+                presentation: dict[str, Any] | None = None) -> str:
     name = profile["project_name"]
     evidence = {ev["id"]: ev for ev in profile["evidence"]}
     base = page_base_url(manifest)
@@ -911,8 +811,8 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
     out.append(_breadcrumb([("Home", "/"), ("Open Architecture", f"/{SECTION_PATH}/"), (name, None)]))
     repos = "".join(
         f'<li class="oa-chip">{_link(f"https://github.com/{r["repository"]}", r["repository"])}'
-        f'{tip(f"tip-repository-{i}", "Repository", TIPS["repository"])}</li>'
-        for i, r in enumerate(profile["source_revisions"], start=1)
+        "</li>"
+        for r in profile["source_revisions"]
     )
     out.append(
         '<section class="hero">\n'
@@ -921,22 +821,16 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
         f"  <h1>{e(profile_h1(profile))}</h1>\n"
         f'  <p class="lede">{e(profile["summary"])}</p>\n'
         f'  <ul class="oa-chips" aria-label="Profile identity">{repos}'
-        f'<li class="oa-chip">Profile date {e(profile["reviewed_at"])}'
-        f'{tip("tip-profile-date", "Profile date", TIPS["profile_date"])}</li>'
-        f'<li class="oa-chip oa-chip--quiet">Independent validation: {e(profile["independent_validation"])}'
-        f'{tip("tip-validation", "Independent validation", TIPS["validation"])}</li>'
+        f'<li class="oa-chip">Profile date {e(profile["reviewed_at"])}</li>'
         "</ul>\n"
         + render_byline(dates)
         + "</section>\n\n"
         '<div class="wrap">\n\n'
     )
 
-    # Exec summary, then the dashboard: scorecards, review banner, signals and next steps.
-    out.append(render_exec_summary(profile, manifest))
-    out.append(render_scorecards(profile, manifest))
-    out.append(render_banner(profile, manifest))
-    out.append(render_badge(url))
-    out.append(render_signals_and_steps(profile, manifest))
+    # Cascade: tier 1 (senior leaders), tier 2 (heads of department), then tier 3 below.
+    out.append(render_tier1(profile, manifest, presentation))
+    out.append(render_tier2(profile, manifest, presentation))
 
     # Decisions: one scannable panel each, details folded away.
     decisions = profile["decisions"]
@@ -954,8 +848,10 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
     out.extend(f'        <li><a href="#{e(dec["id"])}">{e(dec["title"])}</a></li>\n' for dec in decisions)
     out.append("      </ol>\n    </details>\n")
     out.append('    <div class="oa-dec-list">\n')
+    # Scope is Unknown for every decision on some profiles; a row that never varies is noise.
+    show_scope = any(dec["scope"] is not None for dec in decisions)
     for i, dec in enumerate(decisions, start=1):
-        out.append(render_decision(i, dec, evidence, manifest, profile))
+        out.append(render_decision(i, dec, evidence, manifest, profile, show_scope=show_scope))
     out.append("    </div>\n  </section>\n\n")
 
     # Components and relationships: the accessible text equivalent, stated edges only.
@@ -1004,14 +900,21 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
             out.append("      </li>\n")
         out.append("    </ul>\n  </div>\n\n")
 
-    # About: the answer-first summary, the disclaimer and the methodology link.
+    # Tier 3, part two: method, limits, source, snapshot and citation sit in one closed fold.
+    # oa-profile-v3.js opens it when a link or address points inside it.
+    out.append(
+        '  <details class="oa-fold oa-method" id="method">\n'
+        "    <summary>Method, limits and citation</summary>\n"
+        '    <div class="oa-method-body">\n'
+    )
+    out.append(render_badge(url))
+
+    # About: the answer-first summary and the methodology link.
     out.append(
         '  <div class="prose-section oa-about" id="about-this-profile">\n    <h2>About this profile</h2>\n'
         f'    <p class="oa-glance">{e(glance_text(profile, manifest))}</p>\n'
         '    <div class="oa-note" role="note">\n'
     )
-    if DISCLAIMER in profile["limitations"]:
-        out.append(f"      <p><strong>Read this first.</strong> {e(DISCLAIMER)}</p>\n")
     out.append(
         "      <p>Each statement is a paraphrase linked to the exact source lines it rests on;"
         " the cited lines are the authority. How profiles are made, checked and corrected:"
@@ -1064,6 +967,8 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
         ("Methodology", profile["methodology_version"]),
         ("Independent validation", "Deferred"),
     ]
+    if coverage_of(presentation):
+        rows.append(("Selection basis", coverage_of(presentation)["basis"]))
     for label, value in rows:
         out.append(f"      <dt>{e(label)}</dt><dd>{e(value)}</dd>\n")
     out.append("    </dl>\n")
@@ -1093,6 +998,8 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
         " when the exact wording matters.</p>\n"
         "  </div>\n\n"
     )
+
+    out.append("    </div>\n  </details>\n\n")
 
     out.append(render_related(siblings or []))
 
@@ -1244,7 +1151,8 @@ def _source_revision_ld(profile: dict[str, Any]) -> list[dict[str, Any]]:
 
 def render_page(profile: dict[str, Any], manifest: dict[str, Any], chrome: dict[str, str],
                 meta_description: str | None = None,
-                siblings: list[tuple[str, str]] | None = None) -> str:
+                siblings: list[tuple[str, str]] | None = None,
+                presentation: dict[str, Any] | None = None) -> str:
     """The full page for one gate-passed bundle."""
     slug = profile["project_slug"]
     base = page_base_url(manifest)
@@ -1306,7 +1214,7 @@ def render_page(profile: dict[str, Any], manifest: dict[str, Any], chrome: dict[
         article_dates=dates,
     )
     body_start = chrome["body_start"] + '<main id="main-content" tabindex="-1">\n'
-    return head + body_start + render_body(profile, manifest, siblings) + chrome["tail"]
+    return head + body_start + render_body(profile, manifest, siblings, presentation) + chrome["tail"]
 
 
 # -- Section pages (published mode only) ---------------------------------------
@@ -1723,23 +1631,83 @@ def load_published(allowlist: Path, *, root: Path | None = None
 
 
 def render_all(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
-               meta_descriptions: dict[str, str] | None = None) -> dict[str, str]:
+               meta_descriptions: dict[str, str] | None = None,
+               presentations: dict[str, dict[str, Any]] | None = None) -> dict[str, str]:
     chrome = load_chrome()
     meta_descriptions = meta_descriptions or {}
+    presentations = presentations or {}
     links = [(f"/{SECTION_PATH}/{p['project_slug']}/", profile_h1(p)) for p, _ in bundles]
     return {
         f"{profile['project_slug']}/index.html": render_page(
             profile, manifest, chrome, meta_descriptions.get(profile["project_slug"]),
             [link for link in links if link[0] != f"/{SECTION_PATH}/{profile['project_slug']}/"],
+            presentations.get(profile["project_slug"]),
         )
         for profile, manifest in bundles
     }
 
 
-def render_published(loaded: list[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]]) -> dict[str, str]:
+PRESENTATION_VERSION = "oa-presentation/0.1"
+PRESENTATION_PATH = REPO / "data" / "open-architecture" / "presentation.json"
+_PRESENTATION_KEYS = {"slug", "snapshot_digest", "curated_by", "selected_findings", "selection_note", "coverage",
+                      "inventory_note"}
+
+
+def load_presentation(path: Path, loaded: list[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]]
+                      ) -> dict[str, dict[str, Any]]:
+    """Editorial presentation choices, kept outside the approved snapshot bundles.
+
+    The file never changes a bundle or its digest. Each record is bound to one
+    snapshot digest, so a new snapshot version drops its selection until a new
+    record is written. Fails closed on any mismatch. A missing file is allowed:
+    pages then render without selected findings or a coverage line.
+    """
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise BuildError(["presentation_invalid"], [f"{path}: {exc}"]) from None
+    if (not isinstance(data, dict) or data.get("presentation_version") != PRESENTATION_VERSION
+            or not isinstance(data.get("profiles"), list)):
+        raise BuildError(["presentation_invalid"], [f"{path}: unexpected structure or version"])
+    digests = {entry["slug"]: (profile, manifest["snapshot_digest"]) for profile, manifest, entry in loaded}
+    out: dict[str, dict[str, Any]] = {}
+    details: list[str] = []
+    for rec in data["profiles"]:
+        slug = rec.get("slug") if isinstance(rec, dict) else None
+        where = f"{path.name}:{slug}"
+        if not isinstance(rec, dict) or not set(rec) <= _PRESENTATION_KEYS or slug not in digests or slug in out:
+            details.append(f"{where}: unknown, duplicate or malformed record")
+            continue
+        profile, digest = digests[slug]
+        if rec.get("snapshot_digest") != digest:
+            details.append(f"{where}: snapshot_digest does not match the published snapshot")
+            continue
+        ids = rec.get("selected_findings", [])
+        known = {d["id"] for d in profile["decisions"]}
+        if ids and (not 3 <= len(ids) <= 5 or len(set(ids)) != len(ids) or not set(ids) <= known
+                    or not rec.get("selection_note") or not rec.get("curated_by")):
+            details.append(f"{where}: selected_findings must be 3 to 5 distinct decision ids with a note and curator")
+            continue
+        cov = rec.get("coverage")
+        if cov is not None and not (
+            isinstance(cov, dict) and set(cov) == {"total", "noun", "basis"} and isinstance(cov["total"], int)
+            and cov["total"] > 0 and isinstance(cov["noun"], str) and cov["noun"] and cov["basis"]
+        ):
+            details.append(f"{where}: coverage needs a positive integer total, a noun and a basis")
+            continue
+        out[slug] = rec
+    if details:
+        raise BuildError(["presentation_invalid"], details)
+    return out
+
+
+def render_published(loaded: list[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]],
+                     presentation_path: Path | None = None) -> dict[str, str]:
     bundles = [(p, m) for p, m, _ in loaded]
     metas = {e_["slug"]: e_["meta_description"] for _, _, e_ in loaded if "meta_description" in e_}
-    pages = render_all(bundles, metas)
+    pages = render_all(bundles, metas, load_presentation(presentation_path or PRESENTATION_PATH, loaded))
     pages.update(render_section_pages(bundles, load_chrome()))
     return pages
 
