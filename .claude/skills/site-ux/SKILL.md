@@ -59,6 +59,61 @@ Shared-asset changes follow `PUBLISHING.md`: a changed CSS or image ships under 
 a `base.css` change bumps its `?v=` on every page. Every `class=` must resolve to a rule
 (`seo_check.py` `style.classes`).
 
+## Page surface system (backgrounds and section headers)
+
+`site/assets/css/surface-v1.css` is the shared, opt-in layer that gives pages the line field, the
+photo mark and numbered section headers. It is opt-in by classes on `<body>`; nothing changes on
+a page that does not link it. `python scripts/check_surface.py` fails CI when a page in a tiered
+section lacks it, so a new page must be classified, not forgotten.
+
+**Tiers** (the table lives in `scripts/check_surface.py`; `--tiers` prints it):
+
+| Tier | Sections | Body class | What it gets |
+|---|---|---|---|
+| Commercial | about, audit, demo, enterprise, for, founder, integrations, pilot, platforms, pricing, tools, use-cases, works-with | `surface` (+ `surface-doc` on article-layout integration/works-with pages) | Line field, hero photo mark, numbered headers and alternating bands on `.section-wrap` pages |
+| Reference | architecture, benchmark, compare, concepts, docs, qa-glossary, roadmap, security, setup, standards, supported-languages | `surface surface-flat`, plus `surface-ref` where the headings should be numbered | Line field and numbered chips on section headings; no photo mark |
+| None | insights | no class, no link | Reading-first. Never add it |
+| Own pass | homepage, contact, privacy, open-architecture, the governance landing page | n/a | Not classified yet; do not opt in ad hoc |
+
+**To opt a new page in:**
+
+1. Link `/assets/css/surface-v1.css?v=<current>` after `base.css`, then the tier's group file
+   (`surface-commercial-v1.css`, `surface-demo-v1.css` or `surface-reference-v1.css`) if a sibling
+   page does. Copy the exact `?v=` strings from a sibling; do not invent them.
+2. Set the body class from the tier table. Copy the sibling's class list, not a guess.
+3. Commercial pages: pick a photo from `site/assets/images/photo-*.webp` and set it in the body
+   style, `style="--mark-img:url('/assets/images/photo-whiteboard.webp')"`. Use a different photo
+   from the sibling pages in the same section where you can. `--mark-pos` sets the crop (default
+   `63% 50%`). With no image the mark falls back to the flat coral bars.
+4. Long commercial pages (four or more `h2.section-title`): add `has-surface-toc` and link
+   `surface-toc-v1.css` and `surface-toc-v1.js` for the sticky "On this page" bar. Add
+   `surface-bookend` and a second photo, `--mark-img-2`, to mirror the mark in the closing band.
+5. Run `python scripts/check_surface.py`, then look at the page at 1440, 1240 and 1100 px: the
+   text must clear the mark, nothing scrolls sideways.
+
+**Generated pages.** `build_howto_page.py` and `build_setup_page.py` take the links and body
+class from `scripts/surface_assets.py`; change them there, not in a template. `docs/decision-model`
+is the chrome source for those builders and the Open Architecture builder, so it is exempt until
+that pass.
+
+**Changing the CSS.** Ship it under a new version:
+`python scripts/bump_surface_version.py surface-v1.css <YYYYMMDD><letter>` rewrites every page,
+template and `surface_assets.py` together. A single page on an old `?v=` fails the check.
+
+**Traps already hit:**
+
+- A body class that equals a component class (`surface-toc`) styles the whole body; the opt-in is
+  `has-surface-toc`.
+- The TOC bar is a `div role="navigation"`, because `base.css` styles any `body > nav` as the top bar.
+- Integration pages already render sections as cards (`integration-system-v2.css`): use
+  `surface-doc` (numbered chip, no bands) there.
+- Article-layout pages hide the hero mark under a header band: `surface-flat` hides it, and
+  `main:has(> .article-wrap)::before` carries the mark at `z-index: 1`.
+- Browsers cache HTML and CSS hard. When checking a change locally, reload with the cache bypassed
+  and trust a bumped `?v=`, not a plain refresh.
+- Measure text against the mark with `Range.getClientRects()`, not element boxes, which overlap by design.
+- Do not edit `surface-v1.css` for one page: add the rule to the section's group file.
+
 ## Checklist for interactive pieces
 
 Build each item; do not leave it for review to find.
@@ -116,3 +171,4 @@ Have a fresh agent, not the builder, do the scoring when the piece is new.
 - A result that appears without an `aria-live` region or focus move, so screen readers miss it.
 - Copying `home-v2.css` patterns onto other pages instead of the `base.css` equivalents.
 - Editing nav or footer markup in a page instead of `site/_snippets/` + `sync_shared.py`.
+- A new page in a tiered section with no `surface` class or `surface-v1.css` link, or a hand-typed `?v=` that differs from its siblings.

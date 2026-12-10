@@ -40,6 +40,7 @@ Loop Build ← cold read / audit / UX findings until all pass. Audit agents read
 | Page with first-party figures | `docs/site/evidence-contract.json`; `check_evidence.py` |
 | Any CTA | `docs/site/cta-system.md` placement and labels; `check_drift_audit_cta.py`, `check_funnel_wiring.py` |
 | Any new layout or interactive piece | `site-ux` skill |
+| Any page in a tiered section (everything except insights) | `site-ux` "Page surface system": opt the page in; `check_surface.py` fails if it is missing |
 
 A category or tagline change needs ADR-001/013/014 amendments in `MnemeHQ/mneme` first.
 
@@ -56,6 +57,9 @@ A category or tagline change needs ADR-001/013/014 amendments in `MnemeHQ/mneme`
   visible and in JSON-LD; every parent segment has an `index.html`.
 - Nav and footer come from `site/_snippets/`: run `python scripts/sync_shared.py`, never
   hand-edit them.
+- Surface system: copy the sibling's stylesheet links, `?v=` strings and `<body class>`; for
+  a commercial page also set `--mark-img` (`site-ux` "Page surface system"). Pages built by
+  `build_howto_page.py` or `build_setup_page.py` get this from `scripts/surface_assets.py`.
 - Prose follows the house voice: terminology lock, no "bottleneck", no connective em dashes,
   domain `mnemehq.com`.
 - Working drafts stay outside `site/`.
@@ -87,6 +91,7 @@ python scripts/lint_og_voice.py
 python scripts/check_og_render_unique.py
 python scripts/check_nav_footer.py
 python scripts/check_sticky_nav.py
+python scripts/check_surface.py
 python scripts/check_install_command.py
 python scripts/check_stale_mcp_claims.py
 python scripts/sync_core_version.py --check

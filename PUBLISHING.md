@@ -727,6 +727,7 @@ blocks the PR. All are standard-library-only Python.
 | `scripts/check_encoding.py site scripts` | `encoding-check.yml` | UTF-8, no mojibake or BOM in `site/` and `scripts/` |
 | `scripts/check_nav_footer.py` | `nav-footer-check.yml` | shared nav/footer consistency |
 | `scripts/check_sticky_nav.py` | `sticky-nav-check.yml` | mobile sticky/hamburger nav |
+| `scripts/check_surface.py` | `surface-check.yml` | page surface system: every tiered page opted in, assets and `--mark-img` files exist, one `?v=` per surface file, builders keep the classes |
 | `scripts/check_insights.py` | `check-insights.yml` | insight registration (sitemap, cards, OG, breadcrumb, schema, hub) |
 | `scripts/sync_insights_catalog.py --check` | `check-insights.yml` | archive-card sortable and static publication dates match canonical article metadata |
 | `scripts/check_insight_types.py` | `check-insights.yml` | one canonical content type per insight, identical across eyebrow, `article:section`, every insight card on any page, and the archive filter (consistency only: whether the label fits the article is a manual editorial review; see the insight publishing contract) |

@@ -28,6 +28,9 @@ import sys
 from datetime import date
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import surface_assets  # noqa: E402
+
 W = Path(__file__).resolve().parents[1]
 SRC = W / "templates" / "howto"
 MANIFEST = W / "site" / "og" / "cards.yaml"
@@ -316,6 +319,7 @@ def build(slug: str) -> Path:
     if not is_hub:
         body = decorate_blocks(fill_blocks(body, W / "tests/howto" / slug))
     head_start, consent, icon, style, body_start, tail = chrome_parts()
+    body_start = body_start.replace("<body>", f'<body class="{surface_assets.reference_body_class()}">', 1)
     e = lambda s: html.escape(s, quote=True)
     og_img = og_image_url(path_part)
     head = (
@@ -325,6 +329,7 @@ def build(slug: str) -> Path:
         + '  <link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>\n'
         + '  <link rel="stylesheet" href="/assets/css/fonts.css">\n'
         + '  <link rel="stylesheet" href="/assets/css/base.css?v=20261204b">\n'
+        + surface_assets.reference_links()
         + f'  <meta name="description" content="{e(meta["description"])}" />\n'
         + '  <meta name="robots" content="index, follow" />\n'
         + '  <meta name="theme-color" content="#0c0c0d" />\n'
