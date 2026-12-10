@@ -515,8 +515,8 @@ def test_trust_points_appear_only_when_the_data_supports_them():
     assert len(pts) == 1 and pts[0].startswith("We read the documents at commit")
     for d in p["decisions"]:
         d.update(lifecycle=None, rationale=None)
-    assert b.trust_points(p, M0)[0] == ("For all 2 decisions the documents give no status (accepted, replaced and so"
-                                        " on), and for all 2 no reason. We show these as unknown instead of guessing.")
+    assert b.trust_points(p, M0)[0] == ("For all 2 decisions the documents give neither a status (accepted, replaced"
+                                        " and so on) nor a reason. We show these as unknown instead of guessing.")
 
 
 def test_tier1_review_sentence_follows_review_statuses(tmp_path):

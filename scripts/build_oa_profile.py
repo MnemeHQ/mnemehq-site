@@ -641,7 +641,9 @@ def trust_points(profile: dict[str, Any], manifest: dict[str, Any]) -> list[str]
         return f"all {n}" if k == n else f"{k} of the {n}"
 
     no_status, no_why = n - f["lifecycle_stated"], n - f["rationale_stated"]
-    if no_status and no_why:
+    if no_status == n and no_why == n:
+        gap = f"For all {n} decisions the documents give neither a status (accepted, replaced and so on) nor a reason."
+    elif no_status and no_why:
         gap = (f"For {count(no_status)} decisions the documents give no status (accepted, replaced and so on),"
                f" and for {'all' if no_why == n else no_why} no reason.")
     elif no_status:
