@@ -1,0 +1,74 @@
+/* surface-reference-v1.css: the reference tier of the surface system (v1).
+ *
+ * Linked after surface-v1.css on reference pages (docs, setup, concepts, compare,
+ * supported-languages, standards, architecture). Those pages get the line field and
+ * numbered section chips, and no photo mark. House tokens only (base.css :root).
+ *   1b. the line field carried down the page in the side margins (body.surface-ref)
+ *   1. no mark at all on surface-flat pages: surface-v1 hides the article-layout mark,
+ *      this also drops the flat coral bars it paints on a plain .hero
+ *   2. numbered chip on each long-form section heading (body.surface-ref), the same
+ *      chip as surface-doc: DM Mono, sage, a --border2 outline. Only direct section
+ *      heads are numbered, so FAQ, related-reading and card headings stay plain.
+ */
+
+/* 1. No hero mark ------------------------------------------------------------- */
+body.surface.surface-flat :is(.hero, .for-hero)::before { content: none; }
+
+/* 1b. Line field below the hero, in the side margins only ----------------------
+ * Article-layout pages cover most of the hero field with their tinted header band,
+ * so the field continues down the page; it is cleared behind the reading column
+ * (880px at most on these layouts) so long text stays clean. */
+body.surface.surface-ref::after {
+  content: "";
+  position: absolute;
+  top: 760px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: linear-gradient(to right, color-mix(in srgb, var(--text) 4%, transparent) 1px, transparent 1px);
+  background-size: 120px 100%;
+  background-position: center top;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(50% - 500px), transparent calc(50% - 460px), transparent calc(50% + 460px), #000 calc(50% + 500px));
+  mask-image: linear-gradient(to right, #000 calc(50% - 500px), transparent calc(50% - 460px), transparent calc(50% + 460px), #000 calc(50% + 500px));
+}
+
+/* 2. Numbered section chips ----------------------------------------------------- */
+body.surface.surface-ref { counter-reset: surfref; }
+body.surface.surface-ref main :is(
+  .article-body > h2,
+  .wrap > .prose-section > h2:first-child,
+  .wrap > section.section > h2:first-child,
+  main > .wrap > h2,
+  main > .doc-body > h2
+)::before {
+  counter-increment: surfref;
+  content: counter(surfref, decimal-leading-zero);
+  display: block;
+  width: fit-content;
+  margin-bottom: 0.7rem;
+  padding: 2px 7px;
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.78rem;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: none;
+  color: var(--accent);
+}
+
+/* A page that mixes prose sections with surface-v1 section bands (docs/how-enforcement-works)
+ * keeps one running count: the band eyebrows continue the chip numbers. */
+body.surface.surface-ref main > .section-wrap > .section-eyebrow::before {
+  counter-increment: surfref;
+  content: counter(surfref, decimal-leading-zero);
+}
+
+@media print {
+  body.surface.surface-ref::after { display: none; }
+  body.surface.surface-ref main :is(.article-body > h2, .prose-section > h2, section.section > h2, .wrap > h2, .doc-body > h2)::before { content: none; }
+}
