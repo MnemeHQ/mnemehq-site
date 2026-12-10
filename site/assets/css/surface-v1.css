@@ -197,14 +197,13 @@ body.surface.surface-doc :is(.integration-reading-section, main > section.sectio
   body.surface::before { background-size: 80px 100%, auto, auto; }
 }
 
-/* Photo mark (from 1240px up; narrower screens keep the flat bars above): the logo's bars
+/* Photo mark (from 1000px up; the flat bars above are the fallback for pages without an
+ * image): the logo's bars
  * as a mask over a photograph, so the mark is an illustration and still reads as the logo.
  * A page picks its image with --mark-img and the crop with --mark-pos on <body>. */
-@media (min-width: 1240px) {
+@media (min-width: 1000px) {
   body.surface:not(.surface-flat) :is(.hero, .for-hero)::before,
   body.surface:not(.surface-flat) main:has(> .article-wrap)::before {
-    width: clamp(200px, calc(50vw - 430px), 400px);
-    right: calc(50% - 50vw + 28px);
     background:
       linear-gradient(90deg, transparent 62%, color-mix(in srgb, var(--action) 55%, transparent) 100%),
       var(--mark-img) var(--mark-pos) / auto 100% no-repeat;
@@ -221,7 +220,13 @@ body.surface.surface-doc :is(.integration-reading-section, main > section.sectio
   }
 }
 
+/* wider screens: a larger mark, inset from the edge */
 @media (min-width: 1240px) {
+  body.surface:not(.surface-flat) :is(.hero, .for-hero)::before,
+  body.surface:not(.surface-flat) main:has(> .article-wrap)::before {
+    width: clamp(200px, calc(50vw - 430px), 400px);
+    right: calc(50% - 50vw + 28px);
+  }
   body.surface:not(.surface-flat) main:has(> .article-wrap)::before { right: 28px; }
 }
 
