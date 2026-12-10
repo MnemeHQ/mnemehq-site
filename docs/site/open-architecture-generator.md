@@ -220,10 +220,11 @@ block fails with `approval_missing` even when every digest matches.
   cards (`render_profile_cards`: project, one plain line from `card_line` using
   the presentation file, a link), "How to read a profile", and the purpose and
   method copy in one closed `<details id="about">` fold. The status sentence is
-  built from the data: it says the profiles are open for review, then either
-  that none has been confirmed (adding "or independently checked" only while
-  every profile's `independent_validation` is `deferred`) or how many of the
-  decisions the maintainers have confirmed, then the non-affiliation line. The
+  built from the data: it says the profiles are exploratory and open for
+  review, then either that no maintainer has confirmed a decision yet (adding
+  "or independent reviewer" only while every profile's `independent_validation`
+  is `deferred`) or how many of the decisions the maintainers have confirmed,
+  then the non-affiliation line. The
   Architecture Audit is offered once, in the end block. Styles live in
   `site/assets/css/open-architecture-v5.css` (v4 stays served unchanged; a
   changed stylesheet ships under a new name); the script clamps long statements,
