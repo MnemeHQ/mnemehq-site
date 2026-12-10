@@ -233,10 +233,37 @@ def test_published_tiers_show_exact_bundle_counts():
         assert f"The {b.e(profile['project_name'])} maintainers have not confirmed this reading" in t1
         index = (SECTION / "index.html").read_text(encoding="utf-8")
         assert f'<article class="oa-pcard" id="profile-{entry["slug"]}">' in index
+
+
+def test_hub_is_a_three_tier_cascade():
     index = (SECTION / "index.html").read_text(encoding="utf-8")
-    total = sum(len(c.load_json_file(REPO / e_["bundle"] / "profile.json")["decisions"]) for e_ in REAL["profiles"])
-    assert f"So far: <strong>{len(REAL['profiles'])}</strong> projects" in index
-    assert f"<strong>{total}</strong> decisions" in index
+    main = index[index.index("<main"):index.index("</main>")]
+    presentations = {r["slug"]: r for r in c.load_json_file(REPO / "data" / "open-architecture" / "presentation.json")["profiles"]}
+    loaded = [(c.load_json_file(REPO / e_["bundle"] / "profile.json"), c.load_json_file(REPO / e_["bundle"] / "manifest.json"))
+              for e_ in REAL["profiles"]]
+    total = sum(len(p["decisions"]) for p, _ in loaded)
+    inferred = sum(b.profile_facts(p, m)["inferred"] for p, m in loaded)
+    # Tier 1: one purpose line, one status sentence, four plain tiles, no buttons and no bubbles.
+    t1 = main[main.index('id="summary"'):main.index('id="profiles"')]
+    assert b.e(b.PURPOSE_LINE) in t1
+    assert f"So far we have published {len(loaded)} profiles covering {total} decisions." in t1
+    for label, value in (("Projects", len(loaded)), ("Decisions", total), ("Inferred", inferred),
+                         ("Confirmed by maintainers", 0)):
+        assert f'<dt>{label}</dt><dd class="oa-stat-value">{value}</dd>' in t1, label
+    assert t1.count('<div class="oa-stat') == 4 and "cta-btn" not in t1 and "oa-tip-btn" not in t1
+    # Tier 2: calm cards. Name, one plain line, a link. Detail lives on the profile page.
+    for (profile, manifest), entry in zip(loaded, REAL["profiles"]):
+        card = main[main.index(f'id="profile-{entry["slug"]}"'):]
+        card = card[:card.index("</article>")]
+        assert b.e(b.card_line(profile, manifest, presentations[entry["slug"]])) in card
+        assert "oa-stat" not in card and "oa-chip" not in card and "oa-tip" not in card
+        assert f'href="/open-architecture/{entry["slug"]}/#summary"' in card
+    # The old busy blocks are gone and the long copy is one closed fold.
+    for gone in ('id="research-status"', 'id="evaluator-steps"', "oa-tip-btn", 'class="oa-banner'):
+        assert gone not in main, gone
+    assert '<details class="oa-fold oa-method" id="about">' in main and "<details class=\"oa-fold oa-method\" id=\"about\" open" not in main
+    assert main.index('id="about"') < main.index('id="purpose"') < main.index('id="method"')
+    assert main.count('class="cta-btn-primary"') == 1, "the Audit is offered once, in the end block"
 
 
 def test_presentation_file_is_bound_to_the_approved_digests_and_never_touches_bundles():

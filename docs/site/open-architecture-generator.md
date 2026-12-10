@@ -210,7 +210,14 @@ block fails with `approval_missing` even when every digest matches.
      fold), then one closed `<details id="method">` fold holding About this
      profile, Limitations, Source, Snapshot and How to cite. `oa-profile-v3.js` opens the fold when a link or address
      points inside it. Related and the end CTA block follow outside the fold.
-  The hub page is unchanged here. Styles live in
+  The hub (`templates/open-architecture/index.html`) follows the same cascade:
+  a first view (`render_programme_summary`: the purpose line, one status
+  sentence, four plain tiles for projects, decisions, inferred and confirmed by
+  maintainers; no buttons, no bubbles), then calm cards (`render_profile_cards`:
+  project, one plain line from `card_line` using the presentation file, a link),
+  one note for maintainers, "How to read a profile", and the purpose and method
+  copy in one closed `<details id="about">` fold. The Architecture Audit is
+  offered once, in the end block. Styles live in
   `site/assets/css/open-architecture-v4.css`; the script clamps long statements,
   drives the information bubbles on hub cards, the badge Copy buttons and opens the fold for deep links.
 - Presentation file (`data/open-architecture/presentation.json`, version

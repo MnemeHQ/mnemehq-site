@@ -1249,43 +1249,40 @@ def load_template(name: str, h1: str) -> str:
     return text
 
 
-def render_profile_cards(bundles: list[tuple[dict[str, Any], dict[str, Any]]]) -> str:
-    """Index dashboard: one card per profile with the same exact, actionable mini scorecards."""
+def card_line(profile: dict[str, Any], manifest: dict[str, Any], presentation: dict[str, Any] | None) -> str:
+    """One plain line per card: how many decisions, read from what, and who has checked them."""
+    f = profile_facts(profile, manifest)
+    n, inf, rev = f["decisions"], f["inferred"], f["maintainer_reviewed"]
+    cov, inv = coverage_of(presentation), inventory_of(presentation)
+    if cov:
+        unit = "architecture decision records" if cov["unit"] == "ADRs" else cov["unit"]
+        src = f", read from {cov['cited']} of the project's {cov['total']} {unit}"
+    elif inv:
+        src = f", {inv['clause'].split('. ')[0]}"
+    else:
+        src = ""
+    line = f"{_plural(n, 'decision')}{src}."
+    if inf:
+        line += f" {inf} {'is' if inf == 1 else 'are'} our own reading."
+    line += (f" {rev} of {n} confirmed by the maintainers." if rev else " The project has not reviewed them.")
+    return line
+
+
+def render_profile_cards(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
+                         presentations: dict[str, dict[str, Any]] | None = None) -> str:
+    """Index cards: project, one plain line, a link. The detail lives on the profile page."""
+    presentations = presentations or {}
     out = ['    <div class="oa-pcards">\n']
     for profile, manifest in bundles:
         slug = profile["project_slug"]
-        f = profile_facts(profile, manifest)
-        n = f["decisions"]
         href = f"/{SECTION_PATH}/{e(slug)}/"
-        t = f"tip-{slug}"
         repos = ", ".join(rev["repository"] for rev in profile["source_revisions"])
         out.append(f'      <article class="oa-pcard" id="profile-{e(slug)}">\n')
         out.append(
             f'        <header><p class="oa-pcard-repo">{e(repos)}</p>\n'
             f'        <h3><a href="{href}">{e(profile_h1(profile))}</a></h3></header>\n'
         )
-        out.append(f'        <p class="oa-pcard-summary">{e(profile["summary"])}</p>\n')
-        out.append('        <dl class="oa-stats">\n')
-        i = "          "
-        out.append(_stat("Decisions", str(n), f"{t}-decisions", TIPS["decisions"], i))
-        out.append(_stat("Stated directly", _ring(f["documented"], n), f"{t}-documented", TIPS["documented"], i))
-        out.append(_stat("Lifecycle known", _ring(f["lifecycle_stated"], n), f"{t}-lifecycle", TIPS["lifecycle"], i))
-        out.append(_stat("Maintainer reviewed", _ring(f["maintainer_reviewed"], n), f"{t}-maintainer",
-                         TIPS["maintainer"], i))
-        out.append("        </dl>\n")
-        chips = [
-            *(f'<li class="oa-chip">Version read {e(rev["commit_sha"][:7])}'
-              f'{tip(f"{t}-version-{k}", "Version read", TIPS["version"])}</li>'
-              for k, rev in enumerate(profile["source_revisions"], start=1)),
-            f'<li class="oa-chip">Profile date {e(profile["reviewed_at"])}'
-            f'{tip(f"{t}-date", "Profile date", TIPS["profile_date"])}</li>',
-            '<li class="oa-chip oa-chip--quiet">Independent validation: deferred'
-            f'{tip(f"{t}-validation", "Independent validation", TIPS["validation"])}</li>',
-        ]
-        if not maintainer_reviewed(profile):
-            chips.append('<li class="oa-chip oa-chip--inf">Not reviewed by the project'
-                         f'{tip(f"{t}-not-reviewed", "Not reviewed", TIPS["not_reviewed"])}</li>')
-        out.append(f'        <ul class="oa-chips" aria-label="Profile status">{"".join(chips)}</ul>\n')
+        out.append(f'        <p class="oa-pcard-summary">{e(card_line(profile, manifest, presentations.get(slug)))}</p>\n')
         out.append(
             f'        <p class="oa-pcard-foot"><a class="oa-pcard-link" href="{href}#summary">'
             f'Open the {e(profile["project_name"])} profile</a></p>\n'
@@ -1296,27 +1293,38 @@ def render_profile_cards(bundles: list[tuple[dict[str, Any], dict[str, Any]]]) -
 
 
 def render_programme_summary(bundles: list[tuple[dict[str, Any], dict[str, Any]]]) -> str:
-    """Index exec summary: what Open Architecture is and exact programme totals."""
+    """Index first view (senior leaders): what this is, how far to trust it, four plain counts. No buttons."""
     projects = len(bundles)
     decisions = sum(len(p["decisions"]) for p, _ in bundles)
-    reviewed = sum(profile_facts(p, m)["maintainer_reviewed"] for p, m in bundles)
+    facts = [profile_facts(p, m) for p, m in bundles]
+    reviewed = sum(x["maintainer_reviewed"] for x in facts)
+    inferred = sum(x["inferred"] for x in facts)
+    unchecked = all(p["independent_validation"] == "deferred" for p, _ in bundles)
+    status = ("No maintainer has confirmed them" if reviewed == 0
+              else f"{reviewed} of {decisions} {'has' if reviewed == 1 else 'have'} been confirmed by the maintainers")
+    status += ", no outside reviewer has checked them" if unchecked else ""
+    status += ", and we are not affiliated with any of the projects."
+    i3 = "      "
     return (
-        '  <section class="oa-exec" id="summary" aria-labelledby="summary-heading">\n'
+        '  <section class="oa-exec oa-tier1" id="summary" aria-labelledby="summary-heading">\n'
         '    <h2 class="oa-kicker" id="summary-heading">In short</h2>\n'
         f'    <p class="oa-exec-lead">{e(PURPOSE_LINE)}</p>\n'
-        '    <p class="oa-exec-facts">So far: '
-        f'<strong>{projects}</strong> {"project" if projects == 1 else "projects"}'
-        f'{tip("tip-programme-projects", "Projects", TIPS["projects"])}, '
-        f'<strong>{decisions}</strong> {"decision" if decisions == 1 else "decisions"}'
-        f'{tip("tip-programme-decisions", "Decisions", TIPS["all_decisions"])}, '
-        f'<strong>{reviewed}</strong> confirmed by the projects&#x27; maintainers'
-        f'{tip("tip-programme-maintainer", "Maintainer reviewed", TIPS["all_maintainer"])}.</p>\n'
+        f'    <p class="oa-exec-lead">So far we have published {_plural(projects, "profile")} covering'
+        f" {_plural(decisions, 'decision')}. They are exploratory. {e(status)}</p>\n"
+        '    <dl class="oa-stats oa-stats--facts">\n'
+        + _stat_plain("Projects", str(projects), "each read at one exact commit", i3)
+        + _stat_plain("Decisions", str(decisions), "selected, not every recorded decision", i3)
+        + _stat_plain("Inferred", str(inferred), "our own reading, not stated" if inferred else f"of {decisions}", i3,
+                      "inferred" if inferred else "")
+        + _stat_plain("Confirmed by maintainers", str(reviewed), f"of {decisions}", i3)
+        + "    </dl>\n"
         "  </section>\n"
     )
 
 
 def render_section_pages(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
-                         chrome: dict[str, str]) -> dict[str, str]:
+                         chrome: dict[str, str],
+                         presentations: dict[str, dict[str, Any]] | None = None) -> dict[str, str]:
     base = PRODUCTION_BASE_URL
     pages = {}
     for rel, meta in SECTION_PAGES.items():
@@ -1324,7 +1332,7 @@ def render_section_pages(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
         if rel == "index.html":
             if body.count(PROFILES_PLACEHOLDER) != 1:
                 raise BuildError(["template_invalid"], [f"{meta['template']}: needs one {PROFILES_PLACEHOLDER}"])
-            body = body.replace(PROFILES_PLACEHOLDER, render_profile_cards(bundles).rstrip("\n"))
+            body = body.replace(PROFILES_PLACEHOLDER, render_profile_cards(bundles, presentations).rstrip("\n"))
             if body.count(SUMMARY_PLACEHOLDER) != 1:
                 raise BuildError(["template_invalid"], [f"{meta['template']}: needs one {SUMMARY_PLACEHOLDER}"])
             body = body.replace(SUMMARY_PLACEHOLDER, render_programme_summary(bundles).rstrip("\n"))
@@ -1702,8 +1710,9 @@ def render_published(loaded: list[tuple[dict[str, Any], dict[str, Any], dict[str
                      presentation_path: Path | None = None) -> dict[str, str]:
     bundles = [(p, m) for p, m, _ in loaded]
     metas = {e_["slug"]: e_["meta_description"] for _, _, e_ in loaded if "meta_description" in e_}
-    pages = render_all(bundles, metas, load_presentation(presentation_path or PRESENTATION_PATH, loaded))
-    pages.update(render_section_pages(bundles, load_chrome()))
+    presentations = load_presentation(presentation_path or PRESENTATION_PATH, loaded)
+    pages = render_all(bundles, metas, presentations)
+    pages.update(render_section_pages(bundles, load_chrome(), presentations))
     return pages
 
 
