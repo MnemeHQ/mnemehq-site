@@ -167,7 +167,7 @@ def test_published_pages_carry_required_wording_and_ctas():
         assert (f'href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml'
                 f'&amp;profile={slug}&amp;snapshot={snap}" class="cta-btn-outline" rel="noopener"'
                 ' target="_blank" data-oa-event="oa_maintainer_review_click">Review this page on GitHub</a>') in page
-        assert page.count('class="cta-btn-primary"') == 2, "one primary action per cluster: hero and end block"
+        assert page.count('class="cta-btn-primary"') == 1, "one primary action: the Audit, in the end block"
         for dec in profile["decisions"]:
             assert (f'href="https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml'
                     f'&amp;title=Review%3A%20{slug}%20{dec["id"]}&amp;profile={slug}&amp;snapshot={snap}'

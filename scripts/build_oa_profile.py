@@ -159,10 +159,6 @@ CHROME_MARKERS = (
     "</main>",
 )
 
-INTERPRETATION_LABELS = {
-    "documented": "Documented in the cited source",
-    "inferred": "Inferred from the cited source",
-}
 REVIEW_STATUS_LABELS = {
     "unreviewed": "Not reviewed",
     "mneme_reviewed": "Reviewed by Mneme",
@@ -186,10 +182,10 @@ PROFILE_SCRIPT = '  <script src="/assets/js/oa-profile-v3.js" defer></script>\n'
 # badge is a stable versioned asset maintainers may link to. Both live outside
 # SECTION_OUT, which the generator replaces wholesale.
 OA_SYMBOL_PATH = "/assets/images/oa/oa-symbol-v1.svg"
-OA_BADGE_PATH = "/assets/images/oa/oa-badge-v2.svg"
+OA_BADGE_PATH = "/assets/images/oa/oa-badge-v3.svg"
 OA_MARK = f'  <img class="oa-mark" src="{OA_SYMBOL_PATH}" alt="" width="46" height="24">\n'
 OA_BADGE_IMG = (f'<img src="{OA_BADGE_PATH}" alt="Open Architecture: View profile"'
-                ' width="278" height="28">')
+                ' width="220" height="20">')
 
 
 class BuildError(Exception):
@@ -364,10 +360,6 @@ def _evidence_list(ids: list[str], evidence: dict[str, dict[str, Any]], indent: 
     return f'{indent}<ul class="oa-list">\n' + "".join(items) + f"{indent}</ul>\n"
 
 
-def _known(value: Any) -> str:
-    return "Unknown" if value is None else e(value)
-
-
 def _breadcrumb(crumbs: list[tuple[str, str | None]]) -> str:
     items = []
     for name, href in crumbs:
@@ -480,8 +472,6 @@ TIPS = {
                   " It is a selection, so check the project's own documents for anything missing."),
     "documented": ("Stated directly: the decision is written down in the project's own documents."
                    " Higher means less interpretation on our side."),
-    "documented_chip": ("Documented: this decision is written down in the project's own documents."
-                        " It needs less interpretation on our side than an inferred one."),
     "inferred": ("Inferred: our reading across the cited sources, not something they state in so many"
                  " words. Read the evidence before you rely on one of these."),
     "lifecycle": ("Lifecycle known: decisions whose status, such as accepted, is recorded."
@@ -497,13 +487,6 @@ TIPS = {
                      " to the project are not covered. The byline shows the publication date, which can differ."),
     "validation": ("No independent reviewer has checked this page against the source yet."
                    " Treat it as a careful first reading."),
-    "sources": ("How many line ranges back this decision. Each one opens the exact lines in the version"
-                " we read."),
-    "lifecycle_chip": ("The status the project states for this decision, such as accepted."
-                       " Unknown means we show no status: the cited lines give no status, or the source's own"
-                       " status wording is not one we assess."),
-    "review_chip": ("Who has reviewed this decision. A maintainer review covers this decision only,"
-                    " not the whole page."),
     "not_reviewed": ("Nobody from the project has reviewed this page yet. Until they do, it is our"
                      " reading of their documents, not theirs."),
     "projects": ("Projects: how many open-source projects have a published page so far."),
@@ -634,12 +617,6 @@ def render_tier1(profile: dict[str, Any], manifest: dict[str, Any], presentation
         + _stat_plain("Documented", str(doc), inferred_caption, i3)
         + _stat_plain("Confirmed by maintainers", str(rev), f"of {n}", i3)
         + f"{i2}</dl>\n"
-        f'{i2}<div class="cta-row">\n'
-        f'{i3}<a href="{AUDIT_URL_PATH}" class="cta-btn-primary" data-cta-intent="audit"'
-        ' data-cta-position="hero" data-cta-component="context" data-oa-event="oa_audit_cta_click">'
-        "Analyse your own repository</a>\n"
-        f"{i3}{review_link(page_review_url(profile, manifest), 'Review this page on GitHub', 'cta-btn-outline')}\n"
-        f"{i2}</div>\n"
         f"{indent}</section>\n\n"
     )
 
@@ -702,8 +679,6 @@ def render_tier2(profile: dict[str, Any], manifest: dict[str, Any], presentation
         + ", on GitHub. Reviews are public.</li>"
         '<li><strong>Evaluators:</strong> <a href="#decisions">open the evidence</a> for the decisions you'
         " depend on, and treat the cited source lines as the authority.</li>"
-        f'<li><strong>Teams:</strong> <a href="{AUDIT_URL_PATH}" data-cta-intent="audit" data-cta-position="mid"'
-        ' data-cta-component="context" data-oa-event="oa_audit_cta_click">run the Architecture Audit on your own repository</a>.</li>'
         "</ul></dd></div>\n"
     )
     return (
@@ -724,25 +699,25 @@ def _chip(text: str, modifier: str = "", bubble: str = "") -> str:
 
 
 def render_decision(index: int, dec: dict[str, Any], evidence: dict[str, dict[str, Any]],
-                    manifest: dict[str, Any], profile: dict[str, Any], indent: str = "      ",
-                    show_scope: bool = True) -> str:
-    """One scannable panel: title, chips, clamped statement, folded detail, next steps."""
+                    manifest: dict[str, Any], profile: dict[str, Any], indent: str = "      ") -> str:
+    """One calm panel: title, two or three plain chips, statement, a list of folds, one action row.
+
+    Facts live once: the chips carry interpretation, lifecycle, scope and review status. The
+    labels are explained once above the list, so the panel has no information bubbles.
+    """
     dec_id = dec["id"]
     inferred = dec["interpretation"] == "inferred"
     ids = dec["evidence_ids"]
     lifecycle = dec["lifecycle"]
-    t = f"tip-{dec_id}"
     chips = [
-        _chip("Inferred", "inf", tip(f"{t}-interpretation", "Inferred", TIPS["inferred"])) if inferred
-        else _chip("Documented", "doc", tip(f"{t}-interpretation", "Documented", TIPS["documented_chip"])),
+        _chip("Inferred", "inf") if inferred else _chip("Documented", "doc"),
         _chip(f"Lifecycle: {lifecycle}" if lifecycle is not None else "Lifecycle: unknown",
-              "" if lifecycle is not None else "quiet",
-              tip(f"{t}-lifecycle", "Lifecycle", TIPS["lifecycle_chip"])),
-        _chip(_plural(len(ids), "source"), "", tip(f"{t}-sources", "Sources", TIPS["sources"])),
+              "" if lifecycle is not None else "quiet"),
     ]
+    if dec["scope"] is not None:
+        chips.append(_chip(f"Scope: {dec['scope']}"))
     if dec["review_status"] != "unreviewed":
-        chips.append(_chip(REVIEW_STATUS_LABELS[dec["review_status"]], "ok",
-                           tip(f"{t}-review", "Review status", TIPS["review_chip"])))
+        chips.append(_chip(REVIEW_STATUS_LABELS[dec["review_status"]], "ok"))
     i2 = indent + "  "
     out = [
         f'{indent}<article class="oa-dec{" oa-dec--inferred" if inferred else ""}" id="{e(dec_id)}"'
@@ -764,7 +739,7 @@ def render_decision(index: int, dec: dict[str, Any], evidence: dict[str, dict[st
             f'<div class="oa-fold-body"><p>{e(dec["rationale"])}</p></div></details>\n'
         )
     else:
-        out.append(f'{i2}    <span class="oa-fold-unknown">Why: Unknown</span>\n')
+        out.append(f'{i2}    <p class="oa-fold-unknown">Why <span>unknown</span></p>\n')
     if dec["limitations"]:
         items = "".join(f"<li>{e(item)}</li>" for item in dec["limitations"])
         out.append(
@@ -772,38 +747,28 @@ def render_decision(index: int, dec: dict[str, Any], evidence: dict[str, dict[st
             f'{len(dec["limitations"])}</span></summary><div class="oa-fold-body"><ul>{items}</ul></div>'
             "</details>\n"
         )
+    latest = ""
+    if ids:
+        first = evidence[ids[0]]
+        latest = (
+            '<p class="oa-fold-latest">'
+            + _link(_blob_url(first["repository"], "HEAD", first["path"]), "Check it still holds at the latest version")
+            + "</p>"
+        )
     out.append(
         f'{i2}    <details class="oa-fold"><summary>Evidence <span class="oa-count">{len(ids)}</span></summary>\n'
         f'{i2}      <div class="oa-fold-body">\n'
         + _evidence_list(ids, evidence, i2 + "        ")
-        + f"{i2}      </div>\n{i2}    </details>\n"
+        + f"{i2}        {latest}\n{i2}      </div>\n{i2}    </details>\n"
     )
     out.append(f"{i2}  </div>\n")
-    out.append(
-        f'{i2}  <dl class="oa-dec-meta">'
-        f"<div><dt>Interpretation</dt><dd>{e(INTERPRETATION_LABELS[dec['interpretation']])}</dd></div>"
-        + (f"<div><dt>Scope</dt><dd>{_known(dec['scope'])}</dd></div>" if show_scope else "")
-        + f"<div><dt>Lifecycle</dt><dd>{_known(lifecycle)}</dd></div>"
-        + f"<div><dt>Review status</dt><dd>{e(REVIEW_STATUS_LABELS[dec['review_status']])}</dd></div>"
-        "</dl>\n"
-    )
-    # Evaluator next steps: generic actions built from the decision's own fields.
     steps = []
     if ids:
-        first = evidence[ids[0]]
-        steps.append(_link(contract.pinned_github_url(first), "Read the cited lines"))
-        steps.append(
-            _link(_blob_url(first["repository"], "HEAD", first["path"]), "Check it still holds at the latest version")
-            + " <small>(latest version, not the one we read)</small>"
-        )
-    steps.append(
-        review_link(decision_review_url(profile, manifest, dec_id), "Review this decision", "oa-review-btn")
-        + f" <small>{email_link(manifest, 'or email', decision_mailto(manifest, dec_id))}</small>"
-    )
+        steps.append(_link(contract.pinned_github_url(evidence[ids[0]]), "Read the cited lines"))
+    steps.append(review_link(decision_review_url(profile, manifest, dec_id), "Review this decision", "oa-review-btn"))
     out.append(
-        f'{i2}  <ul class="oa-dec-next" aria-label="Evaluator next steps for this decision">'
-        '<li class="oa-dec-next-label" aria-hidden="true">Next steps</li>'
-        + "".join(f"<li>{s}</li>" for s in steps)
+        f'{i2}  <ul class="oa-dec-next" aria-label="Actions for this decision">'
+        + "".join(f"<li>{x}</li>" for x in steps)
         + "</ul>\n"
     )
     out.append(f"{i2}</div>\n{indent}</article>\n")
@@ -850,9 +815,9 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
         '  <section class="oa-decisions" id="decisions" aria-labelledby="decisions-heading">\n'
         '    <div class="oa-section-head">\n'
         f'      <h2 id="decisions-heading">Selected decisions read from {e(name)}</h2>\n'
-        f"      <p>{e(_plural(len(decisions), 'decision'))}, in profile order. Open Why, Limits or Evidence"
-        " on any panel for the detail. Each panel has a stable anchor, so a link can point at a single"
-        " decision.</p>\n"
+        f"      <p>{e(_plural(len(decisions), 'decision'))}, in profile order. Documented means the project's own"
+        " documents state it. Inferred means our reading across the sources. Lifecycle is the status the"
+        " project states; unknown means we show no status. Each panel has a stable anchor.</p>\n"
         "    </div>\n"
         f'    <details class="oa-toc"><summary>Jump to a decision ({len(decisions)})</summary>\n'
         "      <ol>\n"
@@ -860,10 +825,8 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
     out.extend(f'        <li><a href="#{e(dec["id"])}">{e(dec["title"])}</a></li>\n' for dec in decisions)
     out.append("      </ol>\n    </details>\n")
     out.append('    <div class="oa-dec-list">\n')
-    # Scope is Unknown for every decision on some profiles; a row that never varies is noise.
-    show_scope = any(dec["scope"] is not None for dec in decisions)
     for i, dec in enumerate(decisions, start=1):
-        out.append(render_decision(i, dec, evidence, manifest, profile, show_scope=show_scope))
+        out.append(render_decision(i, dec, evidence, manifest, profile))
     out.append("    </div>\n  </section>\n\n")
 
     # Components and relationships: the accessible text equivalent, stated edges only.
@@ -914,12 +877,12 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
 
     # Tier 3, part two: method, limits, source, snapshot and citation sit in one closed fold.
     # oa-profile-v3.js opens it when a link or address points inside it.
+    out.append(render_badge(url))
     out.append(
         '  <details class="oa-fold oa-method" id="method">\n'
         "    <summary>Method, limits and citation</summary>\n"
         '    <div class="oa-method-body">\n'
     )
-    out.append(render_badge(url))
 
     # About: the answer-first summary and the methodology link.
     out.append(
@@ -1040,20 +1003,29 @@ def badge_markdown(url: str) -> str:
     return f"[![Open Architecture: View profile]({PRODUCTION_BASE_URL}{OA_BADGE_PATH})]({url})"
 
 
+def badge_html(url: str) -> str:
+    return (f'<a href="{url}"><img src="{PRODUCTION_BASE_URL}{OA_BADGE_PATH}"'
+            ' alt="Open Architecture: View profile" height="20"></a>')
+
+
 def render_badge(url: str) -> str:
-    """The optional README badge: it links to this profile and implies no endorsement."""
+    """The optional badge for a README or website: it links to this profile and implies no endorsement."""
     return (
         '  <section class="oa-badge-card" id="readme-badge" aria-labelledby="readme-badge-heading">\n'
         '    <div class="oa-badge-copy">\n'
-        '      <h2 id="readme-badge-heading">Add the badge to your README</h2>\n'
-        "      <p>Maintainers can link to this profile from their README with this badge. It is optional"
-        " and can be removed at any time. It points readers to this page. It is not a certification,"
-        " and it does not mean the project has reviewed or endorsed the profile.</p>\n"
+        '      <h2 id="readme-badge-heading">Add the badge to your README or website</h2>\n'
+        "      <p>Maintainers can link to this profile with this badge. It is optional and can be removed at"
+        " any time. It points readers to this page. It is not a certification, and it does not mean the"
+        " project has reviewed or endorsed the profile.</p>\n"
         "    </div>\n"
         f'    <p class="oa-badge-preview">{OA_BADGE_IMG}</p>\n'
         '    <div class="oa-badge-snippet">\n'
-        '      <p class="oa-sub" id="readme-badge-md">Markdown</p>\n'
-        f'      <pre class="oa-badge-code" aria-labelledby="readme-badge-md"><code>{e(badge_markdown(url))}</code></pre>\n'
+        '      <p class="oa-sub" id="readme-badge-md">Markdown, for a README</p>\n'
+        '      <pre class="oa-badge-code" aria-labelledby="readme-badge-md" data-copy-label="Copy Markdown">'
+        f"<code>{e(badge_markdown(url))}</code></pre>\n"
+        '      <p class="oa-sub" id="readme-badge-html">HTML, for a website</p>\n'
+        '      <pre class="oa-badge-code" aria-labelledby="readme-badge-html" data-copy-label="Copy HTML">'
+        f"<code>{e(badge_html(url))}</code></pre>\n"
         "    </div>\n"
         "  </section>\n\n"
     )

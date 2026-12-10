@@ -338,9 +338,9 @@ def test_evidence_paths_are_percent_encoded(tmp_path):
 
 def test_nulls_render_as_unknown():
     body = main_region(GOLDEN.read_text(encoding="utf-8"))
-    assert "<dt>Scope</dt><dd>Unknown</dd>" in body
-    assert '<span class="oa-fold-unknown">Why: Unknown</span>' in body
-    assert "<dt>Lifecycle</dt><dd>Unknown</dd>" in body
+    assert '<p class="oa-fold-unknown">Why <span>unknown</span></p>' in body
+    assert "Lifecycle: unknown" in body
+    assert "Scope: Unknown" not in body and "<dt>Scope</dt>" not in body
 
 
 def test_empty_arrays_omit_their_sections(tmp_path):
@@ -369,7 +369,7 @@ def test_required_wording_is_present():
     assert "<dt>Independent validation</dt><dd>Deferred</dd>" in body
     assert "Observed, not enforcement proof" in body
     assert "Neither is enforcement proof." in body
-    assert "Documented in the cited source" in body and "Inferred from the cited source" in body
+    assert ">Documented</li>" in body and ">Inferred</li>" in body
     for value in ("synthetic-example@v1", M0["snapshot_digest"], "2026-12-04", "oa-mvp-method/0.1-synthetic",
                   f">{SHA[:7]}</a>", f"{REPO_NAME} at {SHA}"):
         assert value in body
@@ -441,16 +441,14 @@ def test_tier1_stats_are_exact_counts_from_the_bundle():
     assert "<dt>Independent validation</dt><dd>Deferred</dd>" in snapshot
 
 
-def test_every_remaining_chip_has_an_accessible_bubble():
+def test_decision_panels_have_no_information_bubbles_and_the_labels_are_explained_once():
     body = main_region(GOLDEN.read_text(encoding="utf-8"))
-    buttons = re.findall(r'<button type="button" class="oa-tip-btn" aria-label="What [^"]+ means"'
-                         r' aria-describedby="([^"]+)">i</button>', body)
-    tooltips = re.findall(r'<span class="oa-tip-text" role="tooltip" id="([^"]+)">', body)
-    assert buttons and buttons == tooltips and len(set(buttons)) == len(buttons)
-    for dec in P0["decisions"]:
-        for key in ("interpretation", "lifecycle", "sources"):
-            assert f'aria-describedby="tip-{dec["id"]}-{key}"' in body
-    assert b.e(b.TIPS["lifecycle_chip"]) in body and b.e(b.TIPS["documented_chip"]) in body
+    panels = tier(body, 'id="decisions"', 'id="method"')
+    assert 'class="oa-tip-btn"' not in panels and 'class="oa-dec-meta"' not in panels
+    assert "Documented means the project's own documents state it." in panels
+    assert "unknown means we show no status" in panels
+    # Every fact appears once per panel: the chips carry interpretation and lifecycle.
+    assert panels.count("Lifecycle: ") == len(P0["decisions"])
 
 
 def test_tier1_sentence_and_actions_then_tier2_trust_and_next_steps():
@@ -462,14 +460,13 @@ def test_tier1_sentence_and_actions_then_tier2_trust_and_next_steps():
         f"We read {name}'s public documents and selected 2 decisions. The {name} maintainers have not"
         " reviewed this reading. It reports what the documents say and does not check the code."
     )
-    assert t1.count('class="cta-btn-primary"') == 1 and 'data-cta-position="hero"' in t1
-    assert 'data-oa-event="oa_maintainer_review_click">Review this page on GitHub</a>' in t1
+    assert 'class="cta-btn-primary"' not in t1 and "cta-row" not in t1, "the Audit CTA appears once, at the bottom"
     assert b.e(b.PURPOSE_LINE) not in body, "the purpose line lives on the hub, not on profile pages"
     t2 = tier(body, 'id="meaning"', 'id="decisions"')
     for point in b.trust_points(P0, M0):
         assert point in t2
     assert 'data-oa-event="oa_maintainer_review_click">confirm or correct this page</a>' in t2
-    assert 'data-oa-event="oa_audit_cta_click">run the Architecture Audit on your own repository</a>' in t2
+    assert "oa_audit_cta_click" not in t2 and "Architecture Audit" not in t2
     assert 'class="cta-btn-primary"' not in t2
 
 
@@ -540,7 +537,8 @@ def test_decision_panels_keep_anchors_and_link_evaluator_steps():
         first = evidence[dec["evidence_ids"][0]]
         assert b.e(c.pinned_github_url(first)) in body
         current = f'https://github.com/{REPO_NAME}/blob/HEAD/{first["path"]}'
-        assert f'href="{current}" rel="nofollow noopener" data-oa-event="oa_source_click">Check it still holds' in body
+        assert (f'<p class="oa-fold-latest"><a href="{current}" rel="nofollow noopener"'
+                ' data-oa-event="oa_source_click">Check it still holds at the latest version</a></p>') in body
         review = (
             "https://github.com/MnemeHQ/open-architecture/issues/new?template=decision-review.yml"
             f"&amp;title=Review%3A%20synthetic-example%20{dec['id']}&amp;profile=synthetic-example"
@@ -548,19 +546,18 @@ def test_decision_panels_keep_anchors_and_link_evaluator_steps():
         )
         assert (f'<a href="{review}" class="oa-review-btn" rel="noopener" target="_blank"'
                 ' data-oa-event="oa_maintainer_review_click">Review this decision</a>') in body
-        subject = f"Open%20Architecture%20review%3A%20synthetic-example%40v1%20{dec['id']}"
-        assert (f'<small><a href="mailto:{b.REVIEW_EMAIL}?subject={subject}" class="oa-email-link"'
-                ' data-oa-event="oa_maintainer_review_click">or email</a></small>') in body
+    assert ">or email</a>" not in body, "the email fallback is page-level, not repeated on every panel"
+    assert body.count(f'href="mailto:{b.REVIEW_EMAIL}?subject=') == 1
     assert "Ask the maintainers to confirm" not in body
     assert '<details class="oa-fold"><summary>Why</summary>' in body
     assert '<summary>Limits <span class="oa-count">1</span></summary>' in body
-    assert 'Documented<span class="oa-tip">' in body and 'Inferred<span class="oa-tip">' in body
+    assert ">Documented</li>" in body and ">Inferred</li>" in body
     assert "Lifecycle: Accepted" in body and "Lifecycle: unknown" in body
 
 
 def test_page_order_is_tier1_tier2_decisions_then_the_folded_method():
     body = main_region(GOLDEN.read_text(encoding="utf-8"))
-    order = ['id="summary"', 'id="meaning"', 'id="decisions"', 'id="method"', 'id="readme-badge"',
+    order = ['id="summary"', 'id="meaning"', 'id="decisions"', 'id="readme-badge"', 'id="method"',
              'id="about-this-profile"', 'id="limitations"', 'id="source"', 'id="snapshot"', 'id="cite"',
              'id="related"', 'id="review"']
     positions = [body.index(marker) for marker in order]
@@ -568,19 +565,21 @@ def test_page_order_is_tier1_tier2_decisions_then_the_folded_method():
     for gone in ('id="at-a-glance"', 'id="review-status"', 'id="signals"', 'id="next-steps"'):
         assert gone not in body
     assert b.e(b.glance_text(P0, M0)) in body
+    assert 'id="readme-badge"' not in body[body.index('id="method"'):body.index('id="related"')], \
+        "the badge sits above the fold, not inside it"
     method = body[body.index('id="method"'):body.index('id="related"')]
     assert method.startswith('id="method"') and "<summary>Method, limits and citation</summary>" in method
     assert '<details class="oa-fold oa-method" id="method" open' not in body, "the fold starts closed"
     assert body.count("Read this first") == 0
 
 
-def test_scope_row_is_dropped_only_when_scope_is_unknown_everywhere(tmp_path):
+def test_scope_chip_appears_only_when_scope_is_known(tmp_path):
     def fn(p):
         for d in p["decisions"]:
             d["scope"] = None
-    body = main_region(render(make_bundle(tmp_path, p_fn=fn)))
-    assert "<dt>Scope</dt>" not in body
-    assert "<dt>Scope</dt>" in main_region(GOLDEN.read_text(encoding="utf-8"))
+    assert "Scope: " not in main_region(render(make_bundle(tmp_path, p_fn=fn)))
+    known = [d["scope"] for d in P0["decisions"] if d["scope"] is not None]
+    assert known and f"Scope: {known[0]}" in main_region(GOLDEN.read_text(encoding="utf-8"))
 
 
 def test_profile_pages_load_the_section_stylesheet_and_script():
@@ -690,10 +689,9 @@ def test_every_review_route_offers_github_not_only_mailto():
     assert set(review_links) == set(github) | set(mailto)
     # One GitHub button per decision, plus the page-level links; email is always the fallback.
     assert body.count('>Review this decision</a>') == len(P0["decisions"])
-    # Tier 1, tier 2 and the end block each carry a GitHub route, never mailto alone.
-    assert len(github) == len(P0["decisions"]) + 3
-    for start, end in (('id="summary"', 'id="meaning"'), ('id="meaning"', 'id="decisions"'),
-                       ('id="review"', "</aside>")):
+    # Tier 2 and the end block each carry a page-level GitHub route, never mailto alone.
+    assert len(github) == len(P0["decisions"]) + 2
+    for start, end in (('id="meaning"', 'id="decisions"'), ('id="review"', "</aside>")):
         region = body[body.index(start):body.index(end, body.index(start))]
         assert b.REVIEW_REPO_URL in region, start
     for tag in re.findall(r'<a [^>]*href="https://github\.com/MnemeHQ/open-architecture[^>]*>', body):

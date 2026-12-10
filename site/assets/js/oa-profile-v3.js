@@ -98,11 +98,12 @@
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'oa-copy cta-btn-outline';
-        btn.textContent = 'Copy Markdown';
+        var label = pre.getAttribute('data-copy-label') || 'Copy';
+        btn.textContent = label;
         btn.addEventListener('click', function(){
           navigator.clipboard.writeText(pre.textContent).then(function(){
             btn.textContent = 'Copied';
-            setTimeout(function(){ btn.textContent = 'Copy Markdown'; }, 2000);
+            setTimeout(function(){ btn.textContent = label; }, 2000);
           }, function(){ btn.textContent = 'Select and copy the text'; });
         });
         pre.parentNode.insertBefore(btn, pre.nextSibling);
