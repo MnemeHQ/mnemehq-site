@@ -463,8 +463,8 @@ def render_related(siblings: list[tuple[str, str]], indent: str = "  ") -> str:
 
 # Why this section exists, in one plain line (owner copy; used on every OA page).
 PURPOSE_LINE = (
-    "Open Architecture reads the design documents of open-source projects, lists the architecture"
-    " decisions they record, and links each one to its source lines so you can check it."
+    "Open Architecture reads the public documents of open-source projects, lists a selection of the"
+    " architecture decisions found in them, and links each one to its source lines so you can check it."
 )
 
 # Information bubbles: what a number or label means, and why it matters to a
@@ -1264,7 +1264,8 @@ def card_line(profile: dict[str, Any], manifest: dict[str, Any], presentation: d
     line = f"{_plural(n, 'decision')}{src}."
     if inf:
         line += f" {inf} {'is' if inf == 1 else 'are'} our own reading."
-    line += (f" {rev} of {n} confirmed by the maintainers." if rev else " The project has not reviewed them.")
+    if rev:
+        line += f" {rev} of {n} confirmed by the maintainers."
     return line
 
 
@@ -1300,21 +1301,26 @@ def render_programme_summary(bundles: list[tuple[dict[str, Any], dict[str, Any]]
     reviewed = sum(x["maintainer_reviewed"] for x in facts)
     inferred = sum(x["inferred"] for x in facts)
     unchecked = all(p["independent_validation"] == "deferred" for p, _ in bundles)
-    status = ("No maintainer has confirmed them" if reviewed == 0
-              else f"{reviewed} of {decisions} {'has' if reviewed == 1 else 'have'} been confirmed by the maintainers")
-    status += ", no outside reviewer has checked them" if unchecked else ""
-    status += ", and we are not affiliated with any of the projects."
+    checks = []
+    checks.append("no maintainer has confirmed them" if reviewed == 0
+                  else f"{reviewed} of {decisions} {'has' if reviewed == 1 else 'have'} been confirmed by the"
+                       " maintainers")
+    if unchecked:
+        checks.append("no outside reviewer has checked them")
+    checks.append("we have no affiliation with the projects")
+    status = "The profiles are exploratory: " + ", ".join(checks[:-1]) + ", and " + checks[-1] + "."
     i3 = "      "
     return (
         '  <section class="oa-exec oa-tier1" id="summary" aria-labelledby="summary-heading">\n'
         '    <h2 class="oa-kicker" id="summary-heading">In short</h2>\n'
         f'    <p class="oa-exec-lead">{e(PURPOSE_LINE)}</p>\n'
         f'    <p class="oa-exec-lead">So far we have published {_plural(projects, "profile")} covering'
-        f" {_plural(decisions, 'decision')}. They are exploratory. {e(status)}</p>\n"
+        f" {_plural(decisions, 'decision')}. {e(status)}"
+        ' <a href="#about" data-oa-event="oa_methodology_click">How we make these</a>.</p>\n'
         '    <dl class="oa-stats oa-stats--facts">\n'
         + _stat_plain("Projects", str(projects), "each read at one exact commit", i3)
-        + _stat_plain("Decisions", str(decisions), "selected, not every recorded decision", i3)
-        + _stat_plain("Inferred", str(inferred), "our own reading, not stated" if inferred else f"of {decisions}", i3,
+        + _stat_plain("Decisions", str(decisions), "a selection from each project", i3)
+        + _stat_plain("Inferred", str(inferred), "our own reading" if inferred else f"of {decisions}", i3,
                       "inferred" if inferred else "")
         + _stat_plain("Confirmed by maintainers", str(reviewed), f"of {decisions}", i3)
         + "    </dl>\n"
