@@ -249,22 +249,26 @@ def test_hub_is_a_three_tier_cascade():
               for e_ in REAL["profiles"]]
     total = sum(len(p["decisions"]) for p, _ in loaded)
     inferred = sum(b.profile_facts(p, m)["inferred"] for p, m in loaded)
-    # Tier 1: four plain tiles and nothing else: no prose, no buttons, no bubbles. The ADR tile counts the
-    # decisions that cite an ADR file, which the Source chip on each decision shows one by one.
+    # Tier 1: four plain tiles, number and label only: no captions, no prose, no buttons, no bubbles.
     t1 = main[main.index('id="summary"'):main.index('id="profiles"')]
-    from_adrs = b.decisions_from_adrs(loaded)
-    assert 0 < from_adrs < total, "the live profiles include one with no ADRs, so the tile is a real split"
-    for label, value in (("Projects", len(loaded)), ("Decisions", total), ("Inferred", inferred),
-                         ("From ADRs", from_adrs)):
+    documented = sum(b.profile_facts(p, m)["documented"] for p, m in loaded)
+    cited = sum(b.profile_facts(p, m)["evidence"] for p, m in loaded)
+    for label, value in (("Projects", len(loaded)), ("Decisions", total), ("Links to source lines", cited),
+                         ("Stated by the project", documented)):
         assert f'<dt>{label}</dt><dd class="oa-stat-value">{value}</dd>' in t1, label
     assert t1.count('<div class="oa-stat') == 4 and "cta-btn" not in t1 and "oa-tip-btn" not in t1
-    assert "<p" not in t1 and "Maintain one of these projects?" not in main
+    assert "<p" not in t1 and "oa-stat-caption" not in t1 and "Maintain one of these projects?" not in main
     assert "oa-pcards-note" not in main
-    # Tier 2: calm cards. Name, one plain line, a link. Detail lives on the profile page.
+    # The purpose panel sits above the counts: four cards, each with an icon, a title and one line.
+    panel = main[main.index('id="purpose-panel"'):main.index('id="summary"')]
+    assert panel.count('class="oa-purpose-card"') == 4 and panel.count("<svg") == 4 and panel.count("<h3>") == 4
+    # Tier 2: calm report cards. Name, a few fact rows, a link. Detail lives on the profile page.
     for (profile, manifest), entry in zip(loaded, REAL["profiles"]):
         card = main[main.index(f'id="profile-{entry["slug"]}"'):]
         card = card[:card.index("</article>")]
-        assert b.e(b.card_line(profile, manifest, presentations[entry["slug"]])) in card
+        for label, value in b.card_facts(profile, manifest, presentations[entry["slug"]]):
+            assert f"<dt>{b.e(label)}</dt><dd>{b.e(value)}</dd>" in card, (entry["slug"], label)
+        assert "<p class=\"oa-pcard-summary\"" not in card, "cards report facts, not a sentence"
         assert "oa-stat" not in card and "oa-chip" not in card and "oa-tip" not in card
         assert f'href="/open-architecture/{entry["slug"]}/#summary"' in card
     # The old busy blocks are gone and the long copy is one closed fold.

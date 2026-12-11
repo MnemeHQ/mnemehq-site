@@ -574,32 +574,41 @@ def _hub_bundles(reviewed: int = 0, validation: str = "deferred"):
     return [(p, M0)]
 
 
-def test_hub_first_view_is_four_counts_and_no_prose():
-    out = b.render_programme_summary(_hub_bundles())
-    assert "<p" not in out, "the hero lede says what OA is; limits and the review route live on other pages"
-    assert labels_of(out) == ["Projects", "Decisions", "Inferred", "From ADRs"]
-    assert "Confirmed by maintainers" not in out and "Maintain one of these projects?" not in out
-    assert "cta-btn" not in out and "oa-tip-btn" not in out
-
-
 def labels_of(out):
     return re.findall(r"<dt>([^<]+)</dt>", out)
 
 
-def test_hub_adr_tile_counts_decisions_that_cite_an_adr_file():
+def test_hub_first_view_is_four_plain_counts():
+    out = b.render_programme_summary(_hub_bundles())
+    assert "<p" not in out, "the hero lede says what OA is; limits and the review route live on other pages"
+    assert labels_of(out) == ["Projects", "Decisions", "Links to source lines", "Stated by the project"]
+    assert "oa-stat-caption" not in out, "number panels carry a label and no sub-line"
+    assert "Confirmed by maintainers" not in out and "Maintain one of these projects?" not in out
+    assert "cta-btn" not in out and "oa-tip-btn" not in out
+
+
+def test_hub_counts_come_from_the_bundles():
     bundles = _hub_bundles()
     profile = bundles[0][0]
-    ev = profile["evidence"]
-    assert len(profile["decisions"]) >= 2 and len(ev) >= 2
-    for i, item in enumerate(ev):
-        item["path"] = "docs/adr/0001-x.md" if i == 0 else "README.md"
-    first = profile["decisions"][0]["evidence_ids"]
-    expected = sum(1 for d in profile["decisions"] if ev[0]["id"] in d["evidence_ids"])
-    assert b.decisions_from_adrs(bundles) == expected
-    assert first and f'<dt>From ADRs</dt><dd class="oa-stat-value">{expected}</dd>' in b.render_programme_summary(bundles)
-    for item in ev:
-        item["path"] = "README.md"
-    assert b.decisions_from_adrs(bundles) == 0
+    out = b.render_programme_summary(bundles)
+    facts = b.profile_facts(profile, M0)
+    assert f'<dt>Decisions</dt><dd class="oa-stat-value">{len(profile["decisions"])}</dd>' in out
+    assert f'<dt>Links to source lines</dt><dd class="oa-stat-value">{facts["evidence"]}</dd>' in out
+    assert f'<dt>Stated by the project</dt><dd class="oa-stat-value">{facts["documented"]}</dd>' in out
+    profile["decisions"][0]["interpretation"] = "inferred"
+    out = b.render_programme_summary(bundles)
+    assert f'<dt>Stated by the project</dt><dd class="oa-stat-value">{b.profile_facts(profile, M0)["documented"]}</dd>' in out
+
+
+def test_card_facts_are_short_report_rows():
+    rows = dict(b.card_facts(P0, M0, None))
+    assert rows["Decisions"] == str(len(P0["decisions"])) and "Read from" not in rows
+    cov = {"coverage": {"total": 40, "cited": 8, "unit": "ADRs", "noun": "x", "basis": "x"}}
+    assert dict(b.card_facts(P0, M0, cov))["Read from"] == "8 of 40 decision records"
+    cov["coverage"]["unit"] = "records and principles"
+    assert dict(b.card_facts(P0, M0, cov))["Read from"] == "8 of 40 records and principles"
+    inv = {"inventory": {"clause": "read from 3 general documents. The project keeps no ADRs", "caption": "x"}}
+    assert dict(b.card_facts(P0, M0, inv))["Read from"] == "3 general documents"
 
 
 def test_decision_panels_keep_anchors_evidence_and_a_quiet_review_link():

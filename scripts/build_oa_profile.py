@@ -575,12 +575,10 @@ def _decision_links(decisions: list[dict[str, Any]]) -> str:
 
 
 def _stat_plain(label: str, value: str, caption: str, indent: str, modifier: str = "") -> str:
-    """A stat with no information bubble: Tier 1 must read without hovering."""
+    """A stat with no information bubble: Tier 1 must read without hovering. An empty caption is omitted."""
     cls = f"oa-stat oa-stat--{modifier}" if modifier else "oa-stat"
-    return (
-        f'{indent}<div class="{cls}"><dt>{e(label)}</dt><dd class="oa-stat-value">{e(value)}</dd>'
-        f'<dd class="oa-stat-caption">{e(caption)}</dd></div>\n'
-    )
+    cap = f'<dd class="oa-stat-caption">{e(caption)}</dd>' if caption else ""
+    return f'{indent}<div class="{cls}"><dt>{e(label)}</dt><dd class="oa-stat-value">{e(value)}</dd>{cap}</div>\n'
 
 
 def coverage_of(presentation: dict[str, Any] | None) -> dict[str, Any] | None:
@@ -1331,29 +1329,29 @@ def load_template(name: str, h1: str) -> str:
     return text
 
 
-def card_line(profile: dict[str, Any], manifest: dict[str, Any], presentation: dict[str, Any] | None) -> str:
-    """One plain line per card: how many decisions, read from what, and who has checked them."""
+def card_facts(profile: dict[str, Any], manifest: dict[str, Any],
+               presentation: dict[str, Any] | None) -> list[tuple[str, str]]:
+    """The few facts a hub card reports, as (label, value) rows: decisions, what they were read from, and
+    only when they apply, how many are our own reading and how many the maintainers confirmed."""
     f = profile_facts(profile, manifest)
     n, inf, rev = f["decisions"], f["inferred"], f["maintainer_reviewed"]
     cov, inv = coverage_of(presentation), inventory_of(presentation)
+    rows = [("Decisions", str(n))]
     if cov:
-        unit = "architecture decision records" if cov["unit"] == "ADRs" else cov["unit"]
-        src = f", read from {cov['cited']} of the project's {cov['total']} {unit}"
+        unit = "decision records" if cov["unit"] == "ADRs" else cov["unit"]
+        rows.append(("Read from", f"{cov['cited']} of {cov['total']} {unit}"))
     elif inv:
-        src = f", {inv['clause'].split('. ')[0]}"
-    else:
-        src = ""
-    line = f"{_plural(n, 'decision')}{src}."
+        rows.append(("Read from", inv["clause"].split(". ")[0].removeprefix("read from ")))
     if inf:
-        line += f" {inf} {'is' if inf == 1 else 'are'} our own reading."
+        rows.append(("Our reading", str(inf)))
     if rev:
-        line += f" {rev} of {n} confirmed by the maintainers."
-    return line
+        rows.append(("Confirmed", f"{rev} of {n}"))
+    return rows
 
 
 def render_profile_cards(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
                          presentations: dict[str, dict[str, Any]] | None = None) -> str:
-    """Index cards: project, one plain line, a link. The detail lives on the profile page."""
+    """Index cards: project, a few report-style facts, a link. The detail lives on the profile page."""
     presentations = presentations or {}
     out = ['    <div class="oa-pcards">\n']
     for profile, manifest in bundles:
@@ -1365,7 +1363,9 @@ def render_profile_cards(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
             f'        <header><p class="oa-pcard-repo">{e(repos)}</p>\n'
             f'        <h3><a href="{href}">{e(profile_h1(profile))}</a></h3></header>\n'
         )
-        out.append(f'        <p class="oa-pcard-summary">{e(card_line(profile, manifest, presentations.get(slug)))}</p>\n')
+        rows = card_facts(profile, manifest, presentations.get(slug))
+        out.append('        <dl class="oa-pcard-facts">\n' + "".join(
+            f'          <div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>\n' for k, v in rows) + '        </dl>\n')
         out.append(
             f'        <p class="oa-pcard-foot"><a class="oa-pcard-link" href="{href}#summary">'
             f'Open the {e(profile["project_name"])} profile</a></p>\n'
@@ -1373,15 +1373,6 @@ def render_profile_cards(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
         out.append("      </article>\n")
     out.append("    </div>\n")
     return "".join(out)
-
-
-def decisions_from_adrs(bundles: list[tuple[dict[str, Any], dict[str, Any]]]) -> int:
-    """Decisions that cite at least one ADR file (the Source chip's "ADR" kind), counted from the cited paths."""
-    total = 0
-    for profile, _ in bundles:
-        paths = {ev["id"]: ev["path"] for ev in profile["evidence"]}
-        total += sum(1 for d in profile["decisions"] if any(source_kind(paths[i]) == "adr" for i in d["evidence_ids"]))
-    return total
 
 
 def render_programme_summary(bundles: list[tuple[dict[str, Any], dict[str, Any]]]) -> str:
@@ -1393,18 +1384,17 @@ def render_programme_summary(bundles: list[tuple[dict[str, Any], dict[str, Any]]
     projects = len(bundles)
     decisions = sum(len(p["decisions"]) for p, _ in bundles)
     facts = [profile_facts(p, m) for p, m in bundles]
-    inferred = sum(x["inferred"] for x in facts)
-    from_adrs = decisions_from_adrs(bundles)
+    documented = sum(x["documented"] for x in facts)
+    cited = sum(x["evidence"] for x in facts)
     i3 = "      "
     return (
         '  <section class="oa-exec oa-tier1" id="summary" aria-labelledby="summary-heading">\n'
         '    <h2 class="oa-kicker" id="summary-heading">In short</h2>\n'
         '    <dl class="oa-stats oa-stats--facts">\n'
-        + _stat_plain("Projects", str(projects), "each read at one exact commit", i3)
-        + _stat_plain("Decisions", str(decisions), "a selection from each project", i3)
-        + _stat_plain("Inferred", str(inferred), "not stated outright" if inferred else f"of {decisions}", i3,
-                      "inferred" if inferred else "")
-        + _stat_plain("From ADRs", str(from_adrs), f"of {decisions} (architecture decision records)", i3)
+        + _stat_plain("Projects", str(projects), "", i3)
+        + _stat_plain("Decisions", str(decisions), "", i3)
+        + _stat_plain("Links to source lines", str(cited), "", i3)
+        + _stat_plain("Stated by the project", str(documented), "", i3)
         + "    </dl>\n"
         "  </section>\n"
     )
