@@ -596,7 +596,7 @@ def render_tier1(profile: dict[str, Any], manifest: dict[str, Any], presentation
                  indent: str = "  ") -> str:
     """First view: four plain counts, a label and a number each. No prose, no buttons.
 
-    Same four panels as the hub, for this one project. "Our own reading" is the inferred count: zero is a
+    Same four panels as the hub, for this one project. "Inferred" is the count of decisions that are our own reading count: zero is a
     result, so it is shown even then.
     """
     f = profile_facts(profile, manifest)
@@ -608,7 +608,7 @@ def render_tier1(profile: dict[str, Any], manifest: dict[str, Any], presentation
         + _stat_plain("Decisions", str(f["decisions"]), "", i3)
         + _stat_plain("Links to source lines", str(f["evidence"]), "", i3)
         + _stat_plain("With a stated reason", str(f["rationale_stated"]), "", i3)
-        + _stat_plain("Our own reading", str(f["inferred"]), "", i3)
+        + _stat_plain("Inferred", str(f["inferred"]), "", i3, "inferred" if f["inferred"] else "")
         + f"{i2}</dl>\n"
         f"{indent}</section>\n\n"
     )
@@ -681,7 +681,7 @@ def render_tier2(profile: dict[str, Any], manifest: dict[str, Any], presentation
     inferred = [d for d in profile["decisions"] if d["interpretation"] == "inferred"]
     if inferred:
         titles = ", ".join(f"\u201c<a href=\"#{e(d['id'])}\">{e(d['title'])}</a>\u201d" for d in inferred)
-        rows.append(("Our own reading", titles + e(" across several sources, not stated in the documents. Check the evidence first.")))
+        rows.append(("Inferred", titles + e(" across several sources, not stated in the documents. Check the evidence first.")))
     irt = "".join(f"<li><strong>{e(k)}:</strong> {e(v)}</li>" for k, v in irt_points(profile, manifest))
     rows.append(("Intent, risk, accountability", f'<ul class="oa-exec-actions">{irt}</ul>'))
     rows.append(("Basis", e(basis_line(profile, manifest))))
@@ -1058,14 +1058,13 @@ def badge_html(url: str) -> str:
 
 
 def render_badge(url: str) -> str:
-    """The optional badge for a README or website: it links to this profile and implies no endorsement."""
+    """The optional badge for a README or website: it links to this profile."""
     return (
         '  <section class="oa-badge-card" id="readme-badge" aria-labelledby="readme-badge-heading">\n'
         '    <div class="oa-badge-copy">\n'
         '      <h2 id="readme-badge-heading">Add the badge to your README or website</h2>\n'
         "      <p>Maintainers can link to this profile with this badge. It is optional and can be removed at"
-        " any time. It points readers to this page. It is not a certification, and it does not mean the"
-        " project has reviewed or endorsed the profile.</p>\n"
+        " any time. It points readers to this page.</p>\n"
         "    </div>\n"
         f'    <p class="oa-badge-preview">{OA_BADGE_IMG}</p>\n'
         '    <div class="oa-badge-snippet">\n'
@@ -1351,6 +1350,7 @@ def render_programme_summary(bundles: list[tuple[dict[str, Any], dict[str, Any]]
     decisions = sum(len(p["decisions"]) for p, _ in bundles)
     facts = [profile_facts(p, m) for p, m in bundles]
     with_reason = sum(x["rationale_stated"] for x in facts)
+    inferred = sum(x["inferred"] for x in facts)
     cited = sum(x["evidence"] for x in facts)
     i3 = "      "
     return (
@@ -1361,6 +1361,7 @@ def render_programme_summary(bundles: list[tuple[dict[str, Any], dict[str, Any]]
         + _stat_plain("Decisions", str(decisions), "", i3)
         + _stat_plain("Links to source lines", str(cited), "", i3)
         + _stat_plain("With a stated reason", str(with_reason), "", i3)
+        + _stat_plain("Inferred", str(inferred), "", i3, "inferred" if inferred else "")
         + "    </dl>\n"
         "  </section>\n"
     )

@@ -427,11 +427,11 @@ def test_tier1_stats_are_exact_counts_from_the_bundle():
     facts = b.profile_facts(P0, M0)
     t1 = tier(body, 'id="summary"', 'id="meaning"')
     assert [l for l in re.findall(r"<dt>([^<]+)</dt>", t1)] == [
-        "Decisions", "Links to source lines", "With a stated reason", "Our own reading"]
+        "Decisions", "Links to source lines", "With a stated reason", "Inferred"]
     assert has_stat(t1, "Decisions", str(len(P0["decisions"])))
     assert has_stat(t1, "Links to source lines", str(facts["evidence"]))
     assert has_stat(t1, "With a stated reason", str(facts["rationale_stated"]))
-    assert has_stat(t1, "Our own reading", str(facts["inferred"]))
+    assert has_stat(t1, "Inferred", str(facts["inferred"]))
     assert t1.count('<div class="oa-stat') == 4 and "oa-stat-caption" not in t1 and "<p" not in t1
     assert "Confirmed by maintainers" not in t1 and 'class="oa-tip-btn"' not in t1, "Tier 1 must read without hovering"
     # Low-value numbers live in the Snapshot section, not in the tiers.
@@ -498,13 +498,13 @@ def test_ring_geometry_is_the_exact_fraction():
 
 def test_our_own_reading_row_and_status_row_follow_the_data():
     out = b.render_tier2(P0, M0, None)
-    assert "<dt>Our own reading</dt>" in out and "Check the evidence first." in out
+    assert "<dt>Inferred</dt>" in out and "Check the evidence first." in out
     assert "<dt>Status stated</dt><dd>1 of 2</dd>" in out
     p = copy.deepcopy(P0)
     for d in p["decisions"]:
         d.update(interpretation="documented", lifecycle="Accepted", rationale="Stated.")
     out = b.render_tier2(p, M0, None)
-    assert "<dt>Our own reading</dt>" not in out and "<dt>Status stated</dt><dd>2 of 2</dd>" in out
+    assert "<dt>Inferred</dt>" not in out and "<dt>Status stated</dt><dd>2 of 2</dd>" in out
     for d in p["decisions"]:
         d.update(lifecycle=None)
     assert "<dt>Status stated</dt><dd>0 of 2</dd>" in b.render_tier2(p, M0, None)
@@ -560,7 +560,7 @@ def labels_of(out):
 def test_hub_first_view_is_four_plain_counts():
     out = b.render_programme_summary(_hub_bundles())
     assert "<p" not in out, "the hero lede says what OA is; limits and the review route live on other pages"
-    assert labels_of(out) == ["Projects", "Decisions", "Links to source lines", "With a stated reason"]
+    assert labels_of(out) == ["Projects", "Decisions", "Links to source lines", "With a stated reason", "Inferred"]
     assert "oa-stat-caption" not in out, "number panels carry a label and no sub-line"
     assert "Confirmed by maintainers" not in out and "Maintain one of these projects?" not in out
     assert "cta-btn" not in out and "oa-tip-btn" not in out

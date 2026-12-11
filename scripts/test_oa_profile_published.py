@@ -216,7 +216,7 @@ def test_published_tiers_show_exact_bundle_counts():
             ("Decisions", str(facts["decisions"])),
             ("Links to source lines", str(facts["evidence"])),
             ("With a stated reason", str(facts["rationale_stated"])),
-            ("Our own reading", str(facts["inferred"])),
+            ("Inferred", str(facts["inferred"])),
         ):
             assert f'<dt>{label}</dt><dd class="oa-stat-value">{value}</dd>' in t1, (entry["slug"], label)
         assert t1.count('<div class="oa-stat') == 4 and "oa-stat-caption" not in t1 and "<p" not in t1
@@ -250,10 +250,11 @@ def test_hub_is_a_three_tier_cascade():
     t1 = main[main.index('id="summary"'):main.index('id="profiles"')]
     with_reason = sum(b.profile_facts(p, m)["rationale_stated"] for p, m in loaded)
     cited = sum(b.profile_facts(p, m)["evidence"] for p, m in loaded)
+    inferred_n = sum(b.profile_facts(p, m)["inferred"] for p, m in loaded)
     for label, value in (("Projects", len(loaded)), ("Decisions", total), ("Links to source lines", cited),
-                         ("With a stated reason", with_reason)):
+                         ("With a stated reason", with_reason), ("Inferred", inferred_n)):
         assert f'<dt>{label}</dt><dd class="oa-stat-value">{value}</dd>' in t1, label
-    assert t1.count('<div class="oa-stat') == 4 and "cta-btn" not in t1 and "oa-tip-btn" not in t1
+    assert t1.count('<div class="oa-stat') == 5 and "cta-btn" not in t1 and "oa-tip-btn" not in t1
     assert "<p" not in t1 and "oa-stat-caption" not in t1 and "Maintain one of these projects?" not in main
     assert "oa-pcards-note" not in main
     # The purpose panel sits above the counts: four cards, each with an icon, a title and one line.

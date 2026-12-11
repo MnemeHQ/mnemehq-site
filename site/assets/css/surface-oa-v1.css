@@ -209,3 +209,22 @@ body.surface .oa-page:has(#how-to-read) .oa-exec { border-left-color: var(--acti
 
 /* Profile pages: the Examples links in the "Scope and basis" report flow on one line instead of a stack. */
 .oa-tier2 .oa-exec-actions[aria-label="Examples"] { flex-direction: row; flex-wrap: wrap; gap: 0.15rem 1.5rem; }
+
+/* Inferred is the one tile that carries colour, and it is coral (the page's attention colour), not the amber
+   of open-architecture-v5.css. It shows from the first decision that is our own reading; at zero it stays neutral. */
+body.surface .oa-page .oa-stat--inferred { border-color: color-mix(in srgb, var(--action) 55%, transparent); }
+body.surface .oa-page .oa-stat--inferred .oa-stat-value,
+body.surface .oa-page .oa-stat--inferred dt { color: var(--action); }
+
+/* The README-badge box takes the link colour (teal) so it reads as a separate, optional block, not as part of the report. */
+body.surface .oa-page .oa-badge-card {
+  background: color-mix(in srgb, var(--teal) 7%, var(--bg));
+  border-color: color-mix(in srgb, var(--teal) 38%, transparent);
+}
+
+/* The hub's counts are now five: one row at desktop, two columns on narrow screens with the last tile full width. */
+body.surface .oa-page:has(#how-to-read) .oa-stats--facts { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 900px) {
+  body.surface .oa-page:has(#how-to-read) .oa-stats--facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.surface .oa-page:has(#how-to-read) .oa-stats--facts > .oa-stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
