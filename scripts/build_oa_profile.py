@@ -637,16 +637,11 @@ def irt_points(profile: dict[str, Any], manifest: dict[str, Any]) -> list[tuple[
 
 
 def basis_line(profile: dict[str, Any], manifest: dict[str, Any]) -> str:
-    """Who made the profile and whether the project has confirmed it: two short sentences. The independence and
-    no-affiliation wording is required on every profile (open-architecture-generator.md). The profile's other
-    limits (documents only, pinned commit, independent validation deferred) live in its Limitations and
-    Snapshot sections."""
-    f = profile_facts(profile, manifest)
-    name, n, rev = profile["project_name"], f["decisions"], f["maintainer_reviewed"]
-    line = f"Mneme HQ did this work independently. {name} is not affiliated."
-    if rev == 0:
-        return f"{line} The {name} maintainers have not confirmed this reading."
-    return f"{line} {rev} of {n} {'has' if rev == 1 else 'have'} been confirmed or corrected by the {name} maintainers."
+    """Who made the profile: one short line. The independence and no-affiliation wording is required on every
+    profile (open-architecture-generator.md). Whether the maintainers have confirmed anything is the
+    Accountability line of the Intent / risk / accountability row; the other limits (documents only, pinned
+    commit, independent validation deferred) live in Limitations and Snapshot."""
+    return f"Mneme HQ did this work independently. {profile['project_name']} is not affiliated."
 
 
 def render_tier2(profile: dict[str, Any], manifest: dict[str, Any], presentation: dict[str, Any] | None,
@@ -675,7 +670,7 @@ def render_tier2(profile: dict[str, Any], manifest: dict[str, Any], presentation
     if picks:
         items = "".join(f'<li><a href="#{e(i)}">{e(by_id[i]["title"])}</a></li>' for i in picks)
         rows.append(("Examples", f'<ul class="oa-exec-actions" aria-label="Examples">{items}'
-                                 f'<li><a href="#decisions">All {n} decisions</a></li></ul>'
+                                 "</ul>"
                                  f'<p class="oa-exec-note">{e(presentation["selection_note"])}</p>'))
     inferred = [d for d in profile["decisions"] if d["interpretation"] == "inferred"]
     if inferred:
@@ -1077,14 +1072,15 @@ def render_badge(url: str) -> str:
         " any time. It points readers to this page.</p>\n"
         "    </div>\n"
         f'    <p class="oa-badge-preview">{OA_BADGE_IMG}</p>\n'
-        '    <div class="oa-badge-snippet">\n'
+        '    <details class="oa-badge-snippet">\n'
+        '      <summary>Copy the code</summary>\n'
         '      <p class="oa-sub" id="readme-badge-md">Markdown, for a README</p>\n'
         '      <pre class="oa-badge-code" aria-labelledby="readme-badge-md" data-copy-label="Copy Markdown">'
         f"<code>{e(badge_markdown(url))}</code></pre>\n"
         '      <p class="oa-sub" id="readme-badge-html">HTML, for a website</p>\n'
         '      <pre class="oa-badge-code" aria-labelledby="readme-badge-html" data-copy-label="Copy HTML">'
         f"<code>{e(badge_html(url))}</code></pre>\n"
-        "    </div>\n"
+        "    </details>\n"
         "  </section>\n\n"
     )
 

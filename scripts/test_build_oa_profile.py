@@ -382,7 +382,7 @@ def test_required_wording_is_present():
             f' data-oa-event="oa_missing_decision_click">suggest a missing decision{b.NEW_TAB_NOTE}</a>') in body
     assert b.REVIEW_EFFORT_LINE in body
     assert "Request a review or correction" not in body
-    assert "maintainers have not confirmed this reading" in body
+    assert "Maintainers have not confirmed or corrected any decision yet." in body
     for item in M0["exclusions"]:
         assert b.e(item) in body
 
@@ -457,9 +457,8 @@ def test_tier2_carries_the_basis_intent_risk_accountability_and_the_review_route
     assert 'class="cta-btn-primary"' not in t1 and "cta-row" not in t1, "the Audit CTA appears once, at the bottom"
     t2 = tier(body, 'id="meaning"', 'id="decisions"')
     name = P0["project_name"]
-    assert b.basis_line(P0, M0) == (
-        f"Mneme HQ did this work independently. {name} is not affiliated."
-        f" The {name} maintainers have not confirmed this reading.")
+    assert b.basis_line(P0, M0) == f"Mneme HQ did this work independently. {name} is not affiliated."
+    assert "have not confirmed this reading" not in t2, "the Accountability line says it once, not the Basis row"
     assert f"<dt>Basis</dt><dd>{b.e(b.basis_line(P0, M0))}</dd>" in t2
     for label, line in b.irt_points(P0, M0):
         assert f"<strong>{label}:</strong> {b.e(line)}" in t2
@@ -477,7 +476,7 @@ def test_tier2_selected_findings_come_only_from_the_presentation_record():
     out = b.render_tier2(P0, M0, pres)
     for dec in P0["decisions"][:2]:
         assert f'<a href="#{dec["id"]}">{b.e(dec["title"])}</a>' in out
-    assert "Chosen by us." in out and "All 2 decisions" in out and 'aria-label="Examples"' in out
+    assert "Chosen by us." in out and 'aria-label="Examples"' in out and "All 2 decisions" not in out
     assert "<dt>Examples</dt>" not in b.render_tier2(P0, M0, None)
     cov = {"coverage": {"total": 7, "cited": 2, "unit": "ADRs", "noun": "records", "basis": "7 ADRs at the pin."}}
     assert "<dt>Read from</dt><dd>2 of 7 ADRs</dd>" in b.render_tier2(P0, M0, cov)
@@ -534,14 +533,14 @@ def test_intent_risk_accountability_lines_come_from_bundle_counts():
 
 def test_basis_line_follows_review_statuses(tmp_path):
     body = main_region(GOLDEN.read_text(encoding="utf-8"))
-    assert "maintainers have not confirmed this reading" in body
+    assert "Maintainers have not confirmed or corrected any decision yet." in body
 
     def fn(p):
         p["decisions"][0]["review_status"] = "maintainer_confirmed"
         p["decisions"][0]["maintainer_consent_ref"] = "consent-record-7f3a"
     body = main_region(render(make_bundle(tmp_path, p_fn=fn)))
-    assert "have not confirmed this reading" not in body
-    assert "1 of 2 has been confirmed or corrected by the Synthetic Example (fixture) maintainers" in body
+    assert "Maintainers have not confirmed or corrected any decision yet." not in body
+    assert "1 of 2 decisions confirmed or corrected by the maintainers." in body
 
 def _hub_bundles(reviewed: int = 0, validation: str = "deferred"):
     p = copy.deepcopy(P0)
