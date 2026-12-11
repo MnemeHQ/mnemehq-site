@@ -1724,12 +1724,12 @@ PRESENTATION_PATH = REPO / "data" / "open-architecture" / "presentation.json"
 _PRESENTATION_KEYS = {"slug", "snapshot_digest", "curated_by", "selected_findings", "selection_note", "coverage",
                       "inventory", "collections"}
 
-# Curated groupings for the hub (profile level, never decision level). A new collection is added here first, so a
-# profile can only name one that exists. Collection pages and hub filters wait until a collection has about five
+# Curated groupings for the hub (profile level, never decision level). A collection is the problem domain a
+# profile's decisions address, not the kind of project; a profile is in one or two. A new collection is added
+# here first, so a profile can only name one that exists, and only when about five profiles are queued for it. Collection pages and hub filters wait until a collection has about five
 # profiles; today the label is shown on the profile card only.
 COLLECTIONS = {
-    "developer-tools": "Developer tools",
-    "developer-platforms": "Developer platforms",
+    "developer-tooling": "Developer tooling",
     "ai-agents": "AI agents",
 }
 
