@@ -1375,32 +1375,37 @@ def render_profile_cards(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
     return "".join(out)
 
 
+def decisions_from_adrs(bundles: list[tuple[dict[str, Any], dict[str, Any]]]) -> int:
+    """Decisions that cite at least one ADR file (the Source chip's "ADR" kind), counted from the cited paths."""
+    total = 0
+    for profile, _ in bundles:
+        paths = {ev["id"]: ev["path"] for ev in profile["evidence"]}
+        total += sum(1 for d in profile["decisions"] if any(source_kind(paths[i]) == "adr" for i in d["evidence_ids"]))
+    return total
+
+
 def render_programme_summary(bundles: list[tuple[dict[str, Any], dict[str, Any]]]) -> str:
-    """Index first view (senior leaders): what this is, how far to trust it, four plain counts. No buttons."""
+    """Index first view (senior leaders): four plain counts. No buttons, no prose.
+
+    The hero lede says what Open Architecture is; the methodology page and every profile page state the
+    limits, the maintainer-review route and that the projects are unaffiliated.
+    """
     projects = len(bundles)
     decisions = sum(len(p["decisions"]) for p, _ in bundles)
     facts = [profile_facts(p, m) for p, m in bundles]
-    reviewed = sum(x["maintainer_reviewed"] for x in facts)
     inferred = sum(x["inferred"] for x in facts)
-    # Short on purpose: the hero lede says what a profile is, the tiles carry the review counts, and the
-    # methodology page and every profile page state the limits and that the projects are unaffiliated.
-    review = (f'<a href="{e(REVIEW_README_URL)}" class="oa-act" {REVIEW_LINK_ATTRS}'
-              f' data-oa-event="oa_maintainer_review_click">Confirm or correct a decision on GitHub{NEW_TAB_NOTE}</a>')
+    from_adrs = decisions_from_adrs(bundles)
     i3 = "      "
     return (
         '  <section class="oa-exec oa-tier1" id="summary" aria-labelledby="summary-heading">\n'
         '    <h2 class="oa-kicker" id="summary-heading">In short</h2>\n'
-        f'    <p class="oa-exec-lead">We published {_plural(projects, "profile")} covering'
-        f" {_plural(decisions, 'decision')}."
-        ' <a href="#about" data-oa-event="oa_methodology_click">How we make these</a>.</p>\n'
         '    <dl class="oa-stats oa-stats--facts">\n'
         + _stat_plain("Projects", str(projects), "each read at one exact commit", i3)
         + _stat_plain("Decisions", str(decisions), "a selection from each project", i3)
         + _stat_plain("Inferred", str(inferred), "not stated outright" if inferred else f"of {decisions}", i3,
                       "inferred" if inferred else "")
-        + _stat_plain("Confirmed by maintainers", str(reviewed), f"of {decisions}, open for review", i3, "open")
+        + _stat_plain("From ADRs", str(from_adrs), f"of {decisions} (architecture decision records)", i3)
         + "    </dl>\n"
-        f'    <p class="oa-exec-review">Maintain one of these projects? {review}.</p>\n'
         "  </section>\n"
     )
 

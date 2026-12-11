@@ -249,20 +249,17 @@ def test_hub_is_a_three_tier_cascade():
               for e_ in REAL["profiles"]]
     total = sum(len(p["decisions"]) for p, _ in loaded)
     inferred = sum(b.profile_facts(p, m)["inferred"] for p, m in loaded)
-    # Tier 1: one lead line, four plain tiles, no buttons and no bubbles.
+    # Tier 1: four plain tiles and nothing else: no prose, no buttons, no bubbles. The ADR tile counts the
+    # decisions that cite an ADR file, which the Source chip on each decision shows one by one.
     t1 = main[main.index('id="summary"'):main.index('id="profiles"')]
-    assert f"We published {len(loaded)} profiles covering {total} decisions." in t1
+    from_adrs = b.decisions_from_adrs(loaded)
+    assert 0 < from_adrs < total, "the live profiles include one with no ADRs, so the tile is a real split"
     for label, value in (("Projects", len(loaded)), ("Decisions", total), ("Inferred", inferred),
-                         ("Confirmed by maintainers", 0)):
+                         ("From ADRs", from_adrs)):
         assert f'<dt>{label}</dt><dd class="oa-stat-value">{value}</dd>' in t1, label
     assert t1.count('<div class="oa-stat') == 4 and "cta-btn" not in t1 and "oa-tip-btn" not in t1
-    assert (f'<div class="oa-stat oa-stat--open"><dt>Confirmed by maintainers</dt><dd class="oa-stat-value">0</dd>'
-            f'<dd class="oa-stat-caption">of {total}, open for review</dd></div>') in t1
-    assert "They are exploratory" not in t1 and "no affiliation" not in t1
-    # The maintainer note appears once, in the first view, not again under the cards.
-    assert main.count("Maintain one of these projects?") == 1 and "Maintain one of these projects?" in t1
+    assert "<p" not in t1 and "Maintain one of these projects?" not in main
     assert "oa-pcards-note" not in main
-    assert t1.count('href="https://github.com/MnemeHQ/open-architecture#readme" class="oa-act"') == 1
     # Tier 2: calm cards. Name, one plain line, a link. Detail lives on the profile page.
     for (profile, manifest), entry in zip(loaded, REAL["profiles"]):
         card = main[main.index(f'id="profile-{entry["slug"]}"'):]
@@ -353,7 +350,6 @@ def test_index_and_methodology_pages():
     for verdict in ("Confirm", "Correct", "Reject", "Unclear"):
         assert f"{verdict} (" in methodology
     assert 'href="https://github.com/MnemeHQ/open-architecture#ground-rules"' in methodology
-    assert 'href="https://github.com/MnemeHQ/open-architecture#readme"' in index
     for page in (index, methodology):
         main = page[page.index("<main"):page.index("</main>")]
         assert "—" not in main and "bottleneck" not in main.lower()

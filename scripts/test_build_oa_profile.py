@@ -574,30 +574,32 @@ def _hub_bundles(reviewed: int = 0, validation: str = "deferred"):
     return [(p, M0)]
 
 
-def test_hub_first_view_is_one_line_then_the_counts_and_review_line():
+def test_hub_first_view_is_four_counts_and_no_prose():
     out = b.render_programme_summary(_hub_bundles())
-    assert "We published " in out and " covering " in out and "They are exploratory" not in out
-    assert "no affiliation" not in out, "limits live on the methodology and profile pages, not the hub first view"
-    assert 'data-oa-event="oa_methodology_click">How we make these' in out
-    assert ('<div class="oa-stat oa-stat--open"><dt>Confirmed by maintainers</dt><dd class="oa-stat-value">0</dd>'
-            '<dd class="oa-stat-caption">of 2, open for review</dd></div>') in out
-    labels = re.findall(r"<dt>([^<]+)</dt>", out)
-    assert labels == ["Projects", "Decisions", "Inferred", "Confirmed by maintainers"]
-    assert (f'<p class="oa-exec-review">Maintain one of these projects? <a href="{b.REVIEW_README_URL}"'
-            f' class="oa-act" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">'
-            f'Confirm or correct a decision on GitHub{b.NEW_TAB_NOTE}</a>.</p>') in out
-    assert out.index("</dl>") < out.index('class="oa-exec-review"')
+    assert "<p" not in out, "the hero lede says what OA is; limits and the review route live on other pages"
+    assert labels_of(out) == ["Projects", "Decisions", "Inferred", "From ADRs"]
+    assert "Confirmed by maintainers" not in out and "Maintain one of these projects?" not in out
     assert "cta-btn" not in out and "oa-tip-btn" not in out
 
 
-def test_hub_review_counts_follow_the_data():
-    """The first view carries no status sentence, so the tiles must carry the review counts exactly."""
-    def confirmed(out):
-        return re.search(r'<dt>Confirmed by maintainers</dt><dd class="oa-stat-value">(\d+)</dd>', out).group(1)
-    assert confirmed(b.render_programme_summary(_hub_bundles())) == "0"
-    assert confirmed(b.render_programme_summary(_hub_bundles(reviewed=1))) == "1"
-    assert confirmed(b.render_programme_summary(_hub_bundles(reviewed=2))) == "2"
-    assert "has done so yet" not in b.render_programme_summary(_hub_bundles(validation="not_deferred"))
+def labels_of(out):
+    return re.findall(r"<dt>([^<]+)</dt>", out)
+
+
+def test_hub_adr_tile_counts_decisions_that_cite_an_adr_file():
+    bundles = _hub_bundles()
+    profile = bundles[0][0]
+    ev = profile["evidence"]
+    assert len(profile["decisions"]) >= 2 and len(ev) >= 2
+    for i, item in enumerate(ev):
+        item["path"] = "docs/adr/0001-x.md" if i == 0 else "README.md"
+    first = profile["decisions"][0]["evidence_ids"]
+    expected = sum(1 for d in profile["decisions"] if ev[0]["id"] in d["evidence_ids"])
+    assert b.decisions_from_adrs(bundles) == expected
+    assert first and f'<dt>From ADRs</dt><dd class="oa-stat-value">{expected}</dd>' in b.render_programme_summary(bundles)
+    for item in ev:
+        item["path"] = "README.md"
+    assert b.decisions_from_adrs(bundles) == 0
 
 
 def test_decision_panels_keep_anchors_evidence_and_a_quiet_review_link():
