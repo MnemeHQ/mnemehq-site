@@ -251,6 +251,119 @@ def test_manifest_schema_mirror():
     assert s["else"] == {"properties": {"parent_snapshot_digest": {"$ref": "#/$defs/sha256"}}}
 
 
+# -- version registry ------------------------------------------------------------
+
+
+def test_the_registry_holds_only_oa_profile_0_1_today():
+    assert sorted(c.CONTRACTS) == ["oa-profile/0.1"] == c.supported_profile_schema_versions()
+    assert c.supported_manifest_schema_versions() == ["oa-snapshot-manifest/0.1"]
+    assert c.CONTRACTS["oa-profile/0.1"] is c.CONTRACT_V0_1
+
+
+def test_the_module_tables_are_the_0_1_entry_so_the_parity_tests_cover_it():
+    v = c.CONTRACT_V0_1
+    assert v.patterns is c.PATTERNS and v.consts is c.CONSTS and v.enums is c.ENUMS
+    assert v.consts["profile.schema_version"] == v.profile_schema_version
+    assert v.consts["manifest.schema_version"] == v.manifest_schema_version
+
+
+@pytest.mark.parametrize("version", sorted(c.CONTRACTS))
+def test_each_entry_names_pinned_schema_files_that_declare_its_versions(version):
+    entry = c.CONTRACTS[version]
+    assert entry.profile_schema_version == version
+    root = REPO / entry.fixture_root
+    pin = json.loads((root / entry.pin_file).read_bytes())
+    pinned = {item["path"]: item["sha256"] for item in pin["files"]}
+    for name in (entry.profile_schema_file, entry.manifest_schema_file):
+        assert hashlib.sha256((root / name).read_bytes()).hexdigest() == pinned[name], name
+    profile_schema = json.loads((root / entry.profile_schema_file).read_bytes())
+    manifest_schema = json.loads((root / entry.manifest_schema_file).read_bytes())
+    assert profile_schema["properties"]["schema_version"]["const"] == entry.profile_schema_version
+    assert manifest_schema["properties"]["schema_version"]["const"] == entry.manifest_schema_version
+
+
+def test_the_declared_version_selects_the_contract():
+    assert c.contract_for("oa-profile/0.1") is c.CONTRACT_V0_1
+    assert c.contract_for_profile(P0) is c.CONTRACT_V0_1
+    assert c.contract_for_manifest(M0) is c.CONTRACT_V0_1
+
+
+UNSUPPORTED_PROFILE_VERSIONS = [
+    ("not_yet_supported_0_2", "oa-profile/0.2", "'oa-profile/0.2' is not supported"),
+    ("unknown", "oa-profile/9", "'oa-profile/9' is not supported"),
+    ("empty", "", "'' is not supported"),
+    ("manifest_version_on_profile", "oa-snapshot-manifest/0.1", "'oa-snapshot-manifest/0.1' is not supported"),
+    ("non_string_int", 1, "must be a string, got int 1"),
+    ("non_string_null", None, "must be a string, got NoneType None"),
+    ("non_string_list", ["oa-profile/0.1"], "must be a string, got list"),
+    ("missing", None, "is missing"),
+]
+
+
+@pytest.mark.parametrize("name, version, problem", UNSUPPORTED_PROFILE_VERSIONS,
+                         ids=[n for n, _, _ in UNSUPPORTED_PROFILE_VERSIONS])
+def test_an_unsupported_profile_version_fails_closed_naming_the_supported_versions(
+        tmp_path, name, version, problem):
+    def fn(p):
+        if name == "missing":
+            del p["schema_version"]
+        else:
+            p["schema_version"] = version
+    p, m = sealed(p_fn=fn)
+    expected = (f"schema_version: profile schema_version {problem}"
+                if name != "missing" else "schema_version: profile schema_version is missing")
+    if name != "missing":
+        with pytest.raises(c.PublicationContractError) as exc:
+            c.contract_for(version)
+        assert exc.value.reasons == ("profile_schema_invalid",)
+        assert "(supported: oa-profile/0.1)" in exc.value.details[0]
+    with pytest.raises(c.PublicationContractError) as exc:
+        c.contract_for_profile(p)
+    assert exc.value.reasons == ("profile_schema_invalid",)
+    detail = exc.value.details[0]
+    assert detail.startswith(expected) and detail.endswith("(supported: oa-profile/0.1)"), detail
+    assert c.profile_schema_errors(p) == [detail]
+    assert c.profile_reasons(p) == (["profile_schema_invalid"], [detail])
+    assert gate(tmp_path, p, m) == ["profile_schema_invalid"]
+
+
+@pytest.mark.parametrize("version", ["oa-snapshot-manifest/0.2", "oa-profile/0.1", 1, None, "missing"])
+def test_an_unsupported_manifest_version_fails_closed_naming_the_supported_versions(tmp_path, version):
+    def fn(m):
+        if version == "missing":
+            del m["schema_version"]
+        else:
+            m["schema_version"] = version
+    p, m = sealed(m_fn=fn)
+    with pytest.raises(c.PublicationContractError) as exc:
+        c.contract_for_manifest(m)
+    assert exc.value.reasons == ("manifest_schema_invalid",)
+    detail = exc.value.details[0]
+    assert detail.startswith("schema_version: manifest schema_version ")
+    assert detail.endswith("(supported: oa-snapshot-manifest/0.1)"), detail
+    assert c.manifest_schema_errors(m) == [detail]
+    codes, details = c.manifest_reasons(m, p)
+    assert codes == ["manifest_schema_invalid"] and details == [detail]
+    assert gate(tmp_path, p, m) == ["manifest_schema_invalid"]
+
+
+def test_the_manifest_version_must_pair_with_the_profile_version(monkeypatch):
+    """With a second registered version, a 0.1 manifest beside a newer profile is refused."""
+    newer = c.Contract(**{**c.CONTRACT_V0_1.__dict__,
+                          "profile_schema_version": "oa-profile/test-next",
+                          "manifest_schema_version": "oa-snapshot-manifest/test-next"})
+    monkeypatch.setitem(c.CONTRACTS, newer.profile_schema_version, newer)
+    assert c.supported_profile_schema_versions() == ["oa-profile/0.1", "oa-profile/test-next"]
+    p, m = sealed(p_fn=_set("schema_version", "oa-profile/test-next"))
+    assert c.contract_for_profile(p) is newer and c.contract_for_manifest(m) is c.CONTRACT_V0_1
+    codes, details = c.manifest_reasons(m, p)
+    assert codes == ["manifest_schema_invalid"]
+    assert details == ["schema_version: manifest schema_version 'oa-snapshot-manifest/0.1' does not pair "
+                       "with profile schema_version 'oa-profile/test-next' "
+                       "(expected 'oa-snapshot-manifest/test-next')"]
+    assert c.manifest_reasons(copy.deepcopy(M0), copy.deepcopy(P0)) == ([], [])
+
+
 # -- strict JSON ---------------------------------------------------------------
 
 

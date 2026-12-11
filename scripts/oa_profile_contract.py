@@ -12,6 +12,14 @@ checks every required-key set, enum, const and pattern against the pinned
 schema JSON, so a re-pin that changes the schema fails until this file is
 updated. Reason-code strings are identical to Core's.
 
+The contract is version-aware: ``CONTRACTS`` maps each accepted profile
+``schema_version`` to a ``Contract`` holding that version's tables, validators
+and pinned schema files. The public validators read ``schema_version`` first and
+fail closed, naming the supported versions, when it is missing or not
+registered. Today the registry has one entry, ``oa-profile/0.1``; the module
+level tables (``PATTERNS``, ``CONSTS``, ``ENUMS``, the ``*_REQUIRED`` tuples) are
+that entry's tables.
+
 A profile is exploratory research. It is never canonical authority, never
 benchmark gold and never independent validation (which is DEFERRED). Passing
 this gate means the bundle is internally consistent, approved for exactly this
@@ -23,7 +31,8 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -64,7 +73,8 @@ _SCRIPT_RE = re.compile(r"<script", re.IGNORECASE)
 _UNSAFE_CONTROL_RE = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
 _UNSAFE_FORMAT_RE = re.compile(r"[​-‏‪-‮⁠-⁤⁦-⁩﻿]")
 
-# -- Schema mirror -----------------------------------------------------------
+# -- Schema mirror (oa-profile/0.1) ------------------------------------------
+# These tables belong to the oa-profile/0.1 entry of CONTRACTS (below).
 # Pattern strings are the schema's own (JSON-decoded) text. They are applied
 # with ECMA-262 end anchoring: a trailing "$" means end of input, so
 # "<40 hex>\n" does not match "^[0-9a-f]{40}$" (Python's "$" would accept it).
@@ -451,8 +461,8 @@ def _evidence(errs: _Errors, path: str, value: Any) -> None:
             _int_min1(errs, f"{path}/{key}", v[key])
 
 
-def profile_schema_errors(profile: Any) -> list[str]:
-    """Structural errors against oa-profile.v0; empty means schema-valid."""
+def _profile_schema_errors_v0_1(profile: Any) -> list[str]:
+    """Structural errors against oa-profile.v0 (oa-profile/0.1); empty means schema-valid."""
     errs = _Errors()
     if not _object(errs, "", profile, PROFILE_REQUIRED):
         return errs.items
@@ -488,8 +498,8 @@ def profile_schema_errors(profile: Any) -> list[str]:
     return errs.items
 
 
-def manifest_schema_errors(manifest: Any) -> list[str]:
-    """Structural errors against oa-snapshot-manifest.v0; empty means schema-valid."""
+def _manifest_schema_errors_v0_1(manifest: Any) -> list[str]:
+    """Structural errors against oa-snapshot-manifest.v0 (oa-snapshot-manifest/0.1); empty means schema-valid."""
     errs = _Errors()
     if not _object(errs, "", manifest, MANIFEST_REQUIRED):
         return errs.items
@@ -686,16 +696,152 @@ def _profile_semantic_reasons(profile: dict[str, Any]) -> tuple[set[str], list[s
     return reasons, details
 
 
+# -- Version registry --------------------------------------------------------
+# One Contract per profile schema_version the site accepts. A bundle is
+# validated under the version its profile declares; the manifest's
+# schema_version must be the one that version pairs with. Adding a version is
+# a new entry here plus its own tables, validators, pinned schema copies,
+# renderer and golden page: see "Adding a schema version" in
+# docs/site/open-architecture-generator.md.
+
+_MISSING = object()
+
+
+@dataclass(frozen=True)
+class Contract:
+    """Everything that is specific to one profile schema version."""
+
+    profile_schema_version: str
+    manifest_schema_version: str
+    # Pinned copies of Core's schema files: fixture_root is repo-relative and
+    # holds pin_file; the schema paths are relative to fixture_root and are
+    # listed in pin_file.
+    fixture_root: str
+    pin_file: str
+    profile_schema_file: str
+    manifest_schema_file: str
+    patterns: Mapping[str, str]
+    consts: Mapping[str, str]
+    enums: Mapping[str, tuple[str, ...]]
+    profile_schema_errors: Callable[[dict[str, Any]], list[str]]
+    manifest_schema_errors: Callable[[dict[str, Any]], list[str]]
+    profile_semantic_reasons: Callable[[dict[str, Any]], tuple[set[str], list[str]]]
+
+
+CONTRACT_V0_1 = Contract(
+    profile_schema_version="oa-profile/0.1",
+    manifest_schema_version="oa-snapshot-manifest/0.1",
+    fixture_root="tests/open_architecture/contract",
+    pin_file="PIN.json",
+    profile_schema_file="schema/oa-profile.v0.schema.json",
+    manifest_schema_file="schema/oa-snapshot-manifest.v0.schema.json",
+    patterns=PATTERNS,
+    consts=CONSTS,
+    enums=ENUMS,
+    profile_schema_errors=_profile_schema_errors_v0_1,
+    manifest_schema_errors=_manifest_schema_errors_v0_1,
+    profile_semantic_reasons=_profile_semantic_reasons,
+)
+
+CONTRACTS: dict[str, Contract] = {
+    CONTRACT_V0_1.profile_schema_version: CONTRACT_V0_1,
+}
+
+
+def supported_profile_schema_versions() -> list[str]:
+    return sorted(CONTRACTS)
+
+
+def supported_manifest_schema_versions() -> list[str]:
+    return sorted({entry.manifest_schema_version for entry in CONTRACTS.values()})
+
+
+def _version_problem(kind: str, value: Any, supported: list[str]) -> str:
+    if value is _MISSING:
+        problem = "is missing"
+    elif not isinstance(value, str):
+        problem = f"must be a string, got {type(value).__name__} {value!r}"
+    else:
+        problem = f"{value!r} is not supported"
+    return f"schema_version: {kind} schema_version {problem} (supported: {', '.join(supported)})"
+
+
+def contract_for(schema_version: Any) -> Contract:
+    """The Contract for a profile ``schema_version``.
+
+    Fails closed with ``profile_schema_invalid`` and a detail naming the
+    supported versions when the value is not a registered version string.
+    """
+    if isinstance(schema_version, str) and schema_version in CONTRACTS:
+        return CONTRACTS[schema_version]
+    raise PublicationContractError(
+        ["profile_schema_invalid"],
+        [_version_problem("profile", schema_version, supported_profile_schema_versions())],
+    )
+
+
+def contract_for_profile(profile: dict[str, Any]) -> Contract:
+    """The Contract selected by ``profile["schema_version"]`` (missing fails closed)."""
+    return contract_for(profile.get("schema_version", _MISSING))
+
+
+def contract_for_manifest(manifest: dict[str, Any]) -> Contract:
+    """The Contract whose manifest schema version ``manifest["schema_version"]`` names.
+
+    Fails closed with ``manifest_schema_invalid`` naming the supported versions.
+    """
+    version = manifest.get("schema_version", _MISSING)
+    if isinstance(version, str):
+        for entry in CONTRACTS.values():
+            if entry.manifest_schema_version == version:
+                return entry
+    raise PublicationContractError(
+        ["manifest_schema_invalid"],
+        [_version_problem("manifest", version, supported_manifest_schema_versions())],
+    )
+
+
+def profile_schema_errors(profile: Any) -> list[str]:
+    """Structural errors under the contract the profile's schema_version selects; empty means schema-valid."""
+    if not isinstance(profile, dict):
+        return ["<root>: is not an object"]
+    try:
+        entry = contract_for_profile(profile)
+    except PublicationContractError as exc:
+        return list(exc.details)
+    return entry.profile_schema_errors(profile)
+
+
+def manifest_schema_errors(manifest: Any) -> list[str]:
+    """Structural errors under the contract the manifest's schema_version selects; empty means schema-valid."""
+    if not isinstance(manifest, dict):
+        return ["<root>: is not an object"]
+    try:
+        entry = contract_for_manifest(manifest)
+    except PublicationContractError as exc:
+        return list(exc.details)
+    return entry.manifest_schema_errors(manifest)
+
+
 def profile_reasons(profile: Any) -> tuple[list[str], list[str]]:
-    """(sorted reason codes, details) for a profile; empty codes means valid."""
+    """(sorted reason codes, details) for a profile; empty codes means valid.
+
+    An unsupported or missing schema_version stops at ``profile_schema_invalid``:
+    no version's semantic rules are applied to it.
+    """
     reasons: set[str] = set()
     details = profile_schema_errors(profile)
     if details:
         reasons.add("profile_schema_invalid")
     if isinstance(profile, dict):
-        sem_reasons, sem_details = _profile_semantic_reasons(profile)
-        reasons |= sem_reasons
-        details.extend(sem_details)
+        try:
+            entry = contract_for_profile(profile)
+        except PublicationContractError:
+            entry = None
+        if entry is not None:
+            sem_reasons, sem_details = entry.profile_semantic_reasons(profile)
+            reasons |= sem_reasons
+            details.extend(sem_details)
     return sorted(reasons), details
 
 
@@ -709,6 +855,22 @@ def manifest_reasons(manifest: Any, profile: Any) -> tuple[list[str], list[str]]
         if not isinstance(manifest, dict):
             reasons.add("manifest_schema_invalid")
         return sorted(reasons), details
+
+    # The manifest must use the manifest schema version that the profile's
+    # contract pairs with. Unsupported versions are already reported above.
+    try:
+        profile_contract = contract_for_profile(profile)
+        manifest_contract = contract_for_manifest(manifest)
+    except PublicationContractError:
+        pass
+    else:
+        if manifest_contract is not profile_contract:
+            reasons.add("manifest_schema_invalid")
+            details.append(
+                f"schema_version: manifest schema_version {manifest.get('schema_version')!r} does not "
+                f"pair with profile schema_version {profile_contract.profile_schema_version!r} "
+                f"(expected {profile_contract.manifest_schema_version!r})"
+            )
 
     try:
         recomputed_profile = profile_digest(profile)

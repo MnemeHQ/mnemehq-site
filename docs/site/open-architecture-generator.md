@@ -36,6 +36,23 @@ Core's reason-code strings. `test_oa_profile_contract.py` asserts that:
   the copied schema JSON;
 - the schemas use no JSON Schema keyword the port does not implement.
 
+The port is version-aware, but only one version exists today. `CONTRACTS` in
+`oa_profile_contract.py` maps each accepted profile `schema_version` to a
+`Contract`: its paired manifest `schema_version`, its tables (patterns, consts,
+enums), its structural and semantic validators, and the paths of its pinned
+schema copies. Its only entry is `oa-profile/0.1` (`CONTRACT_V0_1`, manifest
+`oa-snapshot-manifest/0.1`, the v0 schemas above); the module-level tables
+(`PATTERNS`, `CONSTS`, `ENUMS`, `*_REQUIRED`) are that entry's tables. The
+validators read the profile's `schema_version` first and select the contract
+(`contract_for`). A missing, non-string or unregistered version, including
+`oa-profile/0.2`, fails closed with `profile_schema_invalid` and a detail
+naming the supported versions; no version's rules are applied to it. The
+manifest's version is looked up the same way (`manifest_schema_invalid`) and
+must be the one the profile's contract pairs with. Single-version today: the
+pin (one Core commit, one `PIN.json`), the fixtures and golden page, the
+gate-level checks in `check_publishable`, and the authoring skeleton in
+`oa_author.py` (which writes `oa-profile/0.1`).
+
 Non-scalar values: at the pinned commit, Core raises `TypeError` when a
 schema-invalid bundle puts a list or object where a string belongs (for example
 `"commit_sha": {}`). Core fixed this after the pin in MnemeHQ/mneme#865 (source
@@ -59,6 +76,38 @@ or object. For every valid input the port returns Core's codes and digests.
    and approval rules, the gate checks) are only caught by reading that diff.
    Port every change, with the same reason codes.
 6. Regenerate the golden page (below) and review the diff by hand.
+
+### Adding a schema version
+
+Do this only after Core has merged the new schema. For `oa-profile/0.2` (and
+whatever manifest version it pairs with), one change adds all of:
+
+1. **Pinned schema.** Copy the new schema files from the merged Core commit as
+   in "Re-pinning" into a separate fixture directory with its own `PIN.json`
+   and `.gitattributes`, together with a Core-sealed valid bundle and its
+   source tree. The v0 copies and their `PIN.json` stay untouched.
+2. **Contract entry.** In `oa_profile_contract.py`, add the version's own
+   tables and structural validators (a hand mirror of the new schema; reuse
+   the generic helpers such as `_object`, `_array` and `_date`, but `_pattern`,
+   `_const` and `_enum` read the 0.1 tables today, so give them a table
+   argument first), its semantic rules ported from Core's `publication.py`,
+   and a `Contract` naming the new fixture directory, pin and schema files.
+   Register it in `CONTRACTS`. Keep Core's reason codes.
+3. **Renderer entry.** Add the version's page renderer to `PROFILE_RENDERERS`
+   in `build_oa_profile.py`; a test requires its keys to equal `CONTRACTS`.
+   Port the hub's `profile_facts` and `card_facts` if they read fields that
+   changed.
+4. **Fixtures.** Point the new parity tests at the new fixture directory.
+5. **Golden page.** Render the new valid bundle with `--allow-synthetic --out`
+   into its own directory under `tests/open_architecture/expected/` and add it
+   to `GOLDEN_FIXTURES` in `test_build_oa_profile.py`.
+6. **Tests.** Parametrise the schema parity tests over both versions, move
+   `oa-profile/0.2` out of the unsupported-version cases in
+   `test_oa_profile_contract.py`, and add negatives for the new fields. The
+   existing 0.1 tests, fixtures and golden page must pass unchanged: published
+   0.1 profiles keep rendering under 0.1.
+7. **Authoring and docs.** Decide whether `oa_author.py init` writes the new
+   version, and update this document's single-version notes.
 
 ## CLI
 
@@ -314,8 +363,8 @@ block fails with `approval_missing` even when every digest matches.
   slots and values differ. Loops stay in Python and arrive as `Raw` fragments. Tier 1, tier 2 and the decision
   panels are still Python.
 - The page renderer is chosen by the bundle's `schema_version` (`PROFILE_RENDERERS`; today only
-  `oa-profile/0.1`, the value the v0 schema requires). A version with no renderer fails with
-  `schema_version_unsupported`. Each registered version has one golden fixture, and a test fails when a
+  `oa-profile/0.1`, the value the v0 schema requires). Its keys must equal the gate's `CONTRACTS`. A version
+  with no renderer fails with `schema_version_unsupported`. Each registered version has one golden fixture, and a test fails when a
   registered version has none. A later schema, or a re-cut of an older profile, adds a renderer and a fixture
   and runs beside v0. The hub's counts and cards still read v0 fields and need the same treatment then.
 - Output is deterministic: no clock reads, profile array order preserved, UTF-8,
