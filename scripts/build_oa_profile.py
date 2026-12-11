@@ -485,12 +485,6 @@ def render_related(siblings: list[tuple[str, str]], indent: str = "  ") -> str:
 
 # -- Dashboard facts: exact counts read from the bundle, never ratings -----------
 
-# Why this section exists, in one plain line (owner copy; used on every OA page).
-PURPOSE_LINE = (
-    "Open Architecture reads the public documents of open-source projects, lists a selection of the"
-    " architecture decisions found in them, and links each one to its source lines so you can check it."
-)
-
 # Information bubbles: what a number or label means, and why it matters to a
 # reviewer. Generic copy about this page; never a claim about the project.
 TIPS = {
@@ -581,12 +575,10 @@ def _decision_links(decisions: list[dict[str, Any]]) -> str:
 
 
 def _stat_plain(label: str, value: str, caption: str, indent: str, modifier: str = "") -> str:
-    """A stat with no information bubble: Tier 1 must read without hovering."""
+    """A stat with no information bubble: Tier 1 must read without hovering. An empty caption is omitted."""
     cls = f"oa-stat oa-stat--{modifier}" if modifier else "oa-stat"
-    return (
-        f'{indent}<div class="{cls}"><dt>{e(label)}</dt><dd class="oa-stat-value">{e(value)}</dd>'
-        f'<dd class="oa-stat-caption">{e(caption)}</dd></div>\n'
-    )
+    cap = f'<dd class="oa-stat-caption">{e(caption)}</dd>' if caption else ""
+    return f'{indent}<div class="{cls}"><dt>{e(label)}</dt><dd class="oa-stat-value">{e(value)}</dd>{cap}</div>\n'
 
 
 def coverage_of(presentation: dict[str, Any] | None) -> dict[str, Any] | None:
@@ -1299,7 +1291,7 @@ SECTION_PAGES: dict[str, dict[str, Any]] = {
         "template": "index.html",
         "path": f"/{SECTION_PATH}/",
         "title": "Open Architecture Profiles of Open-Source Projects | Mneme HQ",
-        "h1": "Open Architecture profiles",
+        "h1": "Open Architecture",
         "description": (
             "Exploratory, independent profiles of the architecture decisions open-source projects"
             " record in their repositories, pinned to one commit and linked to evidence."
@@ -1337,29 +1329,29 @@ def load_template(name: str, h1: str) -> str:
     return text
 
 
-def card_line(profile: dict[str, Any], manifest: dict[str, Any], presentation: dict[str, Any] | None) -> str:
-    """One plain line per card: how many decisions, read from what, and who has checked them."""
+def card_facts(profile: dict[str, Any], manifest: dict[str, Any],
+               presentation: dict[str, Any] | None) -> list[tuple[str, str]]:
+    """The few facts a hub card reports, as (label, value) rows: decisions, what they were read from, and
+    only when they apply, how many are our own reading and how many the maintainers confirmed."""
     f = profile_facts(profile, manifest)
     n, inf, rev = f["decisions"], f["inferred"], f["maintainer_reviewed"]
     cov, inv = coverage_of(presentation), inventory_of(presentation)
+    rows = [("Decisions", str(n))]
     if cov:
-        unit = "architecture decision records" if cov["unit"] == "ADRs" else cov["unit"]
-        src = f", read from {cov['cited']} of the project's {cov['total']} {unit}"
+        unit = "decision records" if cov["unit"] == "ADRs" else cov["unit"]
+        rows.append(("Read from", f"{cov['cited']} of {cov['total']} {unit}"))
     elif inv:
-        src = f", {inv['clause'].split('. ')[0]}"
-    else:
-        src = ""
-    line = f"{_plural(n, 'decision')}{src}."
+        rows.append(("Read from", inv["clause"].split(". ")[0].removeprefix("read from ")))
     if inf:
-        line += f" {inf} {'is' if inf == 1 else 'are'} our own reading."
+        rows.append(("Our reading", str(inf)))
     if rev:
-        line += f" {rev} of {n} confirmed by the maintainers."
-    return line
+        rows.append(("Confirmed", f"{rev} of {n}"))
+    return rows
 
 
 def render_profile_cards(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
                          presentations: dict[str, dict[str, Any]] | None = None) -> str:
-    """Index cards: project, one plain line, a link. The detail lives on the profile page."""
+    """Index cards: project, a few report-style facts, a link. The detail lives on the profile page."""
     presentations = presentations or {}
     out = ['    <div class="oa-pcards">\n']
     for profile, manifest in bundles:
@@ -1371,7 +1363,9 @@ def render_profile_cards(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
             f'        <header><p class="oa-pcard-repo">{e(repos)}</p>\n'
             f'        <h3><a href="{href}">{e(profile_h1(profile))}</a></h3></header>\n'
         )
-        out.append(f'        <p class="oa-pcard-summary">{e(card_line(profile, manifest, presentations.get(slug)))}</p>\n')
+        rows = card_facts(profile, manifest, presentations.get(slug))
+        out.append('        <dl class="oa-pcard-facts">\n' + "".join(
+            f'          <div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>\n' for k, v in rows) + '        </dl>\n')
         out.append(
             f'        <p class="oa-pcard-foot"><a class="oa-pcard-link" href="{href}#summary">'
             f'Open the {e(profile["project_name"])} profile</a></p>\n'
@@ -1382,37 +1376,26 @@ def render_profile_cards(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
 
 
 def render_programme_summary(bundles: list[tuple[dict[str, Any], dict[str, Any]]]) -> str:
-    """Index first view (senior leaders): what this is, how far to trust it, four plain counts. No buttons."""
+    """Index first view (senior leaders): four plain counts. No buttons, no prose.
+
+    The hero lede says what Open Architecture is; the methodology page and every profile page state the
+    limits, the maintainer-review route and that the projects are unaffiliated.
+    """
     projects = len(bundles)
     decisions = sum(len(p["decisions"]) for p, _ in bundles)
     facts = [profile_facts(p, m) for p, m in bundles]
-    reviewed = sum(x["maintainer_reviewed"] for x in facts)
-    inferred = sum(x["inferred"] for x in facts)
-    unchecked = all(p["independent_validation"] == "deferred" for p, _ in bundles)
-    status = "They are exploratory: any maintainer can confirm or correct a decision in public on GitHub"
-    if reviewed == 0:
-        status += ", and no maintainer" + (" or independent reviewer" if unchecked else "") + " has done so yet. "
-    else:
-        status += f". {reviewed} of {decisions} {'has' if reviewed == 1 else 'have'} been confirmed by the maintainers. "
-    status += "We have no affiliation with the projects."
-    review = (f'<a href="{e(REVIEW_README_URL)}" class="oa-act" {REVIEW_LINK_ATTRS}'
-              f' data-oa-event="oa_maintainer_review_click">Confirm or correct a decision on GitHub{NEW_TAB_NOTE}</a>')
+    with_reason = sum(x["rationale_stated"] for x in facts)
+    cited = sum(x["evidence"] for x in facts)
     i3 = "      "
     return (
         '  <section class="oa-exec oa-tier1" id="summary" aria-labelledby="summary-heading">\n'
         '    <h2 class="oa-kicker" id="summary-heading">In short</h2>\n'
-        f'    <p class="oa-exec-lead">{e(PURPOSE_LINE)}</p>\n'
-        f'    <p class="oa-exec-lead">We published {_plural(projects, "profile")} covering'
-        f" {_plural(decisions, 'decision')}. {e(status)}"
-        ' <a href="#about" data-oa-event="oa_methodology_click">How we make these</a>.</p>\n'
         '    <dl class="oa-stats oa-stats--facts">\n'
-        + _stat_plain("Projects", str(projects), "each read at one exact commit", i3)
-        + _stat_plain("Decisions", str(decisions), "a selection from each project", i3)
-        + _stat_plain("Inferred", str(inferred), "not stated outright" if inferred else f"of {decisions}", i3,
-                      "inferred" if inferred else "")
-        + _stat_plain("Confirmed by maintainers", str(reviewed), f"of {decisions}, open for review", i3, "open")
+        + _stat_plain("Projects", str(projects), "", i3)
+        + _stat_plain("Decisions", str(decisions), "", i3)
+        + _stat_plain("Links to source lines", str(cited), "", i3)
+        + _stat_plain("With a stated reason", str(with_reason), "", i3)
         + "    </dl>\n"
-        f'    <p class="oa-exec-review">Maintain one of these projects? {review}.</p>\n'
         "  </section>\n"
     )
 

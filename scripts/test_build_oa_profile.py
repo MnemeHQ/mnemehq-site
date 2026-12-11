@@ -465,7 +465,6 @@ def test_tier1_sentence_and_actions_then_tier2_trust_and_next_steps():
         " confirmed this reading. We read the documents only and did not check the code."
     )
     assert 'class="cta-btn-primary"' not in t1 and "cta-row" not in t1, "the Audit CTA appears once, at the bottom"
-    assert b.e(b.PURPOSE_LINE) not in body, "the purpose line lives on the hub, not on profile pages"
     t2 = tier(body, 'id="meaning"', 'id="decisions"')
     for point in b.trust_points(P0, M0):
         assert point in t2
@@ -575,31 +574,41 @@ def _hub_bundles(reviewed: int = 0, validation: str = "deferred"):
     return [(p, M0)]
 
 
-def test_hub_first_view_status_sentence_and_review_line():
+def labels_of(out):
+    return re.findall(r"<dt>([^<]+)</dt>", out)
+
+
+def test_hub_first_view_is_four_plain_counts():
     out = b.render_programme_summary(_hub_bundles())
-    assert ("They are exploratory: any maintainer can confirm or correct a decision in public on GitHub, and no"
-            " maintainer or independent reviewer has done so yet. We have no affiliation with the projects.") in out
-    assert out.index("We have no affiliation") < out.index('data-oa-event="oa_methodology_click">How we make these')
-    assert ('<div class="oa-stat oa-stat--open"><dt>Confirmed by maintainers</dt><dd class="oa-stat-value">0</dd>'
-            '<dd class="oa-stat-caption">of 2, open for review</dd></div>') in out
-    labels = re.findall(r"<dt>([^<]+)</dt>", out)
-    assert labels == ["Projects", "Decisions", "Inferred", "Confirmed by maintainers"]
-    assert (f'<p class="oa-exec-review">Maintain one of these projects? <a href="{b.REVIEW_README_URL}"'
-            f' class="oa-act" rel="noopener" target="_blank" data-oa-event="oa_maintainer_review_click">'
-            f'Confirm or correct a decision on GitHub{b.NEW_TAB_NOTE}</a>.</p>') in out
-    assert out.index("</dl>") < out.index('class="oa-exec-review"')
+    assert "<p" not in out, "the hero lede says what OA is; limits and the review route live on other pages"
+    assert labels_of(out) == ["Projects", "Decisions", "Links to source lines", "With a stated reason"]
+    assert "oa-stat-caption" not in out, "number panels carry a label and no sub-line"
+    assert "Confirmed by maintainers" not in out and "Maintain one of these projects?" not in out
     assert "cta-btn" not in out and "oa-tip-btn" not in out
 
 
-def test_hub_status_sentence_follows_the_data():
-    out = b.render_programme_summary(_hub_bundles(validation="not_deferred"))
-    assert ", and no maintainer has done so yet. We have no affiliation" in out
-    assert "independent reviewer" not in out
-    out = b.render_programme_summary(_hub_bundles(reviewed=1))
-    assert "1 of 2 has been confirmed by the maintainers. We have no affiliation" in out
-    assert "has done so yet" not in out
-    out = b.render_programme_summary(_hub_bundles(reviewed=2))
-    assert "2 of 2 have been confirmed by the maintainers." in out
+def test_hub_counts_come_from_the_bundles():
+    bundles = _hub_bundles()
+    profile = bundles[0][0]
+    out = b.render_programme_summary(bundles)
+    facts = b.profile_facts(profile, M0)
+    assert f'<dt>Decisions</dt><dd class="oa-stat-value">{len(profile["decisions"])}</dd>' in out
+    assert f'<dt>Links to source lines</dt><dd class="oa-stat-value">{facts["evidence"]}</dd>' in out
+    assert f'<dt>With a stated reason</dt><dd class="oa-stat-value">{facts["rationale_stated"]}</dd>' in out
+    profile["decisions"][0]["rationale"] = None
+    out = b.render_programme_summary(bundles)
+    assert f'<dt>With a stated reason</dt><dd class="oa-stat-value">{b.profile_facts(profile, M0)["rationale_stated"]}</dd>' in out
+
+
+def test_card_facts_are_short_report_rows():
+    rows = dict(b.card_facts(P0, M0, None))
+    assert rows["Decisions"] == str(len(P0["decisions"])) and "Read from" not in rows
+    cov = {"coverage": {"total": 40, "cited": 8, "unit": "ADRs", "noun": "x", "basis": "x"}}
+    assert dict(b.card_facts(P0, M0, cov))["Read from"] == "8 of 40 decision records"
+    cov["coverage"]["unit"] = "records and principles"
+    assert dict(b.card_facts(P0, M0, cov))["Read from"] == "8 of 40 records and principles"
+    inv = {"inventory": {"clause": "read from 3 general documents. The project keeps no ADRs", "caption": "x"}}
+    assert dict(b.card_facts(P0, M0, inv))["Read from"] == "3 general documents"
 
 
 def test_decision_panels_keep_anchors_evidence_and_a_quiet_review_link():
