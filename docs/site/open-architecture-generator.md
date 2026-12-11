@@ -242,8 +242,12 @@ block fails with `approval_missing` even when every digest matches.
   `coverage` (`total`, `cited`, `unit`, `noun`, `basis`: "drawn from `cited` of
   `total` `noun`", derived from the pinned source tree, shown with its basis under
   Snapshot) or, for projects with nothing to count, an `inventory` (`clause`,
-  `caption`). A stale
-  digest, unknown decision id or malformed record fails the build
+  `caption`). Optionally one or two `collections` (names from the curated
+  `COLLECTIONS` list in `build_oa_profile.py`, for example "Developer tools"): a
+  profile-level grouping shown as a "Collection" row on the hub card. There are no
+  decision-level tags, and collection pages or hub filters wait until a collection
+  has about five profiles. A stale
+  digest, unknown decision id, unknown collection or malformed record fails the build
   (`presentation_invalid`); a missing file renders without these items. It never
   changes a bundle, a manifest or a digest. A new snapshot version needs a new
   record.

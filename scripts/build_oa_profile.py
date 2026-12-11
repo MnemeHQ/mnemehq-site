@@ -637,17 +637,16 @@ def irt_points(profile: dict[str, Any], manifest: dict[str, Any]) -> list[tuple[
 
 
 def basis_line(profile: dict[str, Any], manifest: dict[str, Any]) -> str:
-    """Who made the profile and how far it has been checked, as one short paragraph. The wording is required
-    on every profile (open-architecture-generator.md), so it is compacted here, never dropped."""
+    """Who made the profile and whether the project has confirmed it: two short sentences. The independence and
+    no-affiliation wording is required on every profile (open-architecture-generator.md). The profile's other
+    limits (documents only, pinned commit, independent validation deferred) live in its Limitations and
+    Snapshot sections."""
     f = profile_facts(profile, manifest)
     name, n, rev = profile["project_name"], f["decisions"], f["maintainer_reviewed"]
-    tail = ", and no outside reviewer has checked it." if profile["independent_validation"] == "deferred" else "."
-    line = f"Mneme HQ did this work independently. {name} is not affiliated{tail}"
+    line = f"Mneme HQ did this work independently. {name} is not affiliated."
     if rev == 0:
-        line += f" The {name} maintainers have not confirmed this reading."
-    else:
-        line += f" {rev} of {n} {'has' if rev == 1 else 'have'} been confirmed or corrected by the {name} maintainers."
-    return line + " We read the documents only and did not check the code."
+        return f"{line} The {name} maintainers have not confirmed this reading."
+    return f"{line} {rev} of {n} {'has' if rev == 1 else 'have'} been confirmed or corrected by the {name} maintainers."
 
 
 def render_tier2(profile: dict[str, Any], manifest: dict[str, Any], presentation: dict[str, Any] | None,
@@ -1313,13 +1312,16 @@ def card_facts(profile: dict[str, Any], manifest: dict[str, Any],
     n, inf, rev = f["decisions"], f["inferred"], f["maintainer_reviewed"]
     cov, inv = coverage_of(presentation), inventory_of(presentation)
     rows = [("Decisions", str(n))]
+    cols = (presentation or {}).get("collections")
+    if cols:
+        rows.append(("Collection", ", ".join(COLLECTIONS[c_] for c_ in cols)))
     if cov:
         unit = "decision records" if cov["unit"] == "ADRs" else cov["unit"]
         rows.append(("Read from", f"{cov['cited']} of {cov['total']} {unit}"))
     elif inv:
         rows.append(("Read from", inv["clause"].split(". ")[0].removeprefix("read from ")))
     if inf:
-        rows.append(("Our reading", str(inf)))
+        rows.append(("Inferred", str(inf)))
     if rev:
         rows.append(("Confirmed", f"{rev} of {n}"))
     return rows
@@ -1701,7 +1703,16 @@ def render_all(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
 PRESENTATION_VERSION = "oa-presentation/0.1"
 PRESENTATION_PATH = REPO / "data" / "open-architecture" / "presentation.json"
 _PRESENTATION_KEYS = {"slug", "snapshot_digest", "curated_by", "selected_findings", "selection_note", "coverage",
-                      "inventory"}
+                      "inventory", "collections"}
+
+# Curated groupings for the hub (profile level, never decision level). A new collection is added here first, so a
+# profile can only name one that exists. Collection pages and hub filters wait until a collection has about five
+# profiles; today the label is shown on the profile card only.
+COLLECTIONS = {
+    "developer-tools": "Developer tools",
+    "developer-platforms": "Developer platforms",
+    "ai-agents": "AI agents",
+}
 
 
 def load_presentation(path: Path, loaded: list[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]]
@@ -1740,6 +1751,13 @@ def load_presentation(path: Path, loaded: list[tuple[dict[str, Any], dict[str, A
         if ids and (not 3 <= len(ids) <= 5 or len(set(ids)) != len(ids) or not set(ids) <= known
                     or not rec.get("selection_note") or not rec.get("curated_by")):
             details.append(f"{where}: selected_findings must be 3 to 5 distinct decision ids with a note and curator")
+            continue
+        cols = rec.get("collections")
+        if cols is not None and not (
+            isinstance(cols, list) and 1 <= len(cols) <= 2 and len(set(cols)) == len(cols)
+            and all(isinstance(c_, str) and c_ in COLLECTIONS for c_ in cols)
+        ):
+            details.append(f"{where}: collections must be one or two distinct names from {sorted(COLLECTIONS)}")
             continue
         cov, inv = rec.get("coverage"), rec.get("inventory")
         if cov is not None and not (

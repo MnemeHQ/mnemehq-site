@@ -298,6 +298,10 @@ def test_presentation_with_a_stale_digest_or_unknown_decision_fails_closed(tmp_p
         lambda d: d["profiles"][0].update(selected_findings=d["profiles"][0]["selected_findings"][:2]),
         lambda d: d["profiles"][0]["coverage"].update(cited=d["profiles"][0]["coverage"]["total"] + 1),
         lambda d: d.update(presentation_version="oa-presentation/9"),
+        lambda d: d["profiles"][0].update(collections=["not-a-collection"]),
+        lambda d: d["profiles"][0].update(collections=[]),
+        lambda d: d["profiles"][0].update(collections=["ai-agents", "ai-agents"]),
+        lambda d: d["profiles"][0].update(collections=["ai-agents", "developer-tools", "developer-platforms"]),
     ):
         data = copy.deepcopy(good)
         mutate(data)
@@ -307,6 +311,22 @@ def test_presentation_with_a_stale_digest_or_unknown_decision_fails_closed(tmp_p
             b.load_presentation(path, loaded)
         assert "presentation_invalid" in err.value.reasons
     assert b.load_presentation(tmp_path / "missing.json", loaded) == {}
+
+
+def test_every_profile_is_in_a_curated_collection_and_the_hub_card_shows_it():
+    pres = {r["slug"]: r for r in c.load_json_file(REPO / "data" / "open-architecture" / "presentation.json")["profiles"]}
+    index = (SECTION / "index.html").read_text(encoding="utf-8")
+    for entry in REAL["profiles"]:
+        cols = pres[entry["slug"]]["collections"]
+        assert 1 <= len(cols) <= 2 and set(cols) <= set(b.COLLECTIONS), entry["slug"]
+        label = ", ".join(b.COLLECTIONS[c_] for c_ in cols)
+        card = index[index.index(f'id="profile-{entry["slug"]}"'):]
+        card = card[:card.index("</article>")]
+        assert f"<dt>Collection</dt><dd>{b.e(label)}</dd>" in card, entry["slug"]
+    # Collections group profiles; decisions carry no tags.
+    for entry in REAL["profiles"]:
+        profile = c.load_json_file(REPO / entry["bundle"] / "profile.json")
+        assert not any({"tags", "tag", "collections"} & set(d) for d in profile["decisions"])
 
 
 def test_generated_copy_does_not_assume_decision_records():

@@ -207,8 +207,41 @@ body.surface .oa-page:has(#how-to-read) #how-to-read.oa-read {
 /* The hub's "In short" box carries a coral bar (the profile pages keep the sage one). */
 body.surface .oa-page:has(#how-to-read) .oa-exec { border-left-color: var(--action); }
 
-/* Profile pages: the Examples links in the "Scope and basis" report flow on one line instead of a stack. */
-.oa-tier2 .oa-exec-actions[aria-label="Examples"] { flex-direction: row; flex-wrap: wrap; gap: 0.15rem 1.5rem; }
+/* Profile pages: the Examples in the "Scope and basis" report sit in an even three-column grid, each link a
+   bordered cell of the same height, with "All N decisions" on its own line beneath. */
+body.surface .oa-page .oa-tier2 .oa-exec-actions[aria-label="Examples"] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+body.surface .oa-page .oa-tier2 .oa-exec-actions[aria-label="Examples"] > li { display: flex; margin: 0; }
+body.surface .oa-page .oa-tier2 .oa-exec-actions[aria-label="Examples"] > li > a {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 3.4rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  line-height: 1.4;
+  text-decoration: none;
+}
+body.surface .oa-page .oa-tier2 .oa-exec-actions[aria-label="Examples"] > li > a:hover { border-color: var(--border2); }
+body.surface .oa-page .oa-tier2 .oa-exec-actions[aria-label="Examples"] > li:last-child { grid-column: 1 / -1; }
+body.surface .oa-page .oa-tier2 .oa-exec-actions[aria-label="Examples"] > li:last-child > a {
+  min-height: 0;
+  width: auto;
+  padding: 0.35rem 0;
+  border: 0;
+  background: none;
+}
+@media (max-width: 700px) {
+  body.surface .oa-page .oa-tier2 .oa-exec-actions[aria-label="Examples"] { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* Inferred is the one tile that carries colour, and it is coral (the page's attention colour), not the amber
    of open-architecture-v5.css. It shows from the first decision that is our own reading; at zero it stays neutral. */

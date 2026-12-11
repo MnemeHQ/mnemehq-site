@@ -458,9 +458,8 @@ def test_tier2_carries_the_basis_intent_risk_accountability_and_the_review_route
     t2 = tier(body, 'id="meaning"', 'id="decisions"')
     name = P0["project_name"]
     assert b.basis_line(P0, M0) == (
-        f"Mneme HQ did this work independently. {name} is not affiliated, and no outside reviewer has checked it."
-        f" The {name} maintainers have not confirmed this reading. We read the documents only and did not"
-        " check the code.")
+        f"Mneme HQ did this work independently. {name} is not affiliated."
+        f" The {name} maintainers have not confirmed this reading.")
     assert f"<dt>Basis</dt><dd>{b.e(b.basis_line(P0, M0))}</dd>" in t2
     for label, line in b.irt_points(P0, M0):
         assert f"<strong>{label}:</strong> {b.e(line)}" in t2
