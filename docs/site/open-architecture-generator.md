@@ -303,6 +303,12 @@ block fails with `approval_missing` even when every digest matches.
   each entry has an `id`, a renderer (or child entries with the markup that wraps them), an
   `applies` test and the DOM `anchor` it emits. Adding, removing or reordering a section is one
   edit to the table; `render_body` only walks it. A test iterates the table.
+- Fixed wording and markup of those sections lives in partials under
+  `templates/open-architecture/profile/<name>.html` (hero, decisions, components, controls, badge, about,
+  limitations, source, snapshot, cite, related, review). A slot is `{{name}}`; `render_partial` fills it in one
+  pass, escapes every value with `e()` unless the caller marks it `Raw`, and fails with `template_invalid` when
+  slots and values differ. Loops stay in Python and arrive as `Raw` fragments. Tier 1, tier 2 and the decision
+  panels are still Python.
 - Output is deterministic: no clock reads, profile array order preserved, UTF-8,
   LF newlines.
 
@@ -320,7 +326,8 @@ data/open-architecture/
   published.json                 the allowlist (oa-published/0.1)
   bundles/<slug>/v<N>/           profile.json + manifest.json, byte-for-byte as approved
   verification/<slug>/v<N>.json  anchor verification record (oa-anchor-verification/0.1)
-templates/open-architecture/     index.html and methodology.html body fragments
+templates/open-architecture/     index.html and methodology.html body fragments;
+                                 profile/*.html partials for the profile page sections
 ```
 
 Bundles live outside `site/`, so they are never deployed. Each allowlist entry

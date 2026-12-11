@@ -978,3 +978,67 @@ def test_table_containers_balance_their_markup():
     page = b.render_sections(b.PROFILE_SECTIONS, _table_ctx())
     for tag in ("div", "section", "details", "aside", "nav", "article"):
         assert page.count(f"<{tag}") == page.count(f"</{tag}>"), tag
+
+
+# -- profile partials ------------------------------------------------------------
+
+PARTIAL_DIR = REPO / "templates" / "open-architecture" / "profile"
+
+
+def _partial_names_used() -> set[str]:
+    source = (REPO / "scripts" / "build_oa_profile.py").read_text(encoding="utf-8")
+    return set(re.findall(r'render_partial\(\s*"([a-z0-9-]+)"', source))
+
+
+def test_every_partial_is_used_and_every_used_partial_exists():
+    on_disk = {p.stem for p in PARTIAL_DIR.glob("*.html")}
+    assert on_disk and on_disk == _partial_names_used()
+
+
+def test_partials_are_lf_only_end_with_a_newline_and_have_well_formed_slots():
+    for path in PARTIAL_DIR.glob("*.html"):
+        raw = path.read_bytes()
+        assert b"\r" not in raw and raw.endswith(b"\n"), path.name
+        text = raw.decode("utf-8")
+        assert text.count("{{") == text.count("}}") == len(b._SLOT_RE.findall(text)), f"{path.name}: stray braces"
+
+
+def test_partial_slots_escape_values_unless_raw(monkeypatch, tmp_path):
+    (tmp_path / "t.html").write_text("<p>{{a}}</p><i>{{b}}</i>\n", encoding="utf-8", newline="\n")
+    monkeypatch.setattr(b, "PARTIAL_DIR", tmp_path)
+    assert b.render_partial("t", a='<b>"x" & \'y\'</b>', b=b.Raw("<u>ok</u>")) == (
+        "<p>&lt;b&gt;&quot;x&quot; &amp; &#x27;y&#x27;&lt;/b&gt;</p><i><u>ok</u></i>\n")
+
+
+def test_a_value_that_looks_like_a_slot_is_not_expanded(monkeypatch, tmp_path):
+    (tmp_path / "t.html").write_text("{{a}}|{{b}}\n", encoding="utf-8", newline="\n")
+    monkeypatch.setattr(b, "PARTIAL_DIR", tmp_path)
+    assert b.render_partial("t", a="{{b}}", b="x") == "{{b}}|x\n"
+
+
+def test_partial_slots_and_values_must_match(monkeypatch, tmp_path):
+    (tmp_path / "t.html").write_text("{{a}}\n", encoding="utf-8", newline="\n")
+    monkeypatch.setattr(b, "PARTIAL_DIR", tmp_path)
+    for values in ({}, {"a": "1", "b": "2"}, {"b": "2"}):
+        with pytest.raises(b.BuildError) as exc:
+            b.render_partial("t", **values)
+        assert exc.value.reasons == ("template_invalid",)
+
+
+def test_missing_or_crlf_partials_fail_closed(monkeypatch, tmp_path):
+    (tmp_path / "crlf.html").write_bytes(b"{{a}}\r\n")
+    monkeypatch.setattr(b, "PARTIAL_DIR", tmp_path)
+    with pytest.raises(b.BuildError) as exc:
+        b.render_partial("nope")
+    assert exc.value.reasons == ("template_unavailable",)
+    with pytest.raises(b.BuildError) as exc:
+        b.render_partial("crlf", a="x")
+    assert exc.value.reasons == ("template_invalid",)
+
+
+def test_injected_text_in_a_partial_slot_stays_escaped_on_the_page(tmp_path):
+    def fn(p):
+        p["limitations"] = ["{{name}} </script><img src=x onerror=alert(1)>"]
+    body = main_region(render(make_bundle(tmp_path, p_fn=fn)))
+    assert "<img src=x" not in body
+    assert "{{name}} &lt;/script&gt;&lt;img src=x onerror=alert(1)&gt;" in body
