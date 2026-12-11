@@ -1042,3 +1042,54 @@ def test_injected_text_in_a_partial_slot_stays_escaped_on_the_page(tmp_path):
     body = main_region(render(make_bundle(tmp_path, p_fn=fn)))
     assert "<img src=x" not in body
     assert "{{name}} &lt;/script&gt;&lt;img src=x onerror=alert(1)&gt;" in body
+
+
+# -- renderer per schema version ---------------------------------------------------
+
+# One golden fixture per registered schema_version: the bundle that declares it, its offline source tree and
+# the directory holding its expected page. A second version adds its own entry and its own expected directory.
+GOLDEN_FIXTURES = {
+    "oa-profile/0.1": {"bundle": VALID, "source": SOURCE, "expected": EXPECTED},
+}
+
+
+def test_every_registered_schema_version_has_a_golden_fixture_that_renders_byte_identical():
+    assert set(b.PROFILE_RENDERERS) == set(GOLDEN_FIXTURES), "a registered version needs a golden fixture"
+    for version, fixture in GOLDEN_FIXTURES.items():
+        profile = json.loads((fixture["bundle"] / "profile.json").read_bytes())
+        assert profile["schema_version"] == version
+        pages = b.render_all(b.load_bundles([str(fixture["bundle"])], str(fixture["source"]), True))
+        assert {name: page.encode("utf-8") for name, page in pages.items()} == {
+            path.relative_to(fixture["expected"]).as_posix(): path.read_bytes()
+            for path in sorted(fixture["expected"].rglob("*")) if path.is_file()
+        }, version
+
+
+def test_the_declared_schema_version_picks_the_renderer():
+    assert b.profile_renderer(P0) is b.render_page_v0
+    assert P0["schema_version"] == "oa-profile/0.1"
+
+
+@pytest.mark.parametrize("version", ["oa-profile/0.2", "", None, 0, ["oa-profile/0.1"], {}])
+def test_an_unregistered_schema_version_fails_closed(version):
+    p = copy.deepcopy(P0)
+    p["schema_version"] = version
+    with pytest.raises(b.BuildError) as exc:
+        b.render_all([(p, M0)])
+    assert exc.value.reasons == ("schema_version_unsupported",)
+
+
+def test_two_schema_versions_render_side_by_side(monkeypatch):
+    calls: list[str] = []
+
+    def render_v_next(profile, manifest, chrome, meta_description, siblings, presentation):
+        calls.append(profile["project_slug"])
+        return "<!doctype html><title>next</title>\n"
+
+    monkeypatch.setitem(b.PROFILE_RENDERERS, "oa-profile/0.2", render_v_next)
+    older, newer = copy.deepcopy(P0), copy.deepcopy(P0)
+    newer["schema_version"], newer["project_slug"] = "oa-profile/0.2", "next-project"
+    pages = b.render_all([(older, M0), (newer, M0)])
+    assert pages["next-project/index.html"] == "<!doctype html><title>next</title>\n"
+    assert 'id="decisions"' in pages["synthetic-example/index.html"], "the older profile still renders under v0"
+    assert calls == ["next-project"]

@@ -1301,11 +1301,11 @@ def _source_revision_ld(profile: dict[str, Any]) -> list[dict[str, Any]]:
     return nodes
 
 
-def render_page(profile: dict[str, Any], manifest: dict[str, Any], chrome: dict[str, str],
-                meta_description: str | None = None,
-                siblings: list[tuple[str, str]] | None = None,
-                presentation: dict[str, Any] | None = None) -> str:
-    """The full page for one gate-passed bundle."""
+def render_page_v0(profile: dict[str, Any], manifest: dict[str, Any], chrome: dict[str, str],
+                   meta_description: str | None = None,
+                   siblings: list[tuple[str, str]] | None = None,
+                   presentation: dict[str, Any] | None = None) -> str:
+    """The full page for one gate-passed bundle that declares schema_version "oa-profile/0.1" (schema v0)."""
     slug = profile["project_slug"]
     base = page_base_url(manifest)
     synthetic = base == SYNTHETIC_BASE_URL
@@ -1791,6 +1791,33 @@ def load_published(allowlist: Path, *, root: Path | None = None
         raise BuildError(reasons, details)
     _check_slugs([(p, m) for p, m, _ in loaded])
     return loaded
+
+
+# One page renderer per profile schema_version. A bundle renders under the version it declares, so a
+# later schema (MnemeHQ/mneme#866) and a re-cut of an older profile can be published beside v0: add the
+# renderer here and one golden fixture per version (tests/open_architecture/expected, see the generator
+# doc). The gate (oa_profile_contract) currently accepts only "oa-profile/0.1"; the hub's index and cards
+# aggregate v0 fields (profile_facts, card_facts) and need the same treatment when a second version exists.
+PROFILE_RENDERERS: dict[str, Callable[..., str]] = {
+    "oa-profile/0.1": render_page_v0,
+}
+
+
+def profile_renderer(profile: dict[str, Any]) -> Callable[..., str]:
+    version = profile.get("schema_version")
+    if not isinstance(version, str) or version not in PROFILE_RENDERERS:
+        raise BuildError(["schema_version_unsupported"], [
+            f"{profile.get('project_slug')}: no renderer for schema_version {version!r}"
+            f" (have {sorted(PROFILE_RENDERERS)})"])
+    return PROFILE_RENDERERS[version]
+
+
+def render_page(profile: dict[str, Any], manifest: dict[str, Any], chrome: dict[str, str],
+                meta_description: str | None = None,
+                siblings: list[tuple[str, str]] | None = None,
+                presentation: dict[str, Any] | None = None) -> str:
+    """The full page for one gate-passed bundle, by the schema version it declares."""
+    return profile_renderer(profile)(profile, manifest, chrome, meta_description, siblings, presentation)
 
 
 def render_all(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
