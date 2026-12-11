@@ -44,3 +44,117 @@ body.surface.surface-flat :is(.hero, .for-hero)::before { content: none; }
   font-size: 1.2rem;
   line-height: 1.5;
 }
+
+/* Hub, below the profile cards: "How to read", the About fold, "Related on Mneme" and the closing
+   card. One rhythm for the four blocks (--oa-gap between blocks, --oa-head under a heading, --oa-row
+   for list rows), one prose measure (--oa-measure), every block on the same left edge. Selectors are
+   prefixed with body.surface because open-architecture-v5.css loads after this file, and scoped to
+   the hub with :has(#how-to-read) because the profile and methodology pages also carry #related.
+   Design only: no text, link or id changes. */
+body.surface .oa-page:has(#how-to-read) {
+  --oa-gap: 3rem;       /* between the four blocks, and below the cards */
+  --oa-head: 1rem;      /* heading to its first line of body */
+  --oa-row: 0.75rem;    /* vertical padding of a list row */
+  --oa-measure: 66ch;   /* prose reading measure */
+}
+body.surface .oa-page:has(#how-to-read) #profiles { margin-bottom: 0; }
+body.surface .oa-page:has(#how-to-read) :is(#how-to-read, #about, #related, #next) { margin: var(--oa-gap) 0 0; }
+body.surface .oa-page:has(#how-to-read) :is(#how-to-read, #related, #about .prose-section) > h2 { margin: 0 0 var(--oa-head); }
+body.surface .oa-page:has(#how-to-read) :is(#how-to-read, #about .prose-section) p {
+  max-width: var(--oa-measure);
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+
+/* The fold reads as a quiet section: hairlines above and below, label on the heading edge, the
+   +/- marker at the right, no filled bar. Open, its two parts sit one step below the page h2. */
+body.surface .oa-page:has(#how-to-read) #about { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+body.surface .oa-page:has(#how-to-read) #about > summary {
+  min-height: 52px;
+  margin: 0;
+  padding: 0.9rem 0;
+  gap: 1rem;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+body.surface .oa-page:has(#how-to-read) #about > summary::before {
+  order: 2;
+  margin-left: auto;
+  width: 1.5rem;
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--quiet);
+}
+body.surface .oa-page:has(#how-to-read) #about > summary:hover,
+body.surface .oa-page:has(#how-to-read) #about[open] > summary { color: var(--text); }
+body.surface .oa-page:has(#how-to-read) #about > summary:hover::before { color: var(--text); }
+body.surface .oa-page:has(#how-to-read) #about > summary:focus-visible { outline-offset: 4px; }
+body.surface .oa-page:has(#how-to-read) #about .oa-method-body { padding: var(--oa-head) 0 2rem; }
+body.surface .oa-page:has(#how-to-read) #about .prose-section p a { color: var(--teal); border-bottom: 1px solid rgba(139, 224, 200, 0.4); }
+body.surface .oa-page:has(#how-to-read) #about .prose-section p a:hover { border-bottom-color: var(--teal); text-decoration: none; }
+body.surface .oa-page:has(#how-to-read) #about .prose-section { margin: 0; }
+body.surface .oa-page:has(#how-to-read) #about .prose-section + .prose-section { margin-top: 2rem; }
+body.surface .oa-page:has(#how-to-read) #about .prose-section > h2 { font-size: 1.5rem; }
+
+/* Related: one clean row per item, hairline-separated, link first in teal, its description in the
+   muted body colour at the prose measure. The link's hit area covers the whole row (>= 44px). */
+body.surface .oa-page:has(#how-to-read) #related .oa-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: var(--oa-measure);
+  border-top: 1px solid var(--border);
+  font-size: 0.93rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+body.surface .oa-page:has(#how-to-read) #related .oa-list li {
+  position: relative;
+  min-height: 44px;
+  padding: var(--oa-row) 0;
+  border-bottom: 1px solid var(--border);
+  text-wrap: pretty;
+}
+body.surface .oa-page:has(#how-to-read) #related .oa-list a {
+  color: var(--teal);
+  font-weight: 500;
+  border-bottom: 1px solid transparent;
+  text-decoration: none;
+}
+body.surface .oa-page:has(#how-to-read) #related .oa-list a::after { content: ''; position: absolute; inset: 0 -0.5rem; border-radius: 4px; }
+body.surface .oa-page:has(#how-to-read) #related .oa-list li:hover a { border-bottom-color: var(--teal); }
+body.surface .oa-page:has(#how-to-read) #related .oa-list li:hover { color: var(--text); }
+body.surface .oa-page:has(#how-to-read) #related .oa-list a:focus-visible { outline: none; }
+body.surface .oa-page:has(#how-to-read) #related .oa-list a:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+
+/* Closing card: no fill, a plain border, so it sits quieter than the content above; the coral
+   button stays the one primary action on the page. */
+body.surface .oa-page:has(#how-to-read) #next {
+  padding: 1.75rem 2rem;
+  background: transparent;
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+}
+body.surface .oa-page:has(#how-to-read) #next h3 { margin: 0 0 0.5rem; font-size: 1.1rem; line-height: 1.35; }
+body.surface .oa-page:has(#how-to-read) #next p {
+  max-width: var(--oa-measure);
+  margin: 0 0 1.25rem;
+  font-size: 0.93rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+@media (max-width: 600px) {
+  body.surface .oa-page:has(#how-to-read) { --oa-gap: 2.5rem; }
+  body.surface .oa-page:has(#how-to-read) #next { padding: 1.5rem 1.25rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body.surface .oa-page:has(#how-to-read) #related .oa-list :is(li, a),
+  body.surface .oa-page:has(#how-to-read) #about > summary { transition: color 0.15s, border-color 0.15s; }
+}
