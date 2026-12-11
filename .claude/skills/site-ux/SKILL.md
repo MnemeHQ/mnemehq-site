@@ -73,7 +73,8 @@ section lacks it, so a new page must be classified, not forgotten.
 | Commercial | about, audit, demo, enterprise, for, founder, integrations, pilot, platforms, pricing, tools, use-cases, works-with | `surface` (+ `surface-doc` on article-layout integration/works-with pages) | Line field, hero photo mark, numbered headers and alternating bands on `.section-wrap` pages |
 | Reference | architecture, benchmark, compare, concepts, docs, qa-glossary, roadmap, security, setup, standards, supported-languages | `surface surface-flat`, plus `surface-ref` where the headings should be numbered | Line field and numbered chips on section headings; no photo mark |
 | None | insights | no class, no link | Reading-first. Never add it |
-| Own pass | homepage, contact, privacy, open-architecture, the governance landing page | n/a | Not classified yet; do not opt in ad hoc |
+| Homepage | `/` only | `home-v2 surface-home`, plus `--mark-img` / `--mark-img-2` | Its own file, `surface-home-v1.css` (it does not link `surface-v1.css`): numbered chips on the section labels, the logo bars behind the hero verdict card, a mirrored mark and line field in the closing band |
+| Own pass | contact, privacy, open-architecture, the governance landing page | n/a | Not classified yet; do not opt in ad hoc |
 
 **To opt a new page in:**
 

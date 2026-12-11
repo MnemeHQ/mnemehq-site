@@ -138,6 +138,29 @@ def test_ref_implies_flat(tmp_path):
     assert any("'surface-ref' needs 'surface-flat'" in e for e in run(tmp_path))
 
 
+HOME_LINKS = (
+    '<link rel="stylesheet" href="/assets/css/base.css?v=1">'
+    f'<link rel="stylesheet" href="/assets/css/surface-home-v1.css?v={VERSIONS["surface-home-v1.css"]}">'
+)
+
+
+def test_homepage_with_its_own_surface_passes(tmp_path):
+    asset(tmp_path, "css/surface-home-v1.css")
+    page(tmp_path, "", cls="home-v2 surface-home", links=HOME_LINKS)
+    assert run(tmp_path) == []
+
+
+def test_homepage_without_surface_fails(tmp_path):
+    page(tmp_path, "", cls="home-v2", links='<link rel="stylesheet" href="/assets/css/base.css?v=1">')
+    assert any("homepage must link" in e for e in run(tmp_path))
+
+
+def test_home_css_is_homepage_only(tmp_path):
+    asset(tmp_path, "css/surface-home-v1.css")
+    page(tmp_path, "pricing", cls="surface surface-home", links=HOME_LINKS + f'<link rel="stylesheet" href="/assets/css/surface-v1.css?v={V}">')
+    assert any("homepage only" in e for e in run(tmp_path))
+
+
 def test_the_real_site_is_clean():
     errors, _ = check_surface.scan(check_surface.REPO_ROOT / "site")
     assert errors == []
