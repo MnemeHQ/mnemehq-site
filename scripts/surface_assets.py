@@ -16,7 +16,7 @@ VERSIONS = {
     "surface-commercial-v1.css": "20261211a",
     "surface-demo-v1.css": "20261211a",
     "surface-home-v1.css": "20261210a",
-    "surface-oa-v1.css": "20261211a",
+    "surface-oa-v1.css": "20261211c",
     "surface-toc-v1.css": "20261210c",
     "surface-toc-v1.js": "20261210c",
 }

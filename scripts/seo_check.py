@@ -546,7 +546,7 @@ def rule_faq_consistency(html: str, ctx: PageContext) -> RuleResult:
     # (decision Why/Limits/Evidence, the decision index, methodology sections)
     # into disclosure widgets. Remove both before looking for a visible FAQ.
     faq_body = re.sub(
-        r'<details[^>]*\bclass=["\'][^"\']*\b(?:page-switcher|oa-fold|oa-toc|oa-sect-more)\b'
+        r'<details[^>]*\bclass=["\'][^"\']*\b(?:page-switcher|oa-fold|oa-toc|oa-sect-more|oa-badge-snippet)\b'
         r'[^"\']*["\'][^>]*>.*?</details>',
         '', ctx.main_body, flags=re.S | re.I,
     )

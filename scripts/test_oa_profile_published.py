@@ -214,18 +214,15 @@ def test_published_tiers_show_exact_bundle_counts():
         t1 = page[page.index('id="summary"'):page.index('id="meaning"')]
         for label, value in (
             ("Decisions", str(facts["decisions"])),
-            ("Documented", str(facts["documented"])),
-            ("Confirmed by maintainers", str(facts["maintainer_reviewed"])),
+            ("Links to source lines", str(facts["evidence"])),
+            ("With a stated reason", str(facts["rationale_stated"])),
+            ("Inferred", str(facts["inferred"])),
         ):
             assert f'<dt>{label}</dt><dd class="oa-stat-value">{value}</dd>' in t1, (entry["slug"], label)
-        assert (f'<div class="oa-stat oa-stat--open"><dt>Confirmed by maintainers</dt>'
-                f'<dd class="oa-stat-value">{facts["maintainer_reviewed"]}</dd>'
-                f'<dd class="oa-stat-caption">of {facts["decisions"]}, open for review</dd></div>') in t1
-        assert b.e(b.tier1_text(profile, manifest, pres)) in t1
-        assert 'class="oa-tip-btn"' not in t1
+        assert t1.count('<div class="oa-stat') == 4 and "oa-stat-caption" not in t1 and "<p" not in t1
+        assert 'class="oa-tip-btn"' not in t1 and "Confirmed by maintainers" not in t1
         t2 = page[page.index('id="meaning"'):page.index('id="decisions"')]
-        for point in b.trust_points(profile, manifest):
-            assert point in t2
+        assert f"<dt>Basis</dt><dd>{b.e(b.basis_line(profile, manifest))}</dd>" in t2
         for label, line in b.irt_points(profile, manifest):
             assert f"<strong>{label}:</strong> {b.e(line)}" in t2, (entry["slug"], label)
         assert "none" not in t2.lower(), entry["slug"]
@@ -235,8 +232,8 @@ def test_published_tiers_show_exact_bundle_counts():
         assert f"<dt>Unique evidence links</dt><dd>{len(profile['evidence'])}</dd>" in page
         if "coverage" in pres:
             assert f"<dt>Selection basis</dt><dd>{b.e(pres['coverage']['basis'])}</dd>" in page
-            assert f"read from {pres['coverage']['cited']} of the project&#x27;s {pres['coverage']['total']}" in t1
-        assert f"The {b.e(profile['project_name'])} maintainers have not confirmed this reading" in t1
+            assert f"<dt>Read from</dt><dd>{pres['coverage']['cited']} of {pres['coverage']['total']}" in t2
+        assert "Maintainers have not confirmed or corrected any decision yet." in t2
         index = (SECTION / "index.html").read_text(encoding="utf-8")
         assert f'<article class="oa-pcard" id="profile-{entry["slug"]}">' in index
 
@@ -253,10 +250,11 @@ def test_hub_is_a_three_tier_cascade():
     t1 = main[main.index('id="summary"'):main.index('id="profiles"')]
     with_reason = sum(b.profile_facts(p, m)["rationale_stated"] for p, m in loaded)
     cited = sum(b.profile_facts(p, m)["evidence"] for p, m in loaded)
+    inferred_n = sum(b.profile_facts(p, m)["inferred"] for p, m in loaded)
     for label, value in (("Projects", len(loaded)), ("Decisions", total), ("Links to source lines", cited),
-                         ("With a stated reason", with_reason)):
+                         ("With a stated reason", with_reason), ("Inferred", inferred_n)):
         assert f'<dt>{label}</dt><dd class="oa-stat-value">{value}</dd>' in t1, label
-    assert t1.count('<div class="oa-stat') == 4 and "cta-btn" not in t1 and "oa-tip-btn" not in t1
+    assert t1.count('<div class="oa-stat') == 5 and "cta-btn" not in t1 and "oa-tip-btn" not in t1
     assert "<p" not in t1 and "oa-stat-caption" not in t1 and "Maintain one of these projects?" not in main
     assert "oa-pcards-note" not in main
     # The purpose panel sits above the counts: four cards, each with an icon, a title and one line.
@@ -300,6 +298,10 @@ def test_presentation_with_a_stale_digest_or_unknown_decision_fails_closed(tmp_p
         lambda d: d["profiles"][0].update(selected_findings=d["profiles"][0]["selected_findings"][:2]),
         lambda d: d["profiles"][0]["coverage"].update(cited=d["profiles"][0]["coverage"]["total"] + 1),
         lambda d: d.update(presentation_version="oa-presentation/9"),
+        lambda d: d["profiles"][0].update(collections=["not-a-collection"]),
+        lambda d: d["profiles"][0].update(collections=[]),
+        lambda d: d["profiles"][0].update(collections=["ai-agents", "ai-agents"]),
+        lambda d: d["profiles"][0].update(collections=["ai-agents", "developer-tools", "developer-platforms"]),
     ):
         data = copy.deepcopy(good)
         mutate(data)
@@ -309,6 +311,22 @@ def test_presentation_with_a_stale_digest_or_unknown_decision_fails_closed(tmp_p
             b.load_presentation(path, loaded)
         assert "presentation_invalid" in err.value.reasons
     assert b.load_presentation(tmp_path / "missing.json", loaded) == {}
+
+
+def test_every_profile_is_in_a_curated_collection_and_the_hub_card_shows_it():
+    pres = {r["slug"]: r for r in c.load_json_file(REPO / "data" / "open-architecture" / "presentation.json")["profiles"]}
+    index = (SECTION / "index.html").read_text(encoding="utf-8")
+    for entry in REAL["profiles"]:
+        cols = pres[entry["slug"]]["collections"]
+        assert 1 <= len(cols) <= 2 and set(cols) <= set(b.COLLECTIONS), entry["slug"]
+        label = ", ".join(b.COLLECTIONS[c_] for c_ in cols)
+        card = index[index.index(f'id="profile-{entry["slug"]}"'):]
+        card = card[:card.index("</article>")]
+        assert f"<dt>Collection</dt><dd>{b.e(label)}</dd>" in card, entry["slug"]
+    # Collections group profiles; decisions carry no tags.
+    for entry in REAL["profiles"]:
+        profile = c.load_json_file(REPO / entry["bundle"] / "profile.json")
+        assert not any({"tags", "tag", "collections"} & set(d) for d in profile["decisions"])
 
 
 def test_generated_copy_does_not_assume_decision_records():

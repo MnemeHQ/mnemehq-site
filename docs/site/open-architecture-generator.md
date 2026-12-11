@@ -242,11 +242,19 @@ block fails with `approval_missing` even when every digest matches.
   `coverage` (`total`, `cited`, `unit`, `noun`, `basis`: "drawn from `cited` of
   `total` `noun`", derived from the pinned source tree, shown with its basis under
   Snapshot) or, for projects with nothing to count, an `inventory` (`clause`,
-  `caption`). A stale
-  digest, unknown decision id or malformed record fails the build
+  `caption`). Optionally one or two `collections` (names from the curated
+  `COLLECTIONS` list in `build_oa_profile.py`, for example "Developer tools"): a
+  profile-level grouping shown as a "Collection" row on the hub card. There are no
+  decision-level tags, and collection pages or hub filters wait until a collection
+  has about five profiles. A stale
+  digest, unknown decision id, unknown collection or malformed record fails the build
   (`presentation_invalid`); a missing file renders without these items. It never
   changes a bundle, a manifest or a digest. A new snapshot version needs a new
   record.
+- Decisions are shown in source order (`ordered_decisions`): by the kind of cited file (ADRs, design
+  principles, README, guides, other documents), then by that file's number or name, then by id. It is a
+  presentation order computed from the cited paths, so it changes no bundle or digest and ranks nothing
+  by importance. The jump list and the panels use the same order.
 - Tier 1 stats are exact counts from the bundle (`profile_facts`). Evidence link
   count, licence, digest and profile version sit in the Snapshot section. There
   are no scores, ratings or percentages.
