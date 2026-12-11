@@ -82,7 +82,7 @@ REVIEW_EFFORT_LINE = "Takes about two minutes per decision. A GitHub account is 
 # Review links open the GitHub form in a new tab.
 REVIEW_LINK_ATTRS = 'rel="noopener" target="_blank"'
 NEW_TAB_NOTE = '<span class="oa-sr"> (opens in a new tab)</span>'
-ANALYTICS_SCRIPT = '  <script src="/assets/js/oa-analytics-v1.js" defer></script>\n'
+ANALYTICS_SCRIPT = '  <script src="/assets/js/oa-analytics-v2.js" defer></script>\n'
 
 # The visible disclaimer every published profile carries in its limitations.
 DISCLAIMER = (
@@ -469,7 +469,7 @@ def render_byline(dates: tuple[str, str] | None, indent: str = "  ") -> str:
     )
     if modified != published:
         text += f' &middot; Updated <time datetime="{e(modified)}">{e(human_date(modified))}</time>'
-    return text + f' &middot; By <a href="{AUTHOR_PATH}">{e(AUTHOR_BYLINE)}</a></p>\n'
+    return text + f' &middot; By <a href="{AUTHOR_PATH}" data-oa-event="oa_methodology_click">{e(AUTHOR_BYLINE)}</a></p>\n'
 
 
 def _plural(n: int, word: str) -> str:
@@ -503,14 +503,21 @@ def glance_text(profile: dict[str, Any], manifest: dict[str, Any]) -> str:
     )
 
 
+def _profile_link(href: str, text: str, css: str = "") -> str:
+    """A link to another profile; reports oa_profile_click with the target's slug."""
+    slug = href.split("#", 1)[0].strip("/").rsplit("/", 1)[-1]
+    cls = f' class="{css}"' if css else ""
+    return f'<a{cls} href="{e(href)}" data-oa-event="oa_profile_click" data-oa-target="{e(slug)}">{e(text)}</a>'
+
+
 def render_related(siblings: list[tuple[str, str]]) -> str:
     """Links to the rest of the section and to existing Mneme pages."""
     return render_partial(
         "related",
-        profile_links=Raw("".join(f'      <li><a href="{e(href)}">{e(text)}</a></li>\n' for href, text in siblings)),
+        profile_links=Raw("".join(f'      <li>{_profile_link(href, text)}</li>\n' for href, text in siblings)),
         section_url=f"/{SECTION_PATH}/",
         methodology_url=METHODOLOGY_URL_PATH,
-        mneme_links=Raw("".join(f'      <li><a href="{e(href)}">{e(text)}</a>: {e(desc)}</li>\n'
+        mneme_links=Raw("".join(f'      <li><a href="{e(href)}" data-oa-event="oa_related_click">{e(text)}</a>: {e(desc)}</li>\n'
                                 for href, text, desc in RELATED_ON_MNEME)),
     )
 
@@ -1449,14 +1456,14 @@ def render_profile_cards(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
         out.append(f'      <article class="oa-pcard" id="profile-{e(slug)}">\n')
         out.append(
             f'        <header><p class="oa-pcard-repo">{e(repos)}</p>\n'
-            f'        <h3><a href="{href}">{e(profile_h1(profile))}</a></h3></header>\n'
+            f'        <h3>{_profile_link(href, profile_h1(profile))}</h3></header>\n'
         )
         rows = card_facts(profile, manifest, presentations.get(slug))
         out.append('        <dl class="oa-pcard-facts">\n' + "".join(
             f'          <div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>\n' for k, v in rows) + '        </dl>\n')
         out.append(
-            f'        <p class="oa-pcard-foot"><a class="oa-pcard-link" href="{href}#summary">'
-            f'Open the {e(profile["project_name"])} profile</a></p>\n'
+            f'        <p class="oa-pcard-foot">'
+            f'{_profile_link(href + "#summary", "Open the " + profile["project_name"] + " profile", "oa-pcard-link")}</p>\n'
         )
         out.append("      </article>\n")
     out.append("    </div>\n")

@@ -458,10 +458,13 @@ profile") are static: update them when a maintainer review is recorded.
 
 ### Analytics
 
-`site/assets/js/oa-analytics-v1.js`, loaded only by these pages, pushes
-`oa_source_click`, `oa_maintainer_review_click`, `oa_audit_cta_click` and
-`oa_methodology_click` and `oa_missing_decision_click` to `dataLayer` for clicks on elements with a matching
-`data-oa-event`. Parameters: `project_slug` and `profile_version` (from the
+`site/assets/js/oa-analytics-v2.js`, loaded only by these pages, pushes
+`oa_source_click`, `oa_maintainer_review_click`, `oa_audit_cta_click`,
+`oa_methodology_click`, `oa_missing_decision_click`, `oa_profile_click` and `oa_related_click` to `dataLayer`
+for clicks on elements with a matching `data-oa-event`, and `oa_decision_open` when a visitor opens the Why,
+Limits or Evidence fold of a decision. `oa_profile_click` marks every link to a profile (the hub cards and the
+sibling links on a profile) and adds `target_slug` from `data-oa-target`; `oa_related_click` marks the links to
+Mneme insight, concept and integration pages; `oa_decision_open` adds `decision_id` and `panel`. Parameters: `project_slug` and `profile_version` (from the
 page's `mneme:oa-project` and `mneme:oa-profile-version` meta tags, omitted on
 the index and methodology), `page_type: open_architecture` and `source_page`.
 No link text, URL or visitor data is sent. It uses the same dev-host guard as
