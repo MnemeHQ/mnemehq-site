@@ -178,8 +178,14 @@ def test_published_pages_carry_required_wording_and_ctas():
         assert 'href="/audit/" class="cta-btn-primary"' in page and "Analyse your own repository" in page
         assert 'href="/open-architecture/methodology/"' in page
         for event in ("oa_source_click", "oa_maintainer_review_click", "oa_audit_cta_click",
-                      "oa_methodology_click", "oa_missing_decision_click"):
+                      "oa_methodology_click", "oa_missing_decision_click", "oa_related_click"):
             assert f'data-oa-event="{event}"' in page
+        # Every link to another profile reports oa_profile_click with that profile's slug.
+        for href in re.findall(r'<a [^>]*href="(/open-architecture/(?!methodology/)[a-z0-9-]+/)"', page):
+            if href != f"/open-architecture/{slug}/":
+                tag = re.search(rf'<a [^>]*href="{re.escape(href)}"[^>]*>', page).group(0)
+                assert 'data-oa-event="oa_profile_click"' in tag
+                assert f'data-oa-target="{href.strip("/").rsplit("/", 1)[-1]}"' in tag
         assert f'<meta name="mneme:oa-project" content="{entry["slug"]}" />' in page
         assert "—" not in page[page.index("<main"):page.index("</main>")]
         graph = json.loads(page.split('<script type="application/ld+json">')[1].split("</script>")[0])["@graph"]
@@ -189,7 +195,8 @@ def test_published_pages_carry_required_wording_and_ctas():
         assert (article["datePublished"], article["dateModified"]) == b.PROFILE_DATES[entry["snapshot_id"]]
         assert f'<time datetime="{article["datePublished"]}">' in page
         assert article["author"] == b.AUTHOR and b.AUTHOR["@type"] == "Organization"
-        assert 'href="/open-architecture/methodology/">Mneme HQ Open Architecture research</a>' in page
+        assert ('href="/open-architecture/methodology/" data-oa-event="oa_methodology_click">'
+                'Mneme HQ Open Architecture research</a>') in page
         assert "Theo Valmis" not in page
         assert article["identifier"] == entry["snapshot_id"]
         assert [n["version"] for n in article["isBasedOn"]] == [r["commit_sha"] for r in profile["source_revisions"]]
@@ -399,7 +406,10 @@ def approval_identity_absent(page: str, entry: dict[str, Any]) -> bool:
 def test_index_and_methodology_pages():
     index = (SECTION / "index.html").read_text(encoding="utf-8")
     for entry in REAL["profiles"]:
-        assert f'<a href="/open-architecture/{entry["slug"]}/">' in index
+        assert (f'<a href="/open-architecture/{entry["slug"]}/" data-oa-event="oa_profile_click"'
+                f' data-oa-target="{entry["slug"]}">') in index
+        assert (f'<a class="oa-pcard-link" href="/open-architecture/{entry["slug"]}/#summary"'
+                f' data-oa-event="oa_profile_click" data-oa-target="{entry["slug"]}">') in index
     assert 'href="/open-architecture/methodology/"' in index
     assert '<link rel="canonical" href="https://mnemehq.com/open-architecture/" />' in index
     methodology = (SECTION / "methodology" / "index.html").read_text(encoding="utf-8")
@@ -426,11 +436,30 @@ def test_index_and_methodology_pages():
 
 
 def test_analytics_asset_allowlists_exactly_the_oa_events():
-    js = (REPO / "site" / "assets" / "js" / "oa-analytics-v1.js").read_text(encoding="utf-8")
+    js = (REPO / "site" / "assets" / "js" / "oa-analytics-v2.js").read_text(encoding="utf-8")
     events = set(re.findall(r"\b(oa_[a-z_]+): true", js))
     assert events == {"oa_source_click", "oa_maintainer_review_click", "oa_audit_cta_click",
-                      "oa_methodology_click", "oa_missing_decision_click"}
+                      "oa_methodology_click", "oa_missing_decision_click", "oa_profile_click",
+                      "oa_related_click", "oa_decision_open"}
     assert "project_slug" in js and "profile_version" in js
+    assert b.ANALYTICS_SCRIPT.strip() == '<script src="/assets/js/oa-analytics-v2.js" defer></script>'
+
+
+def test_every_data_oa_event_in_the_pages_is_in_the_allowlist():
+    js = (REPO / "site" / "assets" / "js" / "oa-analytics-v2.js").read_text(encoding="utf-8")
+    allowed = set(re.findall(r"\b(oa_[a-z_]+): true", js))
+    for page in (REPO / "site" / "open-architecture").rglob("index.html"):
+        used = set(re.findall(r'data-oa-event="([^"]+)"', page.read_text(encoding="utf-8")))
+        assert used <= allowed, (page, used - allowed)
+
+
+def test_decision_open_fires_only_from_a_decisions_own_folds():
+    js = (REPO / "site" / "assets" / "js" / "oa-analytics-v2.js").read_text(encoding="utf-8")
+    assert "details.oa-fold" in js and "article.oa-dec[id]" in js
+    # Every fold a decision renders starts with a panel name the script accepts.
+    page = (REPO / "site" / "open-architecture" / "adrkit" / "index.html").read_text(encoding="utf-8")
+    panels = set(re.findall(r'<details class="oa-fold"><summary>(Why|Limits|Evidence)\b', page))
+    assert panels == {"Why", "Limits", "Evidence"}
     for forbidden in ("link_text", "href", "localStorage", "cookie"):
         assert forbidden not in js.split("*/", 1)[1]
 
