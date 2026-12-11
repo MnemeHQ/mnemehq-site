@@ -1293,7 +1293,7 @@ SECTION_PAGES: dict[str, dict[str, Any]] = {
         "template": "index.html",
         "path": f"/{SECTION_PATH}/",
         "title": "Open Architecture Profiles of Open-Source Projects | Mneme HQ",
-        "h1": "Open Architecture profiles",
+        "h1": "Open Architecture",
         "description": (
             "Exploratory, independent profiles of the architecture decisions open-source projects"
             " record in their repositories, pinned to one commit and linked to evidence."
