@@ -265,6 +265,10 @@ block fails with `approval_missing` even when every digest matches.
   principles, README, guides, other documents), then by that file's number or name, then by id. It is a
   presentation order computed from the cited paths, so it changes no bundle or digest and ranks nothing
   by importance. The jump list and the panels use the same order.
+- Which decisions a profile includes, and what is recorded about the choice, follows
+  `docs/site/open-architecture-selection-rule.md` (rule `oa-selection/0.1`) for the fifth profile onwards
+  and for any new version of an existing one. The four v1 profiles predate it; that document's worked check
+  says where they differ.
 - Tier 1 stats are exact counts from the bundle (`profile_facts`). Evidence link
   count, licence, digest and profile version sit in the Snapshot section. There
   are no scores, ratings or percentages.
