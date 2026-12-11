@@ -16,6 +16,7 @@ VERSIONS = {
     "surface-commercial-v1.css": "20261211a",
     "surface-demo-v1.css": "20261211a",
     "surface-home-v1.css": "20261210a",
+    "surface-oa-v1.css": "20261211a",
     "surface-toc-v1.css": "20261210c",
     "surface-toc-v1.js": "20261210c",
 }
@@ -33,3 +34,13 @@ def reference_links() -> str:
 def reference_body_class(chips: bool = True) -> str:
     """Body class for a reference-tier page: line field, plus numbered chips unless `chips` is False (hubs)."""
     return "surface surface-flat surface-ref" if chips else "surface surface-flat"
+
+
+def oa_links() -> str:
+    """Open Architecture pages: the shared layer, then the section's own file (after base.css)."""
+    return css_link("surface-v1.css") + css_link("surface-oa-v1.css")
+
+
+def oa_body_class() -> str:
+    """Open Architecture pages carry the line field only; the section's CSS adds chips on the methodology cards."""
+    return "surface surface-flat"

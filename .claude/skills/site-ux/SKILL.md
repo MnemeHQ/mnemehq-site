@@ -74,7 +74,8 @@ section lacks it, so a new page must be classified, not forgotten.
 | Reference | architecture, benchmark, compare, concepts, docs, qa-glossary, roadmap, security, setup, standards, supported-languages | `surface surface-flat`, plus `surface-ref` where the headings should be numbered | Line field and numbered chips on section headings; no photo mark |
 | None | insights | no class, no link | Reading-first. Never add it |
 | Homepage | `/` only | `home-v2 surface-home` | Its own file, `surface-home-v1.css` (it does not link `surface-v1.css`): numbered chips on the section labels and the line field in the closing band. No photo mark: it competed with the verdict card and read as too busy |
-| Own pass | contact, privacy, open-architecture, the governance landing page | n/a | Not classified yet; do not opt in ad hoc |
+| Open Architecture | `/open-architecture/` (generated) | `surface surface-flat` | Line field, plus the section's own `surface-oa-v1.css` (numbered chips on the methodology cards only: decision cards carry their own numbers). Set in `build_oa_profile.py`, never in the generated pages |
+| Own pass | contact, privacy, the governance landing page | n/a | Not classified yet; do not opt in ad hoc |
 
 **To opt a new page in:**
 
@@ -92,10 +93,12 @@ section lacks it, so a new page must be classified, not forgotten.
 5. Run `python scripts/check_surface.py`, then look at the page at 1440, 1240 and 1100 px: the
    text must clear the mark, nothing scrolls sideways.
 
-**Generated pages.** `build_howto_page.py` and `build_setup_page.py` take the links and body
-class from `scripts/surface_assets.py`; change them there, not in a template. `docs/decision-model`
-is the chrome source for those builders and the Open Architecture builder, so it is exempt until
-that pass.
+**Generated pages.** `build_howto_page.py`, `build_setup_page.py` and `build_oa_profile.py` take
+the links and body class from `scripts/surface_assets.py`; change them there, not in a template
+or a generated page, then rebuild. All three copy their chrome from `docs/decision-model` but
+overwrite its surface links and `<body>` tag, so that page is an ordinary reference page and
+needs no special handling. Changing OA's look changes `tests/open_architecture/expected/`: render
+the fixture with `build_oa_profile.py --allow-synthetic` and copy it over.
 
 **Changing the CSS.** Ship it under a new version:
 `python scripts/bump_surface_version.py surface-v1.css <YYYYMMDD><letter>` rewrites every page,

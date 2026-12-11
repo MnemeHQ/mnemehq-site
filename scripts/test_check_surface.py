@@ -73,7 +73,7 @@ def test_insights_must_not_link_surface(tmp_path):
 
 
 def test_exempt_page_may_skip(tmp_path):
-    page(tmp_path, "docs/decision-model", cls="", links='<link rel="stylesheet" href="/assets/css/base.css?v=1">')
+    page(tmp_path, "audit/workspace", cls="", links='<link rel="stylesheet" href="/assets/css/base.css?v=1">')
     assert run(tmp_path) == []
 
 
@@ -159,6 +159,32 @@ def test_home_css_is_homepage_only(tmp_path):
     asset(tmp_path, "css/surface-home-v1.css")
     page(tmp_path, "pricing", cls="surface surface-home", links=HOME_LINKS + f'<link rel="stylesheet" href="/assets/css/surface-v1.css?v={V}">')
     assert any("homepage only" in e for e in run(tmp_path))
+
+
+OA_LINKS = (
+    '<link rel="stylesheet" href="/assets/css/base.css?v=1">'
+    f'<link rel="stylesheet" href="/assets/css/surface-v1.css?v={V}">'
+    f'<link rel="stylesheet" href="/assets/css/surface-oa-v1.css?v={VERSIONS["surface-oa-v1.css"]}">'
+)
+
+
+def test_open_architecture_tier_passes(tmp_path):
+    asset(tmp_path, "css/surface-oa-v1.css")
+    page(tmp_path, "open-architecture", cls="surface surface-flat", links=OA_LINKS)
+    assert run(tmp_path) == []
+
+
+def test_open_architecture_needs_its_stylesheet_and_flat(tmp_path):
+    page(tmp_path, "open-architecture/x", cls="surface")
+    errs = run(tmp_path)
+    assert any("surface-oa-v1.css" in e for e in errs)
+    assert any("surface surface-flat" in e for e in errs)
+
+
+def test_open_architecture_does_not_use_chips(tmp_path):
+    asset(tmp_path, "css/surface-oa-v1.css")
+    page(tmp_path, "open-architecture", cls="surface surface-flat surface-ref", links=OA_LINKS)
+    assert any("do not use 'surface-ref'" in e for e in run(tmp_path))
 
 
 def test_the_real_site_is_clean():

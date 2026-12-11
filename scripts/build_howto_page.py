@@ -319,7 +319,7 @@ def build(slug: str) -> Path:
     if not is_hub:
         body = decorate_blocks(fill_blocks(body, W / "tests/howto" / slug))
     head_start, consent, icon, style, body_start, tail = chrome_parts()
-    body_start = body_start.replace("<body>", f'<body class="{surface_assets.reference_body_class()}">', 1)
+    body_start = re.sub(r"<body[^>]*>", f'<body class="{surface_assets.reference_body_class()}">', body_start, count=1)
     e = lambda s: html.escape(s, quote=True)
     og_img = og_image_url(path_part)
     head = (

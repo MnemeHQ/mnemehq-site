@@ -1,0 +1,36 @@
+/* surface-oa-v1.css: the Open Architecture section of the surface system (v1).
+ *
+ * Linked after surface-v1.css by the generated /open-architecture/ pages (scripts/build_oa_profile.py).
+ * Design only: these pages get the line field (surface-flat: no photo mark) and nothing that changes
+ * their text. The decision cards already carry their own numbers, so the generic section chips of the
+ * reference tier are not used here; the one place with a plain run of sections, the methodology page's
+ * card list, gets the same chip. CSS counters only: headings, ids and anchors are unchanged.
+ * House tokens only (base.css :root). */
+
+/* No mark at all: surface-v1 paints flat coral bars on a plain .hero; surface-flat pages drop them
+   (the reference tier does the same in surface-reference-v1.css, which OA does not load). */
+body.surface.surface-flat :is(.hero, .for-hero)::before { content: none; }
+
+.oa-page .oa-sect-list { counter-reset: oasect; }
+.oa-page .oa-sect-list > .oa-sect > h2:first-child::before {
+  counter-increment: oasect;
+  content: counter(oasect, decimal-leading-zero);
+  display: block;
+  width: fit-content;
+  margin-bottom: 0.7rem;
+  padding: 2px 7px;
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.78rem;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: none;
+  color: var(--accent);
+}
+
+@media print {
+  .oa-page .oa-sect-list > .oa-sect > h2:first-child::before { content: none; }
+}
