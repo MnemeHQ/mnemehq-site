@@ -787,7 +787,23 @@
   document.addEventListener('click', function(e){
     if (!e.target.closest) return;
     var el = e.target.closest('[data-cta-intent], [data-code-copy]');
-    if (!el) return;
+    if (!el) {
+      /* Repo links in the shared nav, footer and prose carry no data-cta-*
+       * attributes (22 of 403 pages tagged one), so GitHub activation never
+       * reached cta_click. Report any untagged MnemeHQ repo link as
+       * cta_intent=github, with position/component taken from where it sits. */
+      var gh = e.target.closest('a[href^="https://github.com/MnemeHQ/"]');
+      if (!gh) return;
+      var zone = gh.closest('nav') ? 'nav' : (gh.closest('footer') ? 'footer' : null);
+      push('cta_click', {
+        cta_intent: 'github',
+        cta_position: zone === 'nav' ? 'nav' : (zone === 'footer' ? 'end' : 'mid'),
+        cta_component: zone || 'inline_link',
+        cta_destination: gh.getAttribute('href'),
+        link_text: linkText(gh) || gh.getAttribute('aria-label') || undefined
+      });
+      return;
+    }
 
     // Copy controls report code_copy, not cta_click.
     if (el.hasAttribute('data-code-copy')) {

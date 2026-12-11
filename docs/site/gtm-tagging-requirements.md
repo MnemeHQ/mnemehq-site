@@ -39,7 +39,7 @@ and page views remain funnel signals rather than GA4 key events.
   event: 'cta_click',
   cta_intent: 'install|demo|pilot|github|quickstart|first_check|setup|evidence|benchmark|contribute|audit|start_audit|compare|docs|use_case|concept|integration|adr_check|contact|book_call',
   cta_position: 'nav|hero|mid|end',
-  cta_component: 'hero_cluster|install_module|cta_band|end_block|nav|concept_link|pricing_card|context|inline_link',
+  cta_component: 'hero_cluster|install_module|cta_band|end_block|nav|footer|concept_link|pricing_card|context|inline_link',
   cta_destination: '<href>',
   link_text: '<visible label, trimmed to 100 chars>',
   source_page: '<pathname of the page the click came from>',
@@ -47,6 +47,15 @@ and page views remain funnel signals rather than GA4 key events.
   page_type: 'homepage|docs|demo|audit|integration|use_case|insight|concept|team|pilot|pricing|benchmark|compare|setup|other'
 }
 ```
+
+Untagged links to `https://github.com/MnemeHQ/*` (shared nav, footer icon, prose
+links) are also reported as `cta_click` with `cta_intent: 'github'`. Position and
+component come from where the link sits: inside `<nav>` gives `nav`/`nav`, inside
+`<footer>` gives `end`/`footer`, anything else gives `mid`/`inline_link`. Before
+2026-12-11 only 22 of 403 pages carried a tagged GitHub CTA and no
+`cta_intent=github` event was recorded; GitHub clicks were visible only as
+Enhanced Measurement `click` with `link_url`. Explicitly tagged links keep their
+own attributes.
 
 ### `code_copy`
 
