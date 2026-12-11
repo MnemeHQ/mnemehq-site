@@ -581,7 +581,7 @@ def labels_of(out):
 def test_hub_first_view_is_four_plain_counts():
     out = b.render_programme_summary(_hub_bundles())
     assert "<p" not in out, "the hero lede says what OA is; limits and the review route live on other pages"
-    assert labels_of(out) == ["Projects", "Decisions", "Links to source lines", "Stated by the project"]
+    assert labels_of(out) == ["Projects", "Decisions", "Links to source lines", "With a stated reason"]
     assert "oa-stat-caption" not in out, "number panels carry a label and no sub-line"
     assert "Confirmed by maintainers" not in out and "Maintain one of these projects?" not in out
     assert "cta-btn" not in out and "oa-tip-btn" not in out
@@ -594,10 +594,10 @@ def test_hub_counts_come_from_the_bundles():
     facts = b.profile_facts(profile, M0)
     assert f'<dt>Decisions</dt><dd class="oa-stat-value">{len(profile["decisions"])}</dd>' in out
     assert f'<dt>Links to source lines</dt><dd class="oa-stat-value">{facts["evidence"]}</dd>' in out
-    assert f'<dt>Stated by the project</dt><dd class="oa-stat-value">{facts["documented"]}</dd>' in out
-    profile["decisions"][0]["interpretation"] = "inferred"
+    assert f'<dt>With a stated reason</dt><dd class="oa-stat-value">{facts["rationale_stated"]}</dd>' in out
+    profile["decisions"][0]["rationale"] = None
     out = b.render_programme_summary(bundles)
-    assert f'<dt>Stated by the project</dt><dd class="oa-stat-value">{b.profile_facts(profile, M0)["documented"]}</dd>' in out
+    assert f'<dt>With a stated reason</dt><dd class="oa-stat-value">{b.profile_facts(profile, M0)["rationale_stated"]}</dd>' in out
 
 
 def test_card_facts_are_short_report_rows():

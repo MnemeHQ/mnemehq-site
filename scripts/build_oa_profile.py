@@ -1384,7 +1384,7 @@ def render_programme_summary(bundles: list[tuple[dict[str, Any], dict[str, Any]]
     projects = len(bundles)
     decisions = sum(len(p["decisions"]) for p, _ in bundles)
     facts = [profile_facts(p, m) for p, m in bundles]
-    documented = sum(x["documented"] for x in facts)
+    with_reason = sum(x["rationale_stated"] for x in facts)
     cited = sum(x["evidence"] for x in facts)
     i3 = "      "
     return (
@@ -1394,7 +1394,7 @@ def render_programme_summary(bundles: list[tuple[dict[str, Any], dict[str, Any]]
         + _stat_plain("Projects", str(projects), "", i3)
         + _stat_plain("Decisions", str(decisions), "", i3)
         + _stat_plain("Links to source lines", str(cited), "", i3)
-        + _stat_plain("Stated by the project", str(documented), "", i3)
+        + _stat_plain("With a stated reason", str(with_reason), "", i3)
         + "    </dl>\n"
         "  </section>\n"
     )

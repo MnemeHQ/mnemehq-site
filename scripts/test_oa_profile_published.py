@@ -251,10 +251,10 @@ def test_hub_is_a_three_tier_cascade():
     inferred = sum(b.profile_facts(p, m)["inferred"] for p, m in loaded)
     # Tier 1: four plain tiles, number and label only: no captions, no prose, no buttons, no bubbles.
     t1 = main[main.index('id="summary"'):main.index('id="profiles"')]
-    documented = sum(b.profile_facts(p, m)["documented"] for p, m in loaded)
+    with_reason = sum(b.profile_facts(p, m)["rationale_stated"] for p, m in loaded)
     cited = sum(b.profile_facts(p, m)["evidence"] for p, m in loaded)
     for label, value in (("Projects", len(loaded)), ("Decisions", total), ("Links to source lines", cited),
-                         ("Stated by the project", documented)):
+                         ("With a stated reason", with_reason)):
         assert f'<dt>{label}</dt><dd class="oa-stat-value">{value}</dd>' in t1, label
     assert t1.count('<div class="oa-stat') == 4 and "cta-btn" not in t1 and "oa-tip-btn" not in t1
     assert "<p" not in t1 and "oa-stat-caption" not in t1 and "Maintain one of these projects?" not in main
