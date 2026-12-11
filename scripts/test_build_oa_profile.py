@@ -382,7 +382,8 @@ def test_required_wording_is_present():
             f' data-oa-event="oa_missing_decision_click">suggest a missing decision{b.NEW_TAB_NOTE}</a>') in body
     assert b.REVIEW_EFFORT_LINE in body
     assert "Request a review or correction" not in body
-    assert "Maintainers have not confirmed or corrected any decision yet." in body
+    assert "<strong>Accountability:</strong> Profiles do not record who decided or owns a decision." in body
+    assert "have not confirmed" not in body, "no unconfirmed-status sentence; the Maintainers row invites review"
     for item in M0["exclusions"]:
         assert b.e(item) in body
 
@@ -512,35 +513,36 @@ def test_intent_risk_accountability_lines_come_from_bundle_counts():
     assert list(pts) == ["Intent", "Risk", "Accountability"]
     assert pts["Intent"] == "We recorded a reason for 1 of 2 decisions."
     assert pts["Risk"] == "Profiles do not capture a decision's consequences or risks."
-    assert pts["Accountability"] == ("Maintainers have not confirmed or corrected any decision yet. Profiles do not record who"
-                                     " decided or owns a decision.")
+    assert pts["Accountability"] == "Profiles do not record who decided or owns a decision."
     p = copy.deepcopy(P0)
     for d in p["decisions"]:
         d.update(rationale="Stated.")
     p["decisions"][0]["review_status"] = "maintainer_confirmed"
     pts = dict(b.irt_points(p, M0))
     assert pts["Intent"] == "We recorded a reason for all 2 decisions."
-    assert pts["Accountability"].startswith("1 of 2 decisions confirmed or corrected by the maintainers.")
+    assert pts["Accountability"] == "Profiles do not record who decided or owns a decision.", \
+        "accountability is about the decision; maintainer review is about the record and shows in the Maintainers row"
     for d in p["decisions"]:
         d.update(rationale=None)
     assert dict(b.irt_points(p, M0))["Intent"] == "We recorded no reason for any of the 2 decisions."
     for k, v in b.irt_points(p, M0) + b.irt_points(P0, M0):
         assert "none" not in v.lower() and "not yet" not in v.lower()
     out = b.render_tier2(P0, M0, None)
-    assert "<dt>Intent, risk, accountability</dt>" in out
+    assert "<dt>Governance</dt>" in out and "Intent, risk, accountability" not in out
     assert "<li><strong>Risk:</strong> Profiles do not capture" in out
 
 
 def test_basis_line_follows_review_statuses(tmp_path):
     body = main_region(GOLDEN.read_text(encoding="utf-8"))
-    assert "Maintainers have not confirmed or corrected any decision yet." in body
+    assert "<strong>Accountability:</strong> Profiles do not record who decided or owns a decision." in body
+    assert "have not confirmed" not in body, "no unconfirmed-status sentence; the Maintainers row invites review"
 
     def fn(p):
         p["decisions"][0]["review_status"] = "maintainer_confirmed"
         p["decisions"][0]["maintainer_consent_ref"] = "consent-record-7f3a"
     body = main_region(render(make_bundle(tmp_path, p_fn=fn)))
-    assert "Maintainers have not confirmed or corrected any decision yet." not in body
     assert "1 of 2 decisions confirmed or corrected by the maintainers." in body
+    assert "<dt>Maintainers</dt><dd>1 of 2 decisions confirmed or corrected by the maintainers. " in body
 
 def _hub_bundles(reviewed: int = 0, validation: str = "deferred"):
     p = copy.deepcopy(P0)
