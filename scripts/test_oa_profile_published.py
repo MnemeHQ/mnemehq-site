@@ -302,7 +302,6 @@ def test_presentation_with_a_stale_digest_or_unknown_decision_fails_closed(tmp_p
         lambda d: d["profiles"][0].update(collections=["not-a-collection"]),
         lambda d: d["profiles"][0].update(collections=[]),
         lambda d: d["profiles"][0].update(collections=["ai-agents", "ai-agents"]),
-        lambda d: d["profiles"][0].update(collections=["ai-agents", "developer-tools", "developer-platforms"]),
     ):
         data = copy.deepcopy(good)
         mutate(data)
@@ -312,6 +311,21 @@ def test_presentation_with_a_stale_digest_or_unknown_decision_fails_closed(tmp_p
             b.load_presentation(path, loaded)
         assert "presentation_invalid" in err.value.reasons
     assert b.load_presentation(tmp_path / "missing.json", loaded) == {}
+
+
+def test_a_profile_can_be_in_at_most_two_collections(tmp_path, monkeypatch):
+    monkeypatch.setitem(b.COLLECTIONS, "extra", "Extra")
+    loaded = b.load_published(PUBLISHED)
+    data = copy.deepcopy(c.load_json_file(REPO / "data" / "open-architecture" / "presentation.json"))
+    data["profiles"][0]["collections"] = ["ai-agents", "developer-tooling", "extra"]
+    path = tmp_path / "presentation.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(b.BuildError) as err:
+        b.load_presentation(path, loaded)
+    assert "presentation_invalid" in err.value.reasons
+    data["profiles"][0]["collections"] = ["ai-agents", "extra"]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    assert b.load_presentation(path, loaded)
 
 
 def test_every_profile_is_in_a_curated_collection_and_the_hub_card_shows_it():

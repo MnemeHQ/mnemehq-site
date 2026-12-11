@@ -246,8 +246,11 @@ block fails with `approval_missing` even when every digest matches.
   `total` `noun`", derived from the pinned source tree, shown with its basis under
   Snapshot) or, for projects with nothing to count, an `inventory` (`clause`,
   `caption`). Optionally one or two `collections` (names from the curated
-  `COLLECTIONS` list in `build_oa_profile.py`, for example "Developer tools"): a
-  profile-level grouping shown as a "Collection" row on the hub card. There are no
+  `COLLECTIONS` list in `build_oa_profile.py`: "Developer tooling", "AI agents"): a
+  profile-level grouping shown as a "Collection" row on the hub card. A collection
+  is the problem domain a profile's decisions address, not the kind of project; a
+  profile is in one or two; a new one is added only when about five profiles are
+  queued for it. There are no
   decision-level tags, and collection pages or hub filters wait until a collection
   has about five profiles. A stale
   digest, unknown decision id, unknown collection or malformed record fails the build
