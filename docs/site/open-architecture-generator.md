@@ -252,8 +252,12 @@ block fails with `approval_missing` even when every digest matches.
   profile is in one or two; a new one is added only when about five profiles are
   queued for it. There are no
   decision-level tags, and collection pages or hub filters wait until a collection
-  has about five profiles. A stale
-  digest, unknown decision id, unknown collection or malformed record fails the build
+  has about five profiles. An optional `standfirst` (one line, 20 words or fewer)
+  replaces the bundle `summary` as the line under the profile title; the approved
+  `summary` stays in the bundle and is only the fallback when no standfirst is set,
+  so shortening the hero needs no re-approval. The validation status stays in
+  Snapshot and Limitations. A stale
+  digest, unknown decision id, unknown collection, bad standfirst or malformed record fails the build
   (`presentation_invalid`); a missing file renders without these items. It never
   changes a bundle, a manifest or a digest. A new snapshot version needs a new
   record.
