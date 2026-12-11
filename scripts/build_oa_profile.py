@@ -615,24 +615,24 @@ def render_tier1(profile: dict[str, Any], manifest: dict[str, Any], presentation
 
 
 def irt_points(profile: dict[str, Any], manifest: dict[str, Any]) -> list[tuple[str, str]]:
-    """Intent, risk, accountability: (label, line) pairs from bundle counts only.
+    """Governance: intent, risk and accountability of the DECISIONS, as (label, line) pairs from bundle counts only.
 
+    Accountability here is who decided or owns a decision, which profiles do not record. Whether maintainers
+    have reviewed our profile is a property of the record, not of the decision, and lives in the Maintainers row.
     Profiles have no risk or owner fields, so those lines say what is missing without promising it.
     """
     f = profile_facts(profile, manifest)
-    n, why, rev = f["decisions"], f["rationale_stated"], f["maintainer_reviewed"]
+    n, why = f["decisions"], f["rationale_stated"]
     if why == n:
         intent = f"We recorded a reason for all {n} decisions."
     elif why == 0:
         intent = f"We recorded no reason for any of the {n} decisions."
     else:
         intent = f"We recorded a reason for {why} of {n} decisions."
-    acct = ("Maintainers have not confirmed or corrected any decision yet." if rev == 0
-            else f"{rev} of {n} decisions confirmed or corrected by the maintainers.")
     return [
         ("Intent", intent),
         ("Risk", "Profiles do not capture a decision's consequences or risks."),
-        ("Accountability", f"{acct} Profiles do not record who decided or owns a decision."),
+        ("Accountability", "Profiles do not record who decided or owns a decision."),
     ]
 
 
@@ -677,10 +677,12 @@ def render_tier2(profile: dict[str, Any], manifest: dict[str, Any], presentation
         titles = ", ".join(f"\u201c<a href=\"#{e(d['id'])}\">{e(d['title'])}</a>\u201d" for d in inferred)
         rows.append(("Inferred", titles + e(" across several sources, not stated in the documents. Check the evidence first.")))
     irt = "".join(f"<li><strong>{e(k)}:</strong> {e(v)}</li>" for k, v in irt_points(profile, manifest))
-    rows.append(("Intent, risk, accountability", f'<ul class="oa-exec-actions">{irt}</ul>'))
+    rows.append(("Governance", f'<ul class="oa-exec-actions">{irt}</ul>'))
     rows.append(("Basis", e(basis_line(profile, manifest))))
+    confirmed = (f"{f['maintainer_reviewed']} of {n} decisions confirmed or corrected by the maintainers. "
+                 if f["maintainer_reviewed"] else "")
     rows.append(("Maintainers",
-                 f"{review_link(page_review_url(profile, manifest), 'Confirm or correct this page', 'oa-act')} or "
+                 f"{e(confirmed)}{review_link(page_review_url(profile, manifest), 'Confirm or correct this page', 'oa-act')} or "
                  f"{missing_decision_link(profile, 'suggest a missing decision', 'oa-act')} on GitHub. Reviews are public."))
     body = "".join(f"{i2}  <div><dt>{e(k)}</dt><dd>{v}</dd></div>\n" for k, v in rows)
     return (

@@ -203,10 +203,13 @@ block fails with `approval_missing` even when every digest matches.
      Architecture Audit is offered once, in the end block;
   2. **Tier 2, heads of department** (`render_tier2`, `id="meaning"`): selected
      examples (only when the presentation file has a record, plain links), an
-     "Intent, risk, accountability" row (`irt_points`: intent counts decisions
-     with a stated rationale; risk is stated as not recorded; accountability
-     counts maintainer-reviewed decisions and says deciders and owners are not
-     recorded; no "none", no "not yet" promise for fields the schema lacks; see
+     "Governance" row (`irt_points`: intent counts decisions
+     with a stated rationale; risk is stated as not recorded; accountability is
+     the accountability of the decision, and says deciders and owners are not
+     recorded; whether maintainers have reviewed the profile is a property of
+     the record, not of the decision, and shows in the Maintainers row only when
+     some decisions are confirmed; no "none", no "not yet" promise for fields
+     the schema lacks; see
      the methodology section `#intent-risk-accountability`), up to three "how
      far to trust it" points (`trust_points`; the gap point covers missing
      status only, since a missing reason is on the Intent line) and next steps for
