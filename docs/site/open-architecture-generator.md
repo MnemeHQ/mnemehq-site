@@ -386,6 +386,27 @@ digests, same anchor set, Core commit equal to the pin, and both gate results
 `[]`. Editing any anchor or re-sealing a bundle invalidates its record, so the
 publisher must re-run the verification. CI does not re-read upstream bytes.
 
+### Authoring a new profile
+
+`scripts/oa_author.py` (stdlib only) helps a person writing a bundle by hand. It does not seal, approve or
+publish anything.
+
+```
+python scripts/oa_author.py new --out DIR --slug SLUG --name NAME --repo OWNER/REPO --commit SHA40 --license SPDX
+python scripts/oa_author.py evidence --source-root ROOT --repo OWNER/REPO --commit SHA40 --path PATH --start N --end M
+python scripts/oa_author.py check DIR [--source-root ROOT] [--draft]
+```
+
+- `new` writes a skeleton `profile.json` and `manifest.json` (exactly the two files a bundle may hold) with
+  one decision and one evidence entry, every unwritten field marked `TODO`, and zero digests.
+- `evidence` prints an evidence entry for a cited line span, with the `content_sha256` the gate expects,
+  read from the offline source tree (`<root>/<owner>/<repo>/<sha>/<path>`).
+- `check` runs the publication gate and prints one `reason:` line per code with a plain explanation, plus a
+  `reason: todo_placeholder` line for every field still holding `TODO`. `--draft` tolerates the steps that
+  come later (digests, approval block, anchor reads without a source root), prints them as `pending:` and
+  lists `TODO` fields as `todo:`, so the content can be fixed first. Plain `check` is the real gate and
+  fails while anything is pending.
+
 ### Publishing a new profile or version
 
 1. Get the owner's approval bound to the exact profile digest (recorded in
