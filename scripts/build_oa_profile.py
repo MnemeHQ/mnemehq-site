@@ -123,7 +123,7 @@ RELATED_ON_MNEME = (
     ("/insights/from-decision-records-to-decision-governance/", "From decision records to decision governance",
      "one ADR followed from record to governed decision, stage by stage."),
     ("/concepts/decision-engineering/", "Decision Engineering",
-     "the discipline of discovering, formalising, distributing, enforcing and verifying engineering decisions."),
+     "the discipline of discovering, formalising, distributing, enforcing and verifying the engineering decisions that AI coding agents must follow in agentic software development."),
     ("/integrations/adr-import/", "ADR import",
      "how Mneme imports an existing ADR corpus from your own repository."),
 )
