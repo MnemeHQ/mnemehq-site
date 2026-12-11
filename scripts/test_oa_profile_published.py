@@ -214,18 +214,15 @@ def test_published_tiers_show_exact_bundle_counts():
         t1 = page[page.index('id="summary"'):page.index('id="meaning"')]
         for label, value in (
             ("Decisions", str(facts["decisions"])),
-            ("Documented", str(facts["documented"])),
-            ("Confirmed by maintainers", str(facts["maintainer_reviewed"])),
+            ("Links to source lines", str(facts["evidence"])),
+            ("With a stated reason", str(facts["rationale_stated"])),
+            ("Our own reading", str(facts["inferred"])),
         ):
             assert f'<dt>{label}</dt><dd class="oa-stat-value">{value}</dd>' in t1, (entry["slug"], label)
-        assert (f'<div class="oa-stat oa-stat--open"><dt>Confirmed by maintainers</dt>'
-                f'<dd class="oa-stat-value">{facts["maintainer_reviewed"]}</dd>'
-                f'<dd class="oa-stat-caption">of {facts["decisions"]}, open for review</dd></div>') in t1
-        assert b.e(b.tier1_text(profile, manifest, pres)) in t1
-        assert 'class="oa-tip-btn"' not in t1
+        assert t1.count('<div class="oa-stat') == 4 and "oa-stat-caption" not in t1 and "<p" not in t1
+        assert 'class="oa-tip-btn"' not in t1 and "Confirmed by maintainers" not in t1
         t2 = page[page.index('id="meaning"'):page.index('id="decisions"')]
-        for point in b.trust_points(profile, manifest):
-            assert point in t2
+        assert f"<dt>Basis</dt><dd>{b.e(b.basis_line(profile, manifest))}</dd>" in t2
         for label, line in b.irt_points(profile, manifest):
             assert f"<strong>{label}:</strong> {b.e(line)}" in t2, (entry["slug"], label)
         assert "none" not in t2.lower(), entry["slug"]
@@ -235,8 +232,8 @@ def test_published_tiers_show_exact_bundle_counts():
         assert f"<dt>Unique evidence links</dt><dd>{len(profile['evidence'])}</dd>" in page
         if "coverage" in pres:
             assert f"<dt>Selection basis</dt><dd>{b.e(pres['coverage']['basis'])}</dd>" in page
-            assert f"read from {pres['coverage']['cited']} of the project&#x27;s {pres['coverage']['total']}" in t1
-        assert f"The {b.e(profile['project_name'])} maintainers have not confirmed this reading" in t1
+            assert f"<dt>Read from</dt><dd>{pres['coverage']['cited']} of {pres['coverage']['total']}" in t2
+        assert f"The {b.e(profile['project_name'])} maintainers have not confirmed this reading" in t2
         index = (SECTION / "index.html").read_text(encoding="utf-8")
         assert f'<article class="oa-pcard" id="profile-{entry["slug"]}">' in index
 

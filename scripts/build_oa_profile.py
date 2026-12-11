@@ -592,83 +592,26 @@ def inventory_of(presentation: dict[str, Any] | None) -> dict[str, str] | None:
     return inv if isinstance(inv, dict) else None
 
 
-def tier1_text(profile: dict[str, Any], manifest: dict[str, Any], presentation: dict[str, Any] | None) -> str:
-    """The 10-second answer: what we read, whether anyone has checked it, what it does not show."""
-    f = profile_facts(profile, manifest)
-    name, n, rev = profile["project_name"], f["decisions"], f["maintainer_reviewed"]
-    cov, inv = coverage_of(presentation), inventory_of(presentation)
-    if cov:
-        clause = f", drawn from {cov['cited']} of its {cov['total']} {cov['noun']}"
-    elif inv:
-        clause = f", {inv['clause']}"
-    else:
-        clause = ""
-    proposed = sum(1 for d in profile["decisions"] if d["lifecycle"] == "proposed")
-    first = f"We read {name}'s public documents and selected {_plural(n, 'decision')}{clause}."
-    if proposed:
-        first += f" Of these, {proposed} {'is a proposal' if proposed == 1 else 'are proposals'} the project has not adopted."
-    if rev == 0:
-        second = f"The {name} maintainers have not confirmed this reading. We read the documents only and did not check the code."
-    else:
-        second = (f"{rev} of {n} {'has' if rev == 1 else 'have'} been confirmed or corrected by the {name}"
-                  " maintainers; the rest are our reading. It reports what the documents say and does not check"
-                  " the code.")
-    return f"{first} {second}"
-
-
 def render_tier1(profile: dict[str, Any], manifest: dict[str, Any], presentation: dict[str, Any] | None,
                  indent: str = "  ") -> str:
-    """First view (senior leaders): one sentence and four plain numbers. No buttons."""
+    """First view: four plain counts, a label and a number each. No prose, no buttons.
+
+    Same four panels as the hub, for this one project. "Our own reading" is the inferred count: zero is a
+    result, so it is shown even then.
+    """
     f = profile_facts(profile, manifest)
-    n, doc, inf, rev = f["decisions"], f["documented"], f["inferred"], f["maintainer_reviewed"]
-    cov = coverage_of(presentation)
     i2, i3 = indent + "  ", indent + "    "
-    inv = inventory_of(presentation)
-    decisions_caption = (f"read from {cov['cited']} of the project's {cov['total']} {cov['unit']}" if cov
-                         else inv["caption"] if inv else "selected, not exhaustive")
     return (
         f'{indent}<section class="oa-exec oa-tier1" id="summary" aria-labelledby="summary-heading">\n'
         f'{i2}<h2 class="oa-kicker" id="summary-heading">In short</h2>\n'
-        f'{i2}<p class="oa-exec-lead">{e(tier1_text(profile, manifest, presentation))}</p>\n'
         f'{i2}<dl class="oa-stats oa-stats--facts">\n'
-        + _stat_plain("Decisions", str(n), decisions_caption, i3)
-        + _stat_plain("Documented", str(doc), f"of {n}, stated in the documents", i3)
-        + _stat_plain("Inferred", str(inf), "our reading, not stated" if inf else f"of {n}", i3,
-                      "inferred" if inf else "")
-        + _stat_plain("Confirmed by maintainers", str(rev), f"of {n}, open for review", i3, "open")
+        + _stat_plain("Decisions", str(f["decisions"]), "", i3)
+        + _stat_plain("Links to source lines", str(f["evidence"]), "", i3)
+        + _stat_plain("With a stated reason", str(f["rationale_stated"]), "", i3)
+        + _stat_plain("Our own reading", str(f["inferred"]), "", i3)
         + f"{i2}</dl>\n"
         f"{indent}</section>\n\n"
     )
-
-
-def trust_points(profile: dict[str, Any], manifest: dict[str, Any]) -> list[str]:
-    """At most three short, plain lines on how far to trust the page. Counts and recorded fields only."""
-    f = profile_facts(profile, manifest)
-    n, inf = f["decisions"], f["inferred"]
-    name = profile["project_name"]
-    inferred = [d for d in profile["decisions"] if d["interpretation"] == "inferred"]
-    pts: list[str] = []
-    if inferred:
-        titles = ", ".join(f"\u201c<a href=\"#{e(d['id'])}\">{e(d['title'])}</a>\u201d" for d in inferred)
-        pts.append(e(f"{inf} of the {n} decisions {'is' if inf == 1 else 'are'} our own reading across several"
-                     " sources, not something the documents state. Check the evidence for ") + titles + " first.")
-
-    def count(k: int) -> str:
-        return f"all {n}" if k == n else f"{k} of the {n}"
-
-    # Reasons are counted on the Intent line (irt_points), so this line covers status only.
-    no_status = n - f["lifecycle_stated"]
-    if no_status:
-        pts.append(e(f"For {count(no_status)} decisions the documents give no status (accepted, replaced and so"
-                     " on). We mark them unknown; the cited source may say more."))
-    pins = " ".join(
-        _link(_tree_url(r["repository"], r["commit_sha"]), r["commit_sha"][:7]) for r in profile["source_revisions"]
-    )
-    tail = f", and the project may have changed since. Mneme HQ did this work independently. {name} is not affiliated"
-    tail += (", and no outside reviewer has checked it." if profile["independent_validation"] == "deferred"
-             else ".")
-    pts.append("We read the documents at commit " + pins + e(tail))
-    return pts
 
 
 def irt_points(profile: dict[str, Any], manifest: dict[str, Any]) -> list[tuple[str, str]]:
@@ -693,39 +636,63 @@ def irt_points(profile: dict[str, Any], manifest: dict[str, Any]) -> list[tuple[
     ]
 
 
+def basis_line(profile: dict[str, Any], manifest: dict[str, Any]) -> str:
+    """Who made the profile and how far it has been checked, as one short paragraph. The wording is required
+    on every profile (open-architecture-generator.md), so it is compacted here, never dropped."""
+    f = profile_facts(profile, manifest)
+    name, n, rev = profile["project_name"], f["decisions"], f["maintainer_reviewed"]
+    tail = ", and no outside reviewer has checked it." if profile["independent_validation"] == "deferred" else "."
+    line = f"Mneme HQ did this work independently. {name} is not affiliated{tail}"
+    if rev == 0:
+        line += f" The {name} maintainers have not confirmed this reading."
+    else:
+        line += f" {rev} of {n} {'has' if rev == 1 else 'have'} been confirmed or corrected by the {name} maintainers."
+    return line + " We read the documents only and did not check the code."
+
+
 def render_tier2(profile: dict[str, Any], manifest: dict[str, Any], presentation: dict[str, Any] | None,
                  indent: str = "  ") -> str:
-    """Second view (heads of department): examples, how far to trust it, what to do."""
+    """Second view: a short report block of facts, as label and value rows."""
+    f = profile_facts(profile, manifest)
+    n = f["decisions"]
     by_id = {d["id"]: d for d in profile["decisions"]}
+    cov, inv = coverage_of(presentation), inventory_of(presentation)
     i2 = indent + "  "
-    rows = []
+    rows: list[tuple[str, str]] = []
+    if cov:
+        rows.append(("Read from", e(f"{cov['cited']} of {cov['total']} {cov['unit']}")))
+    elif inv:
+        rows.append(("Read from", e(inv["clause"].split(". ")[0].removeprefix("read from "))))
+    pins = " ".join(
+        _link(_tree_url(r["repository"], r["commit_sha"]), r["commit_sha"][:7]) for r in profile["source_revisions"]
+    )
+    rows.append(("Version read", f"Commit {pins}"))
+    proposed = sum(1 for d in profile["decisions"] if d["lifecycle"] == "proposed")
+    status = f"{f['lifecycle_stated']} of {n}"
+    if proposed:
+        status += f". {proposed} {'is a proposal' if proposed == 1 else 'are proposals'} the project has not adopted."
+    rows.append(("Status stated", e(status)))
     picks = (presentation or {}).get("selected_findings") or []
     if picks:
         items = "".join(f'<li><a href="#{e(i)}">{e(by_id[i]["title"])}</a></li>' for i in picks)
-        rows.append(
-            f"{i2}  <div><dt>Examples</dt><dd>"
-            f'<ul class="oa-exec-actions" aria-label="Examples">{items}'
-            f'<li><a href="#decisions">All {len(by_id)} decisions</a></li></ul>'
-            f'<p class="oa-exec-note">{e(presentation["selection_note"])}</p></dd></div>\n'
-        )
+        rows.append(("Examples", f'<ul class="oa-exec-actions" aria-label="Examples">{items}'
+                                 f'<li><a href="#decisions">All {n} decisions</a></li></ul>'
+                                 f'<p class="oa-exec-note">{e(presentation["selection_note"])}</p>'))
+    inferred = [d for d in profile["decisions"] if d["interpretation"] == "inferred"]
+    if inferred:
+        titles = ", ".join(f"\u201c<a href=\"#{e(d['id'])}\">{e(d['title'])}</a>\u201d" for d in inferred)
+        rows.append(("Our own reading", titles + e(" across several sources, not stated in the documents. Check the evidence first.")))
     irt = "".join(f"<li><strong>{e(k)}:</strong> {e(v)}</li>" for k, v in irt_points(profile, manifest))
-    rows.append(f'{i2}  <div><dt>Intent, risk, accountability</dt><dd><ul class="oa-exec-actions">{irt}</ul></dd></div>\n')
-    points = "".join(f"<li>{p}</li>" for p in trust_points(profile, manifest))
-    rows.append(f'{i2}  <div><dt>How far to trust it</dt><dd><ul class="oa-exec-actions">{points}</ul></dd></div>\n')
-    rows.append(
-        f'{i2}  <div class="oa-exec-do"><dt>What to do</dt><dd>'
-        '<ul class="oa-exec-actions">'
-        f"<li><strong>Maintainers:</strong> {review_link(page_review_url(profile, manifest), 'confirm or correct this page', 'oa-act')}"
-        " or " + missing_decision_link(profile, "suggest a missing decision", "oa-act")
-        + " on GitHub. Reviews are public.</li>"
-        '<li><strong>Readers:</strong> <a href="#decisions" class="oa-act">open a decision\'s evidence</a>'
-        " and treat the cited source lines as the authority.</li>"
-        "</ul></dd></div>\n"
-    )
+    rows.append(("Intent, risk, accountability", f'<ul class="oa-exec-actions">{irt}</ul>'))
+    rows.append(("Basis", e(basis_line(profile, manifest))))
+    rows.append(("Maintainers",
+                 f"{review_link(page_review_url(profile, manifest), 'Confirm or correct this page', 'oa-act')} or "
+                 f"{missing_decision_link(profile, 'suggest a missing decision', 'oa-act')} on GitHub. Reviews are public."))
+    body = "".join(f"{i2}  <div><dt>{e(k)}</dt><dd>{v}</dd></div>\n" for k, v in rows)
     return (
         f'{indent}<section class="oa-exec oa-tier2" id="meaning" aria-labelledby="meaning-heading">\n'
-        f'{i2}<h2 class="oa-kicker" id="meaning-heading">What this means</h2>\n'
-        f'{i2}<dl class="oa-exec-list">\n' + "".join(rows) + f"{i2}</dl>\n{indent}</section>\n\n"
+        f'{i2}<h2 class="oa-kicker" id="meaning-heading">Scope and basis</h2>\n'
+        f'{i2}<dl class="oa-exec-list">\n{body}{i2}</dl>\n{indent}</section>\n\n'
     )
 
 
@@ -899,8 +866,7 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
         f'      <h2 id="decisions-heading">Selected decisions read from {e(name)}</h2>\n'
         f"      <p>{e(_plural(len(decisions), 'decision'))}. Documented means the project's own documents state it."
         f" Inferred means our reading across several sources. {SOURCE_LEGEND} Lifecycle is the status the project"
-        " gives it, such as accepted; unknown means we show no status. Each panel has its own link, so you can"
-        f" point to a single decision.{scope_legend}</p>\n"
+        f" gives it, such as accepted; unknown means we show no status.{scope_legend}</p>\n"
 "    </div>\n"
         f'    <details class="oa-toc"><summary>Jump to a decision ({len(decisions)})</summary>\n'
         "      <ol>\n"
