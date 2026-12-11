@@ -302,6 +302,11 @@ def test_presentation_with_a_stale_digest_or_unknown_decision_fails_closed(tmp_p
         lambda d: d["profiles"][0].update(collections=["not-a-collection"]),
         lambda d: d["profiles"][0].update(collections=[]),
         lambda d: d["profiles"][0].update(collections=["ai-agents", "ai-agents"]),
+        lambda d: d["profiles"][0].update(standfirst=""),
+        lambda d: d["profiles"][0].update(standfirst=" leading space"),
+        lambda d: d["profiles"][0].update(standfirst="two\nlines"),
+        lambda d: d["profiles"][0].update(standfirst=" ".join(["word"] * (b.STANDFIRST_MAX_WORDS + 1))),
+        lambda d: d["profiles"][0].update(standfirst=7),
     ):
         data = copy.deepcopy(good)
         mutate(data)
@@ -326,6 +331,25 @@ def test_a_profile_can_be_in_at_most_two_collections(tmp_path, monkeypatch):
     data["profiles"][0]["collections"] = ["ai-agents", "extra"]
     path.write_text(json.dumps(data), encoding="utf-8")
     assert b.load_presentation(path, loaded)
+
+
+def test_the_hero_uses_the_standfirst_and_the_bundle_summary_stays_the_fallback():
+    pres = {r["slug"]: r for r in c.load_json_file(REPO / "data" / "open-architecture" / "presentation.json")["profiles"]}
+    for entry in REAL["profiles"]:
+        page = (SECTION / entry["slug"] / "index.html").read_text(encoding="utf-8")
+        profile = c.load_json_file(REPO / entry["bundle"] / "profile.json")
+        sf = pres[entry["slug"]]["standfirst"]
+        assert 1 <= len(sf.split()) <= b.STANDFIRST_MAX_WORDS and len(sf.split()) < len(profile["summary"].split())
+        assert f'<p class="lede">{b.e(sf)}</p>' in page, entry["slug"]
+        assert f"{len(profile['decisions'])} decisions" in sf, "a hand-written count must match the bundle"
+        assert b.e(profile["summary"]) not in page[page.index("<main"):page.index("</main>")]
+        # The approved summary is untouched, and the validation status still shows on the page.
+        assert "<dt>Independent validation</dt><dd>Deferred</dd>" in page
+    # Without a standfirst the approved summary is the line.
+    profile = c.load_json_file(REPO / REAL["profiles"][0]["bundle"] / "profile.json")
+    manifest = c.load_json_file(REPO / REAL["profiles"][0]["bundle"] / "manifest.json")
+    body = b.render_body(profile, manifest, presentation=None)
+    assert f'<p class="lede">{b.e(profile["summary"])}</p>' in body
 
 
 def test_every_profile_is_in_a_curated_collection_and_the_hub_card_shows_it():
@@ -360,7 +384,7 @@ def test_generated_copy_does_not_assume_decision_records():
         pres = {r["slug"]: r for r in c.load_json_file(REPO / "data" / "open-architecture" / "presentation.json")["profiles"]}[entry["slug"]]
         for part in (pres.get("coverage") or {}).values():
             approved.append(str(part))
-        approved += [pres["selection_note"], *(pres.get("inventory") or {}).values()]
+        approved += [pres["selection_note"], pres.get("standfirst", ""), *(pres.get("inventory") or {}).values()]
         approved.append(b.SOURCE_LEGEND)
         for text in sorted(approved, key=len, reverse=True):
             body = body.replace(b.e(text), "")

@@ -940,7 +940,7 @@ def render_hero(ctx: SectionContext) -> str:
         "hero",
         oa_mark=Raw(OA_MARK),
         h1=profile_h1(profile),
-        summary=profile["summary"],
+        summary=(ctx.presentation or {}).get("standfirst") or profile["summary"],
         repos=Raw(repos),
         reviewed_at=profile["reviewed_at"],
         byline=Raw(render_byline(ctx.dates)),
@@ -1840,7 +1840,12 @@ def render_all(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
 PRESENTATION_VERSION = "oa-presentation/0.1"
 PRESENTATION_PATH = REPO / "data" / "open-architecture" / "presentation.json"
 _PRESENTATION_KEYS = {"slug", "snapshot_digest", "curated_by", "selected_findings", "selection_note", "coverage",
-                      "inventory", "collections"}
+                      "inventory", "collections", "standfirst"}
+
+# The line under a profile title. The approved bundle `summary` stays the source for the meta description and
+# JSON-LD; `standfirst` (editorial, in presentation.json, bound to the snapshot digest) replaces it on the page
+# when present, so the hero can be short without re-approving the bundle.
+STANDFIRST_MAX_WORDS = 20
 
 # Curated groupings for the hub (profile level, never decision level). A collection is the problem domain a
 # profile's decisions address, not the kind of project; a profile is in one or two. A new collection is added
@@ -1888,6 +1893,12 @@ def load_presentation(path: Path, loaded: list[tuple[dict[str, Any], dict[str, A
         if ids and (not 3 <= len(ids) <= 5 or len(set(ids)) != len(ids) or not set(ids) <= known
                     or not rec.get("selection_note") or not rec.get("curated_by")):
             details.append(f"{where}: selected_findings must be 3 to 5 distinct decision ids with a note and curator")
+            continue
+        sf = rec.get("standfirst")
+        if sf is not None and not (
+            isinstance(sf, str) and sf == sf.strip() and "\n" not in sf and 1 <= len(sf.split()) <= STANDFIRST_MAX_WORDS
+        ):
+            details.append(f"{where}: standfirst must be one line of 1 to {STANDFIRST_MAX_WORDS} words")
             continue
         cols = rec.get("collections")
         if cols is not None and not (
