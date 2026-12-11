@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -133,7 +134,7 @@ def build(slug: str) -> Path:
     body = howto.decorate_blocks(howto.fill_blocks(body, FIXTURE))
     head_start, consent, icon, style, body_start, tail = howto.chrome_parts()
     # Reference tier: the hub gets the line field only, the guides add the numbered chips.
-    body_start = body_start.replace("<body>", f'<body class="{surface_assets.reference_body_class(chips=not is_hub)}">', 1)
+    body_start = re.sub(r"<body[^>]*>", f'<body class="{surface_assets.reference_body_class(chips=not is_hub)}">', body_start, count=1)
     e = lambda s: html.escape(s, quote=True)
     og_img = howto.og_image_url(path_part)
     head = (

@@ -49,6 +49,7 @@ from urllib.parse import quote, urlencode
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import oa_profile_contract as contract  # noqa: E402
+import surface_assets  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 SITE_DIR = REPO / "site"
@@ -232,12 +233,35 @@ def chrome_parts(page_html: str) -> dict[str, str]:
     }
 
 
+BODY_TAG_RE = re.compile(r"<body(?:\s[^>]*)?>")
+
+
+def surface_chrome(chrome: dict[str, str]) -> dict[str, str]:
+    """Give the borrowed chrome this section's own surface treatment.
+
+    The chrome is copied from docs/decision-model, so the section's look must not depend on that
+    page. Any surface stylesheet link it carries is dropped, the Open Architecture links
+    (scripts/surface_assets.py) go right after base.css, and the <body> tag becomes the section's. Pure; a chrome without a base.css link or a <body> tag raises chrome_marker_missing.
+    """
+    lines = [ln for ln in chrome["head_links"].splitlines(keepends=True)
+             if "/assets/css/surface" not in ln]
+    at = next((i for i, ln in enumerate(lines) if "/assets/css/base.css" in ln), None)
+    if at is None:
+        raise BuildError(["chrome_marker_missing"], ["missing base.css link"])
+    lines[at + 1:at + 1] = surface_assets.oa_links().splitlines(keepends=True)
+    tag = f'<body class="{surface_assets.oa_body_class()}">'
+    body_start, count = BODY_TAG_RE.subn(tag, chrome["body_start"], count=1)
+    if count != 1:
+        raise BuildError(["chrome_marker_missing"], ["missing <body> tag"])
+    return {**chrome, "head_links": "".join(lines), "body_start": body_start}
+
+
 def load_chrome() -> dict[str, str]:
     try:
         text = CHROME_PAGE.read_bytes().decode("utf-8")
     except (OSError, UnicodeDecodeError) as exc:
         raise BuildError(["chrome_unavailable"], [str(exc)]) from None
-    return chrome_parts(text.replace("\r\n", "\n"))
+    return surface_chrome(chrome_parts(text.replace("\r\n", "\n")))
 
 
 # -- Rendering -----------------------------------------------------------------
