@@ -485,12 +485,6 @@ def render_related(siblings: list[tuple[str, str]], indent: str = "  ") -> str:
 
 # -- Dashboard facts: exact counts read from the bundle, never ratings -----------
 
-# Why this section exists, in one plain line (owner copy; used on every OA page).
-PURPOSE_LINE = (
-    "Open Architecture reads the public documents of open-source projects, lists a selection of the"
-    " architecture decisions found in them, and links each one to its source lines so you can check it."
-)
-
 # Information bubbles: what a number or label means, and why it matters to a
 # reviewer. Generic copy about this page; never a claim about the project.
 TIPS = {
@@ -1388,22 +1382,16 @@ def render_programme_summary(bundles: list[tuple[dict[str, Any], dict[str, Any]]
     facts = [profile_facts(p, m) for p, m in bundles]
     reviewed = sum(x["maintainer_reviewed"] for x in facts)
     inferred = sum(x["inferred"] for x in facts)
-    unchecked = all(p["independent_validation"] == "deferred" for p, _ in bundles)
-    status = "They are exploratory: any maintainer can confirm or correct a decision in public on GitHub"
-    if reviewed == 0:
-        status += ", and no maintainer" + (" or independent reviewer" if unchecked else "") + " has done so yet. "
-    else:
-        status += f". {reviewed} of {decisions} {'has' if reviewed == 1 else 'have'} been confirmed by the maintainers. "
-    status += "We have no affiliation with the projects."
+    # Short on purpose: the hero lede says what a profile is, the tiles carry the review counts, and the
+    # methodology page and every profile page state the limits and that the projects are unaffiliated.
     review = (f'<a href="{e(REVIEW_README_URL)}" class="oa-act" {REVIEW_LINK_ATTRS}'
               f' data-oa-event="oa_maintainer_review_click">Confirm or correct a decision on GitHub{NEW_TAB_NOTE}</a>')
     i3 = "      "
     return (
         '  <section class="oa-exec oa-tier1" id="summary" aria-labelledby="summary-heading">\n'
         '    <h2 class="oa-kicker" id="summary-heading">In short</h2>\n'
-        f'    <p class="oa-exec-lead">{e(PURPOSE_LINE)}</p>\n'
         f'    <p class="oa-exec-lead">We published {_plural(projects, "profile")} covering'
-        f" {_plural(decisions, 'decision')}. {e(status)}"
+        f" {_plural(decisions, 'decision')}."
         ' <a href="#about" data-oa-event="oa_methodology_click">How we make these</a>.</p>\n'
         '    <dl class="oa-stats oa-stats--facts">\n'
         + _stat_plain("Projects", str(projects), "each read at one exact commit", i3)

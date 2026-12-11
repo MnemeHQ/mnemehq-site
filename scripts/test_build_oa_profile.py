@@ -465,7 +465,6 @@ def test_tier1_sentence_and_actions_then_tier2_trust_and_next_steps():
         " confirmed this reading. We read the documents only and did not check the code."
     )
     assert 'class="cta-btn-primary"' not in t1 and "cta-row" not in t1, "the Audit CTA appears once, at the bottom"
-    assert b.e(b.PURPOSE_LINE) not in body, "the purpose line lives on the hub, not on profile pages"
     t2 = tier(body, 'id="meaning"', 'id="decisions"')
     for point in b.trust_points(P0, M0):
         assert point in t2
@@ -575,11 +574,11 @@ def _hub_bundles(reviewed: int = 0, validation: str = "deferred"):
     return [(p, M0)]
 
 
-def test_hub_first_view_status_sentence_and_review_line():
+def test_hub_first_view_is_one_line_then_the_counts_and_review_line():
     out = b.render_programme_summary(_hub_bundles())
-    assert ("They are exploratory: any maintainer can confirm or correct a decision in public on GitHub, and no"
-            " maintainer or independent reviewer has done so yet. We have no affiliation with the projects.") in out
-    assert out.index("We have no affiliation") < out.index('data-oa-event="oa_methodology_click">How we make these')
+    assert "We published " in out and " covering " in out and "They are exploratory" not in out
+    assert "no affiliation" not in out, "limits live on the methodology and profile pages, not the hub first view"
+    assert 'data-oa-event="oa_methodology_click">How we make these' in out
     assert ('<div class="oa-stat oa-stat--open"><dt>Confirmed by maintainers</dt><dd class="oa-stat-value">0</dd>'
             '<dd class="oa-stat-caption">of 2, open for review</dd></div>') in out
     labels = re.findall(r"<dt>([^<]+)</dt>", out)
@@ -591,15 +590,14 @@ def test_hub_first_view_status_sentence_and_review_line():
     assert "cta-btn" not in out and "oa-tip-btn" not in out
 
 
-def test_hub_status_sentence_follows_the_data():
-    out = b.render_programme_summary(_hub_bundles(validation="not_deferred"))
-    assert ", and no maintainer has done so yet. We have no affiliation" in out
-    assert "independent reviewer" not in out
-    out = b.render_programme_summary(_hub_bundles(reviewed=1))
-    assert "1 of 2 has been confirmed by the maintainers. We have no affiliation" in out
-    assert "has done so yet" not in out
-    out = b.render_programme_summary(_hub_bundles(reviewed=2))
-    assert "2 of 2 have been confirmed by the maintainers." in out
+def test_hub_review_counts_follow_the_data():
+    """The first view carries no status sentence, so the tiles must carry the review counts exactly."""
+    def confirmed(out):
+        return re.search(r'<dt>Confirmed by maintainers</dt><dd class="oa-stat-value">(\d+)</dd>', out).group(1)
+    assert confirmed(b.render_programme_summary(_hub_bundles())) == "0"
+    assert confirmed(b.render_programme_summary(_hub_bundles(reviewed=1))) == "1"
+    assert confirmed(b.render_programme_summary(_hub_bundles(reviewed=2))) == "2"
+    assert "has done so yet" not in b.render_programme_summary(_hub_bundles(validation="not_deferred"))
 
 
 def test_decision_panels_keep_anchors_evidence_and_a_quiet_review_link():
