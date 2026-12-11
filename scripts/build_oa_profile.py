@@ -960,11 +960,18 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
         out.append("    </ul>\n")
     out.append("  </div>\n\n")
 
-    # Reference: source and snapshot side by side.
+    # Reference: source and snapshot as two label/value records on one shared label column
+    # (surface-oa-v1.css, "Profile footer"). Markup only: the text is unchanged.
     out.append('  <div class="oa-ref">\n')
-    out.append('  <div class="prose-section" id="source">\n    <h2>Source</h2>\n')
-    out.append(f"    <p>Upstream repository: {_link(profile['upstream_url'], profile['upstream_url'])}</p>\n")
-    out.append('    <p class="oa-sub">Pinned source revisions</p>\n    <ul class="oa-list">\n')
+    out.append('  <div class="prose-section oa-rec" id="source">\n    <h2>Source</h2>\n')
+    out.append(
+        '    <p class="oa-rec-row"><span class="oa-rec-k">Upstream repository:</span>'
+        f" <span class=\"oa-rec-v\">{_link(profile['upstream_url'], profile['upstream_url'])}</span></p>\n"
+    )
+    out.append(
+        '    <div class="oa-rec-row">\n'
+        '    <p class="oa-sub oa-rec-k">Pinned source revisions</p>\n    <ul class="oa-list oa-rec-v">\n'
+    )
     for rev in profile["source_revisions"]:
         repo, sha = rev["repository"], rev["commit_sha"]
         out.append(
@@ -972,12 +979,12 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
             f" &middot; Licence: {e(rev['license'])}"
             f" ({_link(_blob_url(repo, sha, rev['license_ref']), rev['license_ref'])})</li>\n"
         )
-    out.append("    </ul>\n")
-    out.append(f"    <p>{e(manifest['license_attribution']['attribution_text'])}</p>\n")
+    out.append("    </ul>\n    </div>\n")
+    out.append(f"    <p class=\"oa-rec-note\">{e(manifest['license_attribution']['attribution_text'])}</p>\n")
     out.append("  </div>\n\n")
 
-    out.append('  <div class="prose-section" id="snapshot">\n    <h2>Snapshot</h2>\n')
-    out.append('    <dl class="oa-fields">\n')
+    out.append('  <div class="prose-section oa-rec" id="snapshot">\n    <h2>Snapshot</h2>\n')
+    out.append('    <dl class="oa-rec-list">\n')
     rows: list[tuple[str, Any]] = [
         ("Snapshot", manifest["snapshot_id"]),
         ("Profile version", manifest["profile_version"]),
@@ -993,11 +1000,15 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
     ]
     if coverage_of(presentation):
         rows.append(("Selection basis", coverage_of(presentation)["basis"]))
+    # Identifiers (snapshot id, digest, pinned commit) are set in the mono face; the dd keeps no class
+    # so its text and the tested "<dt>..</dt><dd>..</dd>" pairs are unchanged.
+    mono = {"Snapshot", "Snapshot digest", "Pinned revision"}
     for label, value in rows:
-        out.append(f"      <dt>{e(label)}</dt><dd>{e(value)}</dd>\n")
+        row = "oa-rec-row oa-rec-id" if label in mono else "oa-rec-row"
+        out.append(f'      <div class="{row}"><dt>{e(label)}</dt><dd>{e(value)}</dd></div>\n')
     out.append("    </dl>\n")
     out.append(
-        "    <p>A published snapshot is never edited in place. A correction is published as a new"
+        '    <p class="oa-rec-note">A published snapshot is never edited in place. A correction is published as a new'
         " profile version with its own snapshot digest.</p>\n"
         "  </div>\n"
         "  </div>\n\n"
