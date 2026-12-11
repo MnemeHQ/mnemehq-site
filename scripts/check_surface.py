@@ -60,7 +60,11 @@ EXEMPT_PAGES = {
     "audit/workspace": "React app with its own shell, no base.css",
     "docs/decision-model": "the how-to, setup and OA builders copy this page's head and body as their chrome",
 }
-ROOT_PAGE = "homepage: its own pass, not part of the tier table"
+ROOT_PAGE = (
+    "homepage: its own treatment (surface-home-v1.css, body.surface-home); it does not link surface-v1.css, "
+    "and no other page may link surface-home-v1.css"
+)
+HOME_CSS = "/assets/css/surface-home-v1.css"
 
 LINK_RE = re.compile(r'<link[^>]+href="(/assets/css/[^"]+)"[^>]*>')
 SCRIPT_RE = re.compile(r'<script[^>]+src="(/assets/js/[^"]+)"')
@@ -107,12 +111,14 @@ def scan(site: Path) -> tuple[list[str], dict[str, set[str]]]:
         hrefs = [h.split("?")[0] for h in links]
         scripts = [h.split("?")[0] for h in SCRIPT_RE.findall(text)]
         links_surface = "/assets/css/surface-v1.css" in hrefs
-        any_surface = any("/surface" in h for h in hrefs)
+        links_home = HOME_CSS in hrefs
+        any_surface = any("/surface" in h and h != HOME_CSS for h in hrefs)
 
         for name, ver in VERSIONED_RE.findall(text):
             versions.setdefault(name, set()).add(ver)
 
-        tier = "pending" if not section else tier_of(section)
+        is_home = rel == "."
+        tier = "home" if is_home else tier_of(section)
         exempt = rel in EXEMPT_PAGES
 
         # 1. Tier.
@@ -132,6 +138,14 @@ def scan(site: Path) -> tuple[list[str], dict[str, set[str]]]:
                 errors.append(f"{where}: commercial page must not carry 'surface-flat'")
         elif tier == "none" and any_surface:
             errors.append(f"{where}: this section must not link surface CSS")
+
+        if is_home:
+            if not links_home or "surface-home" not in classes:
+                errors.append(f"{where}: the homepage must link {HOME_CSS} and carry body class 'surface-home'")
+            if any_surface:
+                errors.append(f"{where}: the homepage must not link the shared surface CSS (it has its own file)")
+        elif links_home or "surface-home" in classes:
+            errors.append(f"{where}: {HOME_CSS} and body.surface-home are for the homepage only")
 
         # 2. Consistency.
         if any_surface and "surface" not in classes:
