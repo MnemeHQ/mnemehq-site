@@ -860,3 +860,35 @@ def test_decision_panels_show_the_source_chip_between_interpretation_and_lifecyc
     for c_ in chips:
         assert c_.index("Source: ") < c_.index("Lifecycle: ")
     assert b.SOURCE_LEGEND in body
+
+
+def test_decisions_are_ordered_by_source_not_by_id():
+    p = {
+        "evidence": [
+            {"id": "e1", "path": "docs/adr/0010-b.md"}, {"id": "e2", "path": "docs/adr/0002-a.md"},
+            {"id": "e3", "path": "README.md"}, {"id": "e4", "path": "docs/design-principles.md"},
+            {"id": "e5", "path": "docs/adr/0009-z.md"}, {"id": "e6", "path": "CONTRIBUTING.md"},
+        ],
+        "decisions": [
+            {"id": "dec-a", "evidence_ids": ["e3"]},            # README
+            {"id": "dec-b", "evidence_ids": ["e1"]},            # ADR 0010
+            {"id": "dec-c", "evidence_ids": ["e2", "e1"]},      # ADR 0002 first, then 0010
+            {"id": "dec-d", "evidence_ids": ["e4"]},            # design principles
+            {"id": "dec-e", "evidence_ids": ["e5"]},            # ADR 0009
+            {"id": "dec-f", "evidence_ids": ["e6"]},            # guide
+        ],
+    }
+    before = [d["id"] for d in p["decisions"]]
+    got = [d["id"] for d in b.ordered_decisions(p)]
+    # ADRs by number (0002 < 0009 < 0010: natural, not text, order), then principles, README, guide.
+    assert got == ["dec-c", "dec-e", "dec-b", "dec-d", "dec-a", "dec-f"]
+    assert [d["id"] for d in p["decisions"]] == before, "presentation order never edits the bundle"
+    p["decisions"].append({"id": "dec-0", "evidence_ids": ["e2"]})
+    assert [d["id"] for d in b.ordered_decisions(p)][:2] == ["dec-0", "dec-c"], "ties break on the decision id"
+
+
+def test_the_page_lists_decisions_in_the_same_order_as_the_jump_list(tmp_path):
+    body = main_region(render(make_bundle(tmp_path)))
+    toc = re.findall(r'<li><a href="#(dec-[^"]+)">', body[body.index('class="oa-toc"'):body.index("</details>", body.index('class="oa-toc"'))])
+    panels = re.findall(r'<article class="oa-dec[^"]*" id="(dec-[^"]+)"', body)
+    assert toc and toc == panels == [d["id"] for d in b.ordered_decisions(P0)]

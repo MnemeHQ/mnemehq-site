@@ -742,6 +742,27 @@ def source_label(paths: list[str]) -> str:
     return " + ".join(SOURCE_KIND_LABELS[k] for k in SOURCE_KIND_ORDER if k in kinds)
 
 
+def _natural(text: str) -> list[Any]:
+    """Natural sort key: "adr9" before "adr10", "0006-x" before "0010-y". Strings sit at even positions and
+    integers at odd ones, so two keys always compare."""
+    return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", text.lower())]
+
+
+def ordered_decisions(profile: dict[str, Any]) -> list[dict[str, Any]]:
+    """Decisions in the order a reader meets them in the project's own documents: by the kind of file first
+    (ADRs, then design principles, README, guides, other documents), then by the cited file's number or name,
+    then by id. It is a presentation order computed from the cited paths, so it never changes a bundle or a
+    digest, and it ranks nothing by importance."""
+    paths = {ev["id"]: ev["path"] for ev in profile["evidence"]}
+    rank = {kind: i for i, kind in enumerate(SOURCE_KIND_ORDER)}
+
+    def key(dec: dict[str, Any]) -> tuple[Any, ...]:
+        cited = sorted((rank[source_kind(paths[i])], _natural(paths[i])) for i in dec["evidence_ids"])
+        return (cited[0] if cited else (len(rank), []), _natural(dec["id"]))
+
+    return sorted(profile["decisions"], key=key)
+
+
 def render_decision(index: int, dec: dict[str, Any], evidence: dict[str, dict[str, Any]],
                     manifest: dict[str, Any], profile: dict[str, Any], indent: str = "      ",
                     show_scope: bool = False) -> str:
@@ -851,7 +872,7 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
     out.append(render_tier2(profile, manifest, presentation))
 
     # Decisions: one scannable panel each, details folded away.
-    decisions = profile["decisions"]
+    decisions = ordered_decisions(profile)
     show_scope = profile_has_scope(profile)
     scope_legend = f" {SCOPE_LEGEND}" if show_scope else ""
     out.append(
