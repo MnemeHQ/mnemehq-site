@@ -105,12 +105,12 @@ SECTION_NAME = "Open Architecture"
 
 # Publication dates are editorial facts recorded here, so rendering never reads
 # the clock. A profile without an entry renders with no dates (seo_check warns).
-SECTION_DATES = ("2026-12-07", "2026-12-07")  # (datePublished, dateModified)
+SECTION_DATES = ("2026-12-07", "2026-12-10")  # (datePublished, dateModified)
 PROFILE_DATES = {
-    "adrkit@v1": ("2026-12-07", "2026-12-07"),
-    "backstage@v1": ("2026-12-07", "2026-12-07"),
-    "counterfact@v1": ("2026-12-07", "2026-12-07"),
-    "agentruntime@v1": ("2026-12-07", "2026-12-07"),
+    "adrkit@v1": ("2026-12-07", "2026-12-10"),
+    "backstage@v1": ("2026-12-07", "2026-12-10"),
+    "counterfact@v1": ("2026-12-07", "2026-12-10"),
+    "agentruntime@v1": ("2026-12-07", "2026-12-10"),
 }
 
 # "Related on Mneme": existing Mneme pages only. Descriptions describe those
@@ -123,7 +123,7 @@ RELATED_ON_MNEME = (
     ("/insights/from-decision-records-to-decision-governance/", "From decision records to decision governance",
      "one ADR followed from record to governed decision, stage by stage."),
     ("/concepts/decision-engineering/", "Decision Engineering",
-     "the discipline of discovering, formalising, distributing, enforcing and verifying engineering decisions."),
+     "the discipline of discovering, formalising, distributing, enforcing and verifying the engineering decisions that AI coding agents must follow in agentic software development."),
     ("/integrations/adr-import/", "ADR import",
      "how Mneme imports an existing ADR corpus from your own repository."),
 )
