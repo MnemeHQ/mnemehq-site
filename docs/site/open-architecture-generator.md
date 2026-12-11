@@ -129,7 +129,7 @@ Nothing is written unless every bundle passes the full gate and every guard.
 | Digests and approval | `profile_digest_mismatch`, `approval_digest_mismatch`, `snapshot_digest_mismatch`, `approval_missing`, `profile_slug_mismatch`, `snapshot_id_mismatch`, `parent_digest_rule_violation`, `source_revision_not_approved`, `approved_ref_license_mismatch`, `license_basis_missing` |
 | Anchors | `anchor_hash_mismatch`, `anchor_span_out_of_range`, `anchor_source_unreadable`, `anchor_verification_unavailable` |
 | Gate content | `active_holdout_risk`, `private_source`, `denylisted_key`, `unsafe_string_content`, `synthetic_bundle` |
-| Builder | `duplicate_slug`, `output_inside_site_tree`, `output_not_generator_owned`, `output_write_failed`, `chrome_marker_missing`, `chrome_unavailable`, `template_unavailable`, `template_invalid` |
+| Builder | `duplicate_slug`, `output_inside_site_tree`, `output_not_generator_owned`, `output_write_failed`, `chrome_marker_missing`, `chrome_unavailable`, `template_unavailable`, `template_invalid`, `schema_version_unsupported` |
 | Published allowlist | `allowlist_invalid`, `allowlist_mismatch`, `reserved_slug`, `disclaimer_missing` |
 | Verification record | `verification_record_missing`, `verification_record_invalid`, `verification_record_mismatch`, `verification_record_failed` |
 | `--check` | `check_mismatch`, `check_expected_missing`, `check_unexpected_file` |
@@ -309,6 +309,11 @@ block fails with `approval_missing` even when every digest matches.
   pass, escapes every value with `e()` unless the caller marks it `Raw`, and fails with `template_invalid` when
   slots and values differ. Loops stay in Python and arrive as `Raw` fragments. Tier 1, tier 2 and the decision
   panels are still Python.
+- The page renderer is chosen by the bundle's `schema_version` (`PROFILE_RENDERERS`; today only
+  `oa-profile/0.1`, the value the v0 schema requires). A version with no renderer fails with
+  `schema_version_unsupported`. Each registered version has one golden fixture, and a test fails when a
+  registered version has none. A later schema, or a re-cut of an older profile, adds a renderer and a fixture
+  and runs beside v0. The hub's counts and cards still read v0 fields and need the same treatment then.
 - Output is deterministic: no clock reads, profile array order preserved, UTF-8,
   LF newlines.
 

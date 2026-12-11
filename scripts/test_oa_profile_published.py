@@ -645,3 +645,12 @@ def test_source_type_chip_is_derived_from_the_cited_paths():
         for label in set(labels):
             assert f'<li class="oa-chip">Source: {label}</li>' in page, (entry["slug"], label)
         assert page.count(">Source: ") == len(profile["decisions"])
+
+
+def test_every_published_bundle_renders_under_the_schema_version_it_declares():
+    assert REAL["profiles"]
+    for entry in REAL["profiles"]:
+        profile = json.loads((REPO / entry["bundle"] / "profile.json").read_bytes())
+        version = profile["schema_version"]
+        assert version in b.PROFILE_RENDERERS, f"{entry['slug']} declares {version}, which has no renderer"
+        assert b.profile_renderer(profile) is b.PROFILE_RENDERERS[version]
