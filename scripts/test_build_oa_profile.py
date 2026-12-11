@@ -892,3 +892,87 @@ def test_the_page_lists_decisions_in_the_same_order_as_the_jump_list(tmp_path):
     toc = re.findall(r'<li><a href="#(dec-[^"]+)">', body[body.index('class="oa-toc"'):body.index("</details>", body.index('class="oa-toc"'))])
     panels = re.findall(r'<article class="oa-dec[^"]*" id="(dec-[^"]+)"', body)
     assert toc and toc == panels == [d["id"] for d in b.ordered_decisions(P0)]
+
+
+# -- the profile section table ---------------------------------------------------
+
+
+def _table_ctx(p=None, m=None):
+    return b.section_context(p or P0, m or M0, siblings=[("/open-architecture/x/", "X")], presentation=None)
+
+
+def test_section_table_entries_are_well_formed_and_unique():
+    entries = list(b.iter_sections())
+    ids = [s.id for s in entries]
+    assert len(ids) == len(set(ids)), "section ids are unique"
+    anchors = [s.anchor for s in entries if s.anchor]
+    assert len(anchors) == len(set(anchors)), "DOM anchors are unique"
+    for s in entries:
+        assert (s.render is None) != (not s.children), f"{s.id}: a leaf renders, a container has children"
+        if s.render is None:
+            assert s.opening and s.closing, f"{s.id}: a container opens and closes its markup"
+        else:
+            assert not (s.opening or s.closing), f"{s.id}: a leaf carries no wrapper markup"
+
+
+def test_every_section_in_the_table_renders_its_anchor_in_table_order():
+    ctx = _table_ctx()
+    page = b.render_sections(b.PROFILE_SECTIONS, ctx)
+    cursor = -1
+    for s in b.iter_sections():
+        if not s.anchor or not s.applies(ctx):
+            continue
+        marker = f'id="{s.anchor}"'
+        assert page.count(marker) == 1, f"{s.id}: {marker} appears once"
+        at = page.index(marker)
+        assert at > cursor, f"{s.id} is out of table order"
+        cursor = at
+    assert page == b.render_body(P0, M0, [("/open-architecture/x/", "X")], None)
+
+
+def test_a_section_that_does_not_apply_renders_nothing():
+    def fn(p):
+        p["components"], p["relationships"], p["controls"] = [], [], []
+        p["evidence"] = [ev for ev in p["evidence"] if ev["id"] != "ev-adr-lint-rule"]
+    p = copy.deepcopy(P0)
+    fn(p)
+    ctx = _table_ctx(p)
+    page = b.render_sections(b.PROFILE_SECTIONS, ctx)
+    skipped = [s for s in b.iter_sections() if s.anchor and not s.applies(ctx)]
+    assert {s.id for s in skipped} == {"components", "controls"}
+    for s in skipped:
+        assert f'id="{s.anchor}"' not in page
+    for s in b.iter_sections():
+        if s.anchor and s.applies(ctx):
+            assert f'id="{s.anchor}"' in page
+
+
+def _without(sections, drop):
+    out = []
+    for s in sections:
+        if s.id == drop:
+            continue
+        out.append(b.Section(s.id, s.render, s.applies, s.anchor, s.opening, s.closing, _without(s.children, drop)))
+    return tuple(out)
+
+
+def test_removing_or_reordering_a_table_entry_changes_only_that_section():
+    ctx = _table_ctx()
+    full = b.render_sections(b.PROFILE_SECTIONS, ctx)
+    trimmed = b.render_sections(_without(b.PROFILE_SECTIONS, "badge"), ctx)
+    assert trimmed == full.replace(b.render_badge(ctx.url), "")
+    assert 'id="readme-badge"' in full and 'id="readme-badge"' not in trimmed
+
+    (page,) = b.PROFILE_SECTIONS
+    (breadcrumb, hero, wrap) = page.children
+    swapped = b.Section(page.id, None, page.applies, page.anchor, page.opening, page.closing,
+                        (hero, breadcrumb, wrap))
+    reordered = b.render_sections((swapped,), ctx)
+    assert sorted(reordered.split("\n")) == sorted(full.split("\n")), "the same lines, in a new order"
+    assert reordered.index('<section class="hero">') < reordered.index('class="breadcrumb-nav"')
+
+
+def test_table_containers_balance_their_markup():
+    page = b.render_sections(b.PROFILE_SECTIONS, _table_ctx())
+    for tag in ("div", "section", "details", "aside", "nav", "article"):
+        assert page.count(f"<{tag}") == page.count(f"</{tag}>"), tag

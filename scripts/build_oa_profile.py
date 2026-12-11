@@ -42,6 +42,8 @@ import shutil
 import sys
 import tempfile
 import uuid
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -837,23 +839,72 @@ def render_decision(index: int, dec: dict[str, Any], evidence: dict[str, dict[st
     return "".join(out)
 
 
-def render_body(profile: dict[str, Any], manifest: dict[str, Any],
-                siblings: list[tuple[str, str]] | None = None,
-                presentation: dict[str, Any] | None = None) -> str:
-    name = profile["project_name"]
-    evidence = {ev["id"]: ev for ev in profile["evidence"]}
-    base = page_base_url(manifest)
-    url = f"{base}/{SECTION_PATH}/{profile['project_slug']}/"
-    dates = profile_dates(manifest)
-    out: list[str] = ['<div class="oa-page">\n']
+@dataclass(frozen=True)
+class SectionContext:
+    """What every profile section renderer reads. Built once per page, never mutated."""
 
-    out.append(_breadcrumb([("Home", "/"), ("Open Architecture", f"/{SECTION_PATH}/"), (name, None)]))
+    profile: dict[str, Any]
+    manifest: dict[str, Any]
+    siblings: list[tuple[str, str]]
+    presentation: dict[str, Any] | None
+    name: str
+    evidence: dict[str, dict[str, Any]]
+    url: str
+    dates: tuple[str, str] | None
+
+
+def section_context(profile: dict[str, Any], manifest: dict[str, Any],
+                    siblings: list[tuple[str, str]] | None = None,
+                    presentation: dict[str, Any] | None = None) -> SectionContext:
+    base = page_base_url(manifest)
+    return SectionContext(
+        profile=profile,
+        manifest=manifest,
+        siblings=siblings or [],
+        presentation=presentation,
+        name=profile["project_name"],
+        evidence={ev["id"]: ev for ev in profile["evidence"]},
+        url=f"{base}/{SECTION_PATH}/{profile['project_slug']}/",
+        dates=profile_dates(manifest),
+    )
+
+
+def _always(_ctx: SectionContext) -> bool:
+    return True
+
+
+@dataclass(frozen=True)
+class Section:
+    """One entry in the profile page's section table.
+
+    `id` names the entry in the table and is unique. `anchor` is the DOM id the entry's output
+    carries (None when it has none), so a test can tell a section is present. A leaf has a
+    `render`; a container has `children` and the markup it opens and closes with. `applies`
+    decides whether the entry appears at all: a section that does not apply, and everything
+    inside it, renders nothing, with no placeholder wording.
+    """
+
+    id: str
+    render: Callable[[SectionContext], str] | None = None
+    applies: Callable[[SectionContext], bool] = _always
+    anchor: str | None = None
+    opening: str = ""
+    closing: str = ""
+    children: tuple["Section", ...] = ()
+
+
+def render_breadcrumb(ctx: SectionContext) -> str:
+    return _breadcrumb([("Home", "/"), ("Open Architecture", f"/{SECTION_PATH}/"), (ctx.name, None)])
+
+
+def render_hero(ctx: SectionContext) -> str:
+    profile = ctx.profile
     repos = "".join(
         f'<li class="oa-chip">{_link(f"https://github.com/{r["repository"]}", r["repository"])}'
         "</li>"
         for r in profile["source_revisions"]
     )
-    out.append(
+    return (
         '<section class="hero">\n'
         + OA_MARK
         + '  <div class="section-eyebrow">Open Architecture profile</div>\n'
@@ -862,23 +913,30 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
         f'  <ul class="oa-chips" aria-label="Profile identity">{repos}'
         f'<li class="oa-chip">Profile date {e(profile["reviewed_at"])}</li>'
         "</ul>\n"
-        + render_byline(dates)
+        + render_byline(ctx.dates)
         + "</section>\n\n"
-        '<div class="wrap">\n\n'
     )
 
-    # Cascade: tier 1 (senior leaders), tier 2 (heads of department), then tier 3 below.
-    out.append(render_tier1(profile, manifest, presentation))
-    out.append(render_tier2(profile, manifest, presentation))
 
-    # Decisions: one scannable panel each, details folded away.
+def render_summary(ctx: SectionContext) -> str:
+    return render_tier1(ctx.profile, ctx.manifest, ctx.presentation)
+
+
+def render_meaning(ctx: SectionContext) -> str:
+    return render_tier2(ctx.profile, ctx.manifest, ctx.presentation)
+
+
+def render_decisions(ctx: SectionContext) -> str:
+    """Decisions: one scannable panel each, details folded away."""
+    profile = ctx.profile
+    out: list[str] = []
     decisions = ordered_decisions(profile)
     show_scope = profile_has_scope(profile)
     scope_legend = f" {SCOPE_LEGEND}" if show_scope else ""
     out.append(
         '  <section class="oa-decisions" id="decisions" aria-labelledby="decisions-heading">\n'
         '    <div class="oa-section-head">\n'
-        f'      <h2 id="decisions-heading">Selected decisions read from {e(name)}</h2>\n'
+        f'      <h2 id="decisions-heading">Selected decisions read from {e(ctx.name)}</h2>\n'
         f"      <p>{e(_plural(len(decisions), 'decision'))}. Documented means the project's own documents state it."
         f" Inferred means our reading across several sources. {SOURCE_LEGEND} Lifecycle is the status the project"
         f" gives it, such as accepted; unknown means we show no status.{scope_legend}</p>\n"
@@ -890,68 +948,79 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
     out.append("      </ol>\n    </details>\n")
     out.append('    <div class="oa-dec-list">\n')
     for i, dec in enumerate(decisions, start=1):
-        out.append(render_decision(i, dec, evidence, manifest, profile, show_scope=show_scope))
+        out.append(render_decision(i, dec, ctx.evidence, ctx.manifest, profile, show_scope=show_scope))
     out.append("    </div>\n  </section>\n\n")
+    return "".join(out)
 
-    # Components and relationships: the accessible text equivalent, stated edges only.
-    components = profile["components"]
-    relationships = profile["relationships"]
-    if components:
-        names = {c["id"]: c["name"] for c in components}
-        out.append('  <div class="prose-section" id="components">\n    <h2>Components</h2>\n')
-        out.append('    <ul class="oa-list">\n')
-        for comp in components:
+
+def has_components(ctx: SectionContext) -> bool:
+    return bool(ctx.profile["components"])
+
+
+def render_components(ctx: SectionContext) -> str:
+    """Components and relationships: the accessible text equivalent, stated edges only."""
+    out: list[str] = []
+    components = ctx.profile["components"]
+    relationships = ctx.profile["relationships"]
+    names = {c["id"]: c["name"] for c in components}
+    out.append('  <div class="prose-section" id="components">\n    <h2>Components</h2>\n')
+    out.append('    <ul class="oa-list">\n')
+    for comp in components:
+        out.append(
+            f'      <li id="{e(comp["id"])}"><strong>{e(comp["name"])}</strong>: {e(comp["description"])}\n'
+        )
+        out.append(_evidence_list(comp["evidence_ids"], ctx.evidence, "        "))
+        out.append("      </li>\n")
+    out.append("    </ul>\n")
+    if relationships:
+        out.append('    <p class="oa-sub">Relationships</p>\n    <ul class="oa-list">\n')
+        for rel in relationships:
+            kind = rel["kind"].replace("_", " ")
             out.append(
-                f'      <li id="{e(comp["id"])}"><strong>{e(comp["name"])}</strong>: {e(comp["description"])}\n'
+                f"      <li>{e(names[rel['from']])} <em>{e(kind)}</em> {e(names[rel['to']])}\n"
             )
-            out.append(_evidence_list(comp["evidence_ids"], evidence, "        "))
+            out.append(_evidence_list(rel["evidence_ids"], ctx.evidence, "        "))
             out.append("      </li>\n")
         out.append("    </ul>\n")
-        if relationships:
-            out.append('    <p class="oa-sub">Relationships</p>\n    <ul class="oa-list">\n')
-            for rel in relationships:
-                kind = rel["kind"].replace("_", " ")
-                out.append(
-                    f"      <li>{e(names[rel['from']])} <em>{e(kind)}</em> {e(names[rel['to']])}\n"
-                )
-                out.append(_evidence_list(rel["evidence_ids"], evidence, "        "))
-                out.append("      </li>\n")
-            out.append("    </ul>\n")
-        out.append("  </div>\n\n")
+    out.append("  </div>\n\n")
+    return "".join(out)
 
-    # Controls.
-    controls = profile["controls"]
-    if controls:
-        out.append('  <div class="prose-section" id="controls">\n    <h2>Controls</h2>\n')
-        out.append(
-            "    <p>Observed controls are mechanisms the cited evidence shows at the pinned revision."
-            " Candidate controls are suggested by the evidence and not confirmed."
-            " Neither is enforcement proof.</p>\n"
-        )
-        out.append('    <ul class="oa-list">\n')
-        for ctl in controls:
-            label = CONTROL_STATUS_LABELS[ctl["status"]]
-            out.append(
-                f'      <li id="{e(ctl["id"])}"><span class="oa-label">{e(label)}, not enforcement proof</span>'
-                f" {e(ctl['description'])}\n"
-            )
-            out.append(_evidence_list(ctl["evidence_ids"], evidence, "        "))
-            out.append("      </li>\n")
-        out.append("    </ul>\n  </div>\n\n")
 
-    # Tier 3, part two: method, limits, source, snapshot and citation sit in one closed fold.
-    # oa-profile-v3.js opens it when a link or address points inside it.
-    out.append(render_badge(url))
+def has_controls(ctx: SectionContext) -> bool:
+    return bool(ctx.profile["controls"])
+
+
+def render_controls(ctx: SectionContext) -> str:
+    out: list[str] = []
+    out.append('  <div class="prose-section" id="controls">\n    <h2>Controls</h2>\n')
     out.append(
-        '  <details class="oa-fold oa-method" id="method">\n'
-        "    <summary>Method, limits and citation</summary>\n"
-        '    <div class="oa-method-body">\n'
+        "    <p>Observed controls are mechanisms the cited evidence shows at the pinned revision."
+        " Candidate controls are suggested by the evidence and not confirmed."
+        " Neither is enforcement proof.</p>\n"
     )
+    out.append('    <ul class="oa-list">\n')
+    for ctl in ctx.profile["controls"]:
+        label = CONTROL_STATUS_LABELS[ctl["status"]]
+        out.append(
+            f'      <li id="{e(ctl["id"])}"><span class="oa-label">{e(label)}, not enforcement proof</span>'
+            f" {e(ctl['description'])}\n"
+        )
+        out.append(_evidence_list(ctl["evidence_ids"], ctx.evidence, "        "))
+        out.append("      </li>\n")
+    out.append("    </ul>\n  </div>\n\n")
+    return "".join(out)
 
-    # About: the answer-first summary and the methodology link.
+
+def render_badge_section(ctx: SectionContext) -> str:
+    return render_badge(ctx.url)
+
+
+def render_about(ctx: SectionContext) -> str:
+    """About: the answer-first summary and the methodology link."""
+    out: list[str] = []
     out.append(
         '  <div class="prose-section oa-about" id="about-this-profile">\n    <h2>About this profile</h2>\n'
-        f'    <p class="oa-glance">{e(glance_text(profile, manifest))}</p>\n'
+        f'    <p class="oa-glance">{e(glance_text(ctx.profile, ctx.manifest))}</p>\n'
         '    <div class="oa-note" role="note">\n'
     )
     out.append(
@@ -962,22 +1031,27 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
         "    </div>\n"
         "  </div>\n\n"
     )
+    return "".join(out)
 
-    # Profile limitations.
+
+def render_limitations(ctx: SectionContext) -> str:
+    out: list[str] = []
     out.append('  <div class="prose-section" id="limitations">\n    <h2>Limitations</h2>\n')
     out.append('    <ul class="oa-list">\n')
-    out.extend(f"      <li>{e(item)}</li>\n" for item in profile["limitations"])
+    out.extend(f"      <li>{e(item)}</li>\n" for item in ctx.profile["limitations"])
     out.append("    </ul>\n")
-    exclusions = manifest.get("exclusions") or []
+    exclusions = ctx.manifest.get("exclusions") or []
     if exclusions:
         out.append('    <p class="oa-sub">Excluded from this profile</p>\n    <ul class="oa-list">\n')
         out.extend(f"      <li>{e(item)}</li>\n" for item in exclusions)
         out.append("    </ul>\n")
     out.append("  </div>\n\n")
+    return "".join(out)
 
-    # Reference: source and snapshot as two label/value records on one shared label column
-    # (surface-oa-v1.css, "Profile footer"). Markup only: the text is unchanged.
-    out.append('  <div class="oa-ref">\n')
+
+def render_source(ctx: SectionContext) -> str:
+    profile, manifest = ctx.profile, ctx.manifest
+    out: list[str] = []
     out.append('  <div class="prose-section oa-rec" id="source">\n    <h2>Source</h2>\n')
     out.append(
         '    <p class="oa-rec-row"><span class="oa-rec-k">Upstream repository:</span>'
@@ -997,7 +1071,12 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
     out.append("    </ul>\n    </div>\n")
     out.append(f"    <p class=\"oa-rec-note\">{e(manifest['license_attribution']['attribution_text'])}</p>\n")
     out.append("  </div>\n\n")
+    return "".join(out)
 
+
+def render_snapshot(ctx: SectionContext) -> str:
+    profile, manifest, presentation = ctx.profile, ctx.manifest, ctx.presentation
+    out: list[str] = []
     out.append('  <div class="prose-section oa-rec" id="snapshot">\n    <h2>Snapshot</h2>\n')
     out.append('    <dl class="oa-rec-list">\n')
     rows: list[tuple[str, Any]] = [
@@ -1026,19 +1105,22 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
         '    <p class="oa-rec-note">A published snapshot is never edited in place. A correction is published as a new'
         " profile version with its own snapshot digest.</p>\n"
         "  </div>\n"
-        "  </div>\n\n"
     )
+    return "".join(out)
 
-    # How to cite: the snapshot is the citable unit; decisions have stable anchors.
+
+def render_cite(ctx: SectionContext) -> str:
+    """How to cite: the snapshot is the citable unit; decisions have stable anchors."""
+    profile, manifest, url = ctx.profile, ctx.manifest, ctx.url
     first = profile["decisions"][0]["id"]
     revs = "; ".join(f"{r['repository']} at {r['commit_sha']}" for r in profile["source_revisions"])
-    published = f" Published {human_date(dates[0])}." if dates else ""
+    published = f" Published {human_date(ctx.dates[0])}." if ctx.dates else ""
     citation = (
         f"Mneme HQ. {profile_h1(profile)}. Open Architecture profile, snapshot {manifest['snapshot_id']}"
         f" (profile version {manifest['profile_version']}, {manifest['snapshot_digest']}). Source: {revs}."
         f"{published} {url}"
     )
-    out.append(
+    return (
         '  <div class="prose-section" id="cite">\n    <h2>How to cite this profile</h2>\n'
         "    <p>Cite the snapshot, not the page alone: a later version gets a new snapshot id and digest,"
         " and this one stays as published.</p>\n"
@@ -1049,12 +1131,15 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
         "  </div>\n\n"
     )
 
-    out.append("    </div>\n  </details>\n\n")
 
-    out.append(render_related(siblings or []))
+def render_related_section(ctx: SectionContext) -> str:
+    return render_related(ctx.siblings)
 
-    # Review and next-step CTAs: one end block, two destinations.
-    out.append(
+
+def render_review(ctx: SectionContext) -> str:
+    """Review and next-step CTAs: one end block, two destinations."""
+    name, profile, manifest = ctx.name, ctx.profile, ctx.manifest
+    return (
         '  <aside class="cta-block-end" id="review" aria-label="Corrections and next steps">\n'
         f"    <h3>Maintain {e(name)}, or want this for your own repository?</h3>\n"
         f"    <p>If you maintain {e(name)} and something here is wrong or missing, review it in public"
@@ -1068,10 +1153,78 @@ def render_body(profile: dict[str, Any], manifest: dict[str, Any],
         f"      {review_link(page_review_url(profile, manifest), 'Review this page on GitHub', 'cta-btn-outline')}\n"
         "    </div>\n"
         "  </aside>\n\n"
-        "</div>\n"
-        "</div>\n\n"
     )
+
+
+# The profile page body, in page order. Adding, removing or reordering a section is an edit to this
+# table. Tier 1 (senior leaders) and tier 2 (heads of department) come first, then tier 3: one panel
+# per decision, components and controls, the badge card, and one closed fold holding method, limits,
+# source, snapshot and citation. oa-profile-v3.js opens the fold when a link or address points
+# inside it. Related and the end block follow outside the fold.
+PROFILE_SECTIONS: tuple[Section, ...] = (
+    Section("page", opening='<div class="oa-page">\n', closing="</div>\n\n", children=(
+        Section("breadcrumb", render_breadcrumb),
+        Section("hero", render_hero),
+        Section("wrap", opening='<div class="wrap">\n\n', closing="</div>\n", children=(
+            Section("summary", render_summary, anchor="summary"),
+            Section("meaning", render_meaning, anchor="meaning"),
+            Section("decisions", render_decisions, anchor="decisions"),
+            Section("components", render_components, applies=has_components, anchor="components"),
+            Section("controls", render_controls, applies=has_controls, anchor="controls"),
+            Section("badge", render_badge_section, anchor="readme-badge"),
+            Section(
+                "method",
+                anchor="method",
+                opening=(
+                    '  <details class="oa-fold oa-method" id="method">\n'
+                    "    <summary>Method, limits and citation</summary>\n"
+                    '    <div class="oa-method-body">\n'
+                ),
+                closing="    </div>\n  </details>\n\n",
+                children=(
+                    Section("about", render_about, anchor="about-this-profile"),
+                    Section("limitations", render_limitations, anchor="limitations"),
+                    # Source and snapshot are two label/value records on one shared label column
+                    # (surface-oa-v1.css, "Profile footer").
+                    Section("reference", opening='  <div class="oa-ref">\n', closing="  </div>\n\n", children=(
+                        Section("source", render_source, anchor="source"),
+                        Section("snapshot", render_snapshot, anchor="snapshot"),
+                    )),
+                    Section("cite", render_cite, anchor="cite"),
+                ),
+            ),
+            Section("related", render_related_section, anchor="related"),
+            Section("review", render_review, anchor="review"),
+        )),
+    )),
+)
+
+
+def iter_sections(sections: tuple[Section, ...] = PROFILE_SECTIONS) -> Iterator[Section]:
+    """Every entry of the table, containers before their children, in page order."""
+    for section in sections:
+        yield section
+        yield from iter_sections(section.children)
+
+
+def render_sections(sections: tuple[Section, ...], ctx: SectionContext) -> str:
+    out: list[str] = []
+    for section in sections:
+        if not section.applies(ctx):
+            continue
+        if section.render is not None:
+            out.append(section.render(ctx))
+        else:
+            out.append(section.opening)
+            out.append(render_sections(section.children, ctx))
+            out.append(section.closing)
     return "".join(out)
+
+
+def render_body(profile: dict[str, Any], manifest: dict[str, Any],
+                siblings: list[tuple[str, str]] | None = None,
+                presentation: dict[str, Any] | None = None) -> str:
+    return render_sections(PROFILE_SECTIONS, section_context(profile, manifest, siblings, presentation))
 
 
 def badge_markdown(url: str) -> str:

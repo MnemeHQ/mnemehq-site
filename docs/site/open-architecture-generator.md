@@ -293,6 +293,10 @@ block fails with `approval_missing` even when every digest matches.
   `#dec-...` anchor, a "How to cite this profile" block and a "Related on
   Mneme" block (`RELATED_ON_MNEME`, existing Mneme pages only). None of this
   copy may add a claim about the profiled project.
+- The profile page body is an ordered table, `PROFILE_SECTIONS` in `build_oa_profile.py`:
+  each entry has an `id`, a renderer (or child entries with the markup that wraps them), an
+  `applies` test and the DOM `anchor` it emits. Adding, removing or reordering a section is one
+  edit to the table; `render_body` only walks it. A test iterates the table.
 - Output is deterministic: no clock reads, profile array order preserved, UTF-8,
   LF newlines.
 
