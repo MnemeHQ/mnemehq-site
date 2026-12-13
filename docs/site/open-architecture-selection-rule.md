@@ -105,9 +105,10 @@ schema accepts; eligibility does not depend on lifecycle.
 ### Inferred decisions
 
 An inferred decision (`interpretation: inferred`) is a curator's synthesis across records, not a
-candidate the project wrote down. It is outside the population and does not take a selected slot. If a
-profile includes one, the record lists it separately with the records it draws on, and it counts
-towards the size limit below.
+candidate the project wrote down. It is outside the population, so it is never counted as identified,
+eligible or selected. It still takes one of the profile's decision places, so it counts towards the size
+limit below, and the number of selected candidates is the cap minus the number of inferred decisions.
+If a profile includes one, the record lists it separately with the records it draws on.
 
 ## Target size
 
