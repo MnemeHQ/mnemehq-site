@@ -1796,8 +1796,9 @@ def load_published(allowlist: Path, *, root: Path | None = None
 # One page renderer per profile schema_version. A bundle renders under the version it declares, so a
 # later schema (MnemeHQ/mneme#866) and a re-cut of an older profile can be published beside v0: add the
 # renderer here and one golden fixture per version (tests/open_architecture/expected, see the generator
-# doc). The gate (oa_profile_contract) currently accepts only "oa-profile/0.1"; the hub's index and cards
-# aggregate v0 fields (profile_facts, card_facts) and need the same treatment when a second version exists.
+# doc). The gate accepts the versions registered in oa_profile_contract.CONTRACTS (today only
+# "oa-profile/0.1"), and a test keeps the two registries' keys equal. The hub's index and cards aggregate v0
+# fields (profile_facts, card_facts) and need the same treatment when a second version exists.
 PROFILE_RENDERERS: dict[str, Callable[..., str]] = {
     "oa-profile/0.1": render_page_v0,
 }

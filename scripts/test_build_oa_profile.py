@@ -1065,6 +1065,10 @@ def test_every_registered_schema_version_has_a_golden_fixture_that_renders_byte_
         }, version
 
 
+def test_every_version_the_gate_accepts_has_a_renderer_and_no_other():
+    assert set(b.PROFILE_RENDERERS) == set(b.contract.CONTRACTS)
+
+
 def test_the_declared_schema_version_picks_the_renderer():
     assert b.profile_renderer(P0) is b.render_page_v0
     assert P0["schema_version"] == "oa-profile/0.1"
