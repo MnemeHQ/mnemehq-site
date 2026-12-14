@@ -11,7 +11,7 @@
   "surface": "Claude Code",
   "end_up": "Claude Code refusing to write a direct database import under <code>app/handlers/</code>, with the broken decision named in the feedback the agent receives.",
   "date": "2026-10-04",
-  "modified": "2026-10-15",
+  "modified": "2026-12-01",
   "answer": "Load the Mneme plugin in Claude Code. Its hook, a command Claude Code runs before the agent edits a file, checks each change against your recorded decisions and blocks a violation, so the file doesn&rsquo;t change and the agent sees why. Shell writes it can&rsquo;t check in advance are caught when the agent finishes its turn."
 }
 -->
@@ -94,11 +94,12 @@ mneme-hook &lt; events/stop.json</pre>
 
   <section class="prose-section" id="troubleshooting">
     <h2>Troubleshooting</h2>
+    <p>Check passed or failed when you expected the opposite? <a href="/docs/how-to/why-a-decision-did-or-did-not-apply/">Find out why a decision did or didn&rsquo;t apply</a> lists each cause, the command that shows it, and the fix.</p>
     <h3>Nothing is ever blocked, and the hook prints nothing</h3>
-    <p>The hook didn't find a memory file. It looks for <code>.mneme/project_memory.json</code> in the session's working directory and each parent directory, or at the path in <code>MNEME_MEMORY</code>. With no memory file it allows every change silently:</p>
+    <p>The hook didn't find a memory file. For a file write it looks for <code>.mneme/project_memory.json</code> in that file's directory and each parent; for shell commands and the end-of-turn check it starts from the session's working directory. <code>MNEME_MEMORY</code> overrides both. With no memory file it allows every change silently:</p>
     <pre class="term-block" data-fixture="cmd">MNEME_MEMORY=missing.json mneme-hook &lt; events/write-direct-import.json</pre>
     <pre class="term-block" data-fixture="out:no-memory-file"></pre>
-    <p>Start Claude Code from the repository root, or set <code>MNEME_MEMORY</code>.</p>
+    <p>Keep <code>.mneme/project_memory.json</code> in the repository the agent edits and start Claude Code from its root, or set <code>MNEME_MEMORY</code>.</p>
 
     <h3><code>not inside a git work tree</code></h3>
     <pre class="term-block" data-fixture="out:stop-no-git"></pre>
