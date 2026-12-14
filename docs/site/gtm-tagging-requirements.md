@@ -4,6 +4,7 @@ Status: canonical tags LIVE since 2026-08-30 (version 5). Legacy duplicate
 tags PAUSED 2026-09-03 (version 6, "Attribution params + legacy duplicate
 cutover"), which also added the three attribution DLVs.
 Last verified against GTM container `GTM-KL7FB67N`: 2026-09-05 (version 7).
+Open Architecture events routed 2026-12-14 (version 11, see the Open Architecture events section).
 
 **2026-09-03 is the clean measurement baseline.** Canonical analytics did not
 exist before 2026-08-30 and ran duplicated until 2026-09-03. Do not infer
@@ -90,7 +91,7 @@ URL-hash restores are not sent.
 The chooser's "Open the ... setup" and integration links are ordinary
 `cta_click` events (`cta_intent: setup|integration`).
 
-### Open Architecture events (pending GTM change)
+### Open Architecture events (routed since container version 11, 2026-12-14)
 
 Sent by `site/assets/js/oa-analytics-v2.js` (v1 stays served for cached pages), loaded only on
 `/open-architecture/` pages (site #389), for clicks on elements carrying `data-oa-event`, and for
@@ -110,9 +111,13 @@ opening a decision's Why, Limits or Evidence fold:
 ```
 
 No link text, URL or visitor data is sent; the script applies the same dev-host
-guard as `cta-analytics.js`. These events are **not yet routed**: GTM needs the
-regex in section 4 extended with `|oa_(source|maintainer_review|audit_cta|methodology|missing_decision|profile|related)_click|oa_decision_open`
-and five DLVs (`project_slug`, `profile_version`, `target_slug`, `decision_id`, `panel`) mapped on the router tag. They
+guard as `cta-analytics.js`. These events are **routed**: container version 11
+(published 2026-12-14) extended the regex in section 4 with
+`|oa_(source|maintainer_review|audit_cta|methodology|missing_decision|profile|related)_click|oa_decision_open`
+and mapped five DLVs (`project_slug`, `profile_version`, `target_slug`, `decision_id`, `panel`) on the router tag.
+The published `gtm.js` was checked for the regex and the five keys; delivery to GA4 and BigQuery has not
+yet been checked. Events dispatched before 2026-12-14 were never routed. The parameters are not registered as
+GA4 custom dimensions, so they are visible in the BigQuery export but not in GA4 reports. They
 are funnel signals, not key events. The audit CTA on these pages also carries
 `data-cta-intent="audit"`, so the canonical `cta_click` keeps counting it; do not
 add `oa_audit_cta_click` to any conversion or funnel count that already uses
@@ -191,6 +196,11 @@ Create Data Layer Variables (version 2) with these exact names:
 | `DLV - setup_goal` | `setup_goal` |
 | `DLV - setup_env` | `setup_env` |
 | `DLV - setup_env_status` | `setup_env_status` |
+| `DLV - project_slug` | `project_slug` |
+| `DLV - profile_version` | `profile_version` |
+| `DLV - target_slug` | `target_slug` |
+| `DLV - decision_id` | `decision_id` |
+| `DLV - panel` | `panel` |
 
 Do not rely on Event Settings to discover arbitrary data-layer keys. Each GA4
 event parameter must be explicitly mapped to the corresponding DLV.
@@ -199,8 +209,8 @@ event parameter must be explicitly mapped to the corresponding DLV.
 
 Use one Custom Event trigger named `Custom Event - Canonical Analytics`:
 
-- Event name: `^(cta_click|code_copy|setup_choice|pilot_form_(start|attempt|error|success)|audit_(screen_view|input_selected|start|complete|error|baseline_saved|reaudit_(start|complete)|comparison_view|decision_(toggle|view)|rule_copy|export))$`
-  (the `audit_*` branch carries the hosted Audit's events, added in container version 7)
+- Event name: `^(cta_click|code_copy|setup_choice|pilot_form_(start|attempt|error|success)|audit_(screen_view|input_selected|start|complete|error|baseline_saved|reaudit_(start|complete)|comparison_view|decision_(toggle|view)|rule_copy|export)|oa_(source|maintainer_review|audit_cta|methodology|missing_decision|profile|related)_click|oa_decision_open)$`
+  (the `audit_*` branch carries the hosted Audit's events, added in container version 7; the `oa_*` branches carry the Open Architecture events, added in version 11)
 - Use regex matching: enabled
 - Fires on: **All Custom Events**
 
@@ -208,7 +218,7 @@ Attach it to one GA4 Event tag named `GA4 - Canonical dataLayer event`:
 
 - Measurement ID: `G-ZZ9YG12PPX`
 - Event name: `{{Event}}`
-- Event parameters: explicitly map all fourteen DLVs listed in section 3
+- Event parameters: explicitly map every DLV listed in section 3
 
 Parameters that are not present on an event resolve to `undefined` and are not
 sent. This router preserves the originating event name while keeping one
