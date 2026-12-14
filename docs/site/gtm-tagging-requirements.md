@@ -92,23 +92,27 @@ The chooser's "Open the ... setup" and integration links are ordinary
 
 ### Open Architecture events (pending GTM change)
 
-Sent by `site/assets/js/oa-analytics-v1.js`, loaded only on `/open-architecture/`
-pages (site #389), for clicks on elements carrying `data-oa-event`:
+Sent by `site/assets/js/oa-analytics-v2.js` (v1 stays served for cached pages), loaded only on
+`/open-architecture/` pages (site #389), for clicks on elements carrying `data-oa-event`, and for
+opening a decision's Why, Limits or Evidence fold:
 
 ```js
 {
-  event: 'oa_source_click|oa_maintainer_review_click|oa_audit_cta_click|oa_methodology_click|oa_missing_decision_click',
+  event: 'oa_source_click|oa_maintainer_review_click|oa_audit_cta_click|oa_methodology_click|oa_missing_decision_click|oa_profile_click|oa_related_click|oa_decision_open',
   project_slug: '<profile slug, e.g. adrkit>',   // omitted on the index and methodology pages
   profile_version: '<profile version, e.g. 1>',  // omitted on the index and methodology pages
   source_page: '<pathname>',
-  page_type: 'open_architecture'
+  page_type: 'open_architecture',
+  target_slug: '<profile slug>',   // oa_profile_click only: hub cards and the sibling links on a profile
+  decision_id: '<decision anchor id>', // oa_decision_open only
+  panel: 'why|limits|evidence'         // oa_decision_open only
 }
 ```
 
 No link text, URL or visitor data is sent; the script applies the same dev-host
 guard as `cta-analytics.js`. These events are **not yet routed**: GTM needs the
-regex in section 4 extended with `|oa_(source|maintainer_review|audit_cta|methodology|missing_decision)_click`
-and two DLVs (`project_slug`, `profile_version`) mapped on the router tag. They
+regex in section 4 extended with `|oa_(source|maintainer_review|audit_cta|methodology|missing_decision|profile|related)_click|oa_decision_open`
+and five DLVs (`project_slug`, `profile_version`, `target_slug`, `decision_id`, `panel`) mapped on the router tag. They
 are funnel signals, not key events. The audit CTA on these pages also carries
 `data-cta-intent="audit"`, so the canonical `cta_click` keeps counting it; do not
 add `oa_audit_cta_click` to any conversion or funnel count that already uses
