@@ -24,8 +24,8 @@ agent that did not produce the thing it checks.
 | A. Capture | `sonnet`, `medium`, one agent | 1.1–1.5 | ChatGPT project → `transcript.md` per chat + candidate list |
 | — | orchestrator | 1.7 | confirm the chat list with the user |
 | B. Sources | `sonnet`, `medium`, one agent | 3.1 (fetch) | transcripts → `sources/` (excerpts, PDFs, rendered chart pages, final URLs) |
-| C. Brief + draft | `opus`, `medium`, one per chat, in parallel | 2, 3.1 (verify) –3.4.2 | transcript + sources → brief, `body.html`, `faq.json`, slop score, lint result |
-| D. Cold read | `sonnet`, `low`, fresh, one per draft | 3.4.3 | `body.html` only → `coldread.md` |
+| C. Brief + draft | `opus`, `medium`, one per chat, in parallel | 2, 3.1 (verify) –3.4.3 | transcript + sources → brief, `body.html`, `faq.json`, slop score, lint result |
+| D. Cold read | `sonnet`, `low`, fresh, one per draft | 3.4.4 | `body.html` only → `coldread.md` |
 | E. Claim audit | `opus`, `medium`, fresh, one per draft | 5.1–5.2 (`claim-audit` skill) | `body.html` + brief + `sources/` → `audit.md` (every Mneme claim classified, every figure re-checked) |
 | — | orchestrator | — | loop C ← D/E findings until both pass; confirm titles, count and dates with the user |
 | F. Publish | `sonnet`, `medium`, one agent, articles in sequence | 3.5–4, 5.4 (no label) | approved drafts → page, manifest, registration, OG, validators, one PR per article + the docs PR |

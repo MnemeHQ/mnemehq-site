@@ -6,7 +6,7 @@ description: Use when writing or revising reader-facing copy on mnemehq.com (use
 # Mneme site voice and page templates
 
 The reference for how Mneme sounds is Theo's O'Reilly Radar article "When Architecture Decisions
-Actually Apply" (13 October 2026), which O'Reilly accepted without changes:
+Actually Apply":
 https://www.oreilly.com/radar/when-architecture-decisions-actually-apply/. It is the reference for
 the voice, not a template for the structure of every page.
 
@@ -126,11 +126,15 @@ they don't use an invented failure story to make Mneme look better.
 Reader's question: what does this change about how I understand the problem? This is where the
 article's voice is kept most closely.
 
-Title states the idea or finding. Open on a substantive claim, then establish the case, the current
-understanding, the new evidence, what it changes and what it leaves open. Separate results from
-interpretation from speculation. First person only for work we did and judgments we formed. The
-conclusion returns to the argument, now further developed. No product pitch in the body; the CTA is
-separate and at the end. Process and gates: `publish-insight`.
+Title states the idea or finding. Which opening applies depends on the piece. A report-anchored
+piece (built on a named report, vendor or paper) leads with that entity, as `PUBLISHING.md` [ED]
+requires, then moves to the claim. An original or point-of-view piece opens on the substantive claim
+itself and keeps its concept-first title. Either way, establish the case, the current understanding,
+the new evidence, what it changes and what it leaves open. Separate results from interpretation from
+speculation. First person only for work we did and judgments we formed. The conclusion returns to the
+argument, now further developed. No product pitch in the body; the CTA is separate and at the end (the
+closing "Where Mneme fits" block is that CTA block, not body prose). Process and gates:
+`publish-insight`.
 
 ### Educational: docs, how-to, concept, reference
 Reader's question: how do I understand or do this correctly? Don't manufacture a narrative.
@@ -158,7 +162,7 @@ All of these were on the nine use-case pages Theo rejected on 2026-12-08:
 | Over-signposting | "The takeaway:", "The evidence:" in headings | Let the section's content show its purpose |
 | A punchline at every section end | memorable last lines | End when the explanation ends |
 | "Ruled out" everywhere | dozens of uses | "forbids", "decided against", or just the rule |
-| Long hero lede | 79 to 105 words, sentences of 35 to 44 words (second rewrite, 2026-12-08) | 35 to 50 words; long sentences go in the body |
+| Long hero lede | 79 to 105 words, sentences of 35 to 44 words (second rewrite, 2026-12-08) | 30 to 40 words; long sentences go in the body |
 | Every lede ending on what passes | "…: a renamed import passes." on 7 of 9 pages | Put the case that passes in the limits section |
 | Copying this skill's example wording | "which keeps it predictable and narrow" on 4 pages | Write each page's sentence from its own case |
 | The same middle on every page | the O'Reilly paragraph, a guidance-versus-check paragraph and a prohibition-versus-sanctioned-path paragraph on 6 to 8 of 8 pages | Cite the experiment in full on one or two pages, and briefly elsewhere only where it adds something; make each page's reframe from its own case |
