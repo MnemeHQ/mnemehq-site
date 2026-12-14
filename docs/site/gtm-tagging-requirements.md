@@ -116,9 +116,10 @@ guard as `cta-analytics.js`. These events are **routed**: container version 11
 `|oa_(source|maintainer_review|audit_cta|methodology|missing_decision|profile|related)_click|oa_decision_open`
 and mapped five DLVs (`project_slug`, `profile_version`, `target_slug`, `decision_id`, `panel`) on the router tag.
 The published `gtm.js` was checked for the regex and the five keys; delivery to GA4 and BigQuery has not
-yet been checked. Events dispatched before 2026-12-14 were never routed. The parameters are not registered as
-GA4 custom dimensions, so they are visible in the BigQuery export but not in GA4 reports. They
-are funnel signals, not key events. The audit CTA on these pages also carries
+yet been checked. Events dispatched before 2026-12-14 were never routed. The five parameters were registered
+as event-scoped GA4 custom dimensions on 2026-12-14 (OA project slug, OA profile version, OA target slug,
+OA decision ID, OA decision panel), so they appear in GA4 reports for events received after that date, not
+for earlier ones. They are funnel signals, not key events. The audit CTA on these pages also carries
 `data-cta-intent="audit"`, so the canonical `cta_click` keeps counting it; do not
 add `oa_audit_cta_click` to any conversion or funnel count that already uses
 `cta_click`, or the click is counted twice.
