@@ -1,0 +1,74 @@
+# Guide: /docs/how-to/roll-out-guardrails-in-observe-mode/
+steps:
+  # Stage 1: import the decisions
+  - name: init
+    run: mneme init
+  - name: import-decisions
+    run: mneme adr import docs/adr --memory .mneme/project_memory.json --apply
+  - name: setup-main
+    run: >-
+      git init -q && git add -A && git commit -qm "main" &&
+      git update-ref refs/remotes/origin/main HEAD
+  # Stage 2: what would fail today, before any pull request
+  - name: baseline
+    run: |
+      git ls-files 'app/*.py' | while read -r f; do
+        printf '%-26s' "$f"
+        mneme check --memory .mneme/project_memory.json --input "$f" --target-path "$f" \
+          --query "baseline: $f" --mode warn | tail -n 1
+      done
+  # Stage 3: a pull request under the warn-mode workflow
+  - name: setup-pull-request
+    run: >-
+      git checkout -qb add-invoices &&
+      cp inputs/invoices_direct.py app/handlers/invoices.py &&
+      cp inputs/http_retry.py app/clients/http.py &&
+      git add app && git commit -qm "Add invoices"
+  - name: memory-in-sync
+    run: python run_workflow_step.py "Check the memory file matches the ADRs" > /dev/null
+  - name: check-warn
+    run: python run_workflow_step.py "Check changed files against decisions" BASE_REF=main
+  - name: summary-warn
+    run: python run_workflow_step.py "Summarize the verdicts"
+  - name: show-verdict
+    run: python -m json.tool mneme-results/app_clients_http.py.json
+  # Stage 4: fix the rule's scope on main, then rebase the pull request
+  - name: fix-scope-setup
+    run: >-
+      git checkout -q main &&
+      cp inputs/ADR-015-outbound-http-through-client.md docs/adr/ADR-015-outbound-http-through-client.md
+  - name: reimport
+    run: mneme adr import docs/adr --memory .mneme/project_memory.json --apply --update-existing
+  - name: fix-scope-commit
+    run: >-
+      git add -A docs .mneme && git commit -qm "Scope ADR-015 away from the shared client" &&
+      git update-ref refs/remotes/origin/main HEAD &&
+      git checkout -q add-invoices && git rebase -q main
+  - name: summary-after-fix
+    run: >-
+      python run_workflow_step.py "Check changed files against decisions" BASE_REF=main > /dev/null &&
+      python run_workflow_step.py "Summarize the verdicts"
+  # Stage 5: the audit
+  - name: audit
+    run: mneme audit --memory .mneme/project_memory.json --repo-root .
+  # Stage 6: switch CI to strict
+  - name: go-strict
+    run: sed -i 's/ --mode warn//' .github/workflows/mneme-decisions.yml
+  - name: check-strict
+    run: python run_workflow_step.py "Check changed files against decisions" BASE_REF=main
+    expect_exit: 2
+  # Stage 8: the hook, strict
+  - name: hook-strict
+    run: mneme-hook < events/write-handler-import.json
+    expect_exit: 2
+  # Troubleshooting: hook warn mode
+  - name: hook-warn
+    run: MNEME_HOOK_MODE=warn mneme-hook < events/write-handler-import.json
+  # Troubleshooting: a pull request that only touches an old file
+  - name: touch-legacy
+    run: >-
+      git checkout -q main && git checkout -qb tidy-reports &&
+      printf '\n\n# Totals are in cents.\n' >> app/handlers/reports.py &&
+      git commit -qm "Document report units" app/handlers/reports.py &&
+      python run_workflow_step.py "Check changed files against decisions" BASE_REF=main
+    expect_exit: 2
