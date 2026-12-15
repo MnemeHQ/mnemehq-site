@@ -12,24 +12,24 @@
   "end_up": "a pull request check that reported findings for a while without blocking anyone, rules scoped from what it found, and then the same check in strict mode, required on <code>main</code>, with the Claude Code hook blocking in strict mode.",
   "date": "2026-12-14",
   "modified": "2026-12-14",
-  "answer": "Run the pull request check with <code>mneme check --mode warn</code> first. Every verdict is still printed and kept as a JSON artifact, but WARN and FAIL exit 0, and the check isn&rsquo;t required yet, so no merge is blocked. Read the verdicts, fix rules that flag the wrong files, run <code>mneme audit</code>, then remove <code>--mode warn</code>, make the check required and install the Claude Code hook in its default strict mode. Don&rsquo;t use the hook&rsquo;s own warn mode to observe: Claude Code doesn&rsquo;t show what it finds."
+  "answer": "Run the pull request check with <code>mneme check --mode warn</code> first. Every verdict is still printed and kept as a JSON artifact, but WARN and FAIL exit 0, and the check isn&rsquo;t required yet, so no merge is blocked. Read the verdicts, fix rules that flag the wrong files, run <code>mneme audit</code>, then remove <code>--mode warn</code>, make the check required and install the Claude Code hook in its default strict mode. Don&rsquo;t use the hook&rsquo;s own warn mode to observe: Claude Code doesn&rsquo;t show its per-edit findings."
 }
 -->
   <section class="prose-section" id="goal">
     <h2>Goal</h2>
-    <p>The first question in most Mneme pilots is &ldquo;will this block our builds?&rdquo; It shouldn&rsquo;t on day one. A rule written from an ADR can be scoped too wide, and old code can already break a decision. Turned on in strict mode, either one fails a pull request nobody expected to fail, and the team learns to distrust the check.</p>
+    <p>The first question in most Mneme pilots is &ldquo;will this block our builds?&rdquo; It shouldn&rsquo;t on day one. A rule written from an architecture decision record (ADR) can be scoped too wide, and old code can already break a decision. Turned on in strict mode, either one fails a pull request nobody expected to fail, and the team learns to distrust the check.</p>
     <p>Observe mode means running the check where it can report but not block: in warn mode, and not yet a required status check. You collect real verdicts from real pull requests, fix what&rsquo;s wrong, and only then let it block. The order is:</p>
     <ol>
       <li>Import the decisions.</li>
       <li>Run the pull request check in warn mode.</li>
-      <li>Read the verdicts.</li>
-      <li>Fix scope and rules.</li>
+      <li>Find files that already break a decision.</li>
+      <li>Read the verdicts and fix scope and rules.</li>
       <li>Run <code>mneme audit</code>.</li>
       <li>Switch the check to strict.</li>
       <li>Make it a required check.</li>
       <li>Install the Claude Code hook, in strict mode.</li>
     </ol>
-    <p>The hook comes last, and in strict mode only. Its warn mode doesn&rsquo;t block, but Claude Code also doesn&rsquo;t show you or the agent what it found (see Troubleshooting), so findings are collected in CI instead.</p>
+    <p>The hook comes last, and in strict mode only. Its warn mode doesn&rsquo;t block, and Claude Code doesn&rsquo;t show you or the agent its per-edit findings; the agent hears about violations only from the end-of-turn check (see Troubleshooting). Findings are collected in CI instead.</p>
     <p>A <a href="/pilot/">Mneme pilot</a> works the same way: the controls are tested in observe mode before anything blocks delivery.</p>
   </section>
 
@@ -49,6 +49,7 @@
   <section class="prose-section" id="configure">
     <h2>Configure</h2>
     <h3>1. Import the decisions</h3>
+    <p>Create the <code>.mneme/</code> folder and import the ADRs into the memory file the check reads:</p>
     <pre class="term-block" data-fixture="cmd">mneme init
 mneme adr import docs/adr --memory .mneme/project_memory.json --apply</pre>
     <pre class="term-block" data-fixture="out:import-decisions"></pre>
@@ -75,11 +76,11 @@ mneme adr import docs/adr --memory .mneme/project_memory.json --apply</pre>
     --query "baseline: $f" --mode warn | tail -n 1
 done</pre>
     <pre class="term-block" data-fixture="out:baseline"></pre>
-    <p>Two files fail before anyone opens a pull request. You&rsquo;ll see why in step 4.</p>
+    <p>Two files fail before anyone opens a pull request. &ldquo;Read the verdicts&rdquo; below explains both.</p>
 
     <h3>Open pull requests as usual</h3>
     <p>Leave the workflow running on your normal pull requests for a week or two, or for an agreed number of them. In this guide, one pull request adds <code>app/handlers/invoices.py</code>, which imports the database client directly:</p>
-    <pre class="term-block" data-fixture="file:inputs/invoices_direct.py"></pre>
+    <pre class="term-block" data-fixture="file:inputs/invoices_direct.py" data-path="app/handlers/invoices.py"></pre>
     <p>It also adds retries to the shared client, <code>app/clients/http.py</code>, which imports <code>requests</code>. That is the one place ADR-015 allows it.</p>
     <p>We tested this by running the workflow&rsquo;s exact <code>run:</code> scripts against a local copy of that pull request, not on GitHub&rsquo;s runners.</p>
   </section>
@@ -90,7 +91,7 @@ done</pre>
     <pre class="term-block" data-fixture="out:check-warn"></pre>
     <p>The summary step shows what strict mode would have done. Both files fail, and each line names the decision it broke:</p>
     <pre class="term-block" data-fixture="out:summary-warn"></pre>
-    <p>So, will it block your builds? Not on findings. In warn mode the job still fails, without blocking the merge while the check isn&rsquo;t required, in three cases:</p>
+    <p>So, will it block your builds? Not on findings. The job can still go red in warn mode. While the check isn&rsquo;t required, a red job doesn&rsquo;t block the merge. It happens in three cases:</p>
     <ul class="plain">
       <li>Mneme can&rsquo;t complete an evaluation. That verdict is INCOMPLETE and exits 2 even in warn mode.</li>
       <li>Someone edited an ADR without re-importing it, so the memory check finds a difference.</li>
@@ -111,9 +112,13 @@ done</pre>
     </ul>
     <p>If a verdict surprises you the other way, with a PASS where you expected a FAIL, <a href="/docs/how-to/why-a-decision-did-or-did-not-apply/">Find out why a decision did or didn&rsquo;t apply</a> lists each cause and the command that shows it.</p>
 
+  </section>
+
+  <section class="prose-section" id="switch">
+    <h2>Switch to blocking</h2>
     <h3>4. Fix scope and rules</h3>
     <p>Exclude the shared client from ADR-015&rsquo;s rule. The constraint now reads:</p>
-    <pre class="term-block" data-fixture="file:inputs/ADR-015-outbound-http-through-client.md" data-lines="13-19"></pre>
+    <pre class="term-block" data-fixture="file:inputs/ADR-015-outbound-http-through-client.md" data-lines="13-19" data-path="docs/adr/ADR-015-outbound-http-through-client.md"></pre>
     <p>Re-import with <code>--update-existing</code>, which records a new version of each changed decision, and commit the ADR and the memory file together:</p>
     <pre class="term-block" data-fixture="cmd">mneme adr import docs/adr --memory .mneme/project_memory.json --apply --update-existing</pre>
     <pre class="term-block" data-fixture="out:reimport" data-lines="8-11"></pre>
@@ -121,6 +126,7 @@ done</pre>
     <pre class="term-block" data-fixture="out:summary-after-fix"></pre>
 
     <h3>5. Check what will be enforced</h3>
+    <p>Run <code>mneme audit</code> to list which decisions have a rule the strict check will enforce:</p>
     <pre class="term-block" data-fixture="cmd">mneme audit --memory .mneme/project_memory.json --repo-root .</pre>
     <pre class="term-block" data-fixture="out:audit"></pre>
     <p>ADR-012 and ADR-015 have rules, so the strict check will enforce them. ADR-018 is <code>guidance</code>: it has no rule, and no check will fail a pull request for it. Tell the team that before strict mode goes on. Otherwise people assume every ADR is enforced.</p>
@@ -132,10 +138,10 @@ done</pre>
     <pre class="term-block" data-fixture="out:check-strict"></pre>
 
     <h3>7. Make the check required</h3>
-    <p>A failing check that isn&rsquo;t required still lets the pull request merge. In the repository settings, add a branch ruleset (or branch protection rule) for <code>main</code>, turn on &ldquo;Require status checks to pass&rdquo; and select the <code>mneme</code> job. Restrict who can bypass it. <a href="/docs/how-to/fail-pull-request-that-breaks-adr/">Fail a pull request that breaks an ADR</a> covers protecting the ADRs, the memory file and the workflow with code owners, so an agent can&rsquo;t weaken the check it failed.</p>
+    <p>A failing check that isn&rsquo;t required still lets the pull request merge. In the repository settings, add a branch ruleset (or branch protection rule) for <code>main</code>, turn on &ldquo;Require status checks to pass before merging&rdquo; and select the <code>mneme</code> check. Restrict who can bypass it. <a href="/docs/how-to/fail-pull-request-that-breaks-adr/">Fail a pull request that breaks an ADR</a> covers protecting the ADRs, the memory file and the workflow with code owners, so an agent can&rsquo;t weaken the check it failed.</p>
 
     <h3>8. Install the Claude Code hook in strict mode</h3>
-    <p>Install the Mneme plugin as <a href="/docs/how-to/stop-agent-crossing-architectural-boundary/">Stop an AI coding agent from crossing an architectural boundary</a> describes, and leave its mode at the default, strict. The hook then refuses an edit that breaks a decision before the file changes. For a Write that creates a handler with the direct import, it exits 2 and the agent sees:</p>
+    <p>Install the Mneme plugin as <a href="/docs/how-to/stop-agent-crossing-architectural-boundary/">Stop an AI coding agent from crossing an architectural boundary</a> describes, and leave its mode at the default, strict. The hook then refuses a Write, Edit or MultiEdit that breaks a decision before the file changes; most shell writes are checked at the end of the turn instead. For a Write that creates a handler with the direct import, it exits 2 and the agent sees:</p>
     <pre class="term-block" data-fixture="out:hook-strict"></pre>
     <p>The hook blocks on WARN as well as FAIL. Because the rules were scoped in CI first, the agent hits the same verdicts your pull requests already showed.</p>
   </section>
@@ -145,7 +151,7 @@ done</pre>
     <h3>The hook in warn mode doesn&rsquo;t show any findings</h3>
     <p>With <code>MNEME_HOOK_MODE=warn</code>, or the plugin&rsquo;s <code>mode</code> option set to <code>warn</code>, the hook answers <code>defer</code> and exits 0:</p>
     <pre class="term-block" data-fixture="out:hook-warn"></pre>
-    <p><code>defer</code> hands the edit to Claude Code&rsquo;s normal permission flow, and Claude Code ignores the reason attached to it. Neither you nor the agent sees the violation. Collect findings with the warn-mode pull request check or <code>mneme check --mode warn</code>, and use the hook in strict mode only.</p>
+    <p>In an interactive session Claude Code ignores <code>defer</code>, so the edit goes through its normal permission flow, and the reason attached to it goes only to the debug log. Neither you nor the agent sees the violation when the edit happens; only the end-of-turn check reports it to the agent. Collect findings with the warn-mode pull request check or <code>mneme check --mode warn</code>, and use the hook in strict mode only.</p>
 
     <h3>A pull request that only touched an old file fails</h3>
     <p>The check reads the whole file, not the diff. After the switch to strict, a one-line comment added to <code>app/handlers/reports.py</code> fails the pull request because of the import that was already there:</p>
