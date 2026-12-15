@@ -1,0 +1,198 @@
+<!--meta
+{
+  "title": "Roll Out Architectural Guardrails in Observe Mode · Mneme how-to — Mneme HQ",
+  "description": "Run Mneme's pull request check in warn mode first, read the JSON verdicts, fix rule scope, then switch to strict, make the check required and add the hook.",
+  "og_alt": "How to roll out architectural guardrails in observe mode: warn-mode CI, read verdicts, fix scope, then strict CI and the hook.",
+  "eyebrow": "How-to guide",
+  "h1": "Roll out architectural guardrails in observe mode before blocking",
+  "h1_plain": "Roll out architectural guardrails in observe mode before blocking",
+  "crumb": "Roll out in observe mode",
+  "minutes": "",
+  "surface": "GitHub Actions, Claude Code",
+  "end_up": "a pull request check that reported findings for a while without blocking anyone, rules scoped from what it found, and then the same check in strict mode, required on <code>main</code>, with the Claude Code hook blocking in strict mode.",
+  "date": "2026-12-14",
+  "modified": "2026-12-14",
+  "answer": "Run the pull request check with <code>mneme check --mode warn</code> first. Every verdict is still printed and kept as a JSON artifact, but WARN and FAIL exit 0, and the check isn&rsquo;t required yet, so no merge is blocked. Read the verdicts, fix rules that flag the wrong files, run <code>mneme audit</code>, then remove <code>--mode warn</code>, make the check required and install the Claude Code hook in its default strict mode. Don&rsquo;t use the hook&rsquo;s own warn mode to observe: Claude Code doesn&rsquo;t show its per-edit findings."
+}
+-->
+  <section class="prose-section" id="goal">
+    <h2>Goal</h2>
+    <p>The first question in most Mneme pilots is &ldquo;will this block our builds?&rdquo; It shouldn&rsquo;t on day one. A rule written from an architecture decision record (ADR) can be scoped too wide, and old code can already break a decision. Turned on in strict mode, either one fails a pull request nobody expected to fail, and the team learns to distrust the check.</p>
+    <p>Observe mode means running the check where it can report but not block: in warn mode, and not yet a required status check. You collect real verdicts from real pull requests, fix what&rsquo;s wrong, and only then let it block. The order is:</p>
+    <ol>
+      <li>Import the decisions.</li>
+      <li>Run the pull request check in warn mode.</li>
+      <li>Find files that already break a decision.</li>
+      <li>Read the verdicts and fix scope and rules.</li>
+      <li>Run <code>mneme audit</code>.</li>
+      <li>Switch the check to strict.</li>
+      <li>Make it a required check.</li>
+      <li>Install the Claude Code hook, in strict mode.</li>
+    </ol>
+    <p>The hook comes last, and in strict mode only. Its warn mode doesn&rsquo;t block, and Claude Code doesn&rsquo;t show you or the agent its per-edit findings; the agent hears about violations only from the end-of-turn check (see Troubleshooting). Findings are collected in CI instead.</p>
+    <p>A <a href="/pilot/">Mneme pilot</a> works the same way: the controls are tested in observe mode before anything blocks delivery.</p>
+  </section>
+
+  <section class="prose-section" id="prerequisites">
+    <h2>Prerequisites</h2>
+    <ul class="plain">
+      <li>A GitHub repository with ADRs in <code>docs/adr/</code>. This guide uses three. ADR-012 bans the database client in request handlers. ADR-015 bans <code>requests</code> outside the shared HTTP client, and its rule is scoped too wide on purpose:</li>
+    </ul>
+    <pre class="term-block" data-fixture="file:docs/adr/ADR-015-outbound-http-through-client.md"></pre>
+    <ul class="plain">
+      <li>ADR-018, &ldquo;Reporting queries read from the replica&rdquo;, has no <code>## Constraints</code> section, so it has no rule to check.</li>
+      <li>Mneme 0.11.0. <a href="/docs/how-to/install-mneme-and-activate-protection/">Install Mneme and activate your first protection</a> covers installing it, and <a href="/docs/how-to/adr-to-enforceable-decision/">Turn an ADR into an enforceable decision</a> explains the <code>## Constraints</code> section.</li>
+      <li>Permission to add workflows under <code>.github/workflows/</code> and, later, to edit the branch rules for <code>main</code>.</li>
+    </ul>
+  </section>
+
+  <section class="prose-section" id="configure">
+    <h2>Configure</h2>
+    <h3>1. Import the decisions</h3>
+    <p>Create the <code>.mneme/</code> folder and import the ADRs into the memory file the check reads:</p>
+    <pre class="term-block" data-fixture="cmd">mneme init
+mneme adr import docs/adr --memory .mneme/project_memory.json --apply</pre>
+    <pre class="term-block" data-fixture="out:import-decisions"></pre>
+    <p>ADR-018 is imported for retrieval only: agents can look it up, but no check enforces it. Commit <code>.mneme/project_memory.json</code>, the file the import wrote.</p>
+
+    <h3>2. Add the pull request check in warn mode</h3>
+    <p>Save this as <code>.github/workflows/mneme-decisions.yml</code>. It is the workflow from <a href="/docs/how-to/fail-pull-request-that-breaks-adr/">Fail a pull request that breaks an ADR</a>, with two changes: <code>--mode warn</code> on the <code>mneme check</code> line, and a step that prints each file&rsquo;s verdict to the run&rsquo;s summary page.</p>
+    <pre class="term-block" data-fixture="file:.github/workflows/mneme-decisions.yml"></pre>
+    <ul class="plain">
+      <li>With <code>--mode warn</code>, <code>mneme check</code> exits 0 for PASS, WARN and FAIL. The JSON verdict still says which one it was.</li>
+      <li>The summary step reads those JSON files, because the exit codes no longer tell you anything.</li>
+      <li>The last step uploads the JSON verdicts as the <code>mneme-verdicts</code> artifact, so you can read every finding later.</li>
+    </ul>
+    <p>Don&rsquo;t make the check required yet.</p>
+  </section>
+
+  <section class="prose-section" id="run">
+    <h2>Run</h2>
+    <h3>3. See what already breaks a decision</h3>
+    <p>The pull request check reads each changed file whole, so a file that already breaks a decision fails once strict mode is on and someone edits it. Find those files before any pull request does. Run this in the repository:</p>
+    <pre class="term-block" data-fixture="cmd">git ls-files 'app/*.py' | while read -r f; do
+  printf '%-26s' "$f"
+  mneme check --memory .mneme/project_memory.json --input "$f" --target-path "$f" \
+    --query "baseline: $f" --mode warn | tail -n 1
+done</pre>
+    <pre class="term-block" data-fixture="out:baseline"></pre>
+    <p>Two files fail before anyone opens a pull request. &ldquo;Read the verdicts&rdquo; below explains both.</p>
+
+    <h3>Open pull requests as usual</h3>
+    <p>Leave the workflow running on your normal pull requests for a week or two, or for an agreed number of them. In this guide, one pull request adds <code>app/handlers/invoices.py</code>, which imports the database client directly:</p>
+    <pre class="term-block" data-fixture="file:inputs/invoices_direct.py" data-path="app/handlers/invoices.py"></pre>
+    <p>It also adds retries to the shared client, <code>app/clients/http.py</code>, which imports <code>requests</code>. That is the one place ADR-015 allows it.</p>
+    <p>We tested this by running the workflow&rsquo;s exact <code>run:</code> scripts against a local copy of that pull request, not on GitHub&rsquo;s runners.</p>
+  </section>
+
+  <section class="prose-section" id="expected-result">
+    <h2>Expected result</h2>
+    <p>The check step exits 0 for every file, and so does the job:</p>
+    <pre class="term-block" data-fixture="out:check-warn"></pre>
+    <p>The summary step shows what strict mode would have done. Both files fail, and each line names the decision it broke:</p>
+    <pre class="term-block" data-fixture="out:summary-warn"></pre>
+    <p>So, will it block your builds? Not on findings. The job can still go red in warn mode. While the check isn&rsquo;t required, a red job doesn&rsquo;t block the merge. It happens in three cases:</p>
+    <ul class="plain">
+      <li>Mneme can&rsquo;t complete an evaluation. That verdict is INCOMPLETE and exits 2 even in warn mode.</li>
+      <li>Someone edited an ADR without re-importing it, so the memory check finds a difference.</li>
+      <li><code>git diff</code> can&rsquo;t compare the branch with <code>main</code>.</li>
+    </ul>
+  </section>
+
+  <section class="prose-section" id="evidence">
+    <h2>Evidence</h2>
+    <h3>Read the verdicts</h3>
+    <p>Download the <code>mneme-verdicts</code> artifact. The verdict for <code>app/clients/http.py</code> shows why it failed. In <code>applicability</code>, ADR-015&rsquo;s rule was <code>APPLIED</code> because the <code>app/**</code> selector matched:</p>
+    <pre class="term-block" data-fixture="out:show-verdict"></pre>
+    <p>Sort each FAIL into one of three groups:</p>
+    <ul class="plain">
+      <li><strong>Real violation.</strong> The invoices handler breaks ADR-012. Strict mode should fail it.</li>
+      <li><strong>Rule scoped too wide.</strong> The shared client is the file ADR-015 exists to protect. Fix the rule.</li>
+      <li><strong>Existing debt.</strong> <code>app/handlers/reports.py</code> broke ADR-012 before the rollout. Fix it now, or plan for the first pull request that touches it to fail (see Troubleshooting).</li>
+    </ul>
+    <p>If a verdict surprises you the other way, with a PASS where you expected a FAIL, <a href="/docs/how-to/why-a-decision-did-or-did-not-apply/">Find out why a decision did or didn&rsquo;t apply</a> lists each cause and the command that shows it.</p>
+
+  </section>
+
+  <section class="prose-section" id="switch">
+    <h2>Switch to blocking</h2>
+    <h3>4. Fix scope and rules</h3>
+    <p>Exclude the shared client from ADR-015&rsquo;s rule. The constraint now reads:</p>
+    <pre class="term-block" data-fixture="file:inputs/ADR-015-outbound-http-through-client.md" data-lines="13-19" data-path="docs/adr/ADR-015-outbound-http-through-client.md"></pre>
+    <p>Re-import with <code>--update-existing</code>, which records a new version of each changed decision, and commit the ADR and the memory file together:</p>
+    <pre class="term-block" data-fixture="cmd">mneme adr import docs/adr --memory .mneme/project_memory.json --apply --update-existing</pre>
+    <pre class="term-block" data-fixture="out:reimport" data-lines="8-11"></pre>
+    <p>On the next run of the same pull request, the shared client passes and the handler still fails:</p>
+    <pre class="term-block" data-fixture="out:summary-after-fix"></pre>
+
+    <h3>5. Check what will be enforced</h3>
+    <p>Run <code>mneme audit</code> to list which decisions have a rule the strict check will enforce:</p>
+    <pre class="term-block" data-fixture="cmd">mneme audit --memory .mneme/project_memory.json --repo-root .</pre>
+    <pre class="term-block" data-fixture="out:audit"></pre>
+    <p>ADR-012 and ADR-015 have rules, so the strict check will enforce them. ADR-018 is <code>guidance</code>: it has no rule, and no check will fail a pull request for it. Tell the team that before strict mode goes on. Otherwise people assume every ADR is enforced.</p>
+
+    <h3>6. Switch the check to strict</h3>
+    <p>When the verdicts match what your reviewers would have said, delete <code>--mode warn</code> from the <code>mneme check</code> line. From the repository root:</p>
+    <pre class="term-block" data-fixture="cmd">sed -i 's/ --mode warn//' .github/workflows/mneme-decisions.yml</pre>
+    <p>The same pull request now fails. FAIL exits 2, WARN exits 1, and the job exits with the worst code:</p>
+    <pre class="term-block" data-fixture="out:check-strict"></pre>
+
+    <h3>7. Make the check required</h3>
+    <p>A failing check that isn&rsquo;t required still lets the pull request merge. In the repository settings, add a branch ruleset (or branch protection rule) for <code>main</code>, turn on &ldquo;Require status checks to pass before merging&rdquo; and select the <code>mneme</code> check. Restrict who can bypass it. <a href="/docs/how-to/fail-pull-request-that-breaks-adr/">Fail a pull request that breaks an ADR</a> covers protecting the ADRs, the memory file and the workflow with code owners, so an agent can&rsquo;t weaken the check it failed.</p>
+
+    <h3>8. Install the Claude Code hook in strict mode</h3>
+    <p>Install the Mneme plugin as <a href="/docs/how-to/stop-agent-crossing-architectural-boundary/">Stop an AI coding agent from crossing an architectural boundary</a> describes, and leave its mode at the default, strict. The hook then refuses a Write, Edit or MultiEdit that breaks a decision before the file changes; most shell writes are checked at the end of the turn instead. For a Write that creates a handler with the direct import, it exits 2 and the agent sees:</p>
+    <pre class="term-block" data-fixture="out:hook-strict"></pre>
+    <p>The hook blocks on WARN as well as FAIL. Because the rules were scoped in CI first, the agent hits the same verdicts your pull requests already showed.</p>
+  </section>
+
+  <section class="prose-section" id="troubleshooting">
+    <h2>Troubleshooting</h2>
+    <h3>The hook in warn mode doesn&rsquo;t show any findings</h3>
+    <p>With <code>MNEME_HOOK_MODE=warn</code>, or the plugin&rsquo;s <code>mode</code> option set to <code>warn</code>, the hook answers <code>defer</code> and exits 0:</p>
+    <pre class="term-block" data-fixture="out:hook-warn"></pre>
+    <p>In an interactive session Claude Code ignores <code>defer</code>, so the edit goes through its normal permission flow, and the reason attached to it goes only to the debug log. Neither you nor the agent sees the violation when the edit happens; only the end-of-turn check reports it to the agent. Collect findings with the warn-mode pull request check or <code>mneme check --mode warn</code>, and use the hook in strict mode only.</p>
+
+    <h3>A pull request that only touched an old file fails</h3>
+    <p>The check reads the whole file, not the diff. After the switch to strict, a one-line comment added to <code>app/handlers/reports.py</code> fails the pull request because of the import that was already there:</p>
+    <pre class="term-block" data-fixture="out:touch-legacy"></pre>
+    <p>Fix the files the step 3 sweep found before you switch, or tell their owners the first edit will need the fix too.</p>
+
+    <h3>The warn-mode job is red</h3>
+    <p>Open the step that failed. If it&rsquo;s the memory check, re-import the ADRs and commit the memory file. If <code>mneme check</code> exited 2 in warn mode, the verdict is INCOMPLETE: Mneme couldn&rsquo;t complete the evaluation, so read the JSON verdict for the reason. <a href="/docs/how-to/why-a-decision-did-or-did-not-apply/">Find out why a decision did or didn&rsquo;t apply</a> covers the common causes.</p>
+
+    <h3>A file fails a rule it shouldn&rsquo;t cover</h3>
+    <p>Look at <code>applicability</code> in its verdict. <code>APPLIED</code> with a selector you didn&rsquo;t expect means the rule&rsquo;s <code>include_paths</code> is too broad: narrow it or add <code>exclude_paths</code>, as in step 4, then re-import with <code>--update-existing</code>.</p>
+  </section>
+
+  <section class="prose-section" id="limits">
+    <h2>Limits</h2>
+    <ul class="bound-list">
+      <li>Observe mode is this guide&rsquo;s name for a way of running the check, not a Mneme setting. The setting is <code>--mode warn</code>.</li>
+      <li>Warn mode doesn&rsquo;t change INCOMPLETE. An evaluation that can&rsquo;t complete exits 2 in either mode.</li>
+      <li>Only decisions with a rule are checked. Retrieval-only ADRs, like ADR-018 here, never fail a pull request.</li>
+      <li>The step 3 sweep checks the files you list. Widen the <code>git ls-files</code> pattern to cover the paths your rules name.</li>
+      <li>The workflow syntax is GitHub-only. The <a href="/integrations/gitlab/">GitLab page</a> has the same loop for GitLab CI; add <code>--mode warn</code> there in the same place.</li>
+    </ul>
+  </section>
+
+  <section class="prose-section" id="next">
+    <h2>Next</h2>
+    <div class="cross-links">
+      <a class="cross-card" href="/docs/how-to/why-a-decision-did-or-did-not-apply/">
+        <span class="cl-label">How-to</span>
+        <span class="cl-title">Find out why a decision did or didn&rsquo;t apply</span>
+        <span class="cl-sub">Each cause of a surprising verdict, with the command that shows it.</span>
+      </a>
+      <a class="cross-card" href="/docs/cli/">
+        <span class="cl-label">Reference</span>
+        <span class="cl-title">CLI reference</span>
+        <span class="cl-sub"><code>mneme check</code> modes and exit codes, and <code>mneme audit</code>.</span>
+      </a>
+      <a class="cross-card" href="/pilot/">
+        <span class="cl-label">Pilot</span>
+        <span class="cl-title">Request a Mneme pilot</span>
+        <span class="cl-sub">We turn 3&ndash;5 recommendations into controls and test them in observe mode first.</span>
+      </a>
+    </div>
+  </section>

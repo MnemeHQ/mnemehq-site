@@ -185,6 +185,10 @@ def decorate_blocks(body: str) -> str:
         fixture = fixture_match.group(1) if fixture_match else "cmd"
         raw_kind, _, ref = fixture.partition(":")
         kind = explicit_match.group(1) if explicit_match else raw_kind
+        path_match = re.search(r'\s*data-path="([^"]+)"', attrs)
+        if path_match:  # show the path the reader uses, not the fixture's source path
+            ref = path_match.group(1)
+            attrs = re.sub(r'\s*data-path="[^"]*"', "", attrs)
 
         if kind == "out":
             block_kind = "output"
