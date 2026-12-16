@@ -264,23 +264,23 @@
   <div class="hero">
     <div class="hero-tag">Healthcare · Security architecture</div>
     <h1>Logging Restrictions in Healthcare Software</h1>
-    <p class="hero-sub">An AI assistant leaves in a debug line that prints a whole patient record. Nothing looks wrong until debug logging is switched on. Ban that line, and Mneme flags it and names the decision.</p>
+    <p class="hero-sub">An AI assistant leaves in a debug line, and once debug logging is on, whole patient records reach your logs. Ban that exact line, and Mneme, an open-source tool, shows which decision the change breaks.</p>
   </div>
 
   <div class="section-wrap">
     <div class="section-eyebrow">The problem</div>
     <h2 class="section-title">A debug line that logs patient records</h2>
-    <p class="prose">Say your team builds the backend for a patient portal. Your security architects decided the records service logs only the record identifier (ID) and the operation, never a whole patient record, because more people can read the logs. That&rsquo;s ADR-318, an architecture decision record (ADR) in <code>docs/adr/</code>.</p>
+    <p class="prose">Your team builds the backend for a patient portal. Your security architects decided the records service logs only the record identifier (ID) and the operation, never a whole patient record, because more people can read the logs. That&rsquo;s ADR-318, an architecture decision record (ADR) in <code>docs/adr/</code>.</p>
     <p class="prose" style="margin-top:1rem;">An agent is asked to let patients opt out of appointment reminders. While debugging, it adds <code>logger.debug(patient.to_dict())</code> to <code>src/records/reminders.py</code> and leaves it in. Debug logging is off in production, so nothing seems wrong.</p>
     <p class="prose" style="margin-top:1rem;">The reviewer sees a change about a reminder setting, with nothing that points to ADR-318. Later, someone turns on debug logging to chase a bug, and full patient records land in the logs.</p>
-    <p class="prose" style="margin-top:1rem;">With the line banned, that change fails before Claude Code writes the file, or on the pull request once your CI runs the check, and the output names ADR-318. Mneme looks for the exact line, so the same call with a renamed variable gets through. A failure means the line is in the file, not that patient data reached a log.</p>
+    <p class="prose" style="margin-top:1rem;">With the line banned, that change fails before Claude Code writes the file, or on the pull request once your CI runs the check, and the output names ADR-318. Mneme can&rsquo;t check &ldquo;log only the ID&rdquo; itself. It looks for the exact line you ban, so the same call with a renamed variable gets through. A failure means the line is in the file, not that patient data reached a log.</p>
   </div>
 
   <div class="section-wrap">
     <div class="section-eyebrow">What changes</div>
-    <h2 class="section-title">What a missed log line costs</h2>
-    <p class="prose">A debug line is easy to miss in a change that&rsquo;s about something else. Once it ships, deleting it is the small part. Someone has to work out whether debug logging was ever on, what reached the logs and who could read it. With a check for the banned line, finding it no longer depends on a reviewer spotting it.</p>
-    <p class="prose" style="margin-top:1rem;">Writing and updating rules takes engineering time, and we have no measured savings to show you. Put your own numbers into the <a href="/tools/governance-roi-calculator/" data-cta-intent="roi_calc" data-cta-position="mid" data-cta-component="cta_band" style="color:var(--teal);">break-even calculator</a> to see whether it pays off.</p>
+    <h2 class="section-title">After a missed log line</h2>
+    <p class="prose">A debug line is easy to miss in a change that&rsquo;s about something else. Once it ships, deleting the line is the easy part. Someone has to work out whether debug logging was ever on, what reached the logs and who could read it. With a check, that exact line no longer depends on a reviewer spotting it. Variants still do.</p>
+    <p class="prose" style="margin-top:1rem;">Writing and updating rules takes engineering time. Put your own numbers into the <a href="/tools/governance-roi-calculator/" data-cta-intent="roi_calc" data-cta-position="mid" data-cta-component="cta_band" style="color:var(--teal);">break-even calculator</a> to see whether it pays off.</p>
 
     <div class="cta-band">
       <div class="cta-band-eyebrow">Try it</div>
@@ -294,13 +294,13 @@
   </div>
 
   <div class="answer-capsule">
-    <strong>Mneme HQ</strong> checks AI agents&rsquo; code for the exact text your security decisions ban, before a Claude Code write and on the pull request in CI. It doesn&rsquo;t detect protected health information (PHI) or make you compliant.
+    <strong>Mneme HQ</strong> checks AI agents&rsquo; changes for the exact log lines your team has banned, before a Claude Code write and on the pull request in CI. It doesn&rsquo;t detect protected health information (PHI) or make you compliant.
   </div>
 
   <div class="section-wrap">
     <div class="section-eyebrow">Guidance</div>
     <h2 class="section-title">Telling the agent about ADR-318</h2>
-    <p class="prose">The agent might read ADR-318 in <code>CLAUDE.md</code>, or look it up with Mneme&rsquo;s <code>/mneme:context</code> command, which returns the decisions that match a task. It may still not follow it, and neither of those checks the file it writes.</p>
+    <p class="prose">The agent might read ADR-318 in <code>CLAUDE.md</code>, or look it up with Mneme&rsquo;s <code>/mneme:context</code> command, which returns the decisions that match a task. The agent may still ignore ADR-318, and neither of those checks the file it writes.</p>
   </div>
 
   <div class="section-wrap" id="evidence">
@@ -332,7 +332,7 @@ Result: FAIL</pre>
 PATH  EXCLUDED [ADR-318] tools/synthetic/reminders.py -- no include selector matched
 Result: PASS</pre>
     </div>
-    <p class="prose">The output names ADR-318 and the file, and exit code 2 fails a CI job. A version that logs <code>"reminder opt-out updated for record %s", patient.id</code> passed inside <code>src/records/</code>.</p>
+    <p class="prose">Exit code 2 fails the CI job, and the output shows which file broke ADR-318. A version that logs <code>"reminder opt-out updated for record %s", patient.id</code> passed inside <code>src/records/</code>.</p>
   </div>
 
   <div class="section-wrap" id="limits">
@@ -342,11 +342,11 @@ Result: PASS</pre>
     <ul class="prose" style="padding-left:1.25rem; margin-top:1rem;">
       <li><code>logger.debug(p.to_dict())</code> and <code>logger.info(patient.to_dict())</code> got through. The match is exact and case-sensitive, so each variant needs its own rule.</li>
       <li>A comment that quoted the banned line failed. The check can&rsquo;t tell code from comments.</li>
-      <li>Nothing confirmed that the passing version logs only the ID. Review still owns that.</li>
+      <li>Nothing confirmed that the passing version logs only the ID. A reviewer still has to check that.</li>
     </ul>
     <p class="prose" style="margin-top:1.5rem;">A match also doesn&rsquo;t tell you whether patient information was exposed. Mneme:</p>
     <ul class="prose" style="padding-left:1.25rem; margin-top:1rem;">
-      <li>doesn&rsquo;t follow data around, so a record logged through a helper under another name isn&rsquo;t seen.</li>
+      <li>doesn&rsquo;t trace data, so it misses a record logged by a helper function under another name.</li>
       <li>doesn&rsquo;t detect protected health information (PHI) or other personal data by what it means.</li>
       <li>doesn&rsquo;t make a codebase or team compliant with the US Health Insurance Portability and Accountability Act (HIPAA), the International Electrotechnical Commission (IEC) standard 62304 for medical device software, or any other regulation. A passing <code>mneme check</code> isn&rsquo;t evidence of compliance.</li>
       <li>doesn&rsquo;t find vulnerabilities or check dependencies against known-vulnerability (CVE) or licence data. Keep your static application security testing (SAST), software composition analysis (SCA) and code review.</li>
@@ -358,16 +358,16 @@ Result: PASS</pre>
   <div class="section-wrap" id="case-study">
     <div class="section-eyebrow">Evidence status</div>
     <h2 class="section-title">No healthcare case study yet</h2>
-    <p class="prose">The repository above is a test we built, not a customer&rsquo;s code. We have no results from any healthcare or medical software team yet, and we&rsquo;ll add a case study when a team agrees to publish one. Tested runs of all three kinds of security rule are on the <a href="/use-cases/security-compliance-guardrails/" style="color:var(--teal);">Architectural Security Governance use case</a>.</p>
+    <p class="prose">The repository above is a test we built, not a customer&rsquo;s code. We have no results from any healthcare or medical software team yet, and we&rsquo;ll add a case study when a team agrees to publish one. Tested runs of exact-text, numeric and package-name rules are on our <a href="/use-cases/security-compliance-guardrails/" style="color:var(--teal);">security rules page</a>.</p>
   </div>
 
   <div class="section-wrap" id="rule-kinds">
     <div class="section-eyebrow">Setup</div>
     <h2 class="section-title">How to set it up</h2>
     <p class="prose">The steps below are for whoever installs it.</p>
-    <p class="prose" style="margin-top:1rem;">Put the ban in the Constraints section of an ADR. Run <code>mneme init</code> to create <code>.mneme/project_memory.json</code>, then <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> to load the rules into it. From that location, rule paths match from the repository root. A memory file kept anywhere else matches from its own folder.</p>
+    <p class="prose" style="margin-top:1rem;">Put the ban in the Constraints section of an ADR. Run <code>mneme init</code> to create <code>.mneme/project_memory.json</code>, then <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> to load the rules into it. With the memory file there, rule paths start at the repository root. Elsewhere, they start at the file&rsquo;s own folder.</p>
     <p class="prose" style="margin-top:1rem;"><strong>Before the write.</strong> In Claude Code, a hook (a script that runs before the assistant uses a tool) checks changes made with its Edit, Write and MultiEdit tools. The Codex command-line interface (CLI) checks <code>apply_patch</code> edits before they land, and shell writes when the agent ends its turn. Google Antigravity and Kiro CLI also have pre-write adapters; see <a href="/integrations/" style="color:var(--teal);">integrations</a>.</p>
-    <p class="prose" style="margin-top:1rem;"><strong>On the pull request.</strong> For assistants without a Mneme adapter, like GitHub Copilot and Cursor, <code>mneme check</code> in CI is the gate once your team adds it. Strict mode exits 0 on PASS, 1 on WARN and 2 on FAIL. Warn mode exits 0 on all three, and 2 when a rule couldn&rsquo;t be checked (INCOMPLETE). A file that isn&rsquo;t UTF-8 is an error and exits 1.</p>
+    <p class="prose" style="margin-top:1rem;"><strong>On the pull request.</strong> For assistants without a Mneme adapter, like GitHub Copilot and Cursor, <code>mneme check</code> in CI is the gate once your team adds it. Strict mode exits 0 on PASS, 1 on WARN and 2 on FAIL. Warn mode exits 0 on PASS, WARN and FAIL. It exits 2 when a rule couldn&rsquo;t be checked (INCOMPLETE). A file that isn&rsquo;t UTF-8 is an error and exits 1.</p>
     <p class="prose" style="margin-top:1rem;">This page uses an exact-text rule. The <a href="/use-cases/security-compliance-guardrails/" style="color:var(--teal);">security rules page</a> covers the other two kinds and where they stop. To try it, start with the <a href="/docs/#quickstart" style="color:var(--teal);">quickstart</a>.</p>
   </div>
 
@@ -385,8 +385,8 @@ Result: PASS</pre>
     </div>
   </div>
   <div class="cta-footer">
-    <h2>Where to start in records code</h2>
-    <p class="prose" style="margin:0 auto 2rem;">Exact-text rules work best for bans that are written one way, in a known part of the code, like this logging call. Anything that depends on where data goes stays with review and your security tools. Mneme is open source (MIT license). The checks run on your own machines and in your CI, and they don&rsquo;t send your code to us. The pilot is free for qualified teams. We take one of your repositories, turn 3 to 5 recommendations into checks and run them in observe mode, which reports violations and blocks nothing. Mneme HQ builds the decision and control layer for agentic software development.</p>
+    <h2>When exact-text rules fit</h2>
+    <p class="prose" style="margin:0 auto 2rem;">Exact-text rules work best for bans that are written one way, in a known part of the code, like this logging call. Anything that depends on where data goes stays with review and your security tools. Mneme is open source (MIT license). The checks run on your own machines and in your CI, and they don&rsquo;t send your code to us. The hosted Architecture Audit is separate and reads the copy you give it. The pilot is free for qualified teams. We review one of your repositories, turn 3 to 5 of our recommendations into checks and run them in observe mode, which reports violations and blocks nothing. Mneme HQ builds the decision and control layer for agentic software development.</p>
     <div class="cta-group">
       <a href="/pilot/" class="btn-primary" data-cta-intent="pilot" data-cta-position="end" data-cta-component="end_block">Request a pilot</a>
       <a href="/contact/" class="btn-ghost">Contact Mneme HQ</a>
