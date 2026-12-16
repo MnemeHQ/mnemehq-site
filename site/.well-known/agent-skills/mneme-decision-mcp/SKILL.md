@@ -25,7 +25,7 @@ uvx --from "mneme-hq[mcp]==0.11.1" mneme decision-index migrate --memory .mneme/
 uvx --from "mneme-hq[mcp]==0.11.1" mneme decision-index migrate --memory .mneme/project_memory.json --apply
 ```
 
-Before applying, every process that writes the memory file (CI jobs, hooks, other installs) must run 0.11.1. A 0.9.2 or earlier writer on migrated memory succeeds silently and leaves a file 0.10.0 and later refuse to read; `decision-index migrate` won't repair it, so restore the file from version control. Memory that gains `mneme.decision-index/v2` content (decision applicability or `FORBID_NUMERIC_ABOVE` rules, new in 0.11.1) is refused by 0.10.x and earlier, so upgrade every reader and writer to 0.11.1 before any of them writes it.
+Before applying, every process that writes the memory file (CI jobs, hooks, other installs) must run 0.11.1. A 0.9.2 or earlier writer on migrated memory succeeds silently and leaves a file 0.10.0 and later refuse to read; `decision-index migrate` won't repair it, so restore the file from version control. Memory that gains `mneme.decision-index/v2` content (decision applicability or `FORBID_NUMERIC_ABOVE` rules, new in 0.11.0) is refused by 0.10.x and earlier, so upgrade every reader and writer to 0.11.1 before any of them writes it.
 
 For the current stable release, from the repository root:
 
