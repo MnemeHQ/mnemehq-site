@@ -90,7 +90,7 @@
       },
       "inLanguage": "en",
       "datePublished": "2026-12-14",
-      "dateModified": "2026-12-14",
+      "dateModified": "2026-12-16",
       "image": {
         "@type": "ImageObject",
         "@id": "https://mnemehq.com/docs/how-to/roll-out-guardrails-in-observe-mode/#primaryimage",
@@ -343,7 +343,7 @@
   <div class="section-eyebrow">How-to guide</div>
   <h1>Roll out architectural guardrails in observe mode before blocking</h1>
   <p class="lede">Run the pull request check with <code>mneme check --mode warn</code> first. Every verdict is still printed and kept as a JSON artifact, but WARN and FAIL exit 0, and the check isn&rsquo;t required yet, so no merge is blocked. Read the verdicts, fix rules that flag the wrong files, run <code>mneme audit</code>, then remove <code>--mode warn</code>, make the check required and install the Claude Code hook in its default strict mode. Don&rsquo;t use the hook&rsquo;s own warn mode to observe: Claude Code doesn&rsquo;t show its per-edit findings.</p>
-  <p class="howto-meta byline">Tested with mneme-hq 0.11.0 &middot; Updated <time datetime="2026-12-14">Dec 14, 2026</time> &middot; By <a href="/founder/">Theo Valmis</a> &middot; GitHub Actions, Claude Code</p>
+  <p class="howto-meta byline">Tested with mneme-hq 0.11.1 &middot; Updated <time datetime="2026-12-16">Dec 16, 2026</time> &middot; By <a href="/founder/">Theo Valmis</a> &middot; GitHub Actions, Claude Code</p>
   <p class="end-up"><strong>You&rsquo;ll end up with:</strong> a pull request check that reported findings for a while without blocking anyone, rules scoped from what it found, and then the same check in strict mode, required on <code>main</code>, with the Claude Code hook blocking in strict mode.</p>
   <nav class="howto-toc" aria-label="On this page">
     <span class="howto-toc-label">On this page</span>
@@ -371,7 +371,7 @@
       <li>Make it a required check.</li>
       <li>Install the Claude Code hook, in strict mode.</li>
     </ol>
-    <p>The hook comes last, and in strict mode only. Its warn mode doesn&rsquo;t block, and Claude Code doesn&rsquo;t show you or the agent its per-edit findings; the agent hears about violations only from the end-of-turn check (see Troubleshooting). Findings are collected in CI instead.</p>
+    <p>The hook comes last, and in strict mode only. Its warn mode doesn&rsquo;t block, and Claude Code doesn&rsquo;t show you or the agent its per-edit findings; the agent hears about violations only from the end-of-turn check, at most twice in a session (see Troubleshooting). Findings are collected in CI instead.</p>
     <p>A <a href="/pilot/">Mneme pilot</a> works the same way: the controls are tested in observe mode before anything blocks delivery.</p>
   </section>
 
@@ -402,7 +402,7 @@ skips both.
 </div>
     <ul class="plain">
       <li>ADR-018, &ldquo;Reporting queries read from the replica&rdquo;, has no <code>## Constraints</code> section, so it has no rule to check.</li>
-      <li>Mneme 0.11.0. <a href="/docs/how-to/install-mneme-and-activate-protection/">Install Mneme and activate your first protection</a> covers installing it, and <a href="/docs/how-to/adr-to-enforceable-decision/">Turn an ADR into an enforceable decision</a> explains the <code>## Constraints</code> section.</li>
+      <li>Mneme 0.11.1. <a href="/docs/how-to/install-mneme-and-activate-protection/">Install Mneme and activate your first protection</a> covers installing it, and <a href="/docs/how-to/adr-to-enforceable-decision/">Turn an ADR into an enforceable decision</a> explains the <code>## Constraints</code> section.</li>
       <li>Permission to add workflows under <code>.github/workflows/</code> and, later, to edit the branch rules for <code>main</code>.</li>
     </ul>
   </section>
@@ -464,7 +464,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install Mneme
-        run: python -m pip install "mneme-hq==0.11.0"
+        run: python -m pip install "mneme-hq==0.11.1"
 
       - name: Check the memory file matches the ADRs
         run: |
@@ -747,7 +747,8 @@ exit=2  app/handlers/invoices.py</pre>
   <div class="howto-code-head"><span class="howto-code-label">Recorded output</span></div>
   <pre class="term-block" data-fixture="out:hook-warn">{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "defer", "permissionDecisionReason": "mneme: FAIL - architectural decision violated\n  [ADR-012] FAIL \"from app.db.client import\" - trigger: from app.db.client import\n      Request handlers do not import the database client\n      path: app/handlers/refunds.py via app/handlers/**"}}</pre>
 </div>
-    <p>In an interactive session Claude Code ignores <code>defer</code>, so the edit goes through its normal permission flow, and the reason attached to it goes only to the debug log. Neither you nor the agent sees the violation when the edit happens; only the end-of-turn check reports it to the agent. Collect findings with the warn-mode pull request check or <code>mneme check --mode warn</code>, and use the hook in strict mode only.</p>
+    <p>In an interactive session Claude Code ignores <code>defer</code>, so the edit goes through its normal permission flow, and the reason attached to it goes only to the debug log. Neither you nor the agent sees the violation when the edit happens; only the end-of-turn check reports it. That report reaches the agent only when all three are true: no Stop hook has already sent the agent back to work in this turn, the agent hasn&rsquo;t been sent the same text earlier in the session, and fewer than two of Mneme&rsquo;s end-of-turn notes have reached it in the session. Otherwise it goes to you alone and the turn ends.</p>
+    <p>Collect findings with the warn-mode pull request check or <code>mneme check --mode warn</code>, and use the hook in strict mode only.</p>
 
     <h3>A pull request that only touched an old file fails</h3>
     <p>The check reads the whole file, not the diff. After the switch to strict, a one-line comment added to <code>app/handlers/reports.py</code> fails the pull request because of the import that was already there:</p>
