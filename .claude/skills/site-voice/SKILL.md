@@ -181,6 +181,7 @@ added from his later reviews:
 | A tool given a human verb: names | "names the decision" | "provides you with the decision behind it" |
 | Defensive disclaimer (owner, 2026-12-16) | "We have no measured savings." "No case study yet." | Leave it out |
 | A limits section | "What it won't catch" with a bullet per variant | Two factual sentences and a docs link |
+| A tool "failing" or "flagging" code (owner, 2026-12-16) | "Mneme fails banned code" | "Mneme stops prohibited code" |
 
 Watch for these in OG card headlines and meta descriptions too. A rewrite that removes one set of
 patterns tends to create a new shared one: the 2026-12-08 second pass swapped "Catch … Ruled Out" for
