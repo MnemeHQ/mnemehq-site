@@ -174,6 +174,7 @@ All of these were on the nine use-case pages Theo rejected on 2026-12-08:
 | The same middle on every page | the O'Reilly paragraph, a guidance-versus-check paragraph and a prohibition-versus-sanctioned-path paragraph on 6 to 8 of 8 pages | Cite the experiment in full on one or two pages, and briefly elsewhere only where it adds something; make each page's reframe from its own case |
 | A repeated story beat | "since that's the shortest path to working code" on 6 pages | Say what the agent wrote; skip the motive |
 | The pilot pitch three times on one page | hero, mid band and closer | Once near the hero and once at the end |
+| A tool given a human verb: names | "names the decision" | "provides you with the decision behind it" |
 
 Watch for these in OG card headlines and meta descriptions too. A rewrite that removes one set of
 patterns tends to create a new shared one: the 2026-12-08 second pass swapped "Catch … Ruled Out" for
