@@ -660,7 +660,7 @@ Pilot thresholds (30 days, from `scripts/audit_health_report.py`): 30
 ## 12. Governance ROI calculator events — contract added, container change pending
 
 `/tools/governance-roi-calculator/` is a static page. The calculation runs in
-the browser (`roi-calc-v1.js`) and nothing the visitor enters is sent
+the browser (`roi-calc-v2.js`) and nothing the visitor enters is sent
 anywhere. It pushes four events of its own, with the same dev-host
 suppression as `cta-analytics.js`. No event carries an input value, a result
 or anything derived from them: not the violation count, hours, hourly cost,

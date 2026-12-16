@@ -358,7 +358,7 @@
       lines.push('- Coverage ' + row.coverage + '%: ' + n + ', first year ' + formatMoney(row.firstYear));
     });
     lines.push('');
-    lines.push('Assumptions (all ours, none measured by Mneme)');
+    lines.push('Assumptions (all ours)');
     lines.push('| Assumption | Value |');
     lines.push('|---|---|');
     lines.push('| Violations a month of the decisions we would encode (V) | ' + formatNumber(p.violations) + ' |');
@@ -375,9 +375,7 @@
     lines.push('| Agent spend per rework cycle | ' + formatMoney(p.agentSpend) + ' |');
     lines.push('| Other tooling cost a year | ' + formatMoney(p.toolingCost) + ' |');
     lines.push('');
-    lines.push('Not measured by Mneme: every figure above is our own assumption or arithmetic on it. ' +
-      'Mneme has published no measured savings, and its own token overhead is unmeasured. ' +
-      'An Architecture Audit can show which of our decisions can become rules, and warn mode in a pilot reports violations on real changes.');
+    lines.push('An Architecture Audit can show which of our decisions can become rules, and warn mode in a pilot reports violations on real changes.');
     if (pageUrl) lines.push('Method: ' + pageUrl);
     return lines.join('\n');
   }
