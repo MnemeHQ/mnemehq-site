@@ -32,3 +32,9 @@ def test_itemlist_matches_the_cards():
         for m in re.finditer(r'<a href="/use-cases/([a-z0-9-]+)/" class="case-card-link">.*?<h4>(.*?)</h4>\s*<p>(.*?)</p>', HUB, re.S)
     }
     assert listed == cards
+
+def test_collection_name_matches_the_heading():
+    nodes = [n for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', HUB, re.S)
+             for n in (lambda d: d.get("@graph", [d]))(json.loads(b))]
+    page = next(n for n in nodes if n.get("@type") == "CollectionPage")
+    assert page["name"] == unescape(re.search(r"<h1>(.*?)</h1>", HUB)[1])
