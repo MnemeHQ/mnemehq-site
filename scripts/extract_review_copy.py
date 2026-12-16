@@ -14,11 +14,15 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 CODE_MARKER = "[CODE BLOCK, DO NOT EDIT]"
-SKIP = {"script", "style", "svg", "nav", "footer", "pre"}
+SKIP = {"script", "style", "svg", "nav", "pre"}
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 BLOCK = {
     "h1", "h2", "h3", "h4", "p", "li", "ul", "ol", "div", "section", "aside", "table", "tr",
-    "summary", "details", "figcaption", "blockquote", "main",
+    "summary", "details", "figcaption", "blockquote", "main", "footer",
+}
+SHARE = {
+    "og:title": "title", "og:description": "description",
+    "twitter:title": "title", "twitter:description": "description",
 }
 HEADINGS = {"h1": "H1: ", "h2": "H2: ", "h3": "H3: "}
 
@@ -30,6 +34,7 @@ class _Copy(HTMLParser):
         self.in_main = not main_only
         self.title = ""
         self.description = ""
+        self.share: dict[str, str] = {}
         self.lines: list[str] = []
         self.json_ld: list[str] = []
         self._buffer = ""
@@ -60,6 +65,8 @@ class _Copy(HTMLParser):
             self._in_title = True
         elif tag == "meta" and a.get("name") == "description":
             self.description = a.get("content") or ""
+        elif tag == "meta" and (a.get("property") or a.get("name")) in SHARE:
+            self.share[a.get("property") or a.get("name")] = a.get("content") or ""
         elif tag == "main":
             self.in_main = True
         if tag in SKIP or (a.get("aria-hidden") == "true" and tag not in VOID):
@@ -68,7 +75,9 @@ class _Copy(HTMLParser):
                 self.lines.append(CODE_MARKER)
             self._skip_tag, self._skip_depth = tag, 1
             return
-        if tag == "br":
+        if tag == "code" and self.in_main:
+            self._buffer += "`"
+        elif tag == "br":
             self._buffer += " "
         elif tag in ("td", "th"):
             if self._cells:
@@ -90,6 +99,8 @@ class _Copy(HTMLParser):
             return
         if tag == "title":
             self._in_title = False
+        elif tag == "code" and self.in_main:
+            self._buffer += "`"
         elif tag in BLOCK:
             self._flush()
             if tag == "main" and self.main_only:
@@ -125,14 +136,24 @@ def _faq_lines(blocks: list[str]) -> list[str]:
     return lines
 
 
+def _share_lines(parser: _Copy) -> list[str]:
+    """Social titles and descriptions that no longer match the page's own."""
+    own = {"title": parser.title.strip(), "description": parser.description.strip()}
+    return [
+        f"{name.upper().replace(':', ' ')} (differs): {parser.share[name].strip()}"
+        for name, field in SHARE.items()
+        if name in parser.share and parser.share[name].strip() != own[field]
+    ]
+
+
 def extract_copy(html: str) -> str:
-    """Title, description, visible copy in <main>, then the FAQ JSON-LD."""
+    """Title, description, social text that differs, copy in <main>, then the FAQ JSON-LD."""
     parser = _Copy(main_only="<main" in html)
     parser.feed(html)
     parser.close()
     parser._flush()
     head = [f"TITLE: {parser.title.strip()}", f"DESCRIPTION: {parser.description.strip()}"]
-    return "\n".join(head + parser.lines + _faq_lines(parser.json_ld)) + "\n"
+    return "\n".join(head + _share_lines(parser) + parser.lines + _faq_lines(parser.json_ld)) + "\n"
 
 
 def main(argv: list[str]) -> int:

@@ -211,3 +211,5 @@ as templated.
    Record the result in the PR body.
 3. Copy changed to fix voice goes back through the claim audit. Plainer wording often drops a
    qualifier, or adds one.
+4. **Plain-language review (commercial pages):** ChatGPT reviews the built page, then the claim
+   audit and lint run again (`docs/site/chatgpt-copy-review.md`).

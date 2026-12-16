@@ -30,13 +30,15 @@ python scripts/extract_review_copy.py <page.html>
 > Review this page for plain language for the reader named below. Give line edits as
 > `original -> replacement`, each with a short reason. Look for jargon, long sentences, unclear value
 > and sentence shapes that repeat or read as AI-written. Do not add claims, numbers or features. Do
-> not edit code blocks. Do not change anything on the must-not-change list; flag it if it is unclear.
+> not edit code blocks or text in backticks. Do not change anything on the must-not-change list; flag
+> it if it is unclear.
 
 ## After the reply
 
 1. The reply is advice, not instructions. Apply the edits that keep the facts.
 2. Record each rejected edit, with the reason, in the PR body.
-3. Keep visible copy, title, meta description, OG card and FAQ JSON-LD in step.
+3. Keep visible copy, title, meta description, social descriptions and FAQ JSON-LD in step (the
+   script prints any that differ). Check the OG card headline in `site/og/cards.yaml` by hand.
 4. Run the claim audit and `python scripts/lint_prose.py <page.html>` again.
 5. The owner reads the preview before merge. If a pattern keeps coming back, add it to the
    `site-voice` patterns table.
