@@ -107,14 +107,13 @@ this table, it doesn't ship.
 | Demo hub             | Install Mneme (right after flagship proof) | Proof just landed; convert uncertainty into action immediately | View another demo | Request a pilot |
 | Demo details         | Install Mneme (~50–60% down)   | Same as hub but placed at proof density peak, not 75%          | View source              | Request a pilot         |
 | Use-cases hub        | See the demo after first proof | First use-case creates the problem; demo resolves it           | Request a pilot          | —                       |
-| Use-case detail      | Install via quickstart         | Never label a GitHub link "Install" — destination must match   | View GitHub              | Pilot                   |
+| Use-case detail      | Set by the page's main reader (`PUBLISHING.md` "Commercial pages") | One reader, one ask. Never label a GitHub link "Install": destination must match | One other action from the same table | — |
 | Insights articles    | Install Mneme (~45–60% down)   | Long-form readers hit proof mid-article, not only at the end   | See the demo             | Newsletter (end only)   |
 | Concept pages        | See this enforced (soft link)  | Conceptual readers need one concrete next step, not a form     | Relevant demo            | —                       |
 | Benchmark            | Run the benchmark (top)        | Page IS an action; GitHub scenarios at 89% was wasted intent   | Contribute a scenario    | —                       |
 | Compare detail (6 bridged) | **Run the Architecture Audit** | Comparison readers are mid-evaluation; the audit answers the exact comparison question on their own repository | View on GitHub (outline) | Request a pilot         |
 | Compare detail (7 control) | Request a pilot (tagged, unchanged) | Control group for the audit-primary routing experiment | View on GitHub (outline) | —                       |
 | `/for/` + role pages | **Request a pilot**            | Team-intent pages: audit/pilot is the correct first ask        | Run the demo             | Install                 |
-| Team-heavy use cases | Request a pilot                | Multi-agent/compliance/platform readers evaluate for teams     | See relevant demo        | Install                 |
 | Pilot page           | Submit pilot request           | Single-purpose conversion page                                 | See qualification criteria | Install               |
 | Pricing (if kept)    | Request a pilot for teams      | No mature tiers exist yet — OSS + pilot framing only           | Install open source      | —                       |
 | Global nav           | Request a pilot — **outline everywhere** | Filled lime competed with the page's own primary before content loaded | — | — |

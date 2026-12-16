@@ -111,13 +111,19 @@ Reader's question: is this relevant to my engineering organisation?
    Audit explanation goes in the closer or a mid-page band (Theo, 2026-12-08: "too much copy at the
    top"). Style the lede to be read, not skimmed past: body text colour (`--text`, not `--muted`),
    about 1.15rem, line height about 1.65, a measure of about 600px.
-3. **Context:** why existing practice (instructions, review, another model) doesn't cover it.
-4. **Evidence:** a real decision, change and observed output, labelled as our test repository
+3. **What it costs and what changes:** after the problem, say what a broken decision costs in
+   review time and rework, and what changes when it is checked, in plain words. End with a text link
+   to the break-even calculator (`/tools/governance-roi-calculator/`, `data-cta-intent="roi_calc"`,
+   `data-cta-position="mid"`), not a filled button. No figure unless it is measured or labelled as an
+   example. Write this heading for the page: no shared wording across pages.
+4. **Context:** why existing practice (instructions, review, another model) doesn't cover it.
+5. **Evidence:** a real decision, change and observed output, labelled as our test repository
    where it is one.
-5. **Boundaries:** the limits of the mechanism, next to the evidence.
-6. **Implementation:** enough to judge the adoption effort; link to docs for detail.
-7. **Close and CTA:** where this approach is useful, and one primary next action
-   (`docs/site/cta-system.md`). The CTA stays out of the technical argument.
+6. **Boundaries:** the limits of the mechanism, next to the evidence.
+7. **Implementation:** enough to judge the adoption effort; link to docs for detail.
+8. **Close and CTA:** where this approach is useful, and one primary next action chosen for the
+   page's main reader (`PUBLISHING.md` "Commercial pages"). The CTA stays out of the technical
+   argument.
 
 Tables when a comparison is easier to read as one. Comparison pages compare verified capabilities;
 they don't use an invented failure story to make Mneme look better.
