@@ -44,13 +44,14 @@
     .btn-primary:hover { background: var(--action-dim, #c95a46); }
     .btn-ghost { display: inline-block; background: transparent; border: 1px solid var(--border2); color: var(--text); padding: 0.75rem 1.75rem; border-radius: 8px; font-size: 0.88rem; text-decoration: none; transition: border-color 0.15s, color 0.15s; }
     .btn-ghost:hover { border-color: var(--teal); color: var(--teal); }
-    .answer-capsule { max-width: 820px; margin: 0 auto; padding: 1.5rem 2rem; background: var(--surface); border-bottom: 1px solid rgba(181, 204, 122,0.18); font-size: 0.88rem; color: var(--muted); line-height: 1.8; }
+    .answer-capsule { max-width: 820px; margin: 2rem auto; padding: 0 2rem; text-align: center; font-size: 0.88rem; color: var(--muted); line-height: 1.8; }
     .answer-capsule strong { color: var(--accent); }
     .hero { max-width: 800px; margin: 0 auto; padding: 5rem 2rem 4rem; text-align: center; }
     .hero-tag { display: inline-block; color: var(--muted); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 1.5rem; }
     .hero h1 { font-family: 'Instrument Serif', serif; font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 1.25rem; }
     .hero-sub { font-size: 1.15rem; line-height: 1.65; color: var(--text); max-width: 600px; margin: 0 auto 2.5rem; text-wrap: pretty; }
     .cta-group { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+    @media (max-width: 480px) { .cta-group { flex-direction: column; align-items: center; } }
     .section-wrap { max-width: 860px; margin: 0 auto; padding: 4.5rem 2rem; border-top: 1px solid var(--border); }
     .section-eyebrow { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--quiet, #88889a); margin-bottom: 0.75rem; }
     .section-title { font-family: 'Inter', sans-serif; font-size: clamp(1.5rem, 2.8vw, 2rem); font-weight: 600; letter-spacing: -0.02em; margin-bottom: 2rem; }
@@ -207,7 +208,7 @@
       "description": "Architectural Security Governance in banking and payments: when a coding agent adds a call or library a payments team's ADR bans, mneme check fails the change if it contains the exact text the rule names, in the folders the rule covers, and names the decision. There is no financial services case study yet. Mneme doesn't certify compliance with PCI DSS or any other framework, detect personal data by meaning, keep an audit log, or enforce infrastructure or runtime policy.",
       "url": "https://mnemehq.com/use-cases/financial-services-security-architecture/",
       "datePublished": "2026-12-01",
-      "dateModified": "2026-12-15",
+      "dateModified": "2026-12-16",
       "author": {
         "@type": "Person",
         "name": "Theo Valmis",
@@ -256,27 +257,27 @@
   <div class="hero">
     <div class="hero-tag">Architectural Security Governance · Financial services</div>
     <h1>Checking Security Decisions in Payments Code</h1>
-    <p class="hero-sub">An AI assistant can call your card processor directly and still pass the tests. If that change merges, it skips your gateway&rsquo;s signing and retry rules. Mneme, an open-source tool, flags the exact text you ban and names the decision it breaks.</p>
+    <p class="hero-sub">An AI assistant can bypass your payments gateway. Mneme flags the exact text your team bans and names the decision it breaks.</p>
   </div>
 
   <div class="section-wrap">
     <div class="section-eyebrow">The problem</div>
-    <h2 class="section-title">Bypassing the payments gateway</h2>
-    <p class="prose">In this example, your security team requires payment services to access the card processor through an internal gateway client. The client handles signing and retries according to the rules your security team reviewed. The team wrote this down as ADR-210, an architecture decision record (ADR).</p>
-    <p class="prose" style="margin-top:1rem;">An agent is asked to show refund status on the support dashboard. It adds <code>import requests</code> to <code>src/payments/refund_status.py</code> and calls the processor&rsquo;s refunds API directly. The tests pass, and the code looks reasonable during review. If it merges, production calls the processor without those rules.</p>
-    <p class="prose" style="margin-top:1rem;">Turn ADR-210&rsquo;s ban into a Mneme rule and that change fails, with the decision named. The rule matches exact text, so <code>from requests import get</code> gets through unless you ban that line too.</p>
+    <h2 class="section-title">Payment gateway rules</h2>
+    <p class="prose">In this example, your security team requires payment services to call the card processor through an internal gateway that handles signing and retries. The team recorded this as ADR-210, an architecture decision record (ADR).</p>
+    <p class="prose" style="margin-top:1rem;">An agent adds <code>import requests</code> to <code>src/payments/refund_status.py</code> to show refund status on the support dashboard. It calls the processor directly. The tests pass, but the call skips the gateway&rsquo;s rules.</p>
+    <p class="prose" style="margin-top:1rem;">With <code>import requests</code> banned in a Mneme rule, that change fails and the output names the file and ADR-210. You see it in Claude Code, or on the pull request once your CI runs the check. The rule matches exact text, so <code>from requests import get</code> needs its own line.</p>
   </div>
 
   <div class="section-wrap">
     <div class="section-eyebrow">What changes</div>
-    <h2 class="section-title">When review misses a security decision</h2>
-    <p class="prose">Without a check, enforcing ADR-210 depends on a reviewer spotting one import in an otherwise routine feature. If the reviewer misses it, the team must find the call after the merge, move it behind the gateway client and review the change again. With the ban written as a rule, the output names the file and the decision, in the Claude Code session or on the pull request once your CI runs the check.</p>
-    <p class="prose" style="margin-top:1rem;">Writing and maintaining rules takes engineering time. We have no measured savings to quote. Use the <a href="/tools/governance-roi-calculator/" data-cta-intent="roi_calc" data-cta-position="mid" data-cta-component="inline_link" style="color:var(--teal);">break-even calculator</a> with your own estimates to assess whether the rules are worth maintaining.</p>
+    <h2 class="section-title">Relying on code review</h2>
+    <p class="prose">Without a check, a reviewer has to spot the import. If they miss it, the team has to find the call after the merge, move it behind the gateway and review the fix.</p>
+    <p class="prose" style="margin-top:1rem;">Writing and maintaining rules takes time. We have no measured savings to quote. The <a href="/tools/governance-roi-calculator/" data-cta-intent="roi_calc" data-cta-position="mid" data-cta-component="inline_link" style="color:var(--teal);">break-even calculator</a> uses your own numbers.</p>
 
     <div class="cta-band">
       <div class="cta-band-eyebrow">For payments teams</div>
-      <h3>See which of your decisions can be checked</h3>
-      <p>Submit a public repository or upload a zip file to the Architecture Audit to see which of your security ADRs could become Mneme checks.</p>
+      <h3>Architecture Audit</h3>
+      <p>Submit a public repository or upload a zip file to see which of your security decisions can become checks.</p>
       <div class="cta-row">
         <a href="/pilot/" class="cta-btn-primary" data-cta-intent="pilot" data-cta-position="mid" data-cta-component="cta_band">Request a pilot</a>
         <a href="/audit/" class="cta-btn-outline" data-cta-intent="audit" data-cta-position="mid" data-cta-component="cta_band">Run Architecture Audit</a>
@@ -285,12 +286,12 @@
   </div>
 
   <div class="answer-capsule">
-    <strong>Mneme HQ</strong> checks payments code for the exact text your security decisions ban. It isn&rsquo;t a compliance tool and keeps no audit log. There&rsquo;s no case study yet.
+    <strong>Mneme</strong> isn&rsquo;t a compliance tool and keeps no audit log. There&rsquo;s no case study yet.
   </div>
 
   <div class="section-wrap">
     <div class="section-eyebrow">Context</div>
-    <h2 class="section-title">Which part of ADR-210 can be checked</h2>
+    <h2 class="section-title">Which part of <span style="white-space:nowrap">ADR-210</span> can be checked</h2>
     <p class="prose">The agent may have read ADR-210 in its instructions file, <code>CLAUDE.md</code>, but that&rsquo;s advice it can ignore. Mneme looks at the change itself for <code>import requests</code>. It can&rsquo;t confirm that new code uses the gateway client, so your reviewers still own that.</p>
   </div>
 
@@ -367,8 +368,8 @@ Result: FAIL</pre>
     </div>
   </div>
   <div class="cta-footer">
-    <h2>Where to start in payments code</h2>
-    <p class="prose" style="margin:0 auto 2rem;">Start with imports or log calls your security team can ban as exact text, such as a direct processor import or a log call on a card field. Mneme is open source (MIT license). The checks run on your own machines and in your CI, and they don&rsquo;t send your code to us. The hosted Architecture Audit is separate and reads the copy you give it. The pilot is free for qualified teams. We review one of your repositories, turn 3 to 5 of our recommendations into checks and run them in observe mode, which reports violations and blocks nothing. Mneme HQ builds the decision and control layer for agentic software development.</p>
+    <h2>Free pilot</h2>
+    <p class="prose" style="margin:0 auto 2rem;">The pilot is free for qualified teams. We review one repository, turn 3 to 5 recommendations into checks and run them in observe mode, which reports violations and blocks nothing.</p>
     <div class="cta-group">
       <a href="/pilot/" class="btn-primary" data-cta-intent="pilot" data-cta-position="end" data-cta-component="end_block">Request a pilot</a>
       <a href="/contact/" class="btn-ghost">Contact Mneme HQ</a>
