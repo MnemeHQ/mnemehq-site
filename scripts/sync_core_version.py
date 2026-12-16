@@ -36,7 +36,7 @@ VERSIONED_REQUIREMENT = re.compile(
 # the current stable release.
 PINNED_INSTALL = re.compile(
     r"(?P<prefix>\b(?:(?:python(?:3)?\s+-m\s+)?pipx?|uv\s+pip)\s+install\s+)"
-    r"(?P<quote>\\?[\"']|)(?P<package>mneme-hq(?:\[[^\]]+\])?)"
+    r"(?P<quote>\\?[\"']|&quot;|)(?P<package>mneme-hq(?:\[[^\]]+\])?)"
     r"==(?P<version>\d+\.\d+\.\d+)(?P=quote)"
 )
 
@@ -44,7 +44,7 @@ PINNED_INSTALL = re.compile(
 # and prose that names the distribution without an install command are ignored.
 UNPINNED_INSTALL = re.compile(
     r"(?P<prefix>\b(?:(?:python(?:3)?\s+-m\s+)?pipx?|uv\s+pip)\s+install\s+)"
-    r"(?P<quote>[\"']?)(?P<package>mneme-hq(?:\[[^\]]+\])?)(?P=quote)"
+    r"(?P<quote>[\"']|&quot;|)(?P<package>mneme-hq(?:\[[^\]]+\])?)(?P=quote)"
     # Do not match a requirement operator or longer package name, but allow an
     # HTML closing tag immediately after the package.
     r"(?P<suffix>(?=$|[\s\"'`,.;:!?)}\]])|(?=</))"
@@ -156,6 +156,8 @@ def self_test() -> int:
         'pipx install "mneme-hq&gt;=0.5.1"': 'pipx install "mneme-hq&gt;=0.6.0"',
         'pipx install "mneme-hq==0.5.1"': 'pipx install "mneme-hq==0.6.0"',
         'pipx install \\"mneme-hq==0.5.1\\"': 'pipx install \\"mneme-hq==0.6.0\\"',
+        'pipx install &quot;mneme-hq==0.5.1&quot;': 'pipx install &quot;mneme-hq==0.6.0&quot;',
+        'pip install &quot;mneme-hq&quot;': 'pip install &quot;mneme-hq>=0.6.0&quot;',
         'Released as mneme-hq==0.5.1': 'Released as mneme-hq==0.5.1',
     }
     failures = [

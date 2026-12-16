@@ -39,10 +39,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-# Match an install command naming the bare `mneme` distribution, without
-# matching `mneme-hq` or longer identifiers.
+# Match an install command naming the bare `mneme` distribution, quoted or not
+# (`"`, `'`, `\"` or `&quot;`), without matching `mneme-hq` or longer identifiers.
 VIOLATION = re.compile(
-    r"\b(?:pip|pipx|uv pip)\s+install\s+(?P<flags>(?:-[\w-]+\s+)*)mneme(?!-hq)(?![\w-])"
+    r"\b(?:pip|pipx|uv pip)\s+install\s+(?P<flags>(?:-[\w-]+\s+)*)"
+    r"(?:\\?[\"']|&quot;)?mneme(?!-hq)(?![\w-])"
 )
 
 # Match an install command whose `mneme-hq` requirement carries a range operator
@@ -138,6 +139,10 @@ SELF_TEST_CASES: list[tuple[str, bool]] = [
     ("<pre><code>pip install mneme", True),
     ("pipx install mneme", True),
     ("uv pip install mneme", True),
+    ('pip install "mneme"', True),
+    ("<code>pipx install &quot;mneme&quot;</code>", True),
+    ('"text": "pip install \\"mneme\\""', True),
+    ("<code>pip install &quot;mneme-hq&quot;</code>", False),
     ("      - run: pip install mneme", True),
     ("    - pip install mneme", True),
     ("pip install --upgrade mneme", True),

@@ -107,3 +107,22 @@ def test_hub_schema_exposes_an_ordered_item_list():
     assert collection["dateModified"] == "2026-10-12"
     assert item_list["numberOfItems"] == 2
     assert [item["position"] for item in item_list["itemListElement"]] == [1, 2]
+
+
+def test_no_arguments_builds_every_template(monkeypatch):
+    built: list[str] = []
+    monkeypatch.setattr(build_howto_page, "build", built.append)
+
+    build_howto_page.main([])
+
+    assert built == sorted(path.stem for path in build_howto_page.SRC.glob("*.html"))
+    assert "_hub" in built
+
+
+def test_arguments_build_only_the_selected_templates(monkeypatch):
+    built: list[str] = []
+    monkeypatch.setattr(build_howto_page, "build", built.append)
+
+    build_howto_page.main(["_hub"])
+
+    assert built == ["_hub"]

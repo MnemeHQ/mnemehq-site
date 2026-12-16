@@ -36,24 +36,64 @@ If no drift issue exists yet (the daily job has not run), work without one and s
 
 ## 2. Update versions and generated artifacts
 
-On a `site/` branch (for example `site/mneme-hq-<new>`):
+On a `site/` branch (for example `site/mneme-hq-<new>`), in this order. The builders in step 9
+read templates, the version manifest, the chooser assets and the card manifest, so update those
+first.
 
 1. `python scripts/sync_core_version.py <new>`: manifest, every active install command in site
-   HTML and `README.md`. Historical release notes are left alone on purpose.
+   HTML (including `&quot;`-quoted ones) and `README.md`. Historical release notes are left
+   alone on purpose. It does not touch `templates/`, `tests/` or any non-HTML file
+   under `site/`. Its edits to how-to and setup pages are overwritten by the next build unless
+   the same pins change in `templates/`.
 2. Hard-coded versions the sync misses:
    `git grep -n -E "<old-version>|mneme-hq(\[mcp\])?==" -- site templates tests README.md`.
    Expect hits in `site/docs/`, `site/integrations/`, `site/demo/`, `site/compare/`, `site/qa-glossary/`,
-   `site/llms.txt`, `site/llms-full.txt`, how-to templates and fixtures (including the pin in
-   `tests/howto/fail-pull-request-that-breaks-adr/.github/workflows/mneme-decisions.yml`). Change "current version" statements; keep "added in <old>" history.
+   `site/llms.txt`, `site/llms-full.txt`, `templates/howto/`, `templates/setup/` and fixtures
+   (including the workflow pins under `tests/howto/` and `tests/setup/`). Change "current
+   version" statements; keep "added in <old>" history. Steps 4 to 8 cover the files that need
+   more than an edit.
 3. MCP catalog, from the venv: `python scripts/export_mcp_tool_catalog.py`, then `--check`.
 4. Agent skill: hand-edit pins in `site/.well-known/agent-skills/mneme-decision-mcp/SKILL.md`,
-   then recompute `digest` in `site/.well-known/agent-skills/index.json`:
+   one by one. **Do not replace the version across the whole file**: it also says when features
+   arrived ("new in <old>"), and a blanket replace turns that into "new in <new>". Check with
+   `git grep -n -i -E "(new|added) in <new>|since <new>" -- site templates`. Then recompute
+   `digest` in `site/.well-known/agent-skills/index.json`:
    `python -c "import hashlib,pathlib;print('sha256:'+hashlib.sha256(pathlib.Path('site/.well-known/agent-skills/mneme-decision-mcp/SKILL.md').read_bytes()).hexdigest())"`.
-5. How-to fixtures, with the venv first on PATH: `python scripts/run_howto_fixtures.py --update`,
-   review every changed `expected/` file, then `python scripts/build_howto_page.py` and
-   `python scripts/check_howto.py`.
-6. Audit backend floor in `audit/backend/requirements.txt` only if the owner wants the Audit on
+5. How-to and setup commands, with the venv first on PATH:
+   - How-to: `python scripts/run_howto_fixtures.py --update`, then review every changed
+     `expected/` file.
+   - Setup: `tests/setup/` has no replay runner. Replay each guide's commands by hand in a
+     scratch git repository seeded from `tests/setup/docs/` and `tests/setup/inputs/` (hook
+     events are in `tests/setup/events/`; `write_codex_hooks.py` and `mcp_probe.py` cover the
+     Codex and MCP steps) and compare with `tests/setup/expected/`.
+
+   Then change the pins and "Tested versions" sentences in `templates/howto/` and
+   `templates/setup/`, and `modified` in each changed template's meta header.
+   `build_setup_page.py` stamps "Tested with mneme-hq <version>" from `scripts/core_version.json`
+   whether or not anyone replayed, so never build the setup pages before the replay.
+6. Setup chooser: `site/assets/js/setup-chooser-data-v*.js` (`release` and "not in <old>"
+   statements) and `setup-chooser-v*.js` (install commands) carry the version. A changed file
+   ships under a new filename: copy the highest-numbered one to the next number, edit the copy,
+   and repoint every reference (`git grep -n "setup-chooser" -- scripts templates docs`),
+   including `DATA_JS` and the script tags in `scripts/build_setup_page.py` and `DATA_JS` in
+   `scripts/check_setup_chooser.py`. A "not in <new>" statement is a capability claim: verify it
+   against the release.
+7. OG cards: `git grep -n "<old-version>" -- site/og/cards.yaml`. For each record that changes,
+   set `card:` to the next free `og-vN.png` and render only that page:
+   `python scripts/render_og.py --strict --only <page-dir>/ --out site`. The how-to and setup
+   builders read the card name from the manifest. For any other page, run
+   `python scripts/sync_og_meta.py`, update the JSON-LD `image`, and revert unrelated pages.
+8. Audit backend floor in `audit/backend/requirements.txt` only if the owner wants the Audit on
    the new engine; its production lock and Cloud Run deploy are a separate, owner-approved step.
+9. Rebuild. Run these again if section 3 below changes a template:
+
+   ```bash
+   python scripts/build_howto_page.py    # every how-to page and the hub
+   python scripts/sync_docs_nav.py       # required: without it the pages lose the page switcher
+   python scripts/check_howto.py
+   python scripts/build_setup_page.py    # every setup page and the hub
+   python scripts/check_setup_chooser.py
+   ```
 
 ## 3. Rewrite changed behaviour
 
@@ -74,6 +114,11 @@ python scripts/check_stale_mcp_claims.py
 python scripts/check_agent_discovery.py
 python scripts/export_mcp_tool_catalog.py --check
 python scripts/check_howto.py
+python scripts/check_setup_chooser.py
+python scripts/render_og.py --strict --dry-run
+python scripts/check_og_coverage.py
+python scripts/lint_og_voice.py
+python scripts/check_og_render_unique.py
 python scripts/check_nav_footer.py
 python scripts/check_line_endings.py
 python scripts/check_encoding.py site scripts
