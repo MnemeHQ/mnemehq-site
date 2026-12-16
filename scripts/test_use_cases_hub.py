@@ -33,8 +33,8 @@ def test_itemlist_matches_the_cards():
     }
     assert listed == cards
 
-def test_collection_name_matches_the_heading():
+def test_collection_name_matches_the_hero_eyebrow():
     nodes = [n for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', HUB, re.S)
              for n in (lambda d: d.get("@graph", [d]))(json.loads(b))]
     page = next(n for n in nodes if n.get("@type") == "CollectionPage")
-    assert page["name"] == unescape(re.search(r"<h1>(.*?)</h1>", HUB)[1])
+    assert page["name"] == unescape(re.search(r'<div class="hero-tag">(.*?)</div>', HUB)[1])
