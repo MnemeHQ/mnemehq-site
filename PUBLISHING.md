@@ -422,9 +422,11 @@ A commercial page that starts explaining the mechanism in depth links to the pro
 6. **Every section ends with a relevant next action.** A link or button that fits what the
    section just said: try it, see the demo, start a pilot, talk to us. One coral primary action per
    view, per the site-ux skill.
-7. **State a limit once.** When something is not available (for example, Enterprise is not for
-   sale today), say it once, plainly, where the reader meets it. Repeating it turns the page into a
-   list of what the reader cannot have.
+7. **No defensive disclaimers.** Don't add apology or self-protection lines (no measured savings,
+   no case study yet, not a compliance tool). State how the mechanism works once, as a fact: how
+   matching works and what it needs to run, in at most two short sentences. When something on offer
+   is not available (for example, Enterprise is not for sale today), say it once, where the reader
+   meets it.
 8. **No unmeasured value figures.** Say what changes in review time and rework in plain words. A
    figure appears only when it is measured, or is labelled as an example. Never state a saving.
 
@@ -734,7 +736,7 @@ AI-generated code changes. Rules of use:
   or network policy enforcement, or runtime enforcement of agent tool authority. Runtime security
   material is labelled research.
 - **Where it may appear.** Use-case, concept, comparison, insight and `/for/` pages. Industry pages
-  stay placeholders, with an explicit "no case study yet" line, until there is a case study.
+  make no customer claim until there is a case study; they need no line saying there isn't one.
 - **Naming customers.** Name a customer or prospect only with written consent.
 
 **[ED] Terminology amendment, 2026-12-10: "engineering decision governance" keeps intent, risk and
