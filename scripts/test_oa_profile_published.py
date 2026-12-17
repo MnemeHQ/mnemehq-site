@@ -710,3 +710,47 @@ def test_every_published_bundle_renders_under_the_schema_version_it_declares():
         version = profile["schema_version"]
         assert version in b.PROFILE_RENDERERS, f"{entry['slug']} declares {version}, which has no renderer"
         assert b.profile_renderer(profile) is b.PROFILE_RENDERERS[version]
+
+
+def _backstage_index(data):
+    return next(i for i, r in enumerate(data["profiles"]) if r["slug"] == "backstage")
+
+
+@pytest.mark.parametrize("mutate, needle", [
+    (lambda ex: ex["items"][0].update(decision_ids=["dec-not-real"]), "decision_ids"),
+    (lambda ex: ex["items"][0].update(decision_ids=[]), "decision_ids"),
+    (lambda ex: ex["items"][0].update(body=" ".join(["word"] * (b.EXPLAINER_BODY_MAX_WORDS + 1))), "over"),
+    (lambda ex: ex["items"][0].update(body="two\nlines"), "one non-empty line"),
+    (lambda ex: ex.update(items=ex["items"][:1]), "items"),
+    (lambda ex: ex.update(extra="x"), "exactly heading, note and items"),
+    (lambda ex: ex["items"][0].update(extra="x"), "exactly title, body and decision_ids"),
+    (lambda ex: ex.update(heading=""), "heading"),
+])
+def test_an_invalid_explainer_fails_closed(tmp_path, mutate, needle):
+    loaded = b.load_published(PUBLISHED)
+    data = copy.deepcopy(c.load_json_file(REPO / "data" / "open-architecture" / "presentation.json"))
+    mutate(data["profiles"][_backstage_index(data)]["explainer"])
+    path = tmp_path / "presentation.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(b.BuildError) as err:
+        b.load_presentation(path, loaded)
+    assert "presentation_invalid" in err.value.reasons
+    assert needle in " ".join(err.value.details)
+
+
+def test_the_explainer_renders_on_its_profile_only_and_links_its_decisions():
+    pres = {r["slug"]: r for r in c.load_json_file(REPO / "data" / "open-architecture" / "presentation.json")["profiles"]}
+    for entry in REAL["profiles"]:
+        page = (SECTION / entry["slug"] / "index.html").read_text(encoding="utf-8")
+        ex = pres.get(entry["slug"], {}).get("explainer")
+        if not ex:
+            assert 'id="explainer"' not in page
+            continue
+        assert f'<h2 id="explainer-heading">{b.e(ex["heading"])}</h2>' in page
+        # After the summary and scope, before the decision list; every cited id is a decision on this page.
+        assert page.index('id="meaning"') < page.index('id="explainer"') < page.index('id="decisions"')
+        for item in ex["items"]:
+            assert f'<strong>{b.e(item["title"])}.</strong> {b.e(item["body"])}' in page
+            assert f'<a href="#{item["decision_ids"][0]}">' in page
+            for dec_id in item["decision_ids"]:
+                assert f'<article class="oa-dec' in page and f'id="{dec_id}"' in page

@@ -305,8 +305,14 @@ block fails with `approval_missing` even when every digest matches.
   replaces the bundle `summary` as the line under the profile title; the approved
   `summary` stays in the bundle and is only the fallback when no standfirst is set,
   so shortening the hero needs no re-approval. The validation status stays in
-  Snapshot and Limitations. A stale
-  digest, unknown decision id, unknown collection, bad standfirst or malformed record fails the build
+  Snapshot and Limitations. An optional `explainer` (`heading`, `note`, and two
+  to five `items`, each a `title`, a one-line `body` of 30 words or fewer and the
+  `decision_ids` it rests on) renders a short plain-language "how the project is
+  organised" section after "Scope and basis" and before the decisions; each item
+  links to its first decision and says how many it draws on. Every sentence must
+  trace to the cited decisions (claim audit before merge); it is editorial, so it
+  needs no re-approval. Owner decision D2 of 2026-12-17, piloted on Backstage. A stale
+  digest, unknown decision id, unknown collection, bad standfirst or explainer, or malformed record fails the build
   (`presentation_invalid`); a missing file renders without these items. It never
   changes a bundle, a manifest or a digest. A new snapshot version needs a new
   record.

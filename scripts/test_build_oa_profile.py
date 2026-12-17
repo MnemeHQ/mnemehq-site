@@ -941,7 +941,7 @@ def test_a_section_that_does_not_apply_renders_nothing():
     ctx = _table_ctx(p)
     page = b.render_sections(b.PROFILE_SECTIONS, ctx)
     skipped = [s for s in b.iter_sections() if s.anchor and not s.applies(ctx)]
-    assert {s.id for s in skipped} == {"components", "controls"}
+    assert {s.id for s in skipped} == {"components", "controls", "explainer"}
     for s in skipped:
         assert f'id="{s.anchor}"' not in page
     for s in b.iter_sections():
