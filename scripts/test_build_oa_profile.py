@@ -1150,7 +1150,7 @@ def test_adr_examples_fail_closed(mutate, needle):
     assert needle in " ".join(exc.value.details)
 
 
-def test_adr_examples_page_renders_statements_from_the_bundles():
+def test_adr_examples_page_renders_titles_and_pinned_links_from_the_bundles():
     loaded = b.load_published(PUBLISHED, root=REPO)
     pages = b.render_published(loaded)
     page = pages["adr-examples/index.html"]
@@ -1158,9 +1158,21 @@ def test_adr_examples_page_renders_statements_from_the_bundles():
         ev = {x["id"]: x for x in p["evidence"]}
         for d in p["decisions"]:
             if b.adr_example_eligible(d, ev):
-                assert b.e(d["statement"]) in page
-                assert f'href="/open-architecture/{p["project_slug"]}/#{d["id"]}"' in page
+                assert f"<strong>{b.e(d['title'])}</strong>" in page
+                for i in d["evidence_ids"]:
+                    x = ev[i]
+                    assert b.e(b._blob_url(x["repository"], x["commit_sha"], x["path"])) in page
     assert page.count('<link rel="canonical" href="https://mnemehq.com/open-architecture/adr-examples/"') == 1
-    assert "maintainers have not confirmed this reading" in page
+    assert "not affiliated with these projects" in page
+    assert "maintainers have not confirmed" in page
     assert 'href="/tools/adr-checker/"' in page
+    assert page.count('class="oa-pcard"') == 3
     assert "/open-architecture/adr-examples/" in pages["index.html"]
+
+
+def test_adr_examples_need_project_format_facts():
+    data = _examples()
+    del data["projects"]["backstage"]
+    with pytest.raises(b.BuildError) as exc:
+        b.resolve_adr_examples(data, _published_bundles())
+    assert "projects.backstage" in " ".join(exc.value.details)
