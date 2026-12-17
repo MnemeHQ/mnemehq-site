@@ -470,7 +470,7 @@ sequence itself still requires a production GA4 session.
       `{{Scroll Depth Threshold}}`. Verified in the live `gtm.js`. Before this
       date only 50 and 90 exist, so compare reading depth at 25 and 75 only
       from 2026-10-31 on.
-- [ ] 2026-10-30 — ADR checker (`/tools/adr-checker/`): `tool_check_start`,
+- [x] 2026-10-30 — ADR checker (`/tools/adr-checker/`): `tool_check_start`,
       `tool_check_complete` and `tool_check_error` added to the contract
       (section 11). Pending: the container change below and the checker's
       production deploy. The result view's link to `/audit/` sends
@@ -609,7 +609,7 @@ baseline, and decision CTA intents.
    appropriate. Confirm the next BigQuery daily export before deleting any
    paused legacy configuration.
 
-## 11. ADR checker events — contract added, container change pending
+## 11. ADR checker events — routed in container version 12 (2026-12-17)
 
 `/tools/adr-checker/` is a static page that posts one pasted ADR to the
 stateless `POST /api/v1/check` endpoint on the Audit API. It pushes three
@@ -657,7 +657,19 @@ Pilot thresholds (30 days, from `scripts/audit_health_report.py`): 30
 `tool_check_start`, 20 `tool_check_complete`, 4 result-to-Audit
 `cta_click` events, 1 qualified pilot inquiry.
 
-## 12. Governance ROI calculator events — contract added, container change pending
+Container version 12, "Route ROI calculator and ADR checker tool events
+(tool_calc_*, tool_check_*)", published 2026-12-17: the `Custom Event - Canonical
+Analytics` regex gained `tool_check_(start|complete|error)` and
+`tool_calc_(start|complete|copy|cta)`; five version-2 DLVs were added (`tool`,
+`cta_target`, `input_size_bucket`, `unclassified_count`, `protected_capped`) and
+mapped on `GA4 - Canonical dataLayer event` (the checker's other parameters were
+already mapped). The regex and all five mappings were confirmed in the live
+`gtm.js`. Before this version neither event family was routed, so GA4 has no
+`tool_check_*` or `tool_calc_*` events before 2026-12-17: the ADR checker's
+30-day review counted zero checks because of this gap, not as a usage result.
+Delivery to GA4 and the BigQuery export is not yet verified against real traffic.
+
+## 12. Governance ROI calculator events — routed in container version 12 (2026-12-17)
 
 `/tools/governance-roi-calculator/` is a static page. The calculation runs in
 the browser (`roi-calc-v2.js`) and nothing the visitor enters is sent
