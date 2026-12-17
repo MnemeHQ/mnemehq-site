@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/base.css?v=20261204b">
   <link rel="stylesheet" href="/assets/css/surface-v1.css?v=20261210e">
-  <meta name="description" content="AI coding agents can read your ADRs and still break them. Mneme turns a ban in an ADR into a check before supported agents save the file, and in CI." />
+  <meta name="description" content="An AI agent can read your architecture decision record and import what it bans anyway. Mneme stops the banned text and provides you with the decision behind it." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
   <link rel="canonical" href="https://mnemehq.com/use-cases/adr-enforcement/" />
@@ -17,21 +17,20 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mneme HQ" />
   <meta property="og:title" content="ADR Enforcement for AI Coding Agents — Mneme HQ" />
-  <meta property="og:description" content="AI coding agents can read your ADRs and still break them. Mneme turns a ban in an ADR into a check before supported agents save the file, and in CI." />
+  <meta property="og:description" content="An AI agent can read your architecture decision record and import what it bans anyway. Mneme stops the banned text and provides you with the decision behind it." />
   <meta property="og:url" content="https://mnemehq.com/use-cases/adr-enforcement/" />
-  <meta property="og:image" content="https://mnemehq.com/use-cases/adr-enforcement/og-v4.png" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Comparison: ADR enforcement for AI coding agents. A prohibition in an ADR, written as exact text, fails the agent&#x27;s change; the rest of the ADR stays guidance." />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="ADR Enforcement for AI Coding Agents — Mneme HQ" />
-  <meta name="twitter:description" content="AI coding agents can read your ADRs and still break them. Mneme turns a ban in an ADR into a check before supported agents save the file, and in CI." />
-  <meta name="twitter:image" content="https://mnemehq.com/use-cases/adr-enforcement/og-v4.png" />
-<meta name="twitter:image:alt" content="Comparison: ADR enforcement for AI coding agents. A prohibition in an ADR, written as exact text, fails the agent&#x27;s change; the rest of the ADR stays guidance." />
-  <meta name="author" content="Theo Valmis" />
   <meta property="article:published_time" content="2026-09-04T00:00:00Z" />
   <meta property="article:author" content="https://mnemehq.com/founder/" />
   <meta property="article:section" content="Use case" />
+  <meta property="og:image" content="https://mnemehq.com/use-cases/adr-enforcement/og-v5.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Comparison: Banned imports can reach production. A banned import written as exact text stops the agent&#x27;s change in the paths a team names." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ADR Enforcement for AI Coding Agents — Mneme HQ" />
+  <meta name="twitter:description" content="An AI agent can read your architecture decision record and import what it bans anyway. Mneme stops the banned text and provides you with the decision behind it." />
+  <meta name="twitter:image" content="https://mnemehq.com/use-cases/adr-enforcement/og-v5.png" />
+<meta name="twitter:image:alt" content="Comparison: Banned imports can reach production. A banned import written as exact text stops the agent&#x27;s change in the paths a team names." />
 
     <!-- Consent defaults -->
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'analytics_storage':'granted','ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied'});</script>
@@ -44,131 +43,132 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     nav { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 2.5rem; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: rgba(12,12,13,0.95); backdrop-filter: blur(12px); z-index: 100; }
-
-    .article-wrap { max-width: 720px; margin: 0 auto; padding: 5rem 2rem 7rem; }
-    .article-header { margin-bottom: 3.5rem; }
-    .article-eyebrow { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; }
-    .eyebrow-tag { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--quiet, #88889a); font-family: 'DM Mono', monospace; }
-    .eyebrow-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--border2); }
-    .eyebrow-meta { font-size: 0.7rem; color: var(--muted); font-family: 'DM Mono', monospace; }
-    .article-header h1 { font-family: 'Instrument Serif', serif; font-size: clamp(2rem, 5vw, 3rem); font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 1.5rem; }
-    .article-lede { font-size: 1.15rem; color: var(--text); line-height: 1.65; border-left: 2px solid var(--accent); padding-left: 1.25rem; text-wrap: pretty; }
-
-    .article-body { font-size: 0.92rem; line-height: 1.9; color: var(--text); }
-    .article-body h2 { font-family: 'Inter', sans-serif; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.015em; margin: 3rem 0 1rem; color: var(--text); }
-    .article-body h3 { font-family: 'Inter', sans-serif; font-size: 1rem; font-weight: 600; margin: 2rem 0 0.75rem; color: var(--text); }
-    .article-body p { margin-bottom: 1.25rem; color: var(--muted); }
-    .article-body p strong { color: var(--text); font-weight: 500; }
-    .article-body ul, .article-body ol { margin: 0 0 1.25rem 1.5rem; color: var(--muted); }
-    .article-body li { margin-bottom: 0.5rem; }
-    .article-body li strong { color: var(--text); font-weight: 500; }
-    .article-body pre {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 1.25rem 1.5rem;
-      overflow-x: auto;
-      margin: 1.5rem 0;
-      font-family: 'DM Mono', monospace;
-      font-size: 0.82rem;
-      line-height: 1.7;
-      color: var(--teal);
-    }
-    .article-body pre code { font-size: 1em; color: var(--teal); background: none; border: none; padding: 0; }
-    .article-body code { font-family: 'DM Mono', monospace; font-size: 0.82em; color: var(--teal); background: none; }
-
-    .callout { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; padding: 1.25rem 1.5rem; margin: 2rem 0; }
-    .callout p { margin: 0; color: var(--muted); font-size: 0.88rem; }
-    .callout p strong { color: var(--accent); }
-
-    .article-footer { margin-top: 4rem; padding-top: 2.5rem; border-top: 1px solid var(--border); }
-    .back-link { color: var(--muted); font-size: 0.82rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; }
-    .back-link:hover { color: var(--text); }
-    .cta-block { margin-top: 2.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 2rem 2rem; }
-    .cta-block h3 { font-family: 'Inter', sans-serif; font-size: 1.1rem; font-weight: 600; margin-bottom: 0.6rem; }
-    .cta-block p { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.25rem; }
-    .btn-primary { display: inline-block; background: var(--action, #ea735e); color: #0c0c0d; padding: 0.65rem 1.5rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; font-family: 'DM Mono', monospace; text-decoration: none; transition: background 0.15s; }
+    .btn-primary { display: inline-block; background: var(--action, #ea735e); color: #0c0c0d; padding: 0.75rem 1.75rem; border-radius: 8px; font-size: 0.88rem; font-weight: 500; text-decoration: none; transition: background 0.15s; }
     .btn-primary:hover { background: var(--action-dim, #c95a46); }
-    .cta-secondary { display: block; margin-top: 0.75rem; font-size: 0.82rem; color: var(--muted); text-decoration: none; }
-    .cta-secondary:hover { color: var(--text); }
-
+    .btn-ghost { display: inline-block; background: transparent; border: 1px solid var(--border2); color: var(--text); padding: 0.75rem 1.75rem; border-radius: 8px; font-size: 0.88rem; text-decoration: none; transition: border-color 0.15s, color 0.15s; }
+    .btn-ghost:hover { border-color: var(--teal); color: var(--teal); }
+    .hero { max-width: 800px; margin: 0 auto; padding: 5rem 2rem 4rem; text-align: center; }
+    .hero-tag { display: inline-block; color: var(--muted); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 1.5rem; }
+    .hero h1 { font-family: 'Instrument Serif', serif; font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 1.25rem; text-wrap: balance; }
+    .hero-sub { font-size: 1.15rem; line-height: 1.65; color: var(--text); max-width: 600px; margin: 0 auto 0.75rem; text-wrap: pretty; }
+    .hero-source { font-size: 0.75rem; color: var(--muted); margin: 0 auto 2rem; }
+    .hero-source a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+    .hero .cta-row { justify-content: center; }
+    .cta-group { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+    @media (max-width: 480px) { .cta-group { flex-direction: column; align-items: center; } }
+    .section-wrap { max-width: 860px; margin: 0 auto; padding: 4.5rem 2rem; border-top: 1px solid var(--border); }
+    .section-eyebrow { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--quiet, #88889a); margin-bottom: 0.75rem; }
+    .section-title { font-family: 'Inter', sans-serif; font-size: clamp(1.5rem, 2.8vw, 2rem); font-weight: 600; letter-spacing: -0.02em; margin-bottom: 2rem; }
+    .prose { font-size: 0.88rem; color: var(--muted); line-height: 1.9; max-width: 680px; }
+    .demo-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin: 2rem 0; }
+    @media (max-width: 640px) { .demo-panels { grid-template-columns: 1fr; } }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .panel-header { display: flex; align-items: center; gap: 0.4rem; padding: 0.65rem 1rem; background: var(--surface2); border-bottom: 1px solid var(--border); }
+    .panel-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border2); }
+    .panel-label { font-size: 0.72rem; color: var(--muted); margin-left: 0.25rem; }
+    .panel-label.bad { color: #ff5c7a; }
+    .panel-label.good { color: var(--accent); }
+    .panel-body { padding: 1.25rem; font-size: 0.78rem; line-height: 1.8; color: var(--muted); }
+    .panel-body.good-response { color: var(--text); }
+    .panel-prompt { color: var(--muted); margin-bottom: 0.75rem; font-size: 0.72rem; font-style: italic; }
+    .steps { display: flex; flex-direction: column; gap: 1.5rem; margin: 2rem 0; }
+    .step { display: flex; gap: 1.25rem; align-items: flex-start; }
+    .step-num { flex-shrink: 0; width: 32px; height: 32px; border: 1px solid rgba(181, 204, 122,0.28); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: var(--accent); }
+    .step-body h3 { font-family: 'Inter', sans-serif; font-size: 1.05rem; font-weight: 600; margin-bottom: 0.3rem; }
+    .step-body p { font-size: 0.82rem; color: var(--muted); }
+    .code-block { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin: 1.5rem 0; }
+    .code-block-label { padding: 0.6rem 1rem; background: var(--surface2); border-bottom: 1px solid var(--border); font-size: 0.72rem; color: var(--muted); letter-spacing: 0.04em; }
+    .code-block pre { padding: 1.25rem 1.5rem; font-size: 0.78rem; line-height: 1.8; color: var(--text); overflow-x: auto; }
+    .cc { color: var(--muted); } .ck { color: var(--accent); } .cs { color: var(--teal); }
+    details { margin: 1rem 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    summary { padding: 1rem 1.25rem; cursor: pointer; font-size: 0.88rem; color: var(--text); background: var(--surface); list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary::before { content: '+ '; color: var(--accent); }
+    details[open] summary::before { content: '− '; }
+    details[open] summary { border-bottom: 1px solid var(--border); }
+    .faq-body { padding: 1.25rem; font-size: 0.84rem; color: var(--muted); line-height: 1.8; }
+    .cta-footer { border-top: 1px solid var(--border); text-align: center; padding: 5rem 2rem; }
+    .cta-footer h2 { font-family: 'Inter', sans-serif; font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 600; letter-spacing: -0.02em; margin-bottom: 2rem; }
     footer { border-top: 1px solid var(--border); text-align: center; padding: 1.5rem 2rem; font-size: 0.78rem; color: var(--muted); }
     footer a { color: var(--muted); text-decoration: none; }
-
-    .breadcrumb-nav { max-width: 720px; margin: 0 auto; padding: 1.75rem 2rem 0.85rem; }
-    .breadcrumb { display: flex; align-items: center; gap: 0.5rem; list-style: none; font-size: 0.82rem; flex-wrap: wrap; }
-    .breadcrumb li + li::before { content: '/'; color: var(--border2); margin-right: 0.5rem; }
+    .breadcrumb { max-width: 860px; margin: 0 auto; padding: 1.5rem 2rem 0; font-size: 0.78rem; color: var(--muted); }
     .breadcrumb a { color: var(--muted); text-decoration: none; }
     .breadcrumb a:hover { color: var(--text); }
-    .breadcrumb [aria-current="page"] { color: var(--text); }
+    .breadcrumb span { color: var(--border2); margin: 0 0.4rem; }
 
-    .nav-hamburger { display: none; background: none; border: 1px solid var(--border2); color: var(--text); width: 44px; height: 44px; border-radius: 6px; cursor: pointer; align-items: center; justify-content: center; padding: 0; flex-shrink: 0; }
+    .impl-title { font-family: 'Inter', sans-serif; font-size: 1.1rem; font-weight: 600; margin: 2.75rem 0 0.75rem; }
 
-    @media (max-width: 640px) {
-      .article-wrap { padding: 3rem 1.25rem 5rem; }
-    }
-    .byline { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--muted); letter-spacing: 0.04em; margin-top: 1.25rem; }
-    .byline a { color: var(--muted); text-decoration: none; }
-    .byline a:hover { color: var(--text); }
-    .byline .sep { color: var(--border2); margin: 0 0.5rem; }
-    .faq-list { margin: 1.5rem 0 0; }
-    .faq-item { border-top: 1px solid var(--border); padding: 1.05rem 0; }
-    .faq-item:last-child { border-bottom: 1px solid var(--border); }
-    .faq-item summary { cursor: pointer; font-size: 0.92rem; color: var(--text); font-weight: 500; list-style: none; position: relative; padding-right: 2rem; }
-    .faq-item summary::-webkit-details-marker { display: none; }
-    .faq-item summary::after { content: '+'; font-family: 'DM Mono', monospace; color: var(--muted); font-size: 1.1rem; position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
-    .faq-item[open] summary::after { content: '\2212'; }
-    .faq-body { padding-top: 0.85rem; font-size: 0.85rem; color: var(--muted); line-height: 1.8; }
+    .related-wrap { max-width: 860px; margin: 0 auto; padding: 3rem 2rem; border-top: 1px solid var(--border); }
+    .related-links { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+    .related-links a { color: var(--accent); font-size: 0.82rem; text-decoration: none; }
+    .related-links a:hover { color: var(--accent-dim); }
+
+    .diagram-wrap { max-width: 960px; margin: 3rem auto 0; padding: 3rem 2rem 0; border-top: 1px solid rgba(255,255,255,0.06); }
+    .diagram-wrap svg { display: block; width: 100%; overflow: visible; }
+  
+/* === Nav upgrade (injected, overrides existing) === */
+.nav-hamburger {
+  display: none;
+  background: none;
+  border: 1px solid var(--border2);
+  color: var(--text);
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 0.15s, background 0.15s;
+}
 
 @media (max-width: 900px) {
-  html, body { overflow-x: hidden; }
+  html, body { overflow-x: clip; }
   html:has(> body.menu-open) { overflow: hidden; }
   nav, nav.site-nav { padding: 1rem 1.25rem; }
-  .nav-hamburger { display: flex; flex-direction: column; gap: 4px; width: 44px; height: 44px; border-radius: 8px; }
-  .nav-hamburger span { display: block; width: 18px; height: 2px; background: currentColor; border-radius: 1px; transition: transform 0.25s ease, opacity 0.18s ease; transform-origin: center; }
-  .nav-hamburger[aria-expanded="true"] span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
-  .nav-hamburger[aria-expanded="true"] span:nth-child(2) { opacity: 0; transform: scaleX(0); }
-  .nav-hamburger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+  .nav-hamburger { display: flex; }
   .nav-links {
-    display: flex !important; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0;
-    gap: 0; background: rgba(12,12,13,0.98); backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border); padding: 0 1.25rem; z-index: 99;
-    max-height: 0; overflow: hidden; opacity: 0; visibility: hidden;
+    display: flex !important;
+    flex-direction: column;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    gap: 0;
+    background: rgba(12,12,13,0.98);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.25rem;
+    z-index: 99;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
     transition: max-height 0.28s ease, opacity 0.2s ease, padding 0.28s ease, visibility 0s linear 0.28s;
   }
   .nav-links.open {
-    max-height: 80vh; opacity: 1; visibility: visible; padding: 0.5rem 1.25rem 1.25rem;
+    max-height: 80vh;
+    opacity: 1;
+    visibility: visible;
+    padding: 0.5rem 1.25rem 1.25rem;
     transition: max-height 0.32s ease, opacity 0.25s ease, padding 0.32s ease, visibility 0s;
     overflow-y: auto;
   }
   .nav-links a:not(.btn-nav-cta) {
-    display: block; color: var(--text); font-size: 0.92rem;
-    padding: 0.85rem 0; border-bottom: 1px solid var(--border);
+    display: block;
+    color: var(--text);
+    font-size: 0.92rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--border);
   }
   .nav-links a:not(.btn-nav-cta):last-of-type { border-bottom: none; }
       .nav-links a:not(.btn-nav-cta).active { color: var(--accent); }
   .nav-links .btn-nav-cta { margin-top: 1rem; text-align: center; display: block; }
 }
-
-    .state-table-wrap { overflow-x: auto; margin: 2rem 0; }
-    .state-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-    .state-table th { text-align: left; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border2); color: var(--muted); font-weight: 500; }
-    .state-table td { padding: 0.9rem 1rem; border-bottom: 1px solid var(--border); vertical-align: top; }
-    .state-table td:first-child { color: var(--muted); }
-    .state-table td:nth-child(2) { color: var(--text); white-space: nowrap; font-weight: 600; }
-    .state-table tr:last-child td { border-bottom: none; }
-    .s-protected { color: var(--teal); }
-    .s-ready { color: var(--warning); }
-    .s-model { color: var(--warning); }
-    .s-guidance { color: var(--muted); }
-    h2#related-reading { font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 400; margin-top: 3.5rem; margin-bottom: 0.75rem; }
-    h2#related-reading + ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; background: var(--border); border-radius: 10px; overflow: hidden; }
-    h2#related-reading + ul li { margin: 0; }
-    h2#related-reading + ul li a { display: flex; justify-content: space-between; align-items: center; padding: 0.9rem 1.1rem; background: var(--surface); color: var(--text); text-decoration: none; font-size: 0.85rem; font-weight: 500; transition: background 0.15s, color 0.15s; }
-    h2#related-reading + ul li a::after { content: '\2192'; opacity: 0.35; transition: opacity 0.15s, transform 0.15s; display: inline-block; margin-left: 0.5rem; }
-    h2#related-reading + ul li a:hover { background: var(--surface2); color: var(--accent); }
-    h2#related-reading + ul li a:hover::after { opacity: 1; transform: translateX(3px); }
-
+  
     @media (max-width: 768px) { nav, .mobile-menu { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }
   
     @media (prefers-reduced-motion: reduce) {
@@ -177,49 +177,65 @@
         }
   
     .skip-link { position: absolute; left: -9999px; top: 0; z-index: 1000; background: var(--accent, #b5cc7a); color: #0c0c0d; padding: 0.6rem 1.1rem; border-radius: 0 0 6px 0; font-family: 'DM Mono', monospace; font-size: 0.8rem; text-decoration: none; }
+    .hub-band { max-width: 660px; margin: 2.5rem auto 0; text-align: center; }
+    .hub-band .cta-row { justify-content: center; }
+    @media (max-width: 420px) { .hub-band { padding-left: 1.25rem; padding-right: 1.25rem; } .hub-band .cta-btn-outline { padding-left: 0.75rem; padding-right: 0.75rem; } }
   </style>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mnemehq.com/"},
-          {"@type": "ListItem", "position": 2, "name": "Use cases", "item": "https://mnemehq.com/use-cases/"},
-          {"@type": "ListItem", "position": 3, "name": "ADR enforcement", "item": "https://mnemehq.com/use-cases/adr-enforcement/"}
-        ]
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://mnemehq.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Use cases",
+          "item": "https://mnemehq.com/use-cases/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ADR enforcement",
+          "item": "https://mnemehq.com/use-cases/adr-enforcement/"
+        }
+      ]
+    },
+    {
+      "@type": "Article",
+      "name": "ADR enforcement",
+      "headline": "A banned import can still reach production.",
+      "description": "An AI agent can read your architecture decision record and import what it bans anyway. Mneme stops the banned text and provides you with the decision behind it.",
+      "url": "https://mnemehq.com/use-cases/adr-enforcement/",
+      "datePublished": "2026-09-04",
+      "dateModified": "2026-12-17",
+      "author": {
+        "@type": "Person",
+        "name": "Theo Valmis",
+        "url": "https://mnemehq.com/founder/"
       },
-      {
-        "@type": "Article",
-        "headline": "ADR Enforcement for AI Coding Agents",
-        "description": "AI coding agents can read your ADRs and still break them. Mneme turns a ban in an ADR into a check before supported agents save the file, and in CI.",
-        "url": "https://mnemehq.com/use-cases/adr-enforcement/",
-        "datePublished": "2026-09-04",
-        "dateModified": "2026-12-08",
-        "author": {"@type": "Person", "name": "Theo Valmis", "url": "https://mnemehq.com/founder/"},
-        "publisher": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/", "logo": {"@type": "ImageObject", "url": "https://mnemehq.com/logo-v3.png"}},
-        "image": "https://mnemehq.com/use-cases/adr-enforcement/og-v4.png",
-        "mainEntityOfPage": "https://mnemehq.com/use-cases/adr-enforcement/"
+      "publisher": {
+        "@type": "Organization",
+        "name": "Mneme HQ",
+        "url": "https://mnemehq.com/"
       },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {"@type": "Question", "name": "Does every ADR become an enforceable rule?", "acceptedAnswer": {"@type": "Answer", "text": "No. Only some decisions can become a check. The Audit sorts each one into Protected, Mneme-ready, Requires modelling or Guidance, and Guidance stays as written."}},
-          {"@type": "Question", "name": "What is the difference between Mneme-ready and Requires modelling?", "acceptedAnswer": {"@type": "Answer", "text": "Mneme-ready means the Audit can write the guardrail without guessing, usually a single significant term, and your team then checks it and switches it on. Requires modelling means the decision could be checked but needs scoping or splitting before the Audit can turn it into a supported rule."}},
-          {"@type": "Question", "name": "Why not enforce multi-term decisions automatically anyway?", "acceptedAnswer": {"@type": "Answer", "text": "We tried it, and it flagged harmless uses of individual words. A multi-word decision gets modelled first."}},
-          {"@type": "Question", "name": "Does a dependency rule fail the check?", "acceptedAnswer": {"@type": "Answer", "text": "No. It only warns, though a warning still blocks a Claude Code write and fails strict CI. To fail one import in one folder, ban the import line as exact text in a FORBID_LITERAL rule with include_paths, as ADR-012 does."}},
-          {"@type": "Question", "name": "Does installing Mneme raise my Architecture Protection figure?", "acceptedAnswer": {"@type": "Answer", "text": "No. Current Protection only goes up when your team turns a rule on and Mneme verifies it's in place. A decision that moves to Mneme-ready isn't protected until then."}}
-        ]
-      }
-    ]
-  }
-  </script>
+      "image": "https://mnemehq.com/use-cases/adr-enforcement/og-v5.png",
+      "mainEntityOfPage": "https://mnemehq.com/use-cases/adr-enforcement/"
+    }
+  ]
+}
+</script>
 </head>
 <body class="surface surface-bookend" style="--mark-img:url('/assets/images/photo-decision-notes.webp');--mark-img-2:url('/assets/images/photo-hero-devs.webp')">
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KL7FB67N" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) -->
 
 <a href="#main-content" class="skip-link">Skip to content</a>
 <nav>
@@ -240,203 +256,98 @@
 </nav>
 
 <main id="main-content" tabindex="-1">
-<nav aria-label="Breadcrumb" class="breadcrumb-nav">
-  <ol class="breadcrumb">
-    <li><a href="/">Home</a></li>
-    <li><a href="/use-cases/">Use cases</a></li>
-    <li aria-current="page">ADR enforcement</li>
-  </ol>
-</nav>
-<article class="article-wrap">
-  <header class="article-header">
-    <div class="article-eyebrow">
-      <span class="eyebrow-tag">Use case &middot; ADR enforcement</span>
-      <span class="eyebrow-dot"></span>
-      <span class="eyebrow-meta">8 min read &nbsp;&middot;&nbsp; Updated December 2026</span>
-    </div>
-    <h1>ADR Enforcement for AI Coding Agents</h1>
-    <p class="article-lede">AI coding agents can read your architecture decision records (ADRs) and still break them. Reviewers catch some of it by eye, and the rest turns into rework. Mneme turns a ban in an ADR into a check that runs before supported agents save the file, and again in CI.</p>
-    <p class="byline">
-      By <a href="/founder/">Theo Valmis</a>
-      <span class="sep">&middot;</span>
-      <time datetime="2026-09-04">Published September 2026</time>
-    </p>
-  </header>
-
-  <div class="article-body">
-
-    <h2>The problem with ADRs alone</h2>
-
-    <p>ADR-012 says request handlers don&rsquo;t import the database client. They call repositories, which handle transactions and tenancy. <code>CLAUDE.md</code>, the file Claude Code reads, points the agent at it.</p>
-
-    <p>An agent adds an invoices endpoint. It reads the ADR, then writes <code>from app.db.client import get_connection</code> at the top of the handler anyway. It works, so a reviewer checking behaviour can easily miss it.</p>
-
-    <p>So ADR-012 only holds if a reviewer remembers it on every pull request.</p>
-
-    <p>Mneme turns the ban in ADR-012 into a check. The agent&rsquo;s change fails before it&rsquo;s saved, or in continuous integration (CI), and the message says it broke ADR-012. Your reviewers no longer have to look for that exact line by eye.</p>
-
-    <p>It looks for that exact line, so <code>import app.db.client</code> gets past it.</p>
-
-    <p><a href="/audit/" data-cta-intent="adr_check" data-cta-position="mid" data-cta-component="inline_link" data-experiment="adr-check-interest">Is your ADR enforceable as written?</a> To see which of your ADRs can become checks, run the Architecture Audit on a public GitHub repo or a zip.</p>
-
-    <h2>Why guidance isn&rsquo;t enough</h2>
-
-    <p>Putting ADRs in a retrieval index, copying them into <code>CLAUDE.md</code> and reviewing harder all help. None of them is an automatic check on the file the agent wrote. More on each: <a href="/compare/rag-vs-governance/">retrieval-augmented generation (RAG) versus governance</a>, <a href="/compare/claude-md/">the CLAUDE.md comparison</a>, and <a href="/insights/why-code-review-cannot-scale-with-ai-output/">why code review cannot scale with AI output</a>.</p>
-
-    <p>Guidance does help. In our seven-task experiment, published in O&rsquo;Reilly Radar as <a href="https://www.oreilly.com/radar/when-architecture-decisions-actually-apply/" target="_blank" rel="noopener">&ldquo;When Architecture Decisions Actually Apply&rdquo;</a> (October 2026), giving agents the relevant decisions raised first-attempt compliance on the architecture-sensitive tasks from 6 of 15 runs to 10 of 15, and task completion was essentially unchanged. The experiment tested guidance on its own; Mneme&rsquo;s check wasn&rsquo;t part of it.</p>
-
-    <p>Most ADRs mix two kinds of sentence. &ldquo;Handlers do not import the database client&rdquo; is a ban, and a tool can look for it. &ldquo;Handlers call repositories&rdquo; describes the right way, and a text check can&rsquo;t confirm that. Mneme handles the bans.</p>
-
-    <h2>A recorded check on ADR-012</h2>
-
-    <p>Add the ban to the ADR&rsquo;s <code>## Constraints</code> section as a <code>FORBID_LITERAL</code> rule. That rule bans exact text, here only under <code>app/handlers/</code>:</p>
-
-    <pre><code>## Constraints
-- FORBID_LITERAL:
-    value: from app.db.client import
-    include_paths:
-      - "app/handlers/**"</code></pre>
-
-    <p>Here&rsquo;s the output for the agent&rsquo;s handler at <code>app/handlers/invoices.py</code>, recorded on mneme-hq 0.11.0 in a test repo we built:</p>
-
-    <pre><code>FAIL  [ADR-012] FORBID_LITERAL "from app.db.client import" -- trigger: from app.db.client import
-    Request handlers do not import the database client
-    path: app/handlers/invoices.py via app/handlers/**
-PATH  APPLIED  [ADR-012] app/handlers/invoices.py via app/handlers/** -- an include selector matched
-Result: FAIL</code></pre>
-
-    <p>The output shows ADR-012, the rule and the file. It exits with code 2 in the default strict mode, which fails the CI job on a warning or a failure. The same import in <code>app/repositories/</code> is fine, since ADR-012 only covers handlers. So is a handler that calls <code>InvoiceRepository</code>.</p>
-
-    <p><a href="/docs/how-to/adr-to-enforceable-decision/">Run this example yourself, step by step &rarr;</a></p>
-
-    <h2>What it won&rsquo;t catch</h2>
-
-    <ul>
-      <li><strong>Other spellings.</strong> The match is exact and case-sensitive. <code>import app.db.client</code>, or the same import with extra spaces, isn&rsquo;t caught. A match inside a comment still fails.</li>
-      <li><strong>The right way.</strong> Nothing here confirms the handler used a repository. That half of ADR-012 stays with review.</li>
-      <li><strong>Package bans.</strong> A <code>FORBID_DEPENDENCY</code> rule only warns, though a warning still blocks a Claude Code write and fails a strict CI job. It flags any word of the package name anywhere in the file and can&rsquo;t be limited to folders. A multi-word name is only checked when its decision comes up for the change. To fail one import in one folder, ban the import line as exact text, as ADR-012 does.</li>
-      <li><strong>Meaning.</strong> Mneme reads text, not code. It doesn&rsquo;t follow data flow or understand architecture, and it won&rsquo;t find every architecture problem already in your code.</li>
-    </ul>
-
-    <h2>Which decisions can become checks</h2>
-
-    <p>The Audit puts each decision it finds into one of four states. <strong>Protected</strong>: an existing Mneme rule already gives verified protection. <strong>Mneme-ready</strong>: the Audit has a guardrail for your team to check and switch on. <strong>Requires modelling</strong>: it could be checked, but someone has to split it up or narrow it first. <strong>Guidance</strong>: there&rsquo;s nothing exact to check, so it stays with review. The Audit sorts decisions; it doesn&rsquo;t switch anything on.</p>
-
-    <div class="state-table-wrap">
-      <table class="state-table">
-        <thead><tr><th>Decision</th><th>State</th><th>What it means</th></tr></thead>
-        <tbody>
-          <tr>
-            <td>&ldquo;Do not use SQLite&rdquo;, with a rule already switched on</td>
-            <td class="s-protected">Protected</td>
-            <td>The rule is on, so a change containing <code>sqlite</code> fails the check (exit code 2 in strict mode). It&rsquo;s exact and case-sensitive: <code>import sqlite3</code> and <code>SQLite</code> both get past a rule on <code>sqlite</code>.</td>
-          </tr>
-          <tr>
-            <td>&ldquo;No Redis&rdquo;</td>
-            <td class="s-ready">Mneme-ready</td>
-            <td>The Audit can reduce this to one concrete supported guardrail, <code>FORBID_LITERAL redis</code>, and proposes it. The guardrail stays inactive until the team validates and activates it.</td>
-          </tr>
-          <tr>
-            <td>&ldquo;No vector DBs, agent loops, or LiteLLM&rdquo;</td>
-            <td class="s-model">Requires modelling</td>
-            <td>It could be checked, but it bans three separate things. Splitting it safely takes a person; the Audit won&rsquo;t guess.</td>
-          </tr>
-          <tr>
-            <td>&ldquo;Retrieval and enforcement should stay conceptually separate&rdquo;</td>
-            <td class="s-guidance">Guidance</td>
-            <td>There&rsquo;s nothing exact to look for, so it stays with design review.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <p>The Audit also reports a Current Protection figure: Protected decisions divided by Protected, Mneme-ready and Requires modelling together. Guidance is left out, since no check could cover it.</p>
-
-    <p><a href="/insights/four-architecture-protection-states/">Why the Audit uses four states rather than two &rarr;</a></p>
-
-    <h3>Why multi-word decisions need modelling</h3>
-
-    <p>Mneme-ready means the Audit can write the guardrail without guessing. Usually that&rsquo;s a single significant term. A decision like &ldquo;no vector DBs, agent loops, or LiteLLM&rdquo; is harder. We tried splitting it into five banned words (<code>vector</code>, <code>dbs</code>, <code>agent</code>, <code>loops</code>, <code>litellm</code>) on our own work. It flagged ordinary uses of those words, and teams switch off a check that does that. So we split or narrow decisions like that first.</p>
-
-    <h2>How to set it up</h2>
-    <p>From here on, the page is for the engineers who would set this up: steps, commands and rule details. The last section covers where to start and the pilot.</p>
-
-    <ol>
-      <li><strong>Add the ban to the ADR.</strong> A <code>## Constraints</code> section holds a <code>FORBID_LITERAL</code> rule with the exact text and, optionally, <code>include_paths</code>. With the memory file at <code>.mneme/project_memory.json</code>, paths match from the repository root. Any other memory file matches them from its own folder.</li>
-      <li><strong>Import the ADRs.</strong> <code>mneme adr import docs/adr --memory .mneme/project_memory.json</code> previews the result. Add <code>--apply</code> to write it.</li>
-      <li><strong>Check before the file is saved.</strong> This works through each supported agent&rsquo;s own file-editing tools. In Claude Code it&rsquo;s the PreToolUse hook on Edit, Write and MultiEdit. In the Codex command-line interface (CLI) it&rsquo;s <code>apply_patch</code> edits, and shell writes get checked when the agent ends its turn. Google Antigravity and Kiro CLI have shipped adapters too; see <a href="/integrations/">integrations</a>. Most shell writes aren&rsquo;t checked before they run.</li>
-      <li><strong>Check on the pull request.</strong> Copilot, Cursor, Windsurf and other assistants without a pre-write hook rely on <code>mneme check</code> in CI, once your team adds it. Strict mode exits 0 on PASS, 1 on WARN and 2 on FAIL.</li>
-    </ol>
-
-    <p><a href="/insights/how-ai-coding-agents-use-adrs/">How AI coding agents use ADRs</a> and the <a href="/demo/adr-compiler/">ADR compiler demo</a> go deeper.</p>
-
-    <h3>From Audit to active rules</h3>
-
-    <p>The hosted Audit at mnemehq.com can save a baseline and re-audit later to compare. That&rsquo;s part of the hosted Audit, not the <code>mneme</code> command line.</p>
-
-    <p>The Audit doesn&rsquo;t switch anything on, and neither does installing Mneme. Current Protection only goes up when your team turns a rule on and Mneme verifies it&rsquo;s in place. Splitting a hard decision can move it to Mneme-ready, but it isn&rsquo;t protected until that rule is on and verified too. The Audit doesn&rsquo;t suggest rules for Requires modelling decisions.</p>
-
-    <h2>Which ADRs to start with</h2>
-
-    <p>Start with bans that have one spelling: an import line, a client call, a config value. Your reviewers already look for these by eye. Decisions about the right way to do something, like &ldquo;handlers call repositories&rdquo;, stay in the ADR as guidance. If you have dozens of ADRs, run the Audit first so you know which ones can become checks.</p>
-
-    <h2>Questions about ADR checks</h2>
-
-    <details>
-      <summary>Does every ADR become an enforceable rule?</summary>
-      <div class="faq-body">No. Only some decisions can become a check. The Audit sorts each one into Protected, Mneme-ready, Requires modelling or Guidance, and Guidance stays as written.</div>
-    </details>
-
-    <details>
-      <summary>What is the difference between Mneme-ready and Requires modelling?</summary>
-      <div class="faq-body">Mneme-ready means the Audit can write the guardrail without guessing, usually a single significant term, and your team then checks it and switches it on. Requires modelling means the decision could be checked but needs scoping or splitting before the Audit can turn it into a supported rule.</div>
-    </details>
-
-    <details>
-      <summary>Why not enforce multi-term decisions automatically anyway?</summary>
-      <div class="faq-body">We tried it, and it flagged harmless uses of individual words. A multi-word decision gets modelled first.</div>
-    </details>
-
-    <details>
-      <summary>Does a dependency rule fail the check?</summary>
-      <div class="faq-body">No. It only warns, though a warning still blocks a Claude Code write and fails strict CI. To fail one import in one folder, ban the import line as exact text in a FORBID_LITERAL rule with include_paths, as ADR-012 does.</div>
-    </details>
-
-    <details>
-      <summary>Does installing Mneme raise my Architecture Protection figure?</summary>
-      <div class="faq-body">No. Current Protection only goes up when your team turns a rule on and Mneme verifies it's in place. A decision that moves to Mneme-ready isn't protected until then.</div>
-    </details>
-
-
-    <h2 id="related-reading">Further reading on ADRs</h2>
-    <ul>
-      <li><a href="/insights/are-your-adrs-enforceable/">Your ADRs exist. But are they enforceable?</a></li>
-      <li><a href="/insights/how-ai-coding-agents-use-adrs/">How AI coding agents use ADRs</a></li>
-      <li><a href="/demo/adr-compiler/">ADR compiler demo</a></li>
-      <li><a href="/docs/how-to/adr-to-enforceable-decision/">How to turn an ADR into an enforceable decision</a></li>
-      <li><a href="/concepts/executable-architectural-intent/">Executable architectural intent</a></li>
-      <li><a href="/integrations/adr-import/">ADR import</a></li>
-      <li><a href="/use-cases/ci-governance-for-ai-generated-code/">CI governance for AI-generated code</a></li>
-      <li><a href="/use-cases/coding-assistant-governance/">Coding assistant governance</a></li>
-      <li><a href="/use-cases/ai-assisted-software-migrations/">AI-assisted software migrations</a></li>
-      <li><a href="/compare/claude-md/">Mneme versus CLAUDE.md</a></li>
-      <li><a href="/compare/rag-vs-governance/">RAG versus governance</a></li>
-    </ul>
-
+  <div class="breadcrumb">
+    <a href="/">Home</a><span>/</span><a href="/use-cases/">Use cases</a><span>/</span>ADR enforcement
   </div>
 
-  <footer class="article-footer">
-    <a href="/use-cases/" class="back-link">&#8592; All use cases</a>
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-tag">ADR enforcement &middot; Architecture decisions</div>
+    <h1>A banned import can still reach production.</h1>
+    <p class="hero-sub">Poor software quality cost the US at least $2.41 trillion in 2022. Mneme stops the import before it reaches production.</p>
+    <p class="hero-source">Source: <a href="https://www.it-cisq.org/the-cost-of-poor-quality-software-in-the-us-a-2022-report/" target="_blank" rel="noopener">Consortium for Information and Software Quality (CISQ), 2022 report</a></p>
+  </div>
 
-    <div class="cta-block">
-      <h3>Audit the ADRs in a repository</h3>
-      <p>The Architecture Audit takes a public GitHub repository URL or a zip upload and lists each decision it finds, classified, with a proposed guardrail where one is ready. Mneme is open source (MIT license). The checks run on your own machines and in your CI, and they don&rsquo;t send your code to us. The Audit is different: it runs on our servers, and <a href="/security/data-handling/">Security &amp; Data Handling</a> says what it receives and keeps. The pilot is free for qualified teams: we review one of your repositories, turn 3 to 5 recommendations into checks, and run them in observe mode, which reports violations without blocking anything.</p>
-      <a href="/audit/" class="btn-primary" data-cta-intent="audit" data-cta-position="end" data-cta-component="end_block">Run Architecture Audit &rarr;</a>
-      <a href="/docs/#quickstart" class="cta-secondary" data-cta-intent="install" data-cta-position="end" data-cta-component="end_block">Install Mneme &rarr;</a>
-      <a href="/pilot/" class="cta-secondary" data-cta-intent="pilot" data-cta-position="end" data-cta-component="end_block">Running this across a team? Request a pilot &rarr;</a>
+  <div class="section-wrap">
+    <div class="section-eyebrow">The problem</div>
+    <h2 class="section-title">Direct database imports</h2>
+    <p class="prose">In this example, ADR-012, an architecture decision record (ADR), says request handlers go through the data layer, which handles transactions and tenancy. Handlers don&rsquo;t import the database client.</p>
+    <p class="prose" style="margin-top:1rem;">An agent adds an invoices endpoint and writes <code>from app.db.client import get_connection</code> at the top of the handler. The endpoint works and the tests pass.</p>
+    <p class="prose" style="margin-top:1rem;">With that import banned in a Mneme rule, Mneme stops the change and the output provides you with the file and ADR-012.</p>
+  </div>
+
+  <div class="section-wrap">
+    <div class="section-eyebrow">What changes</div>
+    <h2 class="section-title">Relying on reviewer memory</h2>
+    <p class="prose">Without a check, reviewers must remember ADR-012 on every pull request. A miss means finding the import later and reworking the handler.</p>
+
+    <aside class="cta-band hub-band" aria-label="Estimate the payback">
+      <h3>What do repeat violations cost you?</h3>
+      <p>See when Mneme pays for itself, using your numbers.</p>
+      <div class="cta-row">
+        <a href="/tools/governance-roi-calculator/" class="cta-btn-outline" data-cta-intent="roi_calc" data-cta-position="mid" data-cta-component="cta_band">Calculate your break-even</a>
+      </div>
+    </aside>
+  </div>
+
+  <div class="section-wrap">
+    <div class="section-eyebrow">Context</div>
+    <h2 class="section-title">Architecture rules in agent instructions</h2>
+    <p class="prose">The agent may have read ADR-012 in its instructions file, <code>CLAUDE.md</code>, but that&rsquo;s advice it can ignore. Mneme checks the code it actually wrote.</p>
+  </div>
+
+  <div class="section-wrap" id="evidence">
+    <div class="section-eyebrow">Test repository</div>
+    <h2 class="section-title">Checking ADR-012</h2>
+    <p class="prose">The ban goes in the Constraints section of the ADR. It&rsquo;s an exact-text rule (<code>FORBID_LITERAL</code>), for the handlers folder only:</p>
+    <div class="code-block">
+      <div class="code-block-label">docs/adr/ADR-012-handlers-and-the-database.md (Constraints section)</div>
+<pre><span class="ck">## Constraints</span>
+- FORBID_LITERAL:
+    value: <span class="cs">from app.db.client import</span>
+    include_paths:
+      - <span class="cs">"app/handlers/**"</span></pre>
     </div>
-  </footer>
-</article>
+    <p class="prose">This is the recorded output from mneme-hq 0.11.1 on 17 December 2026, in a test repository we built:</p>
+    <div class="code-block">
+      <div class="code-block-label">mneme check --mode strict on the example file (exit code 2, blank lines removed)</div>
+<pre><span class="cc">$ mneme check --memory .mneme/project_memory.json --input app/handlers/invoices.py --query "invoices endpoint" --mode strict</span>
+FAIL  [ADR-012] FORBID_LITERAL "from app.db.client import" -- trigger: from app.db.client import
+      Request handlers do not import the database client
+      path: app/handlers/invoices.py via app/handlers/**
+PATH  APPLIED  [ADR-012] app/handlers/invoices.py via app/handlers/** -- an include selector matched
+Result: FAIL</pre>
+    </div>
+    <p class="prose">Exit code 2 stops a CI job. The same handler using the invoices data layer passes.</p>
+  </div>
+
+  <div class="section-wrap" id="rule-kinds">
+    <div class="section-eyebrow">Setup</div>
+    <h2 class="section-title">How to set it up</h2>
+    <p class="prose">Write the decision as an ADR with YAML frontmatter and a Constraints section. <code>mneme init</code> creates the memory file, <code>.mneme/project_memory.json</code>, where Mneme keeps your rules. Then <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> turns the constraints into rules.</p>
+    <p class="prose" style="margin-top:1rem;">This rule matches exact text. It runs from a <a href="/docs/how-enforcement-works/" style="color:var(--teal);">supported agent&rsquo;s hook</a> or from <code>mneme check</code> in CI.</p>
+    <p class="prose" style="margin-top:1rem;">To see which of your ADRs can become rules, <a href="/audit/" style="color:var(--teal);" data-cta-intent="audit" data-cta-position="mid" data-cta-component="inline_link">run the Architecture Audit</a> on a public repository or a zip.</p>
+    <p class="prose" style="margin-top:1rem;">The <a href="/docs/#quickstart" style="color:var(--teal);">quickstart</a> covers a first run.</p>
+  </div>
+
+  <!-- RELATED -->
+  <div class="related-wrap">
+    <div class="section-eyebrow">Related</div>
+    <div class="related-links">
+    <a href="/use-cases/legacy-codebase-memory/">Legacy Codebase Memory &rarr;</a>
+    <a href="/use-cases/ci-governance-for-ai-generated-code/">CI Governance for AI-Generated Code &rarr;</a>
+    <a href="/compare/claude-md/">Mneme HQ vs CLAUDE.md &rarr;</a>
+    </div>
+  </div>
+  <div class="cta-footer">
+    <h2>Free pilot</h2>
+    <p class="prose" style="margin:0 auto 2rem;">The pilot is free for qualified teams. We review one repository, turn 3 to 5 recommendations into checks and run them in observe mode, which reports violations and blocks nothing.</p>
+    <div class="cta-group">
+      <a href="/pilot/" class="btn-primary" data-cta-intent="pilot" data-cta-position="end" data-cta-component="end_block">Request a pilot</a>
+      <a href="/contact/" class="btn-ghost">Contact Mneme HQ</a>
+      <a href="/docs/#quickstart" class="cta-link" data-cta-intent="install" data-cta-position="end" data-cta-component="end_block">Install Mneme</a>
+    </div>
+  </div>
 </main>
 
 <footer style="border-top: 1px solid var(--border); padding: 3rem 2rem 1.5rem; text-align: left;">
@@ -574,8 +485,7 @@ Result: FAIL</code></pre>
   })();
   </script>
 </footer>
-
-<script>
+<script><!-- nav-active -->
 (function(){
   var path = window.location.pathname;
   var best = null, bestLen = 0;
@@ -618,19 +528,9 @@ Result: FAIL</code></pre>
   });
 })();
 </script>
-<script><!-- nav-active -->
-(function(){
-  var path = window.location.pathname;
-  var best = null, bestLen = 0;
-  document.querySelectorAll('.nav-links a').forEach(function(a){
-    var href = a.getAttribute('href');
-    if (href && href.charAt(0) === '/' && href !== '/' && path.indexOf(href) === 0 && href.length > bestLen) {
-      best = a; bestLen = href.length;
-    }
-  });
-  if (best) best.classList.add('active');
-})();
-</script>
+
+
+
 <script><!-- cta-analytics -->
 (function(){
   'use strict';
