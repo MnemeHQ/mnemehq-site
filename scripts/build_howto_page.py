@@ -17,7 +17,8 @@ After building, run:
     python scripts/check_howto.py        # verifies blocks against fixtures
 
 Usage:
-    python scripts/build_howto_page.py SLUG [SLUG ...]   # e.g. _hub adr-to-enforceable-decision
+    python scripts/build_howto_page.py                                      # every page
+    python scripts/build_howto_page.py _hub adr-to-enforceable-decision     # selected pages
 """
 from __future__ import annotations
 
@@ -409,6 +410,10 @@ def build(slug: str) -> Path:
     return out
 
 
-if __name__ == "__main__":
-    for slug in sys.argv[1:]:
+def main(argv: list[str]) -> None:
+    for slug in argv or sorted(path.stem for path in SRC.glob("*.html")):
         print(build(slug))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

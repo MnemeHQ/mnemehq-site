@@ -66,7 +66,7 @@
       "url": "https://mnemehq.com/setup/",
       "inLanguage": "en",
       "datePublished": "2026-11-22",
-      "dateModified": "2026-11-23",
+      "dateModified": "2026-12-16",
       "image": {
         "@type": "ImageObject",
         "url": "https://mnemehq.com/setup/og-v2.png",
@@ -312,7 +312,7 @@
       <li><a href="/integrations/kiro/" data-cta-intent="integration" data-cta-position="mid" data-cta-component="context">Kiro</a> <span class="fb-status">Shipped · Kiro CLI 3.0 only</span></li>
       <li><a href="/integrations/antigravity/" data-cta-intent="integration" data-cta-position="mid" data-cta-component="context">Google Antigravity</a> <span class="fb-status">Shipped</span></li>
       <li><a href="/integrations/hermes/" data-cta-intent="integration" data-cta-position="mid" data-cta-component="context">Hermes Agent</a> <span class="fb-status">Experimental</span></li>
-      <li><a href="/setup/opencode/" data-cta-intent="setup" data-cta-position="mid" data-cta-component="context">OpenCode</a> <span class="fb-status">Experimental · Python only · not in 0.11.0</span></li>
+      <li><a href="/setup/opencode/" data-cta-intent="setup" data-cta-position="mid" data-cta-component="context">OpenCode</a> <span class="fb-status">Experimental · Python only · not in 0.11.1</span></li>
     </ul>
   </div>
   <div>
@@ -454,7 +454,7 @@
     <table>
       <thead><tr><th>Component</th><th>Needed</th><th>How</th></tr></thead>
       <tbody>
-        <tr><td>Mneme CLI, mneme-hq 0.11.0</td><td><span class="need need--req">Required</span></td><td><code>pipx install "mneme-hq==0.11.0"</code>. Add the <code>[mcp]</code> extra for the lookup server.</td></tr>
+        <tr><td>Mneme CLI, mneme-hq 0.11.1</td><td><span class="need need--req">Required</span></td><td><code>pipx install "mneme-hq==0.11.1"</code>. Add the <code>[mcp]</code> extra for the lookup server.</td></tr>
         <tr><td>Memory file, committed</td><td><span class="need need--req">Required</span></td><td><code>mneme setup</code> creates <code>.mneme/project_memory.json</code>; <code>mneme adr import</code> fills it from your ADRs.</td></tr>
         <tr><td>At least one active rule</td><td><span class="need need--req">Required to block</span></td><td><code>mneme protect validate</code> then <code>mneme protect activate</code> for a rule Mneme proposes, or a <code>## Constraints</code> directive in the ADR. Setup on its own blocks nothing.</td></tr>
         <tr><td>Agent hook</td><td><span class="need need--req">Required to block inside the agent</span></td><td>The Claude Code plugin, the Codex CLI hook, or your agent&rsquo;s entry in the <a href="/integrations/">catalogue</a>. Some agents have none.</td></tr>
@@ -466,7 +466,7 @@
   <p>Each guide shows the commands and their recorded output. <a href="/docs/how-to/install-mneme-and-activate-protection/">Install Mneme and activate your first protection</a> takes one decision from setup to an active rule. The first command is the same in most guides:</p>
   <div class="howto-code howto-code--command">
   <div class="howto-code-head"><span class="howto-code-label">Command</span><button type="button" class="howto-copy" data-howto-copy data-code-copy data-copy-text="how-to command" data-label="Copy command" aria-live="polite">Copy command</button></div>
-  <pre class="term-block" data-fixture="manual">pipx install "mneme-hq==0.11.0"</pre>
+  <pre class="term-block" data-fixture="manual">pipx install "mneme-hq==0.11.1"</pre>
 </div>
 </section>
 
@@ -478,7 +478,7 @@
     <a class="guide-card" href="/setup/codex-cli/" data-cta-intent="setup" data-cta-position="mid" data-cta-component="context"><strong>Codex CLI + CI</strong><span>Register Mneme&rsquo;s Codex hook in your repository, trust it in Codex, then add the same required check.</span><span class="guide-layers">Agent hook + CI check, MCP optional</span></a>
     <a class="guide-card" href="/setup/ci/" data-cta-intent="setup" data-cta-position="mid" data-cta-component="context"><strong>CI only</strong><span>A GitHub Actions workflow or GitLab CI job. Works whichever agent or person wrote the change.</span><span class="guide-layers">CI check</span></a>
     <a class="guide-card" href="/setup/mcp/" data-cta-intent="setup" data-cta-position="mid" data-cta-component="context"><strong>MCP lookup server</strong><span>Let agents search decisions, ask which apply to a file, see which decision replaced which, and propose new ones.</span><span class="guide-layers">MCP lookup server, blocks nothing</span></a>
-    <a class="guide-card" href="/setup/opencode/" data-cta-intent="setup" data-cta-position="mid" data-cta-component="context"><strong>OpenCode + CI</strong><span>The CI check fails an OpenCode pull request that breaks an active rule. The OpenCode adapter is experimental and not in the 0.11.0 release.</span><span class="guide-layers">CI check, agent hook experimental</span></a>
+    <a class="guide-card" href="/setup/opencode/" data-cta-intent="setup" data-cta-position="mid" data-cta-component="context"><strong>OpenCode + CI</strong><span>The CI check fails an OpenCode pull request that breaks an active rule. The OpenCode adapter is experimental and not in the 0.11.1 release.</span><span class="guide-layers">CI check, agent hook experimental</span></a>
     <a class="guide-card" href="/setup/software-factory/" data-cta-intent="setup" data-cta-position="mid" data-cta-component="context"><strong>Software factory</strong><span>A software factory is a pipeline in which a work queue and an orchestrator program hand tasks to several coding agents. This guide shows where Mneme&rsquo;s checks sit in it.</span><span class="guide-layers">Each agent&rsquo;s hook + CI check</span></a>
   </div>
 </section>
@@ -487,7 +487,7 @@
   <h2>What no setup guarantees</h2>
   <p>Before you rely on any of it, test one blocked and one allowed change in your own repository. Every guide shows both. Three limits apply everywhere:</p>
   <ul class="setup-limits">
-    <li>Hooks fail open by default: if the check itself can&rsquo;t run, the hook lets the change through instead of blocking it. If a check crashes or times out, the Claude Code hook allows the edit, and the Codex CLI hook lets it through with an unevaluated note. Claude Code has an <a href="https://github.com/MnemeHQ/mneme/blob/v0.11.0/docs/integrations/claude-code.md#opt-in-fail-closed-availability-adr-033" target="_blank" rel="noopener">opt-in mode</a> that refuses direct file writes when the check can&rsquo;t run; turning it on takes a reviewed change on your default branch.</li>
+    <li>Hooks fail open by default: if the check itself can&rsquo;t run, the hook lets the change through instead of blocking it. If a check crashes or times out, the Claude Code hook allows the edit, and the Codex CLI hook lets it through with an unevaluated note. Claude Code has an <a href="https://github.com/MnemeHQ/mneme/blob/v0.11.1/docs/integrations/claude-code.md#opt-in-fail-closed-availability-adr-033" target="_blank" rel="noopener">opt-in mode</a> that refuses direct file writes when the check can&rsquo;t run; turning it on takes a reviewed change on your default branch.</li>
     <li>Some writes are not stopped before they land. Most shell commands and scripts reach disk first. Claude Code and Codex CLI check them when the agent ends its turn; with other agents, only CI sees them.</li>
     <li>CI covers only what your pipeline runs on: the files a change adds or modifies, in the repositories and branches where the job is required.</li>
   </ul>
@@ -876,8 +876,8 @@
   });
 })();
 </script>
-<script src="/assets/js/setup-chooser-data-v2.js"></script>
-<script src="/assets/js/setup-chooser-v3.js"></script>
+<script src="/assets/js/setup-chooser-data-v3.js"></script>
+<script src="/assets/js/setup-chooser-v4.js"></script>
 
 </body>
 </html>

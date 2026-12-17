@@ -22,12 +22,12 @@
   <meta property="og:image" content="https://mnemehq.com/insights/agent-commerce-protocols-crypto-wallets-trust-boundaries/og-v2.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="SoK: Trust Boundaries Between Agent Commerce Protocols and Crypto Wallets: Payee Unbound" />
+<meta property="og:image:alt" content="SoK on agent commerce protocols and crypto wallets: in the six analysed routes, none that carries the approved payee binds it end to end" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="SoK: Trust Boundaries Between Agent Commerce Protocols and Crypto Wallets: Payee Unbound" />
   <meta name="twitter:description" content="Notre Dame&#x27;s SoK on AP2, ACP, Visa TAP and x402 found only 4 of 29 tracked payment facts bound. What coding agents can learn about keeping approvals intact." />
   <meta name="twitter:image" content="https://mnemehq.com/insights/agent-commerce-protocols-crypto-wallets-trust-boundaries/og-v2.png" />
-<meta name="twitter:image:alt" content="SoK: Trust Boundaries Between Agent Commerce Protocols and Crypto Wallets: Payee Unbound" />
+<meta name="twitter:image:alt" content="SoK on agent commerce protocols and crypto wallets: in the six analysed routes, none that carries the approved payee binds it end to end" />
   <meta name="author" content="Theo Valmis" />
   <meta property="article:published_time" content="2026-12-16T00:00:00Z" />
   <meta property="article:author" content="https://mnemehq.com/founder/" />
@@ -449,7 +449,7 @@
 <p>Mneme applies this pattern to one class of decision: architecture decisions in a code repository, checked against changes that AI coding agents and people make. It does not check payments, wallets or what agents do once deployed in production.</p>
 <p>Mneme compiles a team's ADRs into one file in the repository, <code>.mneme/project_memory.json</code>. A decision is enforced only when it carries an active typed rule, such as an exact piece of text that must not appear in code, optionally limited to certain paths. A decision without such a rule blocks nothing. In the refund example, a rule forbidding the provider SDK's import name in the orders service would catch the subagent's change.</p>
 <p>The rule is read from that file, not from the agent's context. Mneme's <a href="/docs/how-enforcement-works/">enforcement documentation</a> states that exact-text rules apply regardless of what was retrieved for the task, so a decision the agent never saw can still block. In Claude Code, the Mneme plugin's hook refuses a direct edit (an Edit, Write or MultiEdit call) that breaks an active rule before the file changes. Most shell writes are checked when the agent ends its turn. By default the hook fails open: if the check itself cannot run, the edit goes through.</p>
-<p>In CI, <code>mneme check</code> runs on every text file a PR adds or modifies and fails the PR on a broken rule, wherever you make it a required check, one a branch rule says must pass before merging. A failing verdict names the decision, and <code>mneme check --json</code> records the rule and decision version that produced it. This is the behaviour of mneme-hq 0.11.0, the current release.</p>
+<p>In CI, <code>mneme check</code> runs on every text file a PR adds or modifies and fails the PR on a broken rule, wherever you make it a required check, one a branch rule says must pass before merging. A failing verdict names the decision, and <code>mneme check --json</code> records the rule and decision version that produced it. This is the behaviour of mneme-hq 0.11.1, the current release.</p>
 <p>Mneme enforces encoded rules. It does not verify that a whole system conforms to its architecture, and a decision has to be written as a rule before it constrains anything. <a href="/setup/claude-code/">Set up Mneme with Claude Code and CI</a> walks through one decision end to end.</p>
 <p>Ask the paper's question of your own agent workflow: when an agent's change lands, can you show that a check compared it with the approval it was meant to follow, at the version that applied?</p>
 

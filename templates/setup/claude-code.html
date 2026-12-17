@@ -2,7 +2,7 @@
 {
   "order": 1,
   "title": "Set Up Mneme with Claude Code and CI | Mneme HQ",
-  "description": "The reference Mneme setup: install mneme-hq 0.11.0, activate one decision, load the Claude Code plugin, add a required CI check, then confirm one blocked and one allowed change.",
+  "description": "The reference Mneme setup: install mneme-hq 0.11.1, activate one decision, load the Claude Code plugin, add a required CI check, then confirm one blocked and one allowed change.",
   "og_alt": "Set up Mneme with Claude Code and CI: install, activate one decision, load the plugin, require the CI check, test a blocked and an allowed change.",
   "eyebrow": "Setup guide",
   "h1": "Set up Mneme with Claude Code and CI",
@@ -10,7 +10,7 @@
   "crumb": "Claude Code + CI",
   "surface": "Claude Code, GitHub Actions or GitLab CI",
   "date": "2026-11-22",
-  "modified": "2026-11-23",
+  "modified": "2026-12-16",
   "layers": [["req", "Agent hook: Claude Code plugin"], ["req", "CI check: required"], ["opt", "MCP lookup server: optional"]],
   "toc": [["prerequisites", "Prerequisites"], ["configure", "Configure"], ["run", "Run"], ["expected-result", "Expected result"], ["boundaries", "What gets blocked"], ["troubleshooting", "Troubleshooting"]],
   "end_up": "one architecture decision enforced in two places: Claude Code refuses an edit that breaks it, and a required CI check fails a pull request that breaks it.",
@@ -41,10 +41,10 @@
 
   <section class="prose-section" id="configure">
     <h2>Configure</h2>
-    <div class="setup-callout"><strong>What we tested.</strong> The Mneme commands and hook replays below ran against mneme-hq 0.11.0 on Windows, with the recorded output shown. Installing the plugin from Claude&rsquo;s plugin directory (step 8) and running Claude Code itself were not part of that run; the plugin calls the same <code>mneme-hook</code> command shown here.</div>
+    <div class="setup-callout"><strong>What we tested.</strong> The Mneme commands and hook replays below ran against mneme-hq 0.11.1 on Windows, with the recorded output shown. Installing the plugin from Claude&rsquo;s plugin directory (step 8) and running Claude Code itself were not part of that run; the plugin calls the same <code>mneme-hook</code> command shown here.</div>
 
     <h3>1. Install the command-line tool</h3>
-    <pre class="term-block" data-fixture="manual">pipx install "mneme-hq==0.11.0"</pre>
+    <pre class="term-block" data-fixture="manual">pipx install "mneme-hq==0.11.1"</pre>
     <p>This installs <code>mneme</code> and <code>mneme-hook</code>, the command the plugin runs. pipx puts both on your <code>PATH</code>, where Claude Code can find them.</p>
 
     <h3>2. Write one ADR</h3>
@@ -78,8 +78,8 @@
     <h3>8. Install the Claude Code plugin</h3>
     <pre class="term-block" data-fixture="manual">claude plugin install mneme@anthropic-plugin-directory</pre>
     <p>The plugin adds the hook and four slash commands, including <code>/mneme:context</code>, which looks up the decisions for a task. It starts in strict mode. The plugin does not install the command-line tool, so step 1 is still needed: without it the plugin installs cleanly and checks nothing.</p>
-    <p>Install from the directory as above unless you need the plugin files fixed at the 0.11.0 release, for example to review them first. In that case, load it from a checkout instead:</p>
-    <pre class="term-block" data-fixture="manual">git clone --branch v0.11.0 --depth 1 https://github.com/MnemeHQ/mneme mneme-src
+    <p>Install from the directory as above unless you need the plugin files fixed at the 0.11.1 release, for example to review them first. In that case, load it from a checkout instead:</p>
+    <pre class="term-block" data-fixture="manual">git clone --branch v0.11.1 --depth 1 https://github.com/MnemeHQ/mneme mneme-src
 claude --plugin-dir ./mneme-src/integrations/claude-code-plugin</pre>
 
     <h3>9. Start Claude Code from the repository root</h3>
@@ -118,7 +118,7 @@ claude --plugin-dir ./mneme-src/integrations/claude-code-plugin</pre>
     <ul class="plain">
       <li><strong>Blocked before the file changes:</strong> Edit, Write and MultiEdit calls, and one shell form, a single <code>cat &gt; file &lt;&lt;'EOF'</code> command with a quoted delimiter.</li>
       <li><strong>Checked only when the agent ends its turn:</strong> other shell writes, such as <code>echo &gt;</code>, <code>sed -i</code> or a script. The file already exists by then; the hook sends the agent back to fix it and doesn&rsquo;t undo the write. <a href="/docs/how-to/stop-agent-crossing-architectural-boundary/">Stop an AI coding agent from crossing an architectural boundary</a> replays this end-of-turn check.</li>
-      <li><strong>Fails open by default:</strong> if <code>mneme</code> isn&rsquo;t found, a check crashes, or a check takes longer than 10 seconds, the hook allows the edit. Its notes go only to Claude Code&rsquo;s debug log. A repository can <a href="https://github.com/MnemeHQ/mneme/blob/v0.11.0/docs/integrations/claude-code.md#opt-in-fail-closed-availability-adr-033" target="_blank" rel="noopener">opt in</a> to refusing Edit, Write and MultiEdit calls when the check can&rsquo;t run, through a reviewed change on its default branch; this guide doesn&rsquo;t set that up.</li>
+      <li><strong>Fails open by default:</strong> if <code>mneme</code> isn&rsquo;t found, a check crashes, or a check takes longer than 10 seconds, the hook allows the edit. Its notes go only to Claude Code&rsquo;s debug log. A repository can <a href="https://github.com/MnemeHQ/mneme/blob/v0.11.1/docs/integrations/claude-code.md#opt-in-fail-closed-availability-adr-033" target="_blank" rel="noopener">opt in</a> to refusing Edit, Write and MultiEdit calls when the check can&rsquo;t run, through a reviewed change on its default branch; this guide doesn&rsquo;t set that up.</li>
       <li><strong>Not covered by the hook:</strong> changes made outside Claude Code, by people or other tools. The CI check covers those, for the files a pull request adds or modifies.</li>
       <li><strong>The rule matches exact text.</strong> <code>celery</code> as a whole, case-sensitive token, in any file except the ADR and the memory file. It doesn&rsquo;t match <code>Celery</code> on its own, and a comment that mentions celery fails too.</li>
     </ul>
