@@ -284,7 +284,7 @@ block fails with `approval_missing` even when every digest matches.
   is `deferred`) or how many of the decisions the maintainers have confirmed,
   then the non-affiliation line. The
   Architecture Audit is offered once, in the end block. Styles live in
-  `site/assets/css/open-architecture-v5.css` (v4 stays served unchanged; a
+  `site/assets/css/open-architecture-v6.css` (v5 stays served unchanged; a
   changed stylesheet ships under a new name); the script clamps long statements,
   drives the information bubbles on hub cards, the badge Copy buttons and opens the fold for deep links.
 - Presentation file (`data/open-architecture/presentation.json`, version

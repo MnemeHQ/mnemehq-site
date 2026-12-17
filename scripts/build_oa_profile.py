@@ -177,7 +177,7 @@ CONTROL_STATUS_LABELS = {
 
 # Page styles live in a versioned stylesheet, loaded only by these pages; the
 # small script clamps long decision statements behind "Show more".
-STYLESHEET_PATH = "/assets/css/open-architecture-v5.css"
+STYLESHEET_PATH = "/assets/css/open-architecture-v6.css"
 STYLESHEET_LINK = f'  <link rel="stylesheet" href="{STYLESHEET_PATH}">\n'
 PROFILE_SCRIPT = '  <script src="/assets/js/oa-profile-v3.js" defer></script>\n'
 
