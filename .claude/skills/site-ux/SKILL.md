@@ -71,11 +71,11 @@ section lacks it, so a new page must be classified, not forgotten.
 | Tier | Sections | Body class | What it gets |
 |---|---|---|---|
 | Commercial | about, audit, demo, enterprise, for, founder, integrations, pilot, platforms, pricing, tools, use-cases, works-with | `surface` (+ `surface-doc` on article-layout integration/works-with pages) | Line field, hero photo mark, numbered headers and alternating bands on `.section-wrap` pages |
-| Reference | architecture, benchmark, compare, concepts, docs, qa-glossary, roadmap, security, setup, standards, supported-languages | `surface surface-flat`, plus `surface-ref` where the headings should be numbered | Line field and numbered chips on section headings; no photo mark |
+| Reference | architecture, benchmark, compare, concepts, docs, qa-glossary, roadmap, security, setup, standards, supported-languages, open-source-ai-coding-agent-governance | `surface surface-flat`, plus `surface-ref` where the headings should be numbered | Line field and numbered chips on section headings; no photo mark |
 | None | insights | no class, no link | Reading-first. Never add it |
 | Homepage | `/` only | `home-v2 surface-home` | Its own file, `surface-home-v1.css` (it does not link `surface-v1.css`): numbered chips on the section labels and the line field in the closing band. No photo mark: it competed with the verdict card and read as too busy |
 | Open Architecture | `/open-architecture/` (generated) | `surface surface-flat` | Line field, plus the section's own `surface-oa-v1.css` (numbered chips on the methodology cards only: decision cards carry their own numbers). Set in `build_oa_profile.py`, never in the generated pages |
-| Own pass | contact, privacy, the governance landing page | n/a | Not classified yet; do not opt in ad hoc |
+| Own pass | contact, privacy | n/a | Not classified yet; do not opt in ad hoc |
 
 **To opt a new page in:**
 
