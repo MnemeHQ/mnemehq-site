@@ -770,7 +770,7 @@ def test_no_fixture_reaches_the_site_tree():
     sitemap = (REPO / "site" / "sitemap.xml").read_text(encoding="utf-8")
     listed = sorted(re.findall(r"<loc>https://mnemehq\.com/open-architecture/([^<]*)</loc>", sitemap))
     slugs = [entry["slug"] + "/" for entry in json.loads(PUBLISHED.read_bytes())["profiles"]]
-    assert listed == sorted(["", "methodology/"] + slugs)
+    assert listed == sorted(["", "methodology/", "adr-examples/"] + slugs)
 
 
 # -- chrome --------------------------------------------------------------------
@@ -1097,3 +1097,70 @@ def test_two_schema_versions_render_side_by_side(monkeypatch):
     assert pages["next-project/index.html"] == "<!doctype html><title>next</title>\n"
     assert 'id="decisions"' in pages["synthetic-example/index.html"], "the older profile still renders under v0"
     assert calls == ["next-project"]
+
+
+# -- ADR examples page -----------------------------------------------------------
+
+
+def _published_bundles():
+    return [(p, m) for p, m, _ in b.load_published(PUBLISHED, root=REPO)]
+
+
+def _examples():
+    return json.loads(b.ADR_EXAMPLES_PATH.read_bytes())
+
+
+def test_adr_examples_place_every_eligible_decision_once():
+    bundles = _published_bundles()
+    groups = b.resolve_adr_examples(_examples(), bundles)
+    placed = [(ex.profile["project_slug"], ex.decision["id"]) for _, exs in groups for ex in exs]
+    eligible = {
+        (p["project_slug"], d["id"])
+        for p, _ in bundles
+        for d in p["decisions"]
+        if b.adr_example_eligible(d, {ev["id"]: ev for ev in p["evidence"]})
+    }
+    assert len(placed) == len(set(placed))
+    assert set(placed) == eligible
+
+
+def test_adr_examples_only_cite_adr_files_and_documented_decisions():
+    for _, exs in b.resolve_adr_examples(_examples(), _published_bundles()):
+        for ex in exs:
+            assert ex.decision["interpretation"] == "documented"
+            assert all(b.source_kind(ex.evidence[i]["path"]) == "adr" for i in ex.decision["evidence_ids"])
+
+
+@pytest.mark.parametrize("mutate, needle", [
+    (lambda d: d["groups"][0]["items"].pop(), "eligible but not placed"),
+    (lambda d: d["groups"][0]["items"].append(list(d["groups"][1]["items"][0])), "placed more than once"),
+    (lambda d: d["groups"][0]["items"].append(["adrkit", "dec-git-authoritative-stores-derived"]), "inferred"),
+    (lambda d: d["groups"][0]["items"].append(["counterfact", "dec-keep-running-when-broken"]), "other than an ADR"),
+    (lambda d: d["groups"][0]["items"].append(["nope", "dec-x"]), "not a published profile"),
+    (lambda d: d["groups"][0]["items"].append(["adrkit", "dec-missing"]), "not in the bundle"),
+    (lambda d: d["groups"][1].update(id=d["groups"][0]["id"]), "repeated"),
+    (lambda d: d.update(examples_version="x"), "examples_version"),
+])
+def test_adr_examples_fail_closed(mutate, needle):
+    data = _examples()
+    mutate(data)
+    with pytest.raises(b.BuildError) as exc:
+        b.resolve_adr_examples(data, _published_bundles())
+    assert exc.value.reasons == ("adr_examples_invalid",)
+    assert needle in " ".join(exc.value.details)
+
+
+def test_adr_examples_page_renders_statements_from_the_bundles():
+    loaded = b.load_published(PUBLISHED, root=REPO)
+    pages = b.render_published(loaded)
+    page = pages["adr-examples/index.html"]
+    for p, _, _ in loaded:
+        ev = {x["id"]: x for x in p["evidence"]}
+        for d in p["decisions"]:
+            if b.adr_example_eligible(d, ev):
+                assert b.e(d["statement"]) in page
+                assert f'href="/open-architecture/{p["project_slug"]}/#{d["id"]}"' in page
+    assert page.count('<link rel="canonical" href="https://mnemehq.com/open-architecture/adr-examples/"') == 1
+    assert "maintainers have not confirmed this reading" in page
+    assert 'href="/tools/adr-checker/"' in page
+    assert "/open-architecture/adr-examples/" in pages["index.html"]
