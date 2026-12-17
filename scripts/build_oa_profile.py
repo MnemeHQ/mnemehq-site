@@ -1019,7 +1019,8 @@ def has_explainer(ctx: SectionContext) -> bool:
 
 
 def render_explainer(ctx: SectionContext) -> str:
-    """A short plain-language overview built only from this profile's decisions. Each item links to the first
+    """A short plain-language overview built only from this profile's decisions, after the decision list. Each
+    item is a bold lead-in on its own line (the .oa-steps list style) and links to the first
     decision it rests on and says how many it draws on; the wording lives in presentation.json (editorial,
     bound to the snapshot digest), so the bundle and its digest never change."""
     ex = ctx.presentation["explainer"]
@@ -1027,8 +1028,8 @@ def render_explainer(ctx: SectionContext) -> str:
     for item in ex["items"]:
         ids = item["decision_ids"]
         count = _plural(len(ids), "decision")
-        items.append(f'      <li><strong>{e(item["title"])}.</strong> {e(item["body"])}'
-                     f' <a href="#{e(ids[0])}">({count})</a></li>\n')
+        items.append(f'      <li><div><strong>{e(item["title"])}</strong>{e(item["body"])}'
+                     f' <a href="#{e(ids[0])}">({count})</a></div></li>\n')
     return render_partial("explainer", heading=ex["heading"], note=ex["note"], items=Raw("".join(items)))
 
 
@@ -1152,8 +1153,8 @@ PROFILE_SECTIONS: tuple[Section, ...] = (
         Section("wrap", opening='<div class="wrap">\n\n', closing="</div>\n", children=(
             Section("summary", render_summary, anchor="summary"),
             Section("meaning", render_meaning, anchor="meaning"),
-            Section("explainer", render_explainer, applies=has_explainer, anchor="explainer"),
             Section("decisions", render_decisions, anchor="decisions"),
+            Section("explainer", render_explainer, applies=has_explainer, anchor="explainer"),
             Section("components", render_components, applies=has_components, anchor="components"),
             Section("controls", render_controls, applies=has_controls, anchor="controls"),
             Section("badge", render_badge_section, anchor="readme-badge"),

@@ -308,7 +308,7 @@ block fails with `approval_missing` even when every digest matches.
   Snapshot and Limitations. An optional `explainer` (`heading`, `note`, and two
   to five `items`, each a `title`, a one-line `body` of 30 words or fewer and the
   `decision_ids` it rests on) renders a short plain-language "how the project is
-  organised" section after "Scope and basis" and before the decisions; each item
+  organised" section after the decisions and before "Method, limits and citation"; each item
   links to its first decision and says how many it draws on. Every sentence must
   trace to the cited decisions (claim audit before merge); it is editorial, so it
   needs no re-approval. Owner decision D2 of 2026-12-17, piloted on Backstage. A stale

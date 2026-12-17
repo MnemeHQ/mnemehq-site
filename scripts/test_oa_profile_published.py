@@ -747,10 +747,10 @@ def test_the_explainer_renders_on_its_profile_only_and_links_its_decisions():
             assert 'id="explainer"' not in page
             continue
         assert f'<h2 id="explainer-heading">{b.e(ex["heading"])}</h2>' in page
-        # After the summary and scope, before the decision list; every cited id is a decision on this page.
-        assert page.index('id="meaning"') < page.index('id="explainer"') < page.index('id="decisions"')
+        # After the decision list, before the method fold; every cited id is a decision on this page.
+        assert page.index('id="decisions"') < page.index('id="explainer"') < page.index('id="method"')
         for item in ex["items"]:
-            assert f'<strong>{b.e(item["title"])}.</strong> {b.e(item["body"])}' in page
+            assert f'<strong>{b.e(item["title"])}</strong>{b.e(item["body"])}' in page
             assert f'<a href="#{item["decision_ids"][0]}">' in page
             for dec_id in item["decision_ids"]:
                 assert f'<article class="oa-dec' in page and f'id="{dec_id}"' in page
