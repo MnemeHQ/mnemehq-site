@@ -276,7 +276,7 @@
   <div class="section-wrap">
     <div class="section-eyebrow">What changes</div>
     <h2 class="section-title">Debug lines that stay</h2>
-    <p class="prose">Without a check, a reviewer has to catch the line before merge. If they don&rsquo;t, your team has to remove it and work out what was exposed.</p>
+    <p class="prose">A reviewer has to catch the line before merge. If they don&rsquo;t, your team has to remove it and work out what was exposed.</p>
 
     <aside class="cta-band hub-band" aria-label="Estimate the payback">
       <h3>What do repeat violations cost you?</h3>
@@ -295,7 +295,7 @@
 
   <div class="section-wrap" id="evidence">
     <div class="section-eyebrow">Test repository</div>
-    <h2 class="section-title">Testing the email logging rule</h2>
+    <h2 class="section-title">An email in the console</h2>
     <p class="prose">The ban goes in the Constraints section of the ADR. It&rsquo;s an exact-text rule (<code>FORBID_LITERAL</code>), for frontend code only:</p>
     <div class="code-block">
       <div class="code-block-label">docs/adr/ADR-102-frontend-logging.md (Constraints section)</div>
@@ -307,7 +307,7 @@
     </div>
     <p class="prose">This is the recorded output from mneme-hq 0.11.1 on 17 December 2026, in a test repository we built:</p>
     <div class="code-block">
-      <div class="code-block-label">mneme check --mode strict on the agent&rsquo;s file (exit code 2, blank lines removed)</div>
+      <div class="code-block-label">mneme check --mode strict on the example file (exit code 2, blank lines removed)</div>
 <pre><span class="cc">$ mneme check --memory .mneme/project_memory.json --input src/frontend/login.ts --query "debug the login flow" --mode strict</span>
 FAIL  [ADR-102] FORBID_LITERAL "console.log(user.email)" -- trigger: console.log(user.email)
       Frontend must not log user email addresses
@@ -315,13 +315,13 @@ FAIL  [ADR-102] FORBID_LITERAL "console.log(user.email)" -- trigger: console.log
 PATH  APPLIED  [ADR-102] src/frontend/login.ts via src/frontend/** -- an include selector matched
 Result: FAIL</pre>
     </div>
-    <p class="prose">The output provides you with ADR-102 and the file, and exit code 2 stops a CI job. The same line under <code>src/backend/</code> passes, because the rule covers only <code>src/frontend/**</code>. Logging the user ID passes too.</p>
+    <p class="prose">Exit code 2 stops a CI job. The same line under <code>src/backend/</code> passes, because the rule covers only <code>src/frontend/**</code>. Logging the user ID passes too.</p>
   </div>
 
   <div class="section-wrap" id="rule-kinds">
     <div class="section-eyebrow">Setup</div>
     <h2 class="section-title">How to set it up</h2>
-    <p class="prose">Write the decision as an ADR with a Constraints section. <code>mneme init</code> creates the memory file, <code>.mneme/project_memory.json</code>, where Mneme keeps your rules. Then <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> turns the constraints into rules.</p>
+    <p class="prose">Write the decision as an ADR with YAML frontmatter and a Constraints section. <code>mneme init</code> creates the memory file, <code>.mneme/project_memory.json</code>, where Mneme keeps your rules. Then <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> turns the constraints into rules.</p>
     <p class="prose" style="margin-top:1rem;">This rule matches exact text. It runs from a <a href="/docs/how-enforcement-works/" style="color:var(--teal);">supported agent&rsquo;s hook</a> or from <code>mneme check</code> in CI.</p>
     <p class="prose" style="margin-top:1rem;">The <a href="/docs/#quickstart" style="color:var(--teal);">quickstart</a> covers a first run.</p>
   </div>

@@ -267,8 +267,8 @@
 
   <div class="section-wrap">
     <div class="section-eyebrow">The problem</div>
-    <h2 class="section-title">Two assistants, one shortcut</h2>
-    <p class="prose">In this example, HTTP handlers go through the repository layer, which filters by tenant. The team recorded this as ADR-004, an architecture decision record (ADR).</p>
+    <h2 class="section-title">The same query from two assistants</h2>
+    <p class="prose">In this example, HTTP handlers go through the data layer, which filters by tenant. The team recorded this as ADR-004, an architecture decision record (ADR).</p>
     <p class="prose" style="margin-top:1rem;">One developer uses Claude Code and another uses GitHub Copilot. Both ask for a search endpoint, and both assistants write <code>db.execute(</code> into the handler, skipping the tenant filter.</p>
     <p class="prose" style="margin-top:1rem;">With that call banned in a Mneme rule, Mneme stops the change and the output provides you with the file and ADR-004.</p>
   </div>
@@ -276,7 +276,7 @@
   <div class="section-wrap">
     <div class="section-eyebrow">What changes</div>
     <h2 class="section-title">The same review comment twice</h2>
-    <p class="prose">Without a check, your reviewer writes that comment on both pull requests. Miss it once, and customer data is queried without the tenant filter.</p>
+    <p class="prose">Your reviewer writes that comment on both pull requests. Miss it once, and one customer could see another&rsquo;s data.</p>
 
     <aside class="cta-band hub-band" aria-label="Estimate the payback">
       <h3>What do repeat violations cost you?</h3>
@@ -295,7 +295,7 @@
 
   <div class="section-wrap" id="evidence">
     <div class="section-eyebrow">Test repository</div>
-    <h2 class="section-title">Testing the handler query rule</h2>
+    <h2 class="section-title">A direct query in a handler</h2>
     <p class="prose">The ban goes in the Constraints section of the ADR. It&rsquo;s an exact-text rule (<code>FORBID_LITERAL</code>), for request handlers:</p>
     <div class="code-block">
       <div class="code-block-label">docs/adr/ADR-004-handlers-and-the-database.md (Constraints section)</div>
@@ -307,7 +307,7 @@
     </div>
     <p class="prose">This is the recorded output from mneme-hq 0.11.1 on 17 December 2026, in a test repository we built:</p>
     <div class="code-block">
-      <div class="code-block-label">mneme check --mode strict on the agent&rsquo;s file (exit code 2, blank lines removed)</div>
+      <div class="code-block-label">mneme check --mode strict on the example file (exit code 2, blank lines removed)</div>
 <pre><span class="cc">$ mneme check --memory .mneme/project_memory.json --input src/handlers/search.py --query "search endpoint that filters by tag" --mode strict</span>
 FAIL  [ADR-004] FORBID_LITERAL "db.execute(" -- trigger: db.execute(
       HTTP handlers must not query the database directly
@@ -315,14 +315,14 @@ FAIL  [ADR-004] FORBID_LITERAL "db.execute(" -- trigger: db.execute(
 PATH  APPLIED  [ADR-004] src/handlers/search.py via src/handlers/** -- an include selector matched
 Result: FAIL</pre>
     </div>
-    <p class="prose">The output provides you with ADR-004 and the file, and exit code 2 stops a CI job. A handler that calls the document repository passes.</p>
+    <p class="prose">Exit code 2 stops a CI job. A handler that goes through the data layer passes.</p>
   </div>
 
   <div class="section-wrap" id="rule-kinds">
     <div class="section-eyebrow">Setup</div>
     <h2 class="section-title">How to set it up</h2>
-    <p class="prose">Write the decision as an ADR with a Constraints section. <code>mneme init</code> creates the memory file, <code>.mneme/project_memory.json</code>, where Mneme keeps your rules. Then <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> turns the constraints into rules.</p>
-    <p class="prose" style="margin-top:1rem;">In Claude Code and Codex CLI, a <a href="/docs/how-enforcement-works/" style="color:var(--teal);">hook</a> checks file edits before they&rsquo;re saved. For Copilot, Cursor and other tools, run <code>mneme check</code> in CI.</p>
+    <p class="prose">Write the decision as an ADR with YAML frontmatter and a Constraints section. <code>mneme init</code> creates the memory file, <code>.mneme/project_memory.json</code>, where Mneme keeps your rules. Then <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> turns the constraints into rules.</p>
+    <p class="prose" style="margin-top:1rem;">In Claude Code and Codex CLI, a <a href="/docs/how-enforcement-works/" style="color:var(--teal);">hook</a> checks the agent&rsquo;s file edits before they&rsquo;re saved, and its shell writes when it ends its turn. For Copilot, Cursor and other tools, run <code>mneme check</code> in CI.</p>
     <p class="prose" style="margin-top:1rem;">The <a href="/docs/#quickstart" style="color:var(--teal);">quickstart</a> covers a first run.</p>
   </div>
 

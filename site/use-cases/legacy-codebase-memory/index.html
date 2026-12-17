@@ -267,8 +267,8 @@
 
   <div class="section-wrap">
     <div class="section-eyebrow">The problem</div>
-    <h2 class="section-title">Rules in senior engineers&rsquo; heads</h2>
-    <p class="prose">In this example, controllers never call the billing adapter directly, because only the billing service handles its retry and idempotency quirks. Someone wrote that down as ADR-201, an architecture decision record (ADR).</p>
+    <h2 class="section-title">Calling the billing adapter directly</h2>
+    <p class="prose">In this example, controllers never call the billing adapter directly, because only the billing service handles retries and duplicate requests safely. Someone wrote that down as ADR-201, an architecture decision record (ADR).</p>
     <p class="prose" style="margin-top:1rem;">An agent adds a payment method to checkout. Older code calls <code>BillingAdapter.charge</code> directly, so it does too.</p>
     <p class="prose" style="margin-top:1rem;">With that call banned in controllers, Mneme stops the change and the output provides you with the file and ADR-201.</p>
   </div>
@@ -276,7 +276,7 @@
   <div class="section-wrap">
     <div class="section-eyebrow">What changes</div>
     <h2 class="section-title">When the expert is away</h2>
-    <p class="prose">Without a check, the rule depends on the right person reviewing that pull request. If they&rsquo;re away, the shortcut can merge.</p>
+    <p class="prose">The rule depends on the right person reviewing that pull request. If they&rsquo;re away, the shortcut can merge.</p>
 
     <aside class="cta-band hub-band" aria-label="Estimate the payback">
       <h3>What do repeat violations cost you?</h3>
@@ -295,7 +295,7 @@
 
   <div class="section-wrap" id="evidence">
     <div class="section-eyebrow">Test repository</div>
-    <h2 class="section-title">Testing the billing adapter rule</h2>
+    <h2 class="section-title">A direct billing call</h2>
     <p class="prose">The ban goes in the Constraints section of the ADR. It&rsquo;s an exact-text rule (<code>FORBID_LITERAL</code>), for controllers only:</p>
     <div class="code-block">
       <div class="code-block-label">docs/adr/ADR-201-billing-adapter.md (Constraints section)</div>
@@ -307,7 +307,7 @@
     </div>
     <p class="prose">This is the recorded output from mneme-hq 0.11.1 on 17 December 2026, in a test repository we built:</p>
     <div class="code-block">
-      <div class="code-block-label">mneme check --mode strict on the agent&rsquo;s file (exit code 2, blank lines removed)</div>
+      <div class="code-block-label">mneme check --mode strict on the example file (exit code 2, blank lines removed)</div>
 <pre><span class="cc">$ mneme check --memory .mneme/project_memory.json --input app/controllers/checkout_controller.py --query "add a payment method to checkout" --mode strict</span>
 FAIL  [ADR-201] FORBID_LITERAL "BillingAdapter.charge" -- trigger: BillingAdapter.charge
       Controllers must not call BillingAdapter directly
@@ -315,13 +315,13 @@ FAIL  [ADR-201] FORBID_LITERAL "BillingAdapter.charge" -- trigger: BillingAdapte
 PATH  APPLIED  [ADR-201] app/controllers/checkout_controller.py via app/controllers/** -- an include selector matched
 Result: FAIL</pre>
     </div>
-    <p class="prose">The output provides you with ADR-201 and the file, and exit code 2 stops a CI job. A controller that calls <code>BillingService</code> passes.</p>
+    <p class="prose">Exit code 2 stops a CI job. A controller that calls <code>BillingService</code> passes.</p>
   </div>
 
   <div class="section-wrap" id="rule-kinds">
     <div class="section-eyebrow">Setup</div>
     <h2 class="section-title">How to set it up</h2>
-    <p class="prose">Write the decision as an ADR with a Constraints section. <code>mneme init</code> creates the memory file, <code>.mneme/project_memory.json</code>, where Mneme keeps your rules. Then <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> turns the constraints into rules.</p>
+    <p class="prose">Write the decision as an ADR with YAML frontmatter and a Constraints section. <code>mneme init</code> creates the memory file, <code>.mneme/project_memory.json</code>, where Mneme keeps your rules. Then <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> turns the constraints into rules.</p>
     <p class="prose" style="margin-top:1rem;">This rule matches exact text. It runs from a <a href="/docs/how-enforcement-works/" style="color:var(--teal);">supported agent&rsquo;s hook</a> or from <code>mneme check</code> in CI.</p>
     <p class="prose" style="margin-top:1rem;">Old calls you haven&rsquo;t moved yet can stay: list their files under <code>exclude_paths</code>.</p>
     <p class="prose" style="margin-top:1rem;">The <a href="/docs/#quickstart" style="color:var(--teal);">quickstart</a> covers a first run.</p>
@@ -332,7 +332,7 @@ Result: FAIL</pre>
     <div class="section-eyebrow">Related</div>
     <div class="related-links">
     <a href="/use-cases/coding-assistant-governance/">Coding Assistant Governance &rarr;</a>
-    <a href="/use-cases/security-compliance-guardrails/">Architectural security governance &rarr;</a>
+    <a href="/use-cases/security-compliance-guardrails/">Architectural Security Governance &rarr;</a>
     <a href="/use-cases/multi-agent-workflow-governance/">Multi-Agent Workflow Governance &rarr;</a>
     </div>
   </div>

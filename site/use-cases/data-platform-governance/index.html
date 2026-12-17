@@ -262,21 +262,21 @@
     <div class="hero-tag">Data platform &middot; Platform, data and UI standards</div>
     <h1>One raw read can break your metrics.</h1>
     <p class="hero-sub">Over a quarter of organizations estimate bad data costs them more than $5M a year. Mneme stops the raw read before it reaches production.</p>
-    <p class="hero-source">Source: <a href="https://www.ibm.com/think/insights/cost-of-poor-data-quality" target="_blank" rel="noopener">IBM, The true cost of poor data quality</a></p>
+    <p class="hero-source">Source: <a href="https://www.ibm.com/think/insights/cost-of-poor-data-quality" target="_blank" rel="noopener">Forrester, cited in IBM, The true cost of poor data quality</a></p>
   </div>
 
   <div class="section-wrap">
     <div class="section-eyebrow">The problem</div>
     <h2 class="section-title">Marts reading raw tables</h2>
     <p class="prose">In this example, only staging models read raw sources, so renames and type fixes happen in one place. The team recorded this as ADR-201, an architecture decision record (ADR).</p>
-    <p class="prose" style="margin-top:1rem;">An agent builds a daily active users model and reads <code>{{ source('raw', 'events') }}</code> straight into a marts model. It builds, but it skips your staging fixes.</p>
+    <p class="prose" style="margin-top:1rem;">An agent builds a daily active users model and reads <code>{{ source('raw', 'events') }}</code> straight into a marts model. The model builds, but misses the renames and type fixes made in staging.</p>
     <p class="prose" style="margin-top:1rem;">With that source call banned under <code>models/marts/</code>, Mneme stops the change and the output provides you with the file and ADR-201.</p>
   </div>
 
   <div class="section-wrap">
     <div class="section-eyebrow">What changes</div>
-    <h2 class="section-title">Finding it in the numbers</h2>
-    <p class="prose">dbt tests check the data a model produces, not which layer it reads. Without a check, the shortcut can surface later as two reports that disagree.</p>
+    <h2 class="section-title">What dbt tests don&rsquo;t check</h2>
+    <p class="prose">dbt tests check the data a model produces, not which layer it reads. The shortcut can surface later as two reports that disagree.</p>
 
     <aside class="cta-band hub-band" aria-label="Estimate the payback">
       <h3>What do repeat violations cost you?</h3>
@@ -295,7 +295,7 @@
 
   <div class="section-wrap" id="evidence">
     <div class="section-eyebrow">Test repository</div>
-    <h2 class="section-title">Testing the marts layering rule</h2>
+    <h2 class="section-title">A raw source in a mart</h2>
     <p class="prose">The ban goes in the Constraints section of the ADR. It&rsquo;s an exact-text rule (<code>FORBID_LITERAL</code>), for marts models only:</p>
     <div class="code-block">
       <div class="code-block-label">docs/adr/ADR-201-marts-layering.md (Constraints section)</div>
@@ -307,7 +307,7 @@
     </div>
     <p class="prose">This is the recorded output from mneme-hq 0.11.1 on 17 December 2026, in a test repository we built:</p>
     <div class="code-block">
-      <div class="code-block-label">mneme check --mode strict on the agent&rsquo;s file (exit code 2, blank lines removed)</div>
+      <div class="code-block-label">mneme check --mode strict on the example file (exit code 2, blank lines removed)</div>
 <pre><span class="cc">$ mneme check --memory .mneme/project_memory.json --input models/marts/fct_daily_active_users.sql --query "dbt model daily active users" --mode strict</span>
 FAIL  [ADR-201] FORBID_LITERAL "source('raw'" -- trigger: source('raw'
       Marts models must not read raw sources
@@ -315,13 +315,13 @@ FAIL  [ADR-201] FORBID_LITERAL "source('raw'" -- trigger: source('raw'
 PATH  APPLIED  [ADR-201] models/marts/fct_daily_active_users.sql via models/marts/** -- an include selector matched
 Result: FAIL</pre>
     </div>
-    <p class="prose">The output provides you with ADR-201 and the file, and exit code 2 stops a CI job. A staging model can still read the raw source, and a marts model built on <code>ref('stg_events')</code> passes.</p>
+    <p class="prose">Exit code 2 stops a CI job. A staging model can still read the raw source, and a marts model built on <code>ref('stg_events')</code> passes.</p>
   </div>
 
   <div class="section-wrap" id="rule-kinds">
     <div class="section-eyebrow">Setup</div>
     <h2 class="section-title">How to set it up</h2>
-    <p class="prose">Write the decision as an ADR with a Constraints section. <code>mneme init</code> creates the memory file, <code>.mneme/project_memory.json</code>, where Mneme keeps your rules. Then <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> turns the constraints into rules.</p>
+    <p class="prose">Write the decision as an ADR with YAML frontmatter and a Constraints section. <code>mneme init</code> creates the memory file, <code>.mneme/project_memory.json</code>, where Mneme keeps your rules. Then <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> turns the constraints into rules.</p>
     <p class="prose" style="margin-top:1rem;">This rule matches exact text. It runs from a <a href="/docs/how-enforcement-works/" style="color:var(--teal);">supported agent&rsquo;s hook</a> or from <code>mneme check</code> in CI. The same kind of rule works in Spark job files.</p>
     <p class="prose" style="margin-top:1rem;">The <a href="/docs/#quickstart" style="color:var(--teal);">quickstart</a> covers a first run.</p>
   </div>
@@ -334,7 +334,7 @@ Result: FAIL</pre>
     <a href="/docs/governance-violations/">Governance Policies Enforced Today &rarr;</a>
     <a href="/use-cases/adr-enforcement/">ADR Enforcement &rarr;</a>
     <a href="/use-cases/ci-governance-for-ai-generated-code/">CI Governance for AI-Generated Code &rarr;</a>
-    <a href="/use-cases/security-compliance-guardrails/">Architectural security governance &rarr;</a>
+    <a href="/use-cases/security-compliance-guardrails/">Architectural Security Governance &rarr;</a>
     <a href="/docs/how-to/fail-pull-request-that-breaks-adr/">Fail a Pull Request That Breaks an ADR &rarr;</a>
     <a href="/setup/claude-code/">Set Up Mneme with Claude Code &rarr;</a>
     <a href="/integrations/github-actions/">GitHub Actions Integration &rarr;</a>

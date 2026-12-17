@@ -270,9 +270,9 @@
 
   <div class="section-wrap">
     <div class="section-eyebrow">The problem</div>
-    <h2 class="section-title">An ADR nobody enforces</h2>
-    <p class="prose">In this example, ADR-012, an architecture decision record (ADR), says request handlers go through repositories, which handle transactions and tenancy. Handlers don&rsquo;t import the database client.</p>
-    <p class="prose" style="margin-top:1rem;">An agent adds an invoices endpoint and writes <code>from app.db.client import get_connection</code> at the top of the handler. It works, so the tests pass.</p>
+    <h2 class="section-title">A handler that imports the database</h2>
+    <p class="prose">In this example, ADR-012, an architecture decision record (ADR), says request handlers go through the data layer, which handles transactions and tenancy. Handlers don&rsquo;t import the database client.</p>
+    <p class="prose" style="margin-top:1rem;">An agent adds an invoices endpoint and writes <code>from app.db.client import get_connection</code> at the top of the handler. The endpoint works and the tests pass.</p>
     <p class="prose" style="margin-top:1rem;">With that import banned in a Mneme rule, Mneme stops the change and the output provides you with the file and ADR-012.</p>
   </div>
 
@@ -292,13 +292,13 @@
 
   <div class="section-wrap">
     <div class="section-eyebrow">Context</div>
-    <h2 class="section-title">Reading a rule isn&rsquo;t following it</h2>
+    <h2 class="section-title">When the agent has read the ADR</h2>
     <p class="prose">The agent may have read ADR-012 in its instructions file, <code>CLAUDE.md</code>, but that&rsquo;s advice it can ignore. Mneme checks the code it actually wrote.</p>
   </div>
 
   <div class="section-wrap" id="evidence">
     <div class="section-eyebrow">Test repository</div>
-    <h2 class="section-title">Testing the handler rule</h2>
+    <h2 class="section-title">Checking ADR-012</h2>
     <p class="prose">The ban goes in the Constraints section of the ADR. It&rsquo;s an exact-text rule (<code>FORBID_LITERAL</code>), for the handlers folder only:</p>
     <div class="code-block">
       <div class="code-block-label">docs/adr/ADR-012-handlers-and-the-database.md (Constraints section)</div>
@@ -310,7 +310,7 @@
     </div>
     <p class="prose">This is the recorded output from mneme-hq 0.11.1 on 17 December 2026, in a test repository we built:</p>
     <div class="code-block">
-      <div class="code-block-label">mneme check --mode strict on the agent&rsquo;s file (exit code 2, blank lines removed)</div>
+      <div class="code-block-label">mneme check --mode strict on the example file (exit code 2, blank lines removed)</div>
 <pre><span class="cc">$ mneme check --memory .mneme/project_memory.json --input app/handlers/invoices.py --query "invoices endpoint" --mode strict</span>
 FAIL  [ADR-012] FORBID_LITERAL "from app.db.client import" -- trigger: from app.db.client import
       Request handlers do not import the database client
@@ -318,13 +318,13 @@ FAIL  [ADR-012] FORBID_LITERAL "from app.db.client import" -- trigger: from app.
 PATH  APPLIED  [ADR-012] app/handlers/invoices.py via app/handlers/** -- an include selector matched
 Result: FAIL</pre>
     </div>
-    <p class="prose">The output provides you with ADR-012 and the file, and exit code 2 stops a CI job. The same handler using the invoices repository passes.</p>
+    <p class="prose">Exit code 2 stops a CI job. The same handler using the invoices data layer passes.</p>
   </div>
 
   <div class="section-wrap" id="rule-kinds">
     <div class="section-eyebrow">Setup</div>
     <h2 class="section-title">How to set it up</h2>
-    <p class="prose">Write the decision as an ADR with a Constraints section. <code>mneme init</code> creates the memory file, <code>.mneme/project_memory.json</code>, where Mneme keeps your rules. Then <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> turns the constraints into rules.</p>
+    <p class="prose">Write the decision as an ADR with YAML frontmatter and a Constraints section. <code>mneme init</code> creates the memory file, <code>.mneme/project_memory.json</code>, where Mneme keeps your rules. Then <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> turns the constraints into rules.</p>
     <p class="prose" style="margin-top:1rem;">This rule matches exact text. It runs from a <a href="/docs/how-enforcement-works/" style="color:var(--teal);">supported agent&rsquo;s hook</a> or from <code>mneme check</code> in CI.</p>
     <p class="prose" style="margin-top:1rem;">To see which of your ADRs can become rules, <a href="/audit/" style="color:var(--teal);" data-cta-intent="audit" data-cta-position="mid" data-cta-component="inline_link">run the Architecture Audit</a> on a public repository or a zip.</p>
     <p class="prose" style="margin-top:1rem;">The <a href="/docs/#quickstart" style="color:var(--teal);">quickstart</a> covers a first run.</p>

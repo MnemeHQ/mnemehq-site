@@ -267,16 +267,16 @@
 
   <div class="section-wrap">
     <div class="section-eyebrow">The problem</div>
-    <h2 class="section-title">Agents copy what they see most</h2>
-    <p class="prose">In this example, your team is moving data access behind a repository port, recorded as ADR-042, an architecture decision record (ADR). Until the move ends, old and new code sit side by side.</p>
-    <p class="prose" style="margin-top:1rem;">An agent adds customer lookup to the migrated orders service. Most of the repository still queries the database directly, so it writes <code>db.query(</code> too. Someone has to port that module again.</p>
+    <h2 class="section-title">Old calls in new code</h2>
+    <p class="prose">In this example, your team is moving data access behind a single interface, RepositoryPort, recorded as ADR-042, an architecture decision record (ADR). Until the move ends, old and new code sit side by side.</p>
+    <p class="prose" style="margin-top:1rem;">An agent adds customer lookup to the migrated orders service. Most of the codebase still queries the database directly, so it writes <code>db.query(</code> too. Someone has to port that module again.</p>
     <p class="prose" style="margin-top:1rem;">With <code>db.query(</code> banned in migrated folders, Mneme stops that change and the output provides you with the file and ADR-042.</p>
   </div>
 
   <div class="section-wrap">
     <div class="section-eyebrow">What changes</div>
     <h2 class="section-title">Finding old calls later</h2>
-    <p class="prose">Without a check, a reviewer has to spot the old call in a large migration diff. If they miss it, the module goes back on the migration list.</p>
+    <p class="prose">Your reviewer has to spot the old call in a large migration diff. If they miss it, the module goes back on the migration list.</p>
 
     <aside class="cta-band hub-band" aria-label="Estimate the payback">
       <h3>What do repeat violations cost you?</h3>
@@ -289,13 +289,13 @@
 
   <div class="section-wrap">
     <div class="section-eyebrow">Context</div>
-    <h2 class="section-title">Old code keeps working</h2>
+    <h2 class="section-title">Legacy folders are left alone</h2>
     <p class="prose">A migration plan in the prompt is advice. The rule checks the new code itself, and covers only the folders you&rsquo;ve migrated.</p>
   </div>
 
   <div class="section-wrap" id="evidence">
     <div class="section-eyebrow">Test repository</div>
-    <h2 class="section-title">Testing the repository port rule</h2>
+    <h2 class="section-title">The old call in a migrated folder</h2>
     <p class="prose">The ban goes in the Constraints section of the ADR. It&rsquo;s an exact-text rule (<code>FORBID_LITERAL</code>), applied to <code>modern/</code> and not to <code>legacy/</code>:</p>
     <div class="code-block">
       <div class="code-block-label">docs/adr/ADR-042-repository-port.md (Constraints section)</div>
@@ -309,7 +309,7 @@
     </div>
     <p class="prose">This is the recorded output from mneme-hq 0.11.1 on 17 December 2026, in a test repository we built:</p>
     <div class="code-block">
-      <div class="code-block-label">mneme check --mode strict on the agent&rsquo;s file (exit code 2, blank lines removed)</div>
+      <div class="code-block-label">mneme check --mode strict on the example file (exit code 2, blank lines removed)</div>
 <pre><span class="cc">$ mneme check --memory .mneme/project_memory.json --input modern/orders/customer_lookup.py --query "customer lookup in the orders service" --mode strict</span>
 FAIL  [ADR-042] FORBID_LITERAL "db.query(" -- trigger: db.query(
       Direct database access is superseded by RepositoryPort
@@ -317,13 +317,13 @@ FAIL  [ADR-042] FORBID_LITERAL "db.query(" -- trigger: db.query(
 PATH  APPLIED  [ADR-042] modern/orders/customer_lookup.py via modern/** -- an include selector matched
 Result: FAIL</pre>
     </div>
-    <p class="prose">The output provides you with ADR-042 and the file, and exit code 2 stops a CI job. The same call under <code>legacy/</code> passes, and so does the version that calls the repository.</p>
+    <p class="prose">Exit code 2 stops a CI job. The same call under <code>legacy/</code> passes, and so does the version that uses RepositoryPort.</p>
   </div>
 
   <div class="section-wrap" id="rule-kinds">
     <div class="section-eyebrow">Setup</div>
     <h2 class="section-title">How to set it up</h2>
-    <p class="prose">Write the decision as an ADR with a Constraints section. <code>mneme init</code> creates the memory file, <code>.mneme/project_memory.json</code>, where Mneme keeps your rules. Then <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> turns the constraints into rules.</p>
+    <p class="prose">Write the decision as an ADR with YAML frontmatter and a Constraints section. <code>mneme init</code> creates the memory file, <code>.mneme/project_memory.json</code>, where Mneme keeps your rules. Then <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> turns the constraints into rules.</p>
     <p class="prose" style="margin-top:1rem;">Add one rule for each old call you retire. Run <code>mneme check</code> in CI as a required check, so an old call can&rsquo;t merge.</p>
     <p class="prose" style="margin-top:1rem;">The <a href="/docs/#quickstart" style="color:var(--teal);">quickstart</a> covers a first run.</p>
   </div>

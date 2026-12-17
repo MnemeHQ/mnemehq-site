@@ -279,7 +279,7 @@
   <div class="section-wrap">
     <div class="section-eyebrow">What changes</div>
     <h2 class="section-title">A busy review queue</h2>
-    <p class="prose">Without a check, a reviewer has to know the rule and spot the line. If they miss it, the call merges and someone redoes it later.</p>
+    <p class="prose">A reviewer has to know the rule and spot the line. If they miss it, the call merges and someone redoes it later.</p>
 
     <aside class="cta-band hub-band" aria-label="Estimate the payback">
       <h3>What do repeat violations cost you?</h3>
@@ -292,7 +292,7 @@
 
   <div class="section-wrap">
     <div class="section-eyebrow">Context</div>
-    <h2 class="section-title">Every contributor, same check</h2>
+    <h2 class="section-title">Contributors without your instructions</h2>
     <p class="prose">A CI check reads the files in the pull request, whoever wrote them. That includes other assistants, contractors and bots that never saw your instructions file.</p>
   </div>
 
@@ -310,7 +310,7 @@
     </div>
     <p class="prose">This is the recorded output from mneme-hq 0.11.1 on 17 December 2026, in a test repository we built:</p>
     <div class="code-block">
-      <div class="code-block-label">mneme check --mode strict on the agent&rsquo;s file (exit code 2, blank lines removed)</div>
+      <div class="code-block-label">mneme check --mode strict on the example file (exit code 2, blank lines removed)</div>
 <pre><span class="cc">$ mneme check --memory .mneme/project_memory.json --input app/controllers/reports.py --query "reporting endpoint" --mode strict</span>
 FAIL  [ADR-015] FORBID_LITERAL "db.session.execute(" -- trigger: db.session.execute(
       Controllers do not call the database directly
@@ -318,13 +318,13 @@ FAIL  [ADR-015] FORBID_LITERAL "db.session.execute(" -- trigger: db.session.exec
 PATH  APPLIED  [ADR-015] app/controllers/reports.py via app/controllers/** -- an include selector matched
 Result: FAIL</pre>
     </div>
-    <p class="prose">The output provides you with ADR-015 and the file, and exit code 2 stops the CI job. The same call in <code>app/services/</code> passes, and so does a controller that uses the reporting service.</p>
+    <p class="prose">Exit code 2 stops a CI job. The same call in <code>app/services/</code> passes, and so does a controller that uses the reporting service.</p>
   </div>
 
   <div class="section-wrap" id="rule-kinds">
     <div class="section-eyebrow">Setup</div>
     <h2 class="section-title">How to set it up</h2>
-    <p class="prose">Write the decision as an ADR with a Constraints section. <code>mneme init</code> creates the memory file, <code>.mneme/project_memory.json</code>, where Mneme keeps your rules. Then <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> turns the constraints into rules.</p>
+    <p class="prose">Write the decision as an ADR with YAML frontmatter and a Constraints section. <code>mneme init</code> creates the memory file, <code>.mneme/project_memory.json</code>, where Mneme keeps your rules. Then <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code> turns the constraints into rules.</p>
     <p class="prose" style="margin-top:1rem;">Run <code>mneme check --mode strict</code> on each changed file and make the job a required check. The pull request then can&rsquo;t merge while the check fails.</p>
     <p class="prose" style="margin-top:1rem;">The <a href="/docs/how-to/fail-pull-request-that-breaks-adr/" style="color:var(--teal);">pull request how-to</a> has a GitHub Actions workflow you can copy.</p>
     <p class="prose" style="margin-top:1rem;">The <a href="/docs/#quickstart" style="color:var(--teal);">quickstart</a> covers a first run.</p>
