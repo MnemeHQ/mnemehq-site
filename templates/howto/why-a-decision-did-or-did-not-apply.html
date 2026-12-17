@@ -11,7 +11,7 @@
   "surface": "CLI, Claude Code",
   "end_up": "the cause of an unexpected PASS, WARN, FAIL or INCOMPLETE, read from Mneme&rsquo;s own output, and the fix for it.",
   "date": "2026-12-01",
-  "modified": "2026-12-16",
+  "modified": "2026-12-17",
   "answer": "Run the check again exactly as it ran and read three outputs. The <code>PATH APPLIED</code> and <code>PATH EXCLUDED</code> lines from <code>mneme check</code> show which path each rule was matched against and why. The <code>applicability</code> list in <code>--json</code> records the same thing for a machine. The <code>mneme adr import</code> preview shows which architecture decision records (ADRs) are active decisions. Most surprises are a wrong path, a literal that needs exact text, or an ADR that never became, or never stopped being, active."
 }
 -->
@@ -43,9 +43,9 @@
   <section class="prose-section" id="prerequisites">
     <h2>Prerequisites</h2>
     <ul class="plain">
-      <li>Mneme 0.11.1, installed with <a href="https://pipx.pypa.io/" target="_blank" rel="noopener">pipx</a>:</li>
+      <li>Mneme 0.12.0, installed with <a href="https://pipx.pypa.io/" target="_blank" rel="noopener">pipx</a>:</li>
     </ul>
-    <pre class="term-block">pipx install "mneme-hq==0.11.1"</pre>
+    <pre class="term-block">pipx install "mneme-hq==0.12.0"</pre>
     <ul class="plain">
       <li>The ADR-012 example from <a href="/docs/how-to/adr-to-enforceable-decision/">Turn an ADR into an enforceable decision</a>: <code>docs/adr/ADR-012-handlers-use-repositories.md</code>, which forbids <code>from app.db.client import</code> under <code>app/handlers/</code>, and the handler <code>inputs/invoices_direct.py</code> that breaks it. If you&rsquo;re debugging your own decision, put your ADR, file and path wherever this guide uses those.</li>
       <li>For the hook cases, the setup from <a href="/docs/how-to/stop-agent-crossing-architectural-boundary/">Stop an AI coding agent from crossing an architectural boundary</a>. You can replay them without starting Claude Code.</li>
@@ -98,7 +98,7 @@ python -m json.tool verdict.json</pre>
 
   <section class="prose-section" id="troubleshooting">
     <h2>Troubleshooting</h2>
-    <p>Each case below was recorded against mneme-hq 0.11.1. Cases that need a different ADR ran in a separate small repository with its own <code>.mneme/project_memory.json</code>.</p>
+    <p>Each case below was recorded against mneme-hq 0.12.0. Cases that need a different ADR ran in a separate small repository with its own <code>.mneme/project_memory.json</code>.</p>
 
     <h3>The check passes, and the excluded path is the input file</h3>
     <p>You left out <code>--target-path</code>. Mneme then matches the rule against the <code>--input</code> path, <code>inputs/invoices_direct.py</code>, which isn&rsquo;t under <code>app/handlers/</code>:</p>
@@ -180,9 +180,12 @@ python -m json.tool verdict.json</pre>
     <h3>Claude Code isn&rsquo;t blocked</h3>
     <p>Replay the hook with a recorded payload, a JSON file shaped like the one Claude Code sends, to see what it does. <a href="/docs/how-to/stop-agent-crossing-architectural-boundary/">Stop an AI coding agent from crossing an architectural boundary</a> has the payload files. Four causes can be replayed; check them in this order:</p>
     <ul class="plain">
-      <li><strong>No memory file found.</strong> The hook allows the write, prints nothing and exits 0. For a file write it looks for <code>.mneme/project_memory.json</code> in that file&rsquo;s directory and each parent; for shell commands and the end-of-turn check it starts from the session&rsquo;s working directory. Keep the memory file at that name in the repository the agent edits, or set <code>MNEME_MEMORY</code> to its path:</li>
+      <li><strong>No memory file found.</strong> The hook allows the write, prints nothing and exits 0. For a file write it looks for <code>.mneme/project_memory.json</code> in that file&rsquo;s directory and each parent; for shell commands and the end-of-turn check it starts from the session&rsquo;s working directory. <code>MNEME_MEMORY</code> is used only when none is found. Keep the memory file at that name in the repository the agent edits. Run from a directory outside the repository, the hook shows this case:</li>
     </ul>
-    <pre class="term-block" data-fixture="cmd">MNEME_MEMORY=missing.json mneme-hook &lt; events/write-direct-import.json</pre>
+    <pre class="term-block" data-fixture="cmd">repo=$PWD
+mkdir -p ../outside
+cd ../outside
+mneme-hook &lt; "$repo/events/write-direct-import.json"</pre>
     <pre class="term-block" data-fixture="out:hook-no-memory"></pre>
     <ul class="plain">
       <li><strong>Warn mode.</strong> With <code>MNEME_HOOK_MODE=warn</code>, or the plugin&rsquo;s <code>mode</code> option set to warn, the hook answers <code>defer</code> and attaches the violation as the reason. Claude Code ignores that reason, so nobody sees it. Unset the variable and set the plugin&rsquo;s <code>mode</code> option back to strict:</li>

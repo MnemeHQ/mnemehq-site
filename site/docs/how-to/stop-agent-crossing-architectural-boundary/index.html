@@ -90,7 +90,7 @@
       },
       "inLanguage": "en",
       "datePublished": "2026-10-04",
-      "dateModified": "2026-12-16",
+      "dateModified": "2026-12-17",
       "image": {
         "@type": "ImageObject",
         "@id": "https://mnemehq.com/docs/how-to/stop-agent-crossing-architectural-boundary/#primaryimage",
@@ -343,7 +343,7 @@
   <div class="section-eyebrow">How-to guide</div>
   <h1>Stop an AI coding agent from crossing an architectural boundary</h1>
   <p class="lede">Load the Mneme plugin in Claude Code. Its hook, a command Claude Code runs before the agent edits a file, checks each change against your recorded decisions and blocks a violation, so the file doesn&rsquo;t change and the agent sees why. Shell writes it can&rsquo;t check in advance are caught when the agent finishes its turn.</p>
-  <p class="howto-meta byline">Tested with mneme-hq 0.11.1 &middot; Updated <time datetime="2026-12-16">Dec 16, 2026</time> &middot; By <a href="/founder/">Theo Valmis</a> &middot; Claude Code</p>
+  <p class="howto-meta byline">Tested with mneme-hq 0.12.0 &middot; Updated <time datetime="2026-12-17">Dec 17, 2026</time> &middot; By <a href="/founder/">Theo Valmis</a> &middot; Claude Code</p>
   <p class="end-up"><strong>You&rsquo;ll end up with:</strong> Claude Code refusing to write a direct database import under <code>app/handlers/</code>, with the broken decision named in the feedback the agent receives.</p>
   <nav class="howto-toc" aria-label="On this page">
     <span class="howto-toc-label">On this page</span>
@@ -389,11 +389,11 @@ and tenancy handling that lives in app/repositories.
 </div>
     <ul class="plain">
       <li>Import it with <code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code>. <a href="/docs/how-to/adr-to-enforceable-decision/">Turn an ADR into an enforceable decision</a> explains the file line by line; <a href="/docs/how-to/install-mneme-and-activate-protection/">Install Mneme and activate your first protection</a> covers installing Mneme.</li>
-      <li>Mneme 0.11.1 installed with pipx, so the <code>mneme-hook</code> command is on the PATH Claude Code uses:</li>
+      <li>Mneme 0.12.0 installed with pipx, so the <code>mneme-hook</code> command is on the PATH Claude Code uses:</li>
     </ul>
     <div class="howto-code howto-code--command">
   <div class="howto-code-head"><span class="howto-code-label">Command</span><button type="button" class="howto-copy" data-howto-copy data-code-copy data-copy-text="how-to command" data-label="Copy command" aria-live="polite">Copy command</button></div>
-  <pre class="term-block">pipx install "mneme-hq==0.11.1"</pre>
+  <pre class="term-block">pipx install "mneme-hq==0.12.0"</pre>
 </div>
     <ul class="plain">
       <li>Claude Code. You install the Mneme plugin from Claude&rsquo;s plugin directory in the first step below. The <a href="/integrations/claude-code/">Claude Code integration page</a> lists what the plugin contains.</li>
@@ -414,10 +414,10 @@ and tenancy handling that lives in app/repositories.
   <pre class="term-block" data-fixture="manual">claude</pre>
 </div>
     <p>Keep the default strict mode. Warn mode (<code>MNEME_HOOK_MODE=warn</code>) stops the hook from blocking edits, and Claude Code then shows neither you nor the agent why an edit broke a decision. See Troubleshooting.</p>
-    <p>To fix the plugin files at the 0.11.1 release instead, for example to review them first, skip step 1 and load them from a checkout:</p>
+    <p>To fix the plugin files at the 0.12.0 release instead, for example to review them first, skip step 1 and load them from a checkout:</p>
     <div class="howto-code howto-code--command">
   <div class="howto-code-head"><span class="howto-code-label">Command</span><button type="button" class="howto-copy" data-howto-copy data-code-copy data-copy-text="how-to command" data-label="Copy command" aria-live="polite">Copy command</button></div>
-  <pre class="term-block" data-fixture="manual">git clone --branch v0.11.1 --depth 1 https://github.com/MnemeHQ/mneme mneme-src
+  <pre class="term-block" data-fixture="manual">git clone --branch v0.12.0 --depth 1 https://github.com/MnemeHQ/mneme mneme-src
 claude --plugin-dir ./mneme-src/integrations/claude-code-plugin</pre>
 </div>
   </section>
@@ -530,16 +530,19 @@ mneme-hook &lt; events/stop.json</pre>
     <h2>Troubleshooting</h2>
     <p>Check passed or failed when you expected the opposite? <a href="/docs/how-to/why-a-decision-did-or-did-not-apply/">Find out why a decision did or didn&rsquo;t apply</a> lists each cause, the command that shows it, and the fix.</p>
     <h3>Nothing is ever blocked, and the hook prints nothing</h3>
-    <p>The hook didn't find a memory file. For a file write it looks for <code>.mneme/project_memory.json</code> in that file's directory and each parent; for shell commands and the end-of-turn check it starts from the session's working directory. <code>MNEME_MEMORY</code> overrides both. With no memory file it allows every change silently:</p>
+    <p>The hook didn't find a memory file. For a file write it looks for <code>.mneme/project_memory.json</code> in that file's directory and each parent; for shell commands and the end-of-turn check it starts from the session's working directory. Only when it finds none does it use <code>MNEME_MEMORY</code>, if that names a file. With no memory file it allows every change silently. To see this, run the hook from a directory outside the repository:</p>
     <div class="howto-code howto-code--command">
   <div class="howto-code-head"><span class="howto-code-label">Command</span><button type="button" class="howto-copy" data-howto-copy data-code-copy data-copy-text="how-to command" data-label="Copy command" aria-live="polite">Copy command</button></div>
-  <pre class="term-block" data-fixture="cmd">MNEME_MEMORY=missing.json mneme-hook &lt; events/write-direct-import.json</pre>
+  <pre class="term-block" data-fixture="cmd">repo=$PWD
+mkdir -p ../outside
+cd ../outside
+mneme-hook &lt; "$repo/events/write-direct-import.json"</pre>
 </div>
     <div class="howto-code howto-code--output">
   <div class="howto-code-head"><span class="howto-code-label">Recorded output</span></div>
   <pre class="term-block" data-fixture="out:no-memory-file"></pre>
 </div>
-    <p>Keep <code>.mneme/project_memory.json</code> in the repository the agent edits and start Claude Code from its root, or set <code>MNEME_MEMORY</code>.</p>
+    <p>Keep <code>.mneme/project_memory.json</code> in the repository the agent edits and start Claude Code from its root. <code>MNEME_MEMORY</code> helps only where no memory file is found; it never replaces one the hook finds.</p>
 
     <h3><code>not inside a git work tree</code></h3>
     <div class="howto-code howto-code--output">

@@ -18,7 +18,11 @@ steps:
     run: MNEME_HOOK_MODE=warn mneme-hook < events/write-direct-import.json
   # Troubleshooting: no memory file found
   - name: no-memory-file
-    run: MNEME_MEMORY=missing.json mneme-hook < events/write-direct-import.json
+    run: |
+      repo=$PWD
+      mkdir -p ../outside
+      cd ../outside
+      mneme-hook < "$repo/events/write-direct-import.json"
   # Troubleshooting: the backstop needs a git work tree
   - name: session-start-no-git
     run: mneme-hook < events/session-start.json

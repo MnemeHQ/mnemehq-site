@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/base.css?v=20261204b">
   <link rel="stylesheet" href="/assets/css/surface-v1.css?v=20261210e">
-  <meta name="description" content="Mneme's experimental OpenCode adapter is merged on main but is not in the published mneme-hq 0.11.1 package. It checks Python file writes and edits against FORBID_LITERAL rules before they land, through the terminal CLI tool hook. One host surface, documented bypasses, no support-level claim." />
+  <meta name="description" content="Mneme's experimental OpenCode adapter: its Python bridge ships in mneme-hq 0.12.0 and its plugin is in the source repository. It checks Python file writes and edits against FORBID_LITERAL rules before they land, through the terminal CLI tool hook. One host surface, documented bypasses, no support-level claim." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
   <link rel="canonical" href="https://mnemehq.com/integrations/opencode/" />
@@ -17,7 +17,7 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mneme HQ" />
   <meta property="og:title" content="OpenCode Governance (Experimental)" />
-  <meta property="og:description" content="Mneme's experimental OpenCode adapter is merged on main but is not in the published mneme-hq 0.11.1 package. It checks Python file writes and edits against FORBID_LITERAL rules before they land, through the terminal CLI tool hook. One host surface, documented bypasses, no support-level claim." />
+  <meta property="og:description" content="Mneme's experimental OpenCode adapter: its Python bridge ships in mneme-hq 0.12.0 and its plugin is in the source repository. It checks Python file writes and edits against FORBID_LITERAL rules before they land, through the terminal CLI tool hook. One host surface, documented bypasses, no support-level claim." />
   <meta property="og:url" content="https://mnemehq.com/integrations/opencode/" />
   <meta property="og:image" content="https://mnemehq.com/integrations/opencode/og-v3.png" />
 <meta property="og:image:width" content="1200" />
@@ -25,7 +25,7 @@
 <meta property="og:image:alt" content="Integration: Architectural Governance for OpenCode. Experimental terminal-CLI adapter that checks Python file writes and edits against recorded decisions." />
     <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="OpenCode Governance (Experimental)" />
-  <meta name="twitter:description" content="Mneme's experimental OpenCode adapter is merged on main but is not in the published mneme-hq 0.11.1 package. It checks Python file writes and edits against FORBID_LITERAL rules before they land, through the terminal CLI tool hook. One host surface, documented bypasses, no support-level claim." />
+  <meta name="twitter:description" content="Mneme's experimental OpenCode adapter: its Python bridge ships in mneme-hq 0.12.0 and its plugin is in the source repository. It checks Python file writes and edits against FORBID_LITERAL rules before they land, through the terminal CLI tool hook. One host surface, documented bypasses, no support-level claim." />
   <meta name="twitter:image" content="https://mnemehq.com/integrations/opencode/og-v3.png" />
 <meta name="twitter:image:alt" content="Integration: Architectural Governance for OpenCode. Experimental terminal-CLI adapter that checks Python file writes and edits against recorded decisions." />
     <meta name="author" content="Theo Valmis" />
@@ -57,10 +57,10 @@
       {
         "@type": "TechArticle",
         "headline": "OpenCode Governance (Experimental)",
-        "description": "Mneme's experimental OpenCode adapter is merged on main but is not in the published mneme-hq 0.11.1 package. It checks Python file writes and edits against FORBID_LITERAL rules before they land, through the terminal CLI tool hook. One host surface, documented bypasses, no support-level claim.",
+        "description": "Mneme's experimental OpenCode adapter: its Python bridge ships in mneme-hq 0.12.0 and its plugin is in the source repository. It checks Python file writes and edits against FORBID_LITERAL rules before they land, through the terminal CLI tool hook. One host surface, documented bypasses, no support-level claim.",
         "url": "https://mnemehq.com/integrations/opencode/",
         "datePublished": "2026-06-05",
-        "dateModified": "2026-11-18",
+        "dateModified": "2026-12-17",
         "author": {"@type": "Person", "name": "Theo Valmis", "url": "https://mnemehq.com/founder/"},
         "publisher": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/"}
       },
@@ -356,7 +356,7 @@
       <span class="eyebrow-meta">7 min read</span>
     </div>
     <h1>OpenCode Governance</h1>
-    <p class="article-lede">OpenCode runs an open-source coding agent across the terminal, an IDE extension, and a desktop app. Mneme has merged an <strong>experimental</strong> adapter on <code>main</code> for the terminal command-line interface (CLI): it checks Python file writes and edits against recorded architectural decisions (the decision records kept in the repository) before they land. If you run OpenCode in a terminal on a Python codebase and want those decisions enforced before a change lands, this page is for you. The adapter covers one surface and two Python operations. Race resistance has not been established, and it is not a supported integration. It is merged on <code>main</code>; no published release includes it yet.</p>
+    <p class="article-lede">OpenCode runs an open-source coding agent across the terminal, an IDE extension, and a desktop app. Mneme has an <strong>experimental</strong> adapter for the terminal command-line interface (CLI): it checks Python file writes and edits against recorded architectural decisions (the decision records kept in the repository) before they land. If you run OpenCode in a terminal on a Python codebase and want those decisions enforced before a change lands, this page is for you. The adapter covers one surface and two Python operations. Race resistance has not been established, and it is not a supported integration. It is merged on <code>main</code>; no published release includes it yet.</p>
   </header>
 
   <div class="article-body">
@@ -382,17 +382,17 @@
     </table>
     </div>
 
-    <p><strong>Source versus release.</strong> The adapter is merged on <code>main</code>. It is not part of the published <code>mneme-hq 0.11.1</code> package, so installing that release does not provide OpenCode coverage. Until a release includes it, treat this as source-level capability, not a shipped package feature.</p>
+    <p><strong>Package and plugin.</strong> The adapter has two parts. The Python bridge that runs the check ships in the <code>mneme-hq 0.12.0</code> package. The OpenCode plugin that calls it is not in the package: you load it from a copy of the Mneme repository at the <code>v0.12.0</code> tag.</p>
 
     <p><strong>Only one rule type is evaluated.</strong> The adapter checks <code>FORBID_LITERAL</code> rules, which forbid a specific string. Other rule types are not covered.</p>
 
-    <h2>Trying it from source</h2>
+    <h2>Trying it</h2>
     <ol>
-      <li>Install Mneme (Python 3.11 or newer) from the repository. The adapter is validated on OpenCode 2.3.0 with the V2 plugin API.</li>
-      <li>Register <code>integrations/opencode-plugin</code> from the Mneme repository in your project&rsquo;s <code>opencode.json</code> <code>plugins</code> array. Set its <code>authorityPath</code> option to an <code>authority.json</code> file, which pins the exact decision, version and rule you expect.</li>
+      <li>Install <code>mneme-hq 0.12.0</code> (Python 3.11 or newer). The plugin runs <code>python3 -m mneme.integrations.opencode.bridge</code> (<code>python</code> on Windows), so that interpreter must be able to import Mneme. If you installed with pipx, set <code>MNEME_OPENCODE_PYTHON</code> to the Python inside the pipx environment. The adapter is validated on OpenCode 2.3.0 with the V2 plugin API.</li>
+      <li>Clone the Mneme repository at the <code>v0.12.0</code> tag and register its <code>integrations/opencode-plugin</code> directory in your project&rsquo;s <code>opencode.json</code> <code>plugins</code> array. Set its <code>authorityPath</code> option to an <code>authority.json</code> file, which pins the exact decision, version and rule you expect.</li>
       <li>Make sure the repository has recorded decisions. Only <code>FORBID_LITERAL</code> rules are evaluated.</li>
     </ol>
-    <p>There is no packaged install for the adapter yet.</p>
+    <p>The plugin has no packaged install.</p>
 
     <h2>Modes: strict and warn</h2>
     <p>In <strong>strict</strong> mode, the default, a confirmed literal-rule violation blocks: the plugin throws and OpenCode refuses the write or edit. In <strong>warn</strong> mode the same evaluation proceeds and the plugin prints <code>Mneme WARN: warn_mode_violation</code>. The warning is a diagnostic, not protection. There is no advisory check after a change lands, and no end-of-turn or session-boundary pass.</p>
@@ -402,7 +402,7 @@
 
     <h2>Where this sits in the stack</h2>
     <p>OpenCode is the harness; Mneme is the decision and control layer that runs alongside it. They are different layers of the runtime stack and they compose: OpenCode decides how the agent executes, and Mneme decides whether the resulting change respects the architecture. That composition is implemented for other agents (Claude Code, Claude Agent SDK, Google Antigravity) and for the terminal CLI here, where it remains experimental. The full argument for why a capable harness still needs this layer is in <a href="/insights/harness-engineering-still-needs-governance/">Harness Engineering Still Needs Governance</a>.</p>
-    <div class="callout"><p><strong>Status: experimental.</strong> The adapter is merged on <code>main</code> but is not in the published <code>mneme-hq 0.11.1</code> package, and it is not a supported integration. Race resistance has not been established: a file swapped between the check and the write is a known bypass. The host does not supply the call identifier the evidence format requires, so the adapter records no evidence claim (its audit record stays incomplete by design). If you need enforcement now, use a supported integration or a CI gate.</p></div>
+    <div class="callout"><p><strong>Status: experimental.</strong> The adapter ships in <code>mneme-hq 0.12.0</code>, with its plugin loaded from the repository, and it is not a supported integration. Race resistance has not been established: a file swapped between the check and the write is a known bypass. The host does not supply the call identifier the evidence format requires, so the adapter records no evidence claim (its audit record stays incomplete by design). If you need enforcement now, use a supported integration or a CI gate.</p></div>
 
 
   </div><!-- /.article-body -->
@@ -452,7 +452,7 @@
     <div class="cta-block integration-end-cta">
   <span class="integration-end-cta__eyebrow">Continue</span>
   <h2>Evaluating OpenCode governance?</h2>
-  <p>Follow the OpenCode setup guide, which puts enforcement in CI and treats the adapter as optional, then take the adapter from source on <code>main</code> if you want to evaluate it. Its plugin path and configuration are documented in the Core repository: <a href="https://github.com/MnemeHQ/mneme/blob/main/docs/integrations/opencode.md">OpenCode adapter record</a>. It is not yet in a published package.</p>
+  <p>Follow the OpenCode setup guide, which puts enforcement in CI and treats the adapter as optional, then add the adapter if you want to evaluate it. Its plugin path and configuration are documented in the Core repository: <a href="https://github.com/MnemeHQ/mneme/blob/v0.12.0/docs/integrations/opencode.md">OpenCode adapter record</a>.</p>
   <div class="integration-end-cta__actions">
     <a href="/setup/opencode/" class="cta-btn-primary" data-cta-intent="setup" data-cta-position="end" data-cta-component="end_block">Open the OpenCode setup</a>
     <a href="/pilot/" class="integration-end-cta__secondary" data-cta-intent="pilot" data-cta-position="end" data-cta-component="end_block">Planning a team rollout? Request a pilot <span aria-hidden="true">&rarr;</span></a>

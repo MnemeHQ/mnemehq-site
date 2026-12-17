@@ -10,7 +10,7 @@
   "crumb": "MCP lookup server",
   "surface": "Any MCP host that starts local stdio servers",
   "date": "2026-11-22",
-  "modified": "2026-12-16",
+  "modified": "2026-12-17",
   "layers": [["req", "MCP lookup server: included"], ["off", "Agent hook: not included"], ["off", "CI check: not included"]],
   "toc": [["prerequisites", "Prerequisites"], ["configure", "Configure"], ["run", "Run"], ["expected-result", "Expected result"], ["boundaries", "What it does not do"], ["troubleshooting", "Troubleshooting"]],
   "end_up": "a local server your agent can ask which recorded decisions apply to the file it is about to edit, before it writes anything.",
@@ -29,13 +29,13 @@
       <li>A memory file, <code>.mneme/project_memory.json</code>, with at least one imported decision. Steps 1 to 4 of the <a href="/setup/claude-code/#configure">Claude Code setup</a> create one for ADR-001, the example architecture decision record (ADR) that bans Celery. An imported decision is enough here; it doesn&rsquo;t need an active rule.</li>
       <li>An agent or MCP host that can start a local server over standard input and output (stdio), meaning the host launches <code>mneme</code> as a process on your machine and talks to it through its input and output streams. Mneme ships the server command, not a configuration for each host, and we have not tested every host.</li>
     </ul>
-    <p>Tested versions: mneme-hq 0.11.1 with the <code>[mcp]</code> extra. We started the server from a Python MCP client, as a host does, and called its tools. Registering it inside a named agent was not part of that run.</p>
+    <p>Tested versions: mneme-hq 0.12.0 with the <code>[mcp]</code> extra. We started the server from a Python MCP client, as a host does, and called its tools. Registering it inside a named agent was not part of that run.</p>
   </section>
 
   <section class="prose-section" id="configure">
     <h2>Configure</h2>
     <h3>1. Install with the MCP extra</h3>
-    <pre class="term-block" data-fixture="manual">pipx install "mneme-hq[mcp]==0.11.1"</pre>
+    <pre class="term-block" data-fixture="manual">pipx install "mneme-hq[mcp]==0.12.0"</pre>
     <p>If Mneme is already installed without the extra, add <code>--force</code> to reinstall it.</p>
 
     <h3>2. Register the server with your agent</h3>
@@ -60,7 +60,7 @@
     <h2>Run</h2>
     <p>Restart your agent so it picks up the server, then ask it which decisions apply to <code>workers/jobs.py</code>. To check the server without an agent, this small client starts it the way a host does and calls one tool. It imports the <code>mcp</code> package, and pipx keeps that package inside Mneme&rsquo;s own isolated environment, where your Python can&rsquo;t import it. So for this one check, make a throwaway virtual environment with pip. Your pipx install stays what the agent uses:</p>
     <pre class="term-block" data-fixture="manual">python -m venv .probe-venv
-.probe-venv/bin/python -m pip install "mneme-hq[mcp]==0.11.1"</pre>
+.probe-venv/bin/python -m pip install "mneme-hq[mcp]==0.12.0"</pre>
     <p>On Windows, use <code>.probe-venv\Scripts\python</code>. Save the client as <code>mcp_probe.py</code>:</p>
     <pre class="term-block" data-fixture="file:mcp_probe.py"></pre>
     <pre class="term-block" data-fixture="manual">.probe-venv/bin/python mcp_probe.py list
