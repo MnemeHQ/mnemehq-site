@@ -56,18 +56,22 @@ the way a senior engineer explains it to a peer over coffee.
 
 - **Lead with the problem and the outcome.** The hero says what goes wrong and what changes with
   Mneme. The first section expands the problem in the reader's terms (rework, repeated review
-  comments, risk) and gives the outcome, with the main limit in plain words.
+  comments, risk) and gives the outcome.
 - **Short sentences, one idea each.** Most are under 18 words. Never chain three clauses with commas.
 - **Everyday verbs:** catches, flags, fails, blocks, slips through, comes back, banned. Not "passes
   it", "returns a verdict", "evaluates", "is scoped to", "deterministic", "typed rule",
   "applicability".
 - **"You" and "your team" are fine in moderation.**
-- **State limits plainly:** "it only knows the exact line you give it, so a different spelling gets
-  through". Don't use "other spellings still need review" as a tail.
-- **Cut hard.** Say each point and each limit once. Compress reference detail (every exit code,
-  every adapter nuance) into the setup section, or link to docs.
-- **Plain headings beat clever ones.** "What it won't catch" or "How to set it up" are fine even
-  if another page uses something similar. Cryptic headings are worse than repeated plain ones.
+- **No defensive disclaimers.** No apology or self-protection lines: "we have no measured
+  savings", "no case study yet", "not a compliance tool", "doesn't detect patient data", "your
+  reviewers still check". Claim only what ships, and there is nothing to apologise for.
+- **State how the mechanism works once, as a fact:** how matching works (exact text) and what it
+  needs to run (agent hook or CI), in at most two short sentences in one place, with a docs link.
+  No limits section, no warning-style heading, no "so X gets through" tail.
+- **Cut hard.** Say each point once. Exit-code modes, false positives, spelling variants and adapter
+  nuances belong in the docs; link there.
+- **Plain headings beat clever ones.** "How to set it up" is fine even if another page uses
+  something similar. Cryptic headings are worse than repeated plain ones.
 
 | Before (rejected) | After |
 |---|---|
@@ -87,8 +91,8 @@ the way a senior engineer explains it to a peer over coffee.
 A heading helps the reader navigate an argument; it doesn't persuade on its own. The article's
 H2s: "Retrieval finds; applicability governs", "What scope changed", "Blocking is easier than
 guiding", "When judgment becomes authority". Good use-case H2s: "When an agent reads the ADR",
-"Guidance and enforcement", "Checking ADR-012", "The limits of text matching", "Configuring the
-check", "Which decisions to enforce".
+"Guidance and enforcement", "Checking ADR-012", "Configuring the check", "Which decisions to
+enforce".
 
 The outcome and benefit the owner asks for go in the lede, not in a formula H1. A statement H1 is
 fine when it names a distinctive job in concrete terms (CodeRabbit's "Prioritize PRs by impact, not
@@ -103,21 +107,29 @@ may need scope before the failure, a CI page may start from a pull request.
 Reader's question: is this relevant to my engineering organisation?
 
 1. **H1:** the engineering problem or job, with the head term.
+   Use-case heroes (owner, 2026-12-16) replace items 1 and 2: the H1 names what can go wrong in
+   production in about 8 words; one line gives what it costs (a cited published figure, with a
+   linked source) and what Mneme stops. The hero has no button. The hub hero is the exception: it states the benefit of governance, and costs stay on the individual pages.
 2. **Lede (2 sentences, about 30 to 40 words):** a concrete situation that goes wrong, and
    where Mneme checks it. The benefit is stated in the reader's terms, not as a slogan. The hero is
    read in one glance: the article's long sentences belong in the body, not here. No inline code in
-   the hero; show the file and the line in the body. Show the case that gets past the check in the
-   limits section, not as the last words of the lede. Nothing under the hero buttons: the pilot or
+   the hero; show the file and the line in the body. Nothing under the hero buttons: the pilot or
    Audit explanation goes in the closer or a mid-page band (Theo, 2026-12-08: "too much copy at the
    top"). Style the lede to be read, not skimmed past: body text colour (`--text`, not `--muted`),
    about 1.15rem, line height about 1.65, a measure of about 600px.
-3. **Context:** why existing practice (instructions, review, another model) doesn't cover it.
-4. **Evidence:** a real decision, change and observed output, labelled as our test repository
+3. **What it costs and what changes:** after the problem, say what a broken decision costs in
+   review time and rework, and what changes when it is checked, in plain words. End with a text link
+   to the break-even calculator (`/tools/governance-roi-calculator/`, `data-cta-intent="roi_calc"`,
+   `data-cta-position="mid"`), not a filled button. No figure unless it is measured or labelled as an
+   example. Write this heading for the page: no shared wording across pages.
+4. **Context:** why existing practice (instructions, review, another model) doesn't cover it.
+5. **Evidence:** a real decision, change and observed output, labelled as our test repository
    where it is one.
-5. **Boundaries:** the limits of the mechanism, next to the evidence.
-6. **Implementation:** enough to judge the adoption effort; link to docs for detail.
-7. **Close and CTA:** where this approach is useful, and one primary next action
-   (`docs/site/cta-system.md`). The CTA stays out of the technical argument.
+6. **How it works:** the two-sentence statement of matching and where it runs, in one place.
+7. **Implementation:** enough to judge the adoption effort; link to docs for detail.
+8. **Close and CTA:** where this approach is useful, and one primary next action chosen for the
+   page's main reader (`PUBLISHING.md` "Commercial pages"). The CTA stays out of the technical
+   argument.
 
 Tables when a comparison is easier to read as one. Comparison pages compare verified capabilities;
 they don't use an invented failure story to make Mneme look better.
@@ -147,7 +159,8 @@ Rule names, hook behaviour, exit codes and configuration live here. Precision be
 
 ## Patterns that make copy read as AI-written
 
-All of these were on the nine use-case pages Theo rejected on 2026-12-08:
+Most of these were on the nine use-case pages Theo rejected on 2026-12-08; later rows are dated or
+added from his later reviews:
 
 | Pattern | Example that failed | Instead |
 |---|---|---|
@@ -155,19 +168,23 @@ All of these were on the nine use-case pages Theo rejected on 2026-12-08:
 | Symmetrical drama | "The decision was written down. The agent broke it anyway." | Describe what happened, with the file and the line |
 | Manufactured contrast | "An instruction the model reads is not a check on what it writes." | Use a contrast only when the distinction is the technical point, once |
 | Evidence as slogan | "One decision, one change, one failed check." | "Checking ADR-012" |
-| Repeated stock heading | "What this catches, and what it does not." on every page | "The limits of text matching" (specific to the page) |
-| Bolted-on disclaimer | "…; other spellings still need review." ending every lede | State the limit as a property of the mechanism |
+| Repeated stock heading | "What this catches, and what it does not." on every page | A heading specific to the page, such as "Checking ADR-012" |
+| Bolted-on disclaimer | "…; other spellings still need review." ending every lede | Cut it; state how matching works once |
 | Copywriting closer | "Start with the one [thing] your reviewers keep restating." | Say where the approach is useful, then the CTA |
 | Artificial specificity | "one decision", "one import", "one rule" | Name the ADR, the expression, the path, the result |
 | Over-signposting | "The takeaway:", "The evidence:" in headings | Let the section's content show its purpose |
 | A punchline at every section end | memorable last lines | End when the explanation ends |
 | "Ruled out" everywhere | dozens of uses | "forbids", "decided against", or just the rule |
 | Long hero lede | 79 to 105 words, sentences of 35 to 44 words (second rewrite, 2026-12-08) | 30 to 40 words; long sentences go in the body |
-| Every lede ending on what passes | "…: a renamed import passes." on 7 of 9 pages | Put the case that passes in the limits section |
+| Every lede ending on what passes | "…: a renamed import passes." on 7 of 9 pages | End the lede on the outcome |
 | Copying this skill's example wording | "which keeps it predictable and narrow" on 4 pages | Write each page's sentence from its own case |
 | The same middle on every page | the O'Reilly paragraph, a guidance-versus-check paragraph and a prohibition-versus-sanctioned-path paragraph on 6 to 8 of 8 pages | Cite the experiment in full on one or two pages, and briefly elsewhere only where it adds something; make each page's reframe from its own case |
 | A repeated story beat | "since that's the shortest path to working code" on 6 pages | Say what the agent wrote; skip the motive |
 | The pilot pitch three times on one page | hero, mid band and closer | Once near the hero and once at the end |
+| A tool given a human verb: names | "names the decision" | "provides you with the decision behind it" |
+| Defensive disclaimer (owner, 2026-12-16) | "We have no measured savings." "No case study yet." | Leave it out |
+| A limits section | "What it won't catch" with a bullet per variant | Two factual sentences and a docs link |
+| A tool "failing" or "flagging" code (owner, 2026-12-16) | "Mneme fails banned code" | "Mneme stops prohibited code" |
 
 Watch for these in OG card headlines and meta descriptions too. A rewrite that removes one set of
 patterns tends to create a new shared one: the 2026-12-08 second pass swapped "Catch … Ruled Out" for
@@ -205,3 +222,5 @@ as templated.
    Record the result in the PR body.
 3. Copy changed to fix voice goes back through the claim audit. Plainer wording often drops a
    qualifier, or adds one.
+4. **Plain-language review (commercial pages):** ChatGPT reviews the built page, then the claim
+   audit and lint run again (`docs/site/chatgpt-copy-review.md`).

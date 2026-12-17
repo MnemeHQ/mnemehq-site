@@ -46,10 +46,10 @@ Rules fall into three kinds. Each rule below is tagged with one:
 ## Pre-merge review gates (all content)
 
 **[OP] Every PR that adds or substantially changes reader-facing prose passes two review gates
-before it merges.** This covers every content type: insights, how-to guides, concept pages, docs
+before it merges, and a commercial page passes a third.** This covers every content type: insights, how-to guides, concept pages, docs
 and reference pages, integration and comparison pages, persona and landing pages, and the pricing
 and product pages. "Substantially" means a new page, a new section, or a rewritten paragraph; a
-typo fix, a link change, registration or a date bump is exempt. Neither gate is a CI check, so
+typo fix, a link change, registration or a date bump is exempt. None of the gates is a CI check, so
 record each result in the PR body's Validation section (and, for insights, in the scope brief).
 
 1. **Claim audit (is it true?).** An adversarial review, run as a fresh reviewer with read-only
@@ -75,8 +75,14 @@ record each result in the PR body's Validation section (and, for insights, in th
       codenames. For a how-to guide, the cold reader also checks that every step can be
       reproduced from what the page shows.
 
-The two gates catch different defects. The claim audit does not check whether a reader can
-follow the page, and the filter does not check whether a claim is true. Run both.
+3. **Plain-language review (commercial pages).** New or substantially rewritten
+   [commercial pages](#commercial-pages) also get a ChatGPT review for plain language, after gates 1
+   and 2 pass. Apply its edits, then run the claim audit and the lint again: plainer wording can drop
+   a qualifier. Where an edit would change a fact, the fact wins. The owner reads the preview before
+   merge. Procedure: [`docs/site/chatgpt-copy-review.md`](docs/site/chatgpt-copy-review.md).
+
+The gates catch different defects. The claim audit does not check whether a reader can follow the
+page, and the filter does not check whether a claim is true. Run both.
 
 ---
 
@@ -416,9 +422,24 @@ A commercial page that starts explaining the mechanism in depth links to the pro
 6. **Every section ends with a relevant next action.** A link or button that fits what the
    section just said: try it, see the demo, start a pilot, talk to us. One coral primary action per
    view, per the site-ux skill.
-7. **State a limit once.** When something is not available (for example, Enterprise is not for
-   sale today), say it once, plainly, where the reader meets it. Repeating it turns the page into a
-   list of what the reader cannot have.
+7. **No defensive disclaimers.** Don't add apology or self-protection lines (no measured savings,
+   no case study yet, not a compliance tool). State how the mechanism works once, as a fact: how
+   matching works and what it needs to run, in at most two short sentences. When something on offer
+   is not available (for example, Enterprise is not for sale today), say it once, where the reader
+   meets it.
+8. **No unmeasured value figures.** Say what changes in review time and rework in plain words. A
+   figure appears only when it is measured, or is labelled as an example. Never state a saving.
+
+**[ED] One main reader per page.** Each use-case page names one main reader, recorded in the PR
+body. The reader sets the page's depth and its primary next step. Do not write a separate copy of a
+use case for each role. An industry changes the example and the terms, not the template.
+
+| Main reader | Leads with | Primary next step |
+|---|---|---|
+| CTO, VP Engineering | Risk, review and rework cost | `Talk to the founder` (`/contact/`) |
+| Head of engineering | Delivery and review capacity | `Request a pilot` (`/pilot/`) |
+| Platform, DevEx | The same rules across agents and CI | `Run the 2-minute demo` (`/demo/`) |
+| Lead, architect, engineer | The rule, the output, the limits | `Run Architecture Audit` (`/audit/`) or `Install Mneme` (`/docs/#quickstart`) |
 
 **[ED] Terminology on commercial pages.**
 
@@ -475,9 +496,10 @@ words carry a single mid-document Roadmap CTA panel (`.mid-cta-wrap` / `.mid-cta
 above the hero (in addition to the JSON-LD `BreadcrumbList`); the `/for/` cohort schema is checked by
 `scripts/check_for.py` (CI), while layout-class hygiene is a warn-only `scripts/seo_check.py` finding
 reviewed at publish time. The `/for/cto/` page must
-contain, in order: Hero, The Problem (review capacity vs AI throughput), Why Existing Approaches Do
-Not Scale (comparison table), How It Works (high-level, no engineering primitives), Business Outcomes
-(ROI cards), mid-document Roadmap CTA, Proof, CTA footer. Content review for persona pages is a
+contain, in order: Hero, The Problem (review capacity vs AI throughput), Business Outcomes (ROI
+cards), Why Existing Approaches Do Not Scale (comparison table), How It Works (high-level, no
+engineering primitives), mid-document Roadmap CTA, Proof, CTA footer. This order applies from the
+phase 2 rewrite of `/for/cto/`; business value comes before the mechanism. Content review for persona pages is a
 manual gate; edits that reintroduce engineering primitives on the CTO page are reverted on review.
 
 ---
@@ -714,7 +736,7 @@ AI-generated code changes. Rules of use:
   or network policy enforcement, or runtime enforcement of agent tool authority. Runtime security
   material is labelled research.
 - **Where it may appear.** Use-case, concept, comparison, insight and `/for/` pages. Industry pages
-  stay placeholders, with an explicit "no case study yet" line, until there is a case study.
+  make no customer claim until there is a case study; they need no line saying there isn't one.
 - **Naming customers.** Name a customer or prospect only with written consent.
 
 **[ED] Terminology amendment, 2026-12-10: "engineering decision governance" keeps intent, risk and

@@ -112,6 +112,8 @@ Edit site files in binary mode from Python, not `sed -i` in Git Bash (flips CRLF
 3. Cold read by a fresh agent given only the built page.
 4. `claim-audit` skill: `VERDICT: PASS`.
 5. `site-ux` rubric at least 40/50, no criterion below 3, when layout or interaction changed.
+6. Commercial pages: the ChatGPT plain-language review
+   (`docs/site/chatgpt-copy-review.md`), then `claim-audit` and `lint_prose.py` again.
 
 Record every result in the PR body's Validation section.
 
