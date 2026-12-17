@@ -1014,6 +1014,25 @@ def has_controls(ctx: SectionContext) -> bool:
     return bool(ctx.profile["controls"])
 
 
+def has_explainer(ctx: SectionContext) -> bool:
+    return bool((ctx.presentation or {}).get("explainer"))
+
+
+def render_explainer(ctx: SectionContext) -> str:
+    """A short plain-language overview built only from this profile's decisions, after the decision list. Each
+    item is a bold lead-in on its own line (the .oa-steps list style) and links to the first
+    decision it rests on and says how many it draws on; the wording lives in presentation.json (editorial,
+    bound to the snapshot digest), so the bundle and its digest never change."""
+    ex = ctx.presentation["explainer"]
+    items = []
+    for item in ex["items"]:
+        ids = item["decision_ids"]
+        count = _plural(len(ids), "decision")
+        items.append(f'      <li><div><strong>{e(item["title"])}</strong>{e(item["body"])}'
+                     f' <a href="#{e(ids[0])}">({count})</a></div></li>\n')
+    return render_partial("explainer", heading=ex["heading"], note=ex["note"], items=Raw("".join(items)))
+
+
 def render_controls(ctx: SectionContext) -> str:
     items = "".join(
         f'      <li id="{e(ctl["id"])}"><span class="oa-label">{e(CONTROL_STATUS_LABELS[ctl["status"]])},'
@@ -1135,6 +1154,7 @@ PROFILE_SECTIONS: tuple[Section, ...] = (
             Section("summary", render_summary, anchor="summary"),
             Section("meaning", render_meaning, anchor="meaning"),
             Section("decisions", render_decisions, anchor="decisions"),
+            Section("explainer", render_explainer, applies=has_explainer, anchor="explainer"),
             Section("components", render_components, applies=has_components, anchor="components"),
             Section("controls", render_controls, applies=has_controls, anchor="controls"),
             Section("badge", render_badge_section, anchor="readme-badge"),
@@ -2065,12 +2085,44 @@ def render_all(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
 PRESENTATION_VERSION = "oa-presentation/0.1"
 PRESENTATION_PATH = REPO / "data" / "open-architecture" / "presentation.json"
 _PRESENTATION_KEYS = {"slug", "snapshot_digest", "curated_by", "selected_findings", "selection_note", "coverage",
-                      "inventory", "collections", "standfirst"}
+                      "inventory", "collections", "standfirst", "explainer"}
 
 # The line under a profile title. The approved bundle `summary` stays the source for the meta description and
 # JSON-LD; `standfirst` (editorial, in presentation.json, bound to the snapshot digest) replaces it on the page
 # when present, so the hero can be short without re-approving the bundle.
 STANDFIRST_MAX_WORDS = 20
+
+# A short plain-language overview of the profile (owner decision D2, 2026-12-17): two to five items, each a
+# short title and a body of at most EXPLAINER_BODY_MAX_WORDS words, each resting on one or more of the
+# profile's own decision ids. Editorial, in presentation.json, so no bundle or digest changes.
+EXPLAINER_BODY_MAX_WORDS = 30
+EXPLAINER_ITEMS = (2, 5)
+
+
+def explainer_problems(ex: Any, known: set[str]) -> list[str]:
+    """Why an explainer record is invalid; empty when it is valid."""
+    if not (isinstance(ex, dict) and set(ex) == {"heading", "note", "items"}):
+        return ["explainer needs exactly heading, note and items"]
+    out = []
+    for k in ("heading", "note"):
+        if not (isinstance(ex[k], str) and ex[k] == ex[k].strip() and ex[k] and "\n" not in ex[k]):
+            out.append(f"explainer {k} must be one non-empty line")
+    items = ex["items"]
+    lo, hi = EXPLAINER_ITEMS
+    if not (isinstance(items, list) and lo <= len(items) <= hi):
+        return out + [f"explainer needs {lo} to {hi} items"]
+    for i, item in enumerate(items, start=1):
+        if not (isinstance(item, dict) and set(item) == {"title", "body", "decision_ids"}):
+            out.append(f"explainer item {i} needs exactly title, body and decision_ids")
+            continue
+        if not all(isinstance(item[k], str) and item[k].strip() and "\n" not in item[k] for k in ("title", "body")):
+            out.append(f"explainer item {i}: title and body must be one non-empty line")
+        elif len(item["body"].split()) > EXPLAINER_BODY_MAX_WORDS:
+            out.append(f"explainer item {i}: body is over {EXPLAINER_BODY_MAX_WORDS} words")
+        ids = item["decision_ids"]
+        if not (isinstance(ids, list) and ids and len(set(ids)) == len(ids) and set(ids) <= known):
+            out.append(f"explainer item {i}: decision_ids must be distinct ids of this profile's decisions")
+    return out
 
 # Curated groupings for the hub (profile level, never decision level). A collection is the problem domain a
 # profile's decisions address, not the kind of project; a profile is in one or two. A new collection is added
@@ -2125,6 +2177,12 @@ def load_presentation(path: Path, loaded: list[tuple[dict[str, Any], dict[str, A
         ):
             details.append(f"{where}: standfirst must be one line of 1 to {STANDFIRST_MAX_WORDS} words")
             continue
+        ex = rec.get("explainer")
+        if ex is not None:
+            problems = explainer_problems(ex, known)
+            if problems:
+                details.extend(f"{where}: {p_}" for p_ in problems)
+                continue
         cols = rec.get("collections")
         if cols is not None and not (
             isinstance(cols, list) and 1 <= len(cols) <= 2 and len(set(cols)) == len(cols)
