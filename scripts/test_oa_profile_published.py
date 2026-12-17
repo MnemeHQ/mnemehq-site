@@ -421,13 +421,16 @@ def test_index_and_methodology_pages():
     for verdict in ("Confirm", "Correct", "Reject", "Unclear"):
         assert f"{verdict} (" in methodology
     assert 'href="https://github.com/MnemeHQ/open-architecture#ground-rules"' in methodology
-    for page in (index, methodology):
+    examples = (SECTION / "adr-examples" / "index.html").read_text(encoding="utf-8")
+    assert "<!-- oa:" not in examples
+    for page in (index, methodology, examples):
         main = page[page.index("<main"):page.index("</main>")]
         assert "—" not in main and "bottleneck" not in main.lower()
     index_graph = json.loads(index.split('<script type="application/ld+json">')[1].split("</script>")[0])["@graph"]
     assert [n["@type"] for n in index_graph] == ["CollectionPage", "BreadcrumbList"]
     listed = [item["url"] for item in index_graph[0]["mainEntity"]["itemListElement"]]
     assert listed == [f"https://mnemehq.com/open-architecture/{e['slug']}/" for e in REAL["profiles"]] + [
+        "https://mnemehq.com/open-architecture/adr-examples/",
         "https://mnemehq.com/open-architecture/methodology/"]
     method_graph = json.loads(methodology.split('<script type="application/ld+json">')[1].split("</script>")[0])["@graph"]
     assert [n["@type"] for n in method_graph] == ["TechArticle", "BreadcrumbList"]

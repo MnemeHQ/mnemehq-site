@@ -66,9 +66,10 @@ SECTION_OUT = SITE_DIR / SECTION_PATH
 DATA_SUBDIR = ("data", "open-architecture")
 CARD_NAME = "og-v2.png"
 ASSET_RE = re.compile(r"og-v[0-9]+\.png")
-RESERVED_SLUGS = frozenset({"methodology"})
+RESERVED_SLUGS = frozenset({"methodology", "adr-examples"})
 
 METHODOLOGY_URL_PATH = f"/{SECTION_PATH}/methodology/"
+ADR_EXAMPLES_URL_PATH = f"/{SECTION_PATH}/adr-examples/"
 AUDIT_URL_PATH = "/audit/"
 # The site's published contact address (site/contact/index.html).
 REVIEW_EMAIL = "theo@mnemehq.com"
@@ -1405,6 +1406,20 @@ SECTION_PAGES: dict[str, dict[str, Any]] = {
         "crumbs": [("Home", "/"), ("Open Architecture", f"/{SECTION_PATH}/"), ("Methodology", None)],
         "schema_type": "TechArticle",
     },
+    "adr-examples/index.html": {
+        "template": "adr-examples.html",
+        "path": ADR_EXAMPLES_URL_PATH,
+        "title": "ADR Examples from Real Open-Source Projects | Mneme HQ",
+        "h1": "ADR examples from real open-source projects",
+        "description": (
+            "Real architecture decision records (ADRs) from adrkit, Backstage and Counterfact: what"
+            " goes in each project's ADRs, and what each one decides, linked to the original file."
+        ),
+        "og_alt": "ADR examples: real architecture decision records from open-source projects, linked to source.",
+        "crumbs": [("Home", "/"), ("Open Architecture", f"/{SECTION_PATH}/"), ("ADR examples", None)],
+        "schema_type": "TechArticle",
+        "dates": ("2026-12-17", "2026-12-17"),
+    },
 }
 PROFILES_PLACEHOLDER = "<!-- oa:profiles -->"
 SUMMARY_PLACEHOLDER = "<!-- oa:summary -->"
@@ -1497,13 +1512,214 @@ def render_programme_summary(bundles: list[tuple[dict[str, Any], dict[str, Any]]
     )
 
 
+# -- ADR examples page -----------------------------------------------------------
+
+ADR_EXAMPLES_PATH = REPO / "data" / "open-architecture" / "adr-examples.json"
+ADR_EXAMPLES_VERSION = "oa-adr-examples/0.1"
+ADR_EXAMPLES_PLACEHOLDER = "<!-- oa:adr-examples -->"
+ADR_FORMATS_PLACEHOLDER = "<!-- oa:adr-formats -->"
+ADR_EXAMPLES_SUMMARY_PLACEHOLDER = "<!-- oa:adr-examples-summary -->"
+_GROUP_ID_RE = re.compile(r"[a-z][a-z0-9-]*")
+
+
+def adr_example_eligible(dec: dict[str, Any], evidence: dict[str, dict[str, Any]]) -> bool:
+    """A decision belongs on the ADR examples page when the project states it (not our inference) and
+    every line it cites is in an ADR file. Design principles, READMEs and guides stay on the profiles."""
+    ids = dec["evidence_ids"]
+    return (dec["interpretation"] == "documented" and bool(ids)
+            and all(source_kind(evidence[i]["path"]) == "adr" for i in ids))
+
+
+@dataclass(frozen=True)
+class AdrExample:
+    profile: dict[str, Any]
+    manifest: dict[str, Any]
+    decision: dict[str, Any]
+    evidence: dict[str, dict[str, Any]]
+
+
+def load_adr_examples(path: Path) -> dict[str, Any]:
+    try:
+        data = json.loads(path.read_bytes().decode("utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise BuildError(["adr_examples_unavailable"], [f"{path}: {exc}"]) from None
+    return data
+
+
+def resolve_adr_examples(data: dict[str, Any], bundles: list[tuple[dict[str, Any], dict[str, Any]]]
+                         ) -> list[tuple[dict[str, Any], list[AdrExample]]]:
+    """Check the editorial grouping against the bundles and return (group, examples) in page order.
+
+    The grouping only places decisions; statements, lifecycle and evidence always come from the
+    approved bundles. Every eligible decision must be placed exactly once, so a new profile with ADRs
+    fails the build until a curator places its decisions, and nothing ineligible can be placed."""
+    details: list[str] = []
+    if not isinstance(data, dict) or data.get("examples_version") != ADR_EXAMPLES_VERSION:
+        raise BuildError(["adr_examples_invalid"], [f"examples_version must be {ADR_EXAMPLES_VERSION!r}"])
+    by_slug = {p["project_slug"]: (p, m, {ev["id"]: ev for ev in p["evidence"]}) for p, m in bundles}
+    eligible = {
+        (slug, dec["id"])
+        for slug, (p, _, ev) in by_slug.items()
+        for dec in p["decisions"] if adr_example_eligible(dec, ev)
+    }
+    placed: list[tuple[str, str]] = []
+    groups_out: list[tuple[dict[str, Any], list[AdrExample]]] = []
+    group_ids: set[str] = set()
+    groups = data.get("groups")
+    if not isinstance(groups, list) or not groups:
+        raise BuildError(["adr_examples_invalid"], ["groups must be a non-empty list"])
+    for g in groups:
+        gid = g.get("id") if isinstance(g, dict) else None
+        if not isinstance(gid, str) or not _GROUP_ID_RE.fullmatch(gid) or gid in group_ids:
+            details.append(f"group id {gid!r} is missing, malformed or repeated")
+            continue
+        group_ids.add(gid)
+        if not (isinstance(g.get("heading"), str) and g["heading"].strip()):
+            details.append(f"{gid}: heading must be non-empty text")
+        items = g.get("items")
+        if not isinstance(items, list) or not items:
+            details.append(f"{gid}: items must be a non-empty list")
+            continue
+        resolved: list[AdrExample] = []
+        for item in items:
+            if not (isinstance(item, list) and len(item) == 2 and all(isinstance(x, str) for x in item)):
+                details.append(f"{gid}: item {item!r} must be [project_slug, decision_id]")
+                continue
+            slug, dec_id = item
+            if slug not in by_slug:
+                details.append(f"{gid}: {slug!r} is not a published profile")
+                continue
+            profile, manifest, evidence = by_slug[slug]
+            dec = next((d for d in profile["decisions"] if d["id"] == dec_id), None)
+            if dec is None:
+                details.append(f"{gid}: {slug}/{dec_id} is not in the bundle")
+                continue
+            if (slug, dec_id) not in eligible:
+                details.append(f"{gid}: {slug}/{dec_id} is inferred or cites something other than an ADR")
+                continue
+            placed.append((slug, dec_id))
+            resolved.append(AdrExample(profile, manifest, dec, evidence))
+        groups_out.append((g, resolved))
+    projects = data.get("projects")
+    for slug in sorted({s_ for s_, _ in placed}):
+        info = projects.get(slug) if isinstance(projects, dict) else None
+        if not (isinstance(info, dict) and all(isinstance(info.get(k), str) and info[k].strip()
+                                               for k in ("sections", "status"))):
+            details.append(f"projects.{slug}: sections and status must be non-empty text")
+    repeated = sorted({k for k in placed if placed.count(k) > 1})
+    details += [f"{s}/{d} is placed more than once" for s, d in repeated]
+    details += [f"{s}/{d} is eligible but not placed in any group" for s, d in sorted(eligible - set(placed))]
+    dec_ids = [d for _, d in placed]
+    details += [f"decision id {d!r} appears in more than one profile; page anchors would collide"
+                for d in sorted({d for d in dec_ids if dec_ids.count(d) > 1})]
+    if details:
+        raise BuildError(["adr_examples_invalid"], details)
+    return groups_out
+
+
+def render_adr_examples_summary(groups: list[tuple[dict[str, Any], list[AdrExample]]]) -> str:
+    examples = [ex for _, exs in groups for ex in exs]
+    projects = {ex.profile["project_slug"] for ex in examples}
+    files = {(ex.profile["project_slug"], ex.evidence[i]["path"]) for ex in examples
+             for i in ex.decision["evidence_ids"]}
+    with_reason = sum(1 for ex in examples if ex.decision["rationale"] is not None)
+    i3 = "      "
+    return (
+        '  <section class="oa-exec oa-tier1" id="summary" aria-labelledby="summary-heading">\n'
+        '    <h2 class="oa-kicker" id="summary-heading">In short</h2>\n'
+        '    <dl class="oa-stats oa-stats--facts">\n'
+        + _stat_plain("Projects", str(len(projects)), "", i3)
+        + _stat_plain("ADR files cited", str(len(files)), "", i3)
+        + _stat_plain("Decisions", str(len(examples)), "", i3)
+        + _stat_plain("Decisions that give a reason", str(with_reason), "", i3)
+        + "    </dl>\n"
+        "  </section>\n"
+    )
+
+
+def _adr_file_label(path: str) -> str:
+    """"adr007", "0001", "000", "xxx": the record's number as the project writes it in the file name."""
+    name = path.rsplit("/", 1)[-1]
+    return re.split(r"[-_.]", name, maxsplit=1)[0]
+
+
+def _adr_source_links(ex: AdrExample) -> str:
+    """One link per distinct ADR file the decision cites, at the pinned commit."""
+    files: list[tuple[str, str]] = []
+    for ev_id in ex.decision["evidence_ids"]:
+        ev = ex.evidence[ev_id]
+        url = _blob_url(ev["repository"], ev["commit_sha"], ev["path"])
+        if url not in (u for u, _ in files):
+            files.append((url, _adr_file_label(ev["path"])))
+    if len(files) == 1:
+        return _link(files[0][0], "Read the ADR")
+    return "Read the ADRs: " + ", ".join(_link(u, label) for u, label in files)
+
+
+def render_adr_project_cards(groups: list[tuple[dict[str, Any], list[AdrExample]]],
+                             projects: dict[str, dict[str, str]]) -> str:
+    """One hub-style card per project: how many of its ADRs are here, and how its ADRs are written."""
+    seen: dict[str, AdrExample] = {}
+    files: dict[str, set[str]] = {}
+    for _, exs in groups:
+        for ex in exs:
+            slug = ex.profile["project_slug"]
+            seen.setdefault(slug, ex)
+            files.setdefault(slug, set()).update(ex.evidence[i]["path"] for i in ex.decision["evidence_ids"])
+    out = ['    <div class="oa-pcards">\n']
+    for slug, ex in sorted(seen.items()):
+        info = projects[slug]
+        repo = ", ".join(rev["repository"] for rev in ex.profile["source_revisions"])
+        rows = [("ADRs here", str(len(files[slug]))), ("Sections", info["sections"]), ("Status", info["status"])]
+        out.append(f'      <article class="oa-pcard" id="format-{e(slug)}">\n')
+        out.append(f'        <header><p class="oa-pcard-repo">{e(repo)}</p>\n'
+                   f'        <h3>{e(ex.profile["project_name"])}</h3></header>\n')
+        out.append('        <dl class="oa-pcard-facts">\n' + "".join(
+            f'          <div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>\n' for k, v in rows) + '        </dl>\n')
+        href = f"/{SECTION_PATH}/{slug}/"
+        out.append(f'        <p class="oa-pcard-foot">'
+                   f'{_profile_link(href, "Open the " + ex.profile["project_name"] + " profile", "oa-pcard-link")}</p>\n')
+        out.append("      </article>\n")
+    out.append("    </div>\n")
+    return "".join(out)
+
+
+def render_adr_examples(groups: list[tuple[dict[str, Any], list[AdrExample]]]) -> str:
+    """One short list per group: the decision's title, the project and a link to the ADR itself."""
+    out = []
+    for g, exs in groups:
+        gid = g["id"]
+        out.append(f'  <div class="prose-section" id="{e(gid)}">\n'
+                   f'    <h3>{e(g["heading"])}</h3>\n'
+                   f'    <ul class="oa-list">\n')
+        for ex in exs:
+            out.append(f'      <li><strong>{e(ex.decision["title"])}</strong> &middot; '
+                       f'{e(ex.profile["project_name"])} &middot; {_adr_source_links(ex)}</li>\n')
+        out.append("    </ul>\n  </div>\n\n")
+    return "".join(out)
+
+
 def render_section_pages(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
                          chrome: dict[str, str],
-                         presentations: dict[str, dict[str, Any]] | None = None) -> dict[str, str]:
+                         presentations: dict[str, dict[str, Any]] | None = None,
+                         adr_examples: dict[str, Any] | None = None) -> dict[str, str]:
     base = PRODUCTION_BASE_URL
     pages = {}
+    if adr_examples is None:
+        adr_examples = load_adr_examples(ADR_EXAMPLES_PATH)
+    adr_groups = resolve_adr_examples(adr_examples, bundles)
     for rel, meta in SECTION_PAGES.items():
         body = load_template(meta["template"], meta["h1"])
+        dates = meta.get("dates", SECTION_DATES)
+        if rel == "adr-examples/index.html":
+            for placeholder, html_ in (
+                (ADR_EXAMPLES_SUMMARY_PLACEHOLDER, render_adr_examples_summary(adr_groups)),
+                (ADR_FORMATS_PLACEHOLDER, render_adr_project_cards(adr_groups, adr_examples["projects"])),
+                (ADR_EXAMPLES_PLACEHOLDER, render_adr_examples(adr_groups)),
+            ):
+                if body.count(placeholder) != 1:
+                    raise BuildError(["template_invalid"], [f"{meta['template']}: needs one {placeholder}"])
+                body = body.replace(placeholder, html_.rstrip("\n"))
         if rel == "index.html":
             if body.count(PROFILES_PLACEHOLDER) != 1:
                 raise BuildError(["template_invalid"], [f"{meta['template']}: needs one {PROFILES_PLACEHOLDER}"])
@@ -1514,10 +1730,10 @@ def render_section_pages(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
         if BYLINE_PLACEHOLDER in body:
             if body.count(BYLINE_PLACEHOLDER) != 1:
                 raise BuildError(["template_invalid"], [f"{meta['template']}: more than one {BYLINE_PLACEHOLDER}"])
-            body = body.replace(BYLINE_PLACEHOLDER, render_byline(SECTION_DATES).rstrip("\n"))
+            body = body.replace(BYLINE_PLACEHOLDER, render_byline(dates).rstrip("\n"))
         url = f"{base}{meta['path']}"
         crumbs_ld = [(name, href if href is not None else meta["path"]) for name, href in meta["crumbs"]]
-        published, modified = SECTION_DATES
+        published, modified = dates
         if meta["schema_type"] == "TechArticle":
             page_node: dict[str, Any] = {
                 "@type": "TechArticle",
@@ -1559,15 +1775,16 @@ def render_section_pages(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
                 }
                 for i, (p, _) in enumerate(bundles, start=1)
             ]
-            items.append({
-                "@type": "ListItem",
-                "position": len(items) + 1,
-                "url": f"{base}{METHODOLOGY_URL_PATH}",
-                "name": SECTION_PAGES["methodology/index.html"]["h1"],
-            })
+            for extra in ("adr-examples/index.html", "methodology/index.html"):
+                items.append({
+                    "@type": "ListItem",
+                    "position": len(items) + 1,
+                    "url": f"{base}{SECTION_PAGES[extra]['path']}",
+                    "name": SECTION_PAGES[extra]["h1"],
+                })
             page_node["mainEntity"] = {
                 "@type": "ItemList",
-                "name": "Open Architecture profiles and methodology",
+                "name": "Open Architecture profiles, ADR examples and methodology",
                 "numberOfItems": len(items),
                 "itemListElement": items,
             }
@@ -1582,7 +1799,7 @@ def render_section_pages(bundles: list[tuple[dict[str, Any], dict[str, Any]]],
             image_alt=meta["og_alt"],
             extra_meta=[],
             graph=graph,
-            article_dates=SECTION_DATES if meta["schema_type"] == "TechArticle" else None,
+            article_dates=dates if meta["schema_type"] == "TechArticle" else None,
         )
         body_start = chrome["body_start"] + '<main id="main-content" tabindex="-1">\n'
         pages[rel] = (head + body_start + '<div class="oa-page">\n' + _breadcrumb(meta["crumbs"])
