@@ -107,6 +107,9 @@ may need scope before the failure, a CI page may start from a pull request.
 Reader's question: is this relevant to my engineering organisation?
 
 1. **H1:** the engineering problem or job, with the head term.
+   Use-case heroes (owner, 2026-12-16) replace items 1 and 2: the H1 names what can go wrong in
+   production in about 8 words; one line gives what it costs (a cited published figure, with a
+   linked source) and what Mneme stops. The hero has no button.
 2. **Lede (2 sentences, about 30 to 40 words):** a concrete situation that goes wrong, and
    where Mneme checks it. The benefit is stated in the reader's terms, not as a slogan. The hero is
    read in one glance: the article's long sentences belong in the body, not here. No inline code in
