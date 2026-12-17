@@ -1631,7 +1631,7 @@ def render_adr_examples_summary(groups: list[tuple[dict[str, Any], list[AdrExamp
         + _stat_plain("Projects", str(len(projects)), "", i3)
         + _stat_plain("ADR files cited", str(len(files)), "", i3)
         + _stat_plain("Decisions", str(len(examples)), "", i3)
-        + _stat_plain("With a stated reason", str(with_reason), "", i3)
+        + _stat_plain("Decisions that give a reason", str(with_reason), "", i3)
         + "    </dl>\n"
         "  </section>\n"
     )
