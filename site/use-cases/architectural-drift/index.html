@@ -177,6 +177,26 @@
     .hub-band { max-width: 660px; margin: 2.5rem auto 0; text-align: center; }
     .hub-band .cta-row { justify-content: center; }
     @media (max-width: 420px) { .hub-band { padding-left: 1.25rem; padding-right: 1.25rem; } .hub-band .cta-btn-outline { padding-left: 0.75rem; padding-right: 0.75rem; } }
+      /* photo mark beside the problem section, in the space right of the text */
+    .section-mark { display: none; }
+    @media (min-width: 1000px) {
+      .section-mark {
+        display: block; position: absolute; z-index: -1; top: 50%; right: calc(50% - 50vw + 28px);
+        width: clamp(140px, calc(50vw - 380px), 300px); aspect-ratio: 5 / 6; transform: translateY(-50%);
+        pointer-events: none; opacity: 0.7; filter: contrast(1.05);
+        background: linear-gradient(90deg, transparent 62%, color-mix(in srgb, var(--action) 55%, transparent) 100%),
+          url('/assets/images/photo-whiteboard.webp') 55% 50% / auto 100% no-repeat;
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 360'%3E%3Crect x='0' y='0' width='76' height='360' rx='34'/%3E%3Crect x='112' y='65' width='76' height='230' rx='34'/%3E%3Crect x='224' y='0' width='76' height='360' rx='34'/%3E%3C/svg%3E"), linear-gradient(to bottom, #000 60%, transparent 100%);
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 360'%3E%3Crect x='0' y='0' width='76' height='360' rx='34'/%3E%3Crect x='112' y='65' width='76' height='230' rx='34'/%3E%3Crect x='224' y='0' width='76' height='360' rx='34'/%3E%3C/svg%3E"), linear-gradient(to bottom, #000 60%, transparent 100%);
+        -webkit-mask-size: 100% 100%, 100% 100%;
+        mask-size: 100% 100%, 100% 100%;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-composite: source-in;
+        mask-composite: intersect;
+      }
+    }
+    @media print { .section-mark { display: none; } }
   </style>
 <script type="application/ld+json">
 {
@@ -266,10 +286,11 @@
   </div>
 
   <div class="section-wrap">
+    <div class="section-mark" aria-hidden="true"></div>
     <div class="section-eyebrow">The problem</div>
-    <h2 class="section-title">Settings read in two places</h2>
+    <h2 class="section-title">One setting, two different values</h2>
     <p class="prose">In this example, your team decided that only <code>src/settings.py</code> reads environment variables, so each default lives in one place. That&rsquo;s ADR-104, an architecture decision record (ADR) in <code>docs/adr/</code>.</p>
-    <p class="prose" style="margin-top:1rem;">An agent adds <code>os.getenv("INVOICE_TIMEOUT", "30")</code> to <code>src/billing/invoices.py</code>. It works and the tests pass. Later your team lowers the default in <code>src/settings.py</code> from 30 seconds to 10, and billing still waits 30 in production.</p>
+    <p class="prose" style="margin-top:1rem;">An agent adds <code>os.getenv("INVOICE_TIMEOUT", "30")</code> to <code>src/billing/invoices.py</code>. It works and the tests pass. Later your team lowers the default in <code>src/settings.py</code> from 30 seconds to 10, and billing still waits 30 in production. The timeout was written in two files, and only one of them got updated.</p>
     <p class="prose" style="margin-top:1rem;">Repeat that across a codebase and you have architectural drift: code that slowly stops following the decisions your team made. Mneme checks code against the rules you write into those decisions. With <code>os.getenv</code> and <code>os.environ</code> banned in <code>src/</code> outside the settings module, it stops that change and the output provides you with ADR-104.</p>
   </div>
 
