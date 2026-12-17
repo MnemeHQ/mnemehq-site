@@ -115,6 +115,14 @@ The page lists below are titles and links only, to keep this file a compact navi
 - [Design system governance](https://mnemehq.com/use-cases/design-system-governance/)
 - [Multi-agent workflow governance](https://mnemehq.com/use-cases/multi-agent-workflow-governance/)
 - [CI governance for AI-generated code](https://mnemehq.com/use-cases/ci-governance-for-ai-generated-code/)
+- [Architecture decision use cases](https://mnemehq.com/use-cases/architecture-decisions/)
+- [AI coding workflow use cases](https://mnemehq.com/use-cases/ai-coding-workflows/)
+- [Platform, data and UI standards use cases](https://mnemehq.com/use-cases/platform-data-ui-standards/)
+- [Architectural drift: configuration read outside settings](https://mnemehq.com/use-cases/architectural-drift/)
+- [Service boundaries](https://mnemehq.com/use-cases/service-boundaries/)
+- [Monolith to microservices](https://mnemehq.com/use-cases/monolith-to-microservices/)
+- [Internal developer platform](https://mnemehq.com/use-cases/internal-developer-platform/)
+- [Autonomous software engineering](https://mnemehq.com/use-cases/autonomous-software-engineering/)
 - [Founder](https://mnemehq.com/founder/)
 - [About](https://mnemehq.com/about/)
 - [Insights](https://mnemehq.com/insights/)
@@ -181,7 +189,7 @@ Long-form writing on AI coding governance, in publication order.
 
 ## Concepts
 
-Foundational terminology for AI-native architectural governance — written as systems-level explanations, not dictionary definitions. Each page explains why the structural problem the concept names exists and why intuitive alternatives (documentation, prompt engineering, code review) don't solve it. Schema includes DefinedTerm + DefinedTermSet + TechArticle + FAQPage for AI-crawler citation.
+Foundational terminology for AI-native architectural governance — written as systems-level explanations, not dictionary definitions. Each page explains why the structural problem the concept names exists and why intuitive alternatives (documentation, prompt engineering, code review) don't solve it.
 
 - [Concepts hub](https://mnemehq.com/concepts/)
 - [Architecture as Code](https://mnemehq.com/concepts/architecture-as-code/)
@@ -219,7 +227,7 @@ Technical reference pages on Mneme's internal design — written for engineers e
 Operational and reference pages for engineers and buyers evaluating Mneme.
 
 - [Works With](https://mnemehq.com/works-with/): Ecosystem compatibility surface. Model providers (OpenAI, Anthropic, Gemini, GLM, Qwen, DeepSeek, Mistral, Llama), coding agents (Cursor, Claude Code, Copilot, Aider, Cline, OpenHands), agent frameworks (LangGraph, AutoGen, CrewAI, Semantic Kernel, OpenAI Agents SDK), and deployment environments. Compatibility statements, not partnership claims; native integrations link through to /integrations/.
-- [Platforms](https://mnemehq.com/platforms/): How Mneme runs inside enterprise developer platforms — Microsoft Azure & GitHub Enterprise, AWS Developer Environments, Google Cloud AI Engineering, and self-hosted / air-gapped. Focuses on CI/CD execution, agent/runtime governance, and policy enforcement in existing environments. Explicitly not cloud infrastructure provisioning, IAM, or Kubernetes setup. Answers the CTO question "will this fit into our Azure/GitHub/Copilot stack?" — yes, as the decision and control layer above the agents the platform runs.
+- [Platforms](https://mnemehq.com/platforms/): How Mneme runs inside enterprise developer platforms — Microsoft Azure & GitHub Enterprise, AWS Developer Environments, Google Cloud AI Engineering, and self-hosted / air-gapped. Focuses on CI/CD execution, agent/runtime governance, and policy enforcement in existing environments. Explicitly not cloud infrastructure provisioning, IAM, or Kubernetes setup.
 - [Docs hub](https://mnemehq.com/docs/): Index of reference documentation — CLI, local MCP server, decision proposals, governance violations, protection activation, supported languages, and benchmark methodology.
 - [Set up Mneme](https://mnemehq.com/setup/): Setup chooser covering every catalogue integration, plus tested setup guides with mneme-hq 0.11.1: Claude Code + CI (reference), Codex CLI + CI, CI only, decision MCP, OpenCode + CI (experimental) and software factory.
 - [How-to guides](https://mnemehq.com/docs/how-to/): Task-shaped guides with outputs recorded from mneme-hq 0.11.1 and replayed in CI.
@@ -231,12 +239,12 @@ Operational and reference pages for engineers and buyers evaluating Mneme.
 - [Find out why a decision did or didn't apply](https://mnemehq.com/docs/how-to/why-a-decision-did-or-did-not-apply/): Diagnose an unexpected PASS, WARN, FAIL or INCOMPLETE verdict from the applicability record.
 - [CLI reference](https://mnemehq.com/docs/cli/): Reference for the `mneme` command-line interface, including `decision-index migrate` (new in 0.10.0), the `decision-mcp` server, and human-authority `decision` commands alongside setup, audit, protection, enforcement, and integration workflows.
 - [MCP server reference](https://mnemehq.com/docs/mcp/): Canonical operator documentation for installing the 0.11.1 MCP extra, migrating project memory to the Decision Index the server reads, starting the local stdio server, and using the frozen six-tool surface without crossing the human authority boundary.
-- [Decision Index reference](https://mnemehq.com/docs/decision-index/): The persisted Decision Index in mneme-hq 0.10.0: decisions stored as immutable versions (content digest, version id, order-independent rule ids), lifecycle (only active decisions are enforced or used by check and test_query; non-active ones are kept and MCP reads return them labelled), supersession from ADR frontmatter, protection and migrated (legacy_unknown) rule bindings that an ADR edit cannot silently drop. Records version history and source, not approver identity.
+- [Decision Index reference](https://mnemehq.com/docs/decision-index/): The persisted Decision Index in mneme-hq 0.10.0: immutable decision versions, lifecycle, supersession and rule bindings. Records version history and source, not approver identity.
 - [Decision proposals](https://mnemehq.com/docs/decision-proposals/): The producer-to-proposal-to-human-review workflow, including `mneme decision proposals`, `show`, `accept`, and `reject`, acceptance into a new canonical version in the Decision Index (visible to MCP without a restart), and provenance.
 - [Decision model](https://mnemehq.com/docs/decision-model/): Mneme's core primitive is a durable engineering decision. Maps identity, applicability, authority, lifecycle, precedence, enforcement, and evidence to the pages that document each; architecture is the first decision domain.
-- [Protection activation](https://mnemehq.com/docs/protection-activation/): How a Mneme-ready decision becomes a verified deterministic guardrail — mneme protect list, status, validate, activate. Validation is not activation; activation is explicit and idempotent; a decision only counts as Protected when a fresh canonical assessment observes real enforcement evidence. These commands have shipped in the released package since mneme-hq 0.7.0.
+- [Protection activation](https://mnemehq.com/docs/protection-activation/): How a Mneme-ready decision becomes a verified deterministic guardrail — mneme protect list, status, validate, activate. These commands have shipped in the released package since mneme-hq 0.7.0.
 - [Governance policies](https://mnemehq.com/docs/governance-violations/): Twelve example policies grouped by what Mneme can enforce today: one direct literal prohibition, four that are enforceable when a literal is explicitly named, and seven that need rule types still on the roadmap. Each example shows the rule, the current enforcement boundary, and violating and compliant code.
-- [Supported languages (canonical docs)](https://mnemehq.com/docs/supported-languages/): Full coverage matrix. Python is Tier 1 production-grade with native CLI, benchmarks, hooks, and dogfooding. TypeScript and JavaScript are Tier 1 operationally supported (repo + dependency + workflow rules, no AST yet). Go, Java, C#, and Rust are Tier 2 — repo-level governance through architectural and dependency rules without ecosystem-specific policy packs. Includes the strategic positioning: repo-first, not parser-first.
+- [Supported languages (canonical docs)](https://mnemehq.com/docs/supported-languages/): Full coverage matrix. Python is Tier 1 production-grade with native CLI, benchmarks, hooks, and dogfooding. TypeScript and JavaScript are Tier 1 operationally supported (repo + dependency + workflow rules, no AST yet). Go, Java, C#, and Rust are Tier 2 — repo-level governance through architectural and dependency rules without ecosystem-specific policy packs.
 
 ## Language governance pages
 
