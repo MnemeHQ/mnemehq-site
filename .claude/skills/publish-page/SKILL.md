@@ -93,6 +93,7 @@ python scripts/check_og_render_unique.py
 python scripts/check_nav_footer.py
 python scripts/check_sticky_nav.py
 python scripts/check_surface.py
+python -m pytest -q scripts/test_use_cases_hub.py   # the /use-cases/ hub lists every page
 python scripts/check_install_command.py
 python scripts/check_stale_mcp_claims.py
 python scripts/sync_core_version.py --check

@@ -1,4 +1,4 @@
-// Unit tests for site/tools/governance-roi-calculator/roi-calc-v1.js.
+// Unit tests for site/tools/governance-roi-calculator/roi-calc-v2.js.
 // Run: node --test tests/tools/   (Node 18+; no dependencies)
 // CI runs them through scripts/test_governance_roi_calc.py (pytest -q scripts).
 'use strict';
@@ -10,7 +10,7 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const PAGE_DIR = path.join(ROOT, 'site', 'tools', 'governance-roi-calculator');
-const calc = require(path.join(PAGE_DIR, 'roi-calc-v1.js'));
+const calc = require(path.join(PAGE_DIR, 'roi-calc-v2.js'));
 
 const near = (actual, expected, msg) =>
   assert.ok(Math.abs(actual - expected) < 1e-6, `${msg || ''} expected ${expected}, got ${actual}`);
@@ -227,11 +227,12 @@ test('headline wording follows where violations are caught today', () => {
   assert.match(calc.headline(calc.compute(inputs({ caughtToday: 'later' }))), /before they reach the main branch\.$/);
 });
 
-test('business case: full assumptions table and the not-measured note, no input-free gaps', () => {
+test('business case: full assumptions table and the next step, no input-free gaps', () => {
   const text = calc.businessCase(calc.compute(calc.DEFAULTS), 'https://mnemehq.com/tools/governance-roi-calculator/');
   assert.match(text, /\| Violations a month of the decisions we would encode \(V\) \| 10 \|/);
   assert.match(text, /\| Fully loaded hourly cost \| \$80 \|/);
-  assert.match(text, /Not measured by Mneme/);
+  assert.match(text, /An Architecture Audit can show/);
+  assert.doesNotMatch(text, /measured/i);
   assert.match(text, /capacity, not cash/);
   assert.match(text, /First-year net, including setup: −\$800/);
   assert.doesNotMatch(text, /NaN|Infinity|undefined/);

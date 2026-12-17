@@ -1,6 +1,6 @@
 """Run the governance ROI calculator's JavaScript unit tests under pytest.
 
-The calculation lives in site/tools/governance-roi-calculator/roi-calc-v1.js and
+The calculation lives in site/tools/governance-roi-calculator/roi-calc-v2.js and
 its tests in tests/tools/governance_roi_calc.test.js, written for Node's
 built-in test runner (no npm dependencies). CI's "Audit release checks" job
 already sets up Node and runs `python -m pytest -q scripts`, so this wrapper
