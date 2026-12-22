@@ -52,7 +52,7 @@
         "description": "How Mneme turns architectural decisions into a structured corpus with deterministic enforcement across four workflow boundaries: guidance, prevent, catch, verify.",
         "url": "https://mnemehq.com/docs/how-enforcement-works/",
         "datePublished": "2026-05-12",
-        "dateModified": "2026-11-27",
+        "dateModified": "2026-12-21",
         "author": {"@type": "Person", "name": "Theo Valmis", "url": "https://mnemehq.com/founder/"},
         "publisher": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/", "logo": {"@type": "ImageObject", "url": "https://mnemehq.com/logo-v3.png"}}
       }
@@ -372,6 +372,10 @@
 
     <div class="callout">
       <p><strong>Retrieval is not enforcement.</strong> Retrieval decides which decisions are injected as guidance and which legacy multi-term heuristics run for the current task. It does not bound typed-rule enforcement: literal rules operate corpus-wide regardless of retrieval score (ADR-017), filtered only by their own path selectors (ADR-020). A decision that was never retrieved can still block.</p>
+    </div>
+
+    <div class="callout">
+      <p><strong>Some prose constraints report without blocking.</strong> From mneme-hq 0.12.1 through 28 February 2027 (UTC), a match on a &ldquo;no X&rdquo; constraint where X has two or more significant words, such as &ldquo;no direct database access&rdquo;, is <a href="/docs/cli/#advisories">an advisory</a>. It doesn&rsquo;t change the verdict, and real violations of these constraints don&rsquo;t block either. If the rule has to block, write it as a <code>FORBID_LITERAL</code>. An anti-pattern with two or more significant words blocks only when retrieval selects its decision and the whole phrase appears.</p>
     </div>
 
     <p>Claude Code implements the full arc: direct edits prevented pre-mutation, a narrowly reconstructable shell form checked pre-execution, a Stop audit catching the session delta that escaped prevention, then CI as final verification. Other integrations ship subsets of the arc; each integration page states exactly which boundaries it covers and which bypasses remain.</p>

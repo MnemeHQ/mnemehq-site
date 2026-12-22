@@ -227,7 +227,7 @@
         "description": "What Claude Code hooks are, and how the Mneme plugin uses the PreToolUse, SessionStart and Stop hooks to check agent edits against recorded architectural decisions.",
         "url": "https://mnemehq.com/integrations/claude-code/",
         "datePublished": "2026-05-07",
-        "dateModified": "2026-12-08",
+        "dateModified": "2026-12-21",
         "author": {"@type": "Person", "name": "Theo Valmis", "url": "https://mnemehq.com/founder/"},
         "publisher": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/", "logo": {"@type": "ImageObject", "url": "https://mnemehq.com/logo-v3.png"}},
         "image": "https://mnemehq.com/integrations/claude-code/og-v3.png",
@@ -248,7 +248,7 @@
         "name": "Wire Mneme HQ into Claude Code",
         "description": "Install Mneme, register the PreToolUse hook with Claude Code, and verify enforcement on a test diff.",
         "step": [
-          {"@type": "HowToStep", "name": "Install", "text": "pipx install \"mneme-hq>=0.11.1\" installs the runtime; the runtime and the Claude Code plugin are separate artifacts."},
+          {"@type": "HowToStep", "name": "Install", "text": "pipx install \"mneme-hq>=0.12.1\" installs the runtime; the runtime and the Claude Code plugin are separate artifacts."},
           {"@type": "HowToStep", "name": "Scaffold project memory", "text": "Run mneme init to create .mneme/project_memory.json with an empty valid decision corpus. It refuses to overwrite an existing corpus unless --force is supplied."},
           {"@type": "HowToStep", "name": "Register the hook", "text": "Install the plugin from Claude's plugin directory with claude plugin install mneme@anthropic-plugin-directory, or load it from a Mneme checkout with claude --plugin-dir ./integrations/claude-code-plugin, so Edit, Write, MultiEdit, and supported Bash operations check the corpus before applying changes."},
           {"@type": "HowToStep", "name": "Populate decisions", "text": "Add the team's real decisions with mneme add_decision or import existing ADRs with mneme adr import — init seeds an empty valid corpus, never placeholder content."},
@@ -396,7 +396,7 @@
 
     <h2>The hooks the Mneme plugin uses</h2>
 
-    <p>The plugin&rsquo;s <code>hooks/hooks.json</code> at <code>v0.11.1</code> registers one command, <code>mneme-hook</code>, on PreToolUse, SessionStart and Stop:</p>
+    <p>The plugin&rsquo;s <code>hooks/hooks.json</code> at <code>v0.12.1</code> registers one command, <code>mneme-hook</code>, on PreToolUse, SessionStart and Stop:</p>
 
     <ul>
       <li><strong>PreToolUse on Edit, Write and MultiEdit.</strong> The hook works out the file content the change would produce, then checks the content the change introduces against your recorded decisions. Unrelated lines already in the file don&rsquo;t trigger a block.</li>
@@ -413,15 +413,16 @@
   if mode is strict and result is FAIL or WARN:
     exit 2   # block, decision id returned to the agent
   else:
-    exit 0   # allow (also when no verdict could be produced)</code></pre>
+    exit 0   # allow, with any advisory passed to the agent
+             # (also when no verdict could be produced)</code></pre>
 
-    <p>The how-to guide <a href="/docs/how-to/stop-agent-crossing-architectural-boundary/">Stop an agent crossing an architectural boundary</a> replays each of these events against mneme-hq 0.11.1, with the recorded output. To wire the hooks into your own repository and a CI gate, follow the <a href="/setup/claude-code/">Claude Code and CI setup guide</a>.</p>
+    <p>The how-to guide <a href="/docs/how-to/stop-agent-crossing-architectural-boundary/">Stop an agent crossing an architectural boundary</a> replays each of these events against mneme-hq 0.12.1, with the recorded output. To wire the hooks into your own repository and a CI gate, follow the <a href="/setup/claude-code/">Claude Code and CI setup guide</a>.</p>
 
     <div class="callout">
       <p><strong>Fail-open by design.</strong> The hook never blocks on Mneme malfunction. If <code>mneme</code> is not found, an edited file can't be read, or a <code>mneme check</code> call takes longer than 10 seconds, the hook exits 0 and allows the edit. Its notes go to Claude Code&rsquo;s debug log only, so neither you nor the agent sees them in the session. If <code>mneme-hook</code> itself isn&rsquo;t on <code>PATH</code>, Claude Code shows a hook error instead.</p>
     </div>
 
-    <p><strong>Opt-in fail-closed mode for direct writes.</strong> A repository can choose the opposite for Edit, Write and MultiEdit. It adds <code>.mneme/availability.json</code>, and the declaration counts only once a reviewed change has authorized it on the default branch of <code>origin</code>. From then on the hook refuses a direct write when the check can&rsquo;t run or can&rsquo;t be trusted, and says that the refusal is not a decision violation. Without that file, nothing changes: failing open stays the default. If the hook can&rsquo;t verify the authorization, for example because the network is down, it allows the edit and tells the agent so. Deleting the local file can silently turn the mode off, and only repositories whose <code>origin</code> can be read anonymously over HTTPS can enroll. The <a href="https://github.com/MnemeHQ/mneme/blob/v0.11.1/docs/integrations/claude-code.md#opt-in-fail-closed-availability-adr-033" target="_blank" rel="noopener">integration reference at v0.11.1</a> has the commands and the full limits (ADR-033).</p>
+    <p><strong>Opt-in fail-closed mode for direct writes.</strong> A repository can choose the opposite for Edit, Write and MultiEdit. It adds <code>.mneme/availability.json</code>, and the declaration counts only once a reviewed change has authorized it on the default branch of <code>origin</code>. From then on the hook refuses a direct write when the check can&rsquo;t run or can&rsquo;t be trusted, and says that the refusal is not a decision violation. Without that file, nothing changes: failing open stays the default. If the hook can&rsquo;t verify the authorization, for example because the network is down, it allows the edit and tells the agent so. Deleting the local file can silently turn the mode off, and only repositories whose <code>origin</code> can be read anonymously over HTTPS can enroll. The <a href="https://github.com/MnemeHQ/mneme/blob/v0.12.1/docs/integrations/claude-code.md#opt-in-fail-closed-availability-adr-033" target="_blank" rel="noopener">integration reference at v0.12.1</a> has the commands and the full limits (ADR-033).</p>
 
     <h2 id="install">Install</h2>
 
@@ -430,8 +431,8 @@
     <ol>
       <li>
         <strong>Install the runtime</strong>
-        <pre tabindex="0"><code>pipx install "mneme-hq&gt;=0.11.1"</code></pre>
-        <p><code>mneme-hq&gt;=0.11.1</code> keeps the runtime aligned with the current hook contract, including its machine-readable <code>--json</code> verdict.</p>
+        <pre tabindex="0"><code>pipx install "mneme-hq&gt;=0.12.1"</code></pre>
+        <p><code>mneme-hq&gt;=0.12.1</code> keeps the runtime aligned with the current hook contract, including its machine-readable <code>--json</code> verdict.</p>
       </li>
       <li>
         <strong>Scaffold project memory (if you don't have one yet)</strong>
@@ -444,7 +445,7 @@
         <p>The plugin bundles the enforcement hook, the <code>mneme</code> skill, and the namespaced slash commands (<code>/mneme:check</code>, <code>/mneme:context</code>, <code>/mneme:record</code>, <code>/mneme:review</code>). It starts in <code>strict</code> mode. To report violations without blocking, add <code>--config mode=warn</code> to the install command, or change the option later with <code>/plugin configure</code>.</p>
         <p>Enforcement runs in Claude Code. The Claude web, desktop and mobile apps don&rsquo;t run plugin hooks, so the plugin blocks nothing there.</p>
         <p><strong>To load a fixed version from a checkout</strong>, for example to pin it or to work on the plugin:</p>
-        <pre tabindex="0"><code>git clone --branch v0.11.1 --depth 1 https://github.com/MnemeHQ/mneme
+        <pre tabindex="0"><code>git clone --branch v0.12.1 --depth 1 https://github.com/MnemeHQ/mneme
 claude --plugin-dir ./mneme/integrations/claude-code-plugin</code></pre>
         <p>Reload in-session with <code>/reload-plugins</code> after changes.</p>
         <p>A legacy flat installer (<code>python scripts/install_claude_code.py</code>, with hyphenated <code>/mneme-check</code> commands) still works from a git clone, but <code>scripts/</code> is not shipped in the PyPI wheel.</p>
@@ -519,7 +520,9 @@ claude --plugin-dir ./mneme/integrations/claude-code-plugin</code></pre>
 
     <h2>Retrieval: what the hook checks and what it misses</h2>
 
-    <p>Typed <code>FORBID_LITERAL</code> rules (on the paths they apply to), single-term anti-patterns and single-term &ldquo;no X&rdquo; constraints are checked on every edit, whatever the file is called. Retrieval only decides which decisions have their <em>multi-term</em> anti-patterns and multi-term &ldquo;no X&rdquo; constraints checked. The hook query is <code>"edit to &lt;file_path&gt;"</code>, and decisions are scored by overlap between its words (four letters or more, no stemming) and their scope, decision text, constraints, anti-patterns and rationale.</p>
+    <p>Typed <code>FORBID_LITERAL</code> rules (on the paths they apply to), single-term anti-patterns and &ldquo;no X&rdquo; constraints with one significant word (single-term, such as &ldquo;no mongodb&rdquo;) are checked on every edit, whatever the file is called. Retrieval only decides which decisions have their <em>multi-term</em> anti-patterns and multi-term &ldquo;no X&rdquo; constraints checked. The hook query is <code>"edit to &lt;file_path&gt;"</code>, and decisions are scored by overlap between its words (four letters or more, no stemming) and their scope, decision text, constraints, anti-patterns and rationale.</p>
+
+    <p>From mneme-hq 0.12.1 through 28 February 2027 (UTC), a match on a multi-term &ldquo;no X&rdquo; constraint is <a href="/docs/cli/#advisories">an advisory</a>, not a violation. An advisory alone doesn&rsquo;t stop the edit: the hook passes it to the agent, even in strict mode. At the end of a turn the hook also reports advisories to the agent, up to two notes per session; after that it shows them only to you. To make these constraints block again, set <code>MNEME_INTERIM_879=off</code> in the environment Claude Code runs in.</p>
 
     <p><strong>What this means in practice:</strong></p>
 
@@ -563,7 +566,7 @@ claude --plugin-dir ./mneme/integrations/claude-code-plugin</code></pre>
 
     <h3>Hook fires but nothing is blocked</h3>
     <ul>
-      <li>Confirm <code>.mneme/project_memory.json</code> exists in the session&rsquo;s working directory or a parent directory, or set <code>MNEME_MEMORY</code>. With no memory file the hook allows every change silently.</li>
+      <li>Confirm <code>.mneme/project_memory.json</code> exists in the edited file&rsquo;s directory or a parent directory (for shell commands and the end-of-turn check, the session&rsquo;s working directory or a parent). With no memory file the hook allows every change, silently unless the <code>MNEME_MEMORY</code> environment variable names a file that doesn&rsquo;t exist. The hook uses the path in <code>MNEME_MEMORY</code> only when it finds no memory file; since 0.12.0 it never replaces one the hook finds, and the hook tells the agent when it ignores it.</li>
       <li>Check your decision scope keywords against the file names being edited. See the retrieval section above.</li>
       <li>Confirm neither <code>MNEME_HOOK_MODE</code> nor the plugin&rsquo;s <code>mode</code> option is set to <code>warn</code>, which never blocks.</li>
       <li>Check Claude Code&rsquo;s debug log for notes from <code>mneme-hook</code>, such as &ldquo;Failing open&rdquo;.</li>

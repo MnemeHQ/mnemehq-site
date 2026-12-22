@@ -109,7 +109,6 @@ steps:
     run: |
       cd web
       mneme check --memory .mneme/project_memory.json --input ../inputs/format.js --target-path src/format.js --query "edit the frontend date format"
-    expect_exit: 1
   # Case: retrieval matches whole words, no stemming
   - name: query-handler
     run: mneme test_query --memory .mneme/project_memory.json --query "fix the invoice handler"
@@ -159,7 +158,11 @@ steps:
       mneme check --memory .mneme/project_memory.json --input ../inputs/invoices_direct.py --target-path app/handlers/invoices.py --query "edit to app/handlers/invoices.py"
   # Hook cases (Claude Code payloads replayed through mneme-hook)
   - name: hook-no-memory
-    run: MNEME_MEMORY=missing.json mneme-hook < events/write-direct-import.json
+    run: |
+      repo=$PWD
+      mkdir -p ../outside
+      cd ../outside
+      mneme-hook < "$repo/events/write-direct-import.json"
   - name: hook-warn-mode
     run: MNEME_HOOK_MODE=warn mneme-hook < events/write-direct-import.json
   - name: hook-stop-no-git

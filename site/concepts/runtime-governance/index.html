@@ -76,7 +76,7 @@
             {
               "@type": "Question",
               "name": "Does Mneme do runtime governance?",
-              "acceptedAnswer": {"@type": "Answer", "text": "No. Runtime governance is research for Mneme. As of mneme-hq 0.11.1, Mneme checks code changes against typed rules written into a team's decisions, through mneme check, the Claude Code pre-write hook and CI. It does not check what an agent does while it runs, and it does not enforce network, identity and access (IAM), deployment or tool-call policy."}
+              "acceptedAnswer": {"@type": "Answer", "text": "No. Runtime governance is research for Mneme. As of mneme-hq 0.12.1, Mneme checks code changes against typed rules written into a team's decisions, through mneme check, the Claude Code pre-write hook and CI. It does not check what an agent does while it runs, and it does not enforce network, identity and access (IAM), deployment or tool-call policy."}
             },
           {
             "@type": "Question",
@@ -274,7 +274,7 @@
       <p><strong>Runtime governance</strong> is the enforcement of architectural, operational, and policy constraints across long-running autonomous execution environments. It ensures that persistent agents remain aligned with system invariants as they execute, mutate state, coordinate workflows, and operate across infrastructure surfaces over time.</p>
     </div>
 
-    <div class="callout"><p><strong>Status: research.</strong> This page describes a discipline, not a Mneme feature. Mneme does not govern what an agent does while it runs. As of mneme-hq 0.11.1 it checks code changes against the typed rules written into your decisions, through <code>mneme check</code>, the Claude Code hook and CI: forbidden exact text returns FAIL and a forbidden dependency name returns WARN. A numeric limit on Python source is decided only by a whole-file audit, <code>mneme check --source-file</code>. It does not enforce network, identity and access (IAM), deployment or tool-call policy.</p></div>
+    <div class="callout"><p><strong>Status: research.</strong> This page describes a discipline, not a Mneme feature. Mneme does not govern what an agent does while it runs. As of mneme-hq 0.12.1 it checks code changes against the typed rules written into your decisions, through <code>mneme check</code>, the Claude Code hook and CI: forbidden exact text returns FAIL and a forbidden one-word dependency name returns WARN. A numeric limit on Python source is decided only by a whole-file audit, <code>mneme check --source-file</code>. It does not enforce network, identity and access (IAM), deployment or tool-call policy.</p></div>
 
     <div class="callout"><p><strong>Execution environments increase agent capability.</strong> They also increase the persistence and compounding effect of governance failures.</p></div>
 
@@ -327,9 +327,9 @@
     <h2>Runtime invariants</h2>
     <p>The right primitive is the <strong>invariant</strong>: a constraint that must hold continuously across the agent&rsquo;s execution, not just be true at one merge point.</p>
     <table class="comparison-table">
-      <thead><tr><th>Invariant</th><th>What it constrains</th><th>Mneme today (0.11.1)</th></tr></thead>
+      <thead><tr><th>Invariant</th><th>What it constrains</th><th>Mneme today (0.12.1)</th></tr></thead>
       <tbody>
-        <tr><td>Forbidden dependencies</td><td>Disallowed libraries cannot enter the workspace, even mid-session</td><td>Partly: a dependency rule returns WARN, not FAIL, when a code change names the library</td></tr>
+        <tr><td>Forbidden dependencies</td><td>Disallowed libraries cannot enter the workspace, even mid-session</td><td>Partly: a dependency rule returns WARN, not FAIL, when a code change names a library with a one-word name. A name of several words gives only <a href="/docs/cli/#advisories">an advisory</a> through 28 February 2027</td></tr>
         <tr><td>Deployment restrictions</td><td>Production actions only inside approved boundaries</td><td>No</td></tr>
         <tr><td>Architectural boundaries</td><td>Service, module, and layer separation persists across files visited hours apart</td><td>Partly: an exact-text rule, such as a banned import string, returns FAIL wherever the rule applies: every file, or only the paths you name</td></tr>
         <tr><td>Infra policy constraints</td><td>Network, IAM, and resource rules enforced at every tool call</td><td>No</td></tr>
@@ -387,7 +387,7 @@
     </details>
     <details style="border:1px solid var(--border);border-radius:8px;margin-bottom:0.75rem;overflow:hidden;">
       <summary style="padding:1rem 1.25rem;cursor:pointer;font-weight:500;color:var(--text);list-style:none;display:flex;justify-content:space-between;align-items:center;">Does Mneme do runtime governance?<span style="color:var(--accent);font-size:1.2rem;flex-shrink:0;margin-left:1rem;">+</span></summary>
-      <div style="padding:0 1.25rem 1.25rem;color:var(--muted);font-size:0.88rem;line-height:1.8;">No. Runtime governance is research for Mneme. As of mneme-hq 0.11.1, Mneme checks code changes against typed rules written into a team&rsquo;s decisions, through <code>mneme check</code>, the Claude Code pre-write hook and CI. It does not check what an agent does while it runs, and it does not enforce network, identity and access (IAM), deployment or tool-call policy.</div>
+      <div style="padding:0 1.25rem 1.25rem;color:var(--muted);font-size:0.88rem;line-height:1.8;">No. Runtime governance is research for Mneme. As of mneme-hq 0.12.1, Mneme checks code changes against typed rules written into a team&rsquo;s decisions, through <code>mneme check</code>, the Claude Code pre-write hook and CI. It does not check what an agent does while it runs, and it does not enforce network, identity and access (IAM), deployment or tool-call policy.</div>
     </details>
     <details style="border:1px solid var(--border);border-radius:8px;margin-bottom:0.75rem;overflow:hidden;">
       <summary style="padding:1rem 1.25rem;cursor:pointer;font-weight:500;color:var(--text);list-style:none;display:flex;justify-content:space-between;align-items:center;">How is runtime governance different from architectural governance?<span style="color:var(--accent);font-size:1.2rem;flex-shrink:0;margin-left:1rem;">+</span></summary>

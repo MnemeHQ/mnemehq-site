@@ -90,7 +90,7 @@
       },
       "inLanguage": "en",
       "datePublished": "2026-12-01",
-      "dateModified": "2026-12-16",
+      "dateModified": "2026-12-21",
       "image": {
         "@type": "ImageObject",
         "@id": "https://mnemehq.com/docs/how-to/why-a-decision-did-or-did-not-apply/#primaryimage",
@@ -343,7 +343,7 @@
   <div class="section-eyebrow">How-to guide</div>
   <h1>Find out why a decision did or didn&rsquo;t apply</h1>
   <p class="lede">Run the check again exactly as it ran and read three outputs. The <code>PATH APPLIED</code> and <code>PATH EXCLUDED</code> lines from <code>mneme check</code> show which path each rule was matched against and why. The <code>applicability</code> list in <code>--json</code> records the same thing for a machine. The <code>mneme adr import</code> preview shows which architecture decision records (ADRs) are active decisions. Most surprises are a wrong path, a literal that needs exact text, or an ADR that never became, or never stopped being, active.</p>
-  <p class="howto-meta byline">Tested with mneme-hq 0.11.1 &middot; Updated <time datetime="2026-12-16">Dec 16, 2026</time> &middot; By <a href="/founder/">Theo Valmis</a> &middot; CLI, Claude Code</p>
+  <p class="howto-meta byline">Tested with mneme-hq 0.12.1 &middot; Updated <time datetime="2026-12-21">Dec 21, 2026</time> &middot; By <a href="/founder/">Theo Valmis</a> &middot; CLI, Claude Code</p>
   <p class="end-up"><strong>You&rsquo;ll end up with:</strong> the cause of an unexpected PASS, WARN, FAIL or INCOMPLETE, read from Mneme&rsquo;s own output, and the fix for it.</p>
   <nav class="howto-toc" aria-label="On this page">
     <span class="howto-toc-label">On this page</span>
@@ -372,8 +372,9 @@
           <tr><td>PASS, and the line says <code>an exclude selector matched</code></td><td><code>mneme check</code></td><td>Narrow the rule&rsquo;s <code>exclude_paths</code></td></tr>
           <tr><td>PASS, and the line says <code>PATH APPLIED</code></td><td><code>mneme check</code></td><td>The literal isn&rsquo;t in the file as exact text; add one rule per form</td></tr>
           <tr><td>INCOMPLETE with <code>PATH_APPLICABILITY_UNKNOWN</code>, exit 2</td><td><code>mneme check</code></td><td>Keep the memory file at <code>.mneme/project_memory.json</code></td></tr>
-          <tr><td>WARN (exit 1) instead of FAIL, on any path</td><td><code>mneme check</code></td><td>The line says <code>constraint "no &hellip;"</code>: a <code>FORBID_DEPENDENCY</code> only warns. Use <code>FORBID_LITERAL</code> with <code>include_paths</code> for a FAIL</td></tr>
-          <tr><td>A dependency rule fires for some queries and not others</td><td><code>mneme test_query</code></td><td>Put the ADR&rsquo;s scope word in the query, or use a one-word name</td></tr>
+          <tr><td>WARN (exit 1) instead of FAIL, on any path</td><td><code>mneme check</code></td><td>The line says <code>constraint "no &hellip;"</code>: a <code>FORBID_DEPENDENCY</code> with a one-word name warns and never fails. Use <code>FORBID_LITERAL</code> with <code>include_paths</code> for a FAIL</td></tr>
+          <tr><td>PASS, and the <code>Result</code> line counts advisory matches</td><td><code>mneme check</code></td><td>A constraint of several words matched but didn&rsquo;t block. Use <code>FORBID_LITERAL</code> if it has to</td></tr>
+          <tr><td>A dependency rule fires for some queries and not others</td><td><code>mneme test_query</code></td><td>Put the ADR&rsquo;s scope word in the query to see the match. It&rsquo;s only an advisory, so use <code>FORBID_LITERAL</code> if it has to block</td></tr>
           <tr><td>An ADR&rsquo;s rule never fires</td><td><code>mneme adr import</code> preview, and the <code>SILENT_PRECEDENCE_ELIMINATION</code> warning from <code>mneme check</code></td><td>Give each accepted ADR its own scope</td></tr>
           <tr><td>A superseded ADR still fails changes</td><td><code>mneme check</code> (look for <code>LEDGER_STATUS_MISMATCH</code>)</td><td>Supersede it from a new ADR and re-import</td></tr>
           <tr><td>Claude Code isn&rsquo;t blocked</td><td><code>mneme-hook</code> with a recorded payload</td><td>Memory file, warn mode, git work tree, or a shell write</td></tr>
@@ -385,11 +386,11 @@
   <section class="prose-section" id="prerequisites">
     <h2>Prerequisites</h2>
     <ul class="plain">
-      <li>Mneme 0.11.1, installed with <a href="https://pipx.pypa.io/" target="_blank" rel="noopener">pipx</a>:</li>
+      <li>Mneme 0.12.1, installed with <a href="https://pipx.pypa.io/" target="_blank" rel="noopener">pipx</a>:</li>
     </ul>
     <div class="howto-code howto-code--command">
   <div class="howto-code-head"><span class="howto-code-label">Command</span><button type="button" class="howto-copy" data-howto-copy data-code-copy data-copy-text="how-to command" data-label="Copy command" aria-live="polite">Copy command</button></div>
-  <pre class="term-block">pipx install "mneme-hq==0.11.1"</pre>
+  <pre class="term-block">pipx install "mneme-hq==0.12.1"</pre>
 </div>
     <ul class="plain">
       <li>The ADR-012 example from <a href="/docs/how-to/adr-to-enforceable-decision/">Turn an ADR into an enforceable decision</a>: <code>docs/adr/ADR-012-handlers-use-repositories.md</code>, which forbids <code>from app.db.client import</code> under <code>app/handlers/</code>, and the handler <code>inputs/invoices_direct.py</code> that breaks it. If you&rsquo;re debugging your own decision, put your ADR, file and path wherever this guide uses those.</li>
@@ -510,7 +511,7 @@ python -m json.tool verdict.json</pre>
 
   <section class="prose-section" id="troubleshooting">
     <h2>Troubleshooting</h2>
-    <p>Each case below was recorded against mneme-hq 0.11.1. Cases that need a different ADR ran in a separate small repository with its own <code>.mneme/project_memory.json</code>.</p>
+    <p>Each case below was recorded against mneme-hq 0.12.1. Cases that need a different ADR ran in a separate small repository with its own <code>.mneme/project_memory.json</code>.</p>
 
     <h3>The check passes, and the excluded path is the input file</h3>
     <p>You left out <code>--target-path</code>. Mneme then matches the rule against the <code>--input</code> path, <code>inputs/invoices_direct.py</code>, which isn&rsquo;t under <code>app/handlers/</code>:</p>
@@ -671,15 +672,17 @@ All decisions (ranked by score):
   <div class="howto-code-head"><span class="howto-code-label">Recorded output</span></div>
   <pre class="term-block" data-fixture="out:left-pad-unretrieved">Result: PASS</pre>
 </div>
-    <p>The query <code>edit the frontend date format</code> contains the scope word <code>frontend</code>, so the same file now warns, triggered by the single word <code>left</code>:</p>
+    <p>The query <code>edit the frontend date format</code> contains the scope word <code>frontend</code>, so the same file now matches, triggered by the single word <code>left</code>:</p>
     <div class="howto-code howto-code--output">
   <div class="howto-code-head"><span class="howto-code-label">Recorded output</span></div>
-  <pre class="term-block" data-fixture="out:left-pad-retrieved">WARN  [ADR-015] constraint "no left-pad" -- trigger: left
+  <pre class="term-block" data-fixture="out:left-pad-retrieved">ADVISORY [ADR-015] constraint "no left-pad" -- trigger: left
       Frontend code does not depend on left-pad
+      ADVISORY under interim exception ADR-035-IE-879 (expires 2027-02-28): "no X" constraint 'no left-pad' matched 'left'; downgraded from WARN, not blocking. This is a reported match, not a pass.
 
-Result: WARN</pre>
+Result: PASS (1 advisory match(es) under interim exception ADR-035-IE-879; not blocking)</pre>
 </div>
-    <p>Selection matches whole words of four or more letters, with no stemming. <code>handler</code> doesn&rsquo;t select ADR-012, whose scope is <code>handlers</code>:</p>
+    <p>The match is an advisory: Mneme reports it, the verdict stays PASS and the exit code is 0. From mneme-hq 0.12.1 through 28 February 2027 (UTC), a name of several words doesn&rsquo;t block, because one common word such as <code>left</code> would stop files that never use the package. A file that really does use <code>left-pad</code> isn&rsquo;t blocked either. To block it, ban the exact import text with a <code>FORBID_LITERAL</code> rule. The <a href="/docs/cli/#advisories">advisories reference</a> covers the end date and how to turn blocking back on.</p>
+    <p>Selecting a decision is stricter than triggering a rule: it matches whole words of four or more letters, with no stemming. <code>handler</code> doesn&rsquo;t select ADR-012, whose scope is <code>handlers</code>:</p>
     <div class="howto-code howto-code--command">
   <div class="howto-code-head"><span class="howto-code-label">Command</span><button type="button" class="howto-copy" data-howto-copy data-code-copy data-copy-text="how-to command" data-label="Copy command" aria-live="polite">Copy command</button></div>
   <pre class="term-block" data-fixture="cmd">mneme test_query --memory .mneme/project_memory.json --query "fix the invoice handler"</pre>
@@ -691,7 +694,7 @@ Result: WARN</pre>
 All decisions (ranked by score):
   [ADR-012] score=0.00 matched=(no match)</pre>
 </div>
-    <p>Make queries name the area being changed, or use a one-word name, which is checked on every input. <a href="/docs/how-to/give-agents-applicable-decisions/">Give coding agents the decisions that apply to a task</a> covers selection in detail.</p>
+    <p>Make queries name the area being changed. If the rule has to run whatever the query says, write it as a <code>FORBID_LITERAL</code>. <a href="/docs/how-to/give-agents-applicable-decisions/">Give coding agents the decisions that apply to a task</a> covers selection in detail.</p>
 
     <h3>An ADR&rsquo;s rule never fires</h3>
     <p>Look for the ADR in the import preview&rsquo;s active set. Two accepted ADRs that share a scope can&rsquo;t both be active. With equal priority, the preview reports an active-active contradiction and exits 1, and <code>--apply</code> refuses unless you pass <code>--approve-conflicts</code>, which skips that scope:</p>
@@ -798,11 +801,14 @@ Result: PASS</pre>
     <h3>Claude Code isn&rsquo;t blocked</h3>
     <p>Replay the hook with a recorded payload, a JSON file shaped like the one Claude Code sends, to see what it does. <a href="/docs/how-to/stop-agent-crossing-architectural-boundary/">Stop an AI coding agent from crossing an architectural boundary</a> has the payload files. Four causes can be replayed; check them in this order:</p>
     <ul class="plain">
-      <li><strong>No memory file found.</strong> The hook allows the write, prints nothing and exits 0. For a file write it looks for <code>.mneme/project_memory.json</code> in that file&rsquo;s directory and each parent; for shell commands and the end-of-turn check it starts from the session&rsquo;s working directory. Keep the memory file at that name in the repository the agent edits, or set <code>MNEME_MEMORY</code> to its path:</li>
+      <li><strong>No memory file found.</strong> The hook allows the write and exits 0. It prints nothing, unless the <code>MNEME_MEMORY</code> environment variable names a file that doesn&rsquo;t exist. For a file write it looks for <code>.mneme/project_memory.json</code> in that file&rsquo;s directory and each parent; for shell commands and the end-of-turn check it starts from the session&rsquo;s working directory. If it finds no file there, it uses the path in <code>MNEME_MEMORY</code>, if you set one. Keep the memory file at that name in the repository the agent edits. Run from a directory outside the repository, the hook shows this case:</li>
     </ul>
     <div class="howto-code howto-code--command">
   <div class="howto-code-head"><span class="howto-code-label">Command</span><button type="button" class="howto-copy" data-howto-copy data-code-copy data-copy-text="how-to command" data-label="Copy command" aria-live="polite">Copy command</button></div>
-  <pre class="term-block" data-fixture="cmd">MNEME_MEMORY=missing.json mneme-hook &lt; events/write-direct-import.json</pre>
+  <pre class="term-block" data-fixture="cmd">repo=$PWD
+mkdir -p ../outside
+cd ../outside
+mneme-hook &lt; "$repo/events/write-direct-import.json"</pre>
 </div>
     <div class="howto-code howto-code--output">
   <div class="howto-code-head"><span class="howto-code-label">Recorded output</span></div>

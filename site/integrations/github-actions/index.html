@@ -215,7 +215,7 @@
         "description": "Run mneme check against every PR diff with a reference workflow you own — a CLI-based CI gate pattern that blocks pull requests violating architectural decisions.",
         "url": "https://mnemehq.com/integrations/github-actions/",
         "datePublished": "2026-05-07",
-        "dateModified": "2026-08-24",
+        "dateModified": "2026-12-21",
         "author": {"@type": "Person", "name": "Theo Valmis", "url": "https://mnemehq.com/founder/"},
         "publisher": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/", "logo": {"@type": "ImageObject", "url": "https://mnemehq.com/logo-v3.png"}},
         "image": "https://mnemehq.com/integrations/github-actions/og-v2.png",
@@ -392,7 +392,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install "mneme-hq>=0.11.1"
+      - run: pip install "mneme-hq>=0.12.1"
       - name: Check changed files
         shell: bash
         run: |
@@ -426,9 +426,9 @@ jobs:
 
     <ul>
       <li>GitHub Actions CI gates are part of the shipped foundation on the <a href="/roadmap/" style="color:var(--accent);text-decoration:none;">roadmap</a></li>
-      <li>The <code>mneme check</code> command is available today via <code>pip install "mneme-hq>=0.11.1"</code></li>
+      <li>The <code>mneme check</code> command is available today via <code>pip install "mneme-hq>=0.12.1"</code></li>
       <li>The GitHub Actions workflow above is the reference integration pattern</li>
-      <li>As of mneme-hq 0.11.1, Mneme does not publish a packaged GitHub Action. You copy the workflow file above into your repository and own it, and no managed action is on the roadmap.</li>
+      <li>As of mneme-hq 0.12.1, Mneme does not publish a packaged GitHub Action. You copy the workflow file above into your repository and own it, and no managed action is on the roadmap.</li>
     </ul>
 
     <h2>Layered governance model</h2>
@@ -446,8 +446,8 @@ jobs:
     <p>The CI step runs <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">mneme check --mode strict</code> against each changed file and the project's decision corpus. The check returns a verdict per file, one of four:</p>
 
     <ul>
-      <li><strong>PASS</strong> &mdash; no enforced rule matched the file's contents. Exit code 0, CI green.</li>
-      <li><strong>WARN</strong> &mdash; a constraint in the corpus matched. In <code>strict</code> mode (the default) WARN exits 1 and fails the step; in <code>warn</code> mode PASS, WARN, and FAIL all exit 0, so findings show in the job log without blocking the PR.</li>
+      <li><strong>PASS</strong> &mdash; no violation in the file's contents. Exit code 0, CI green. The log can still show <a href="/docs/cli/#advisories">advisories</a>.</li>
+      <li><strong>WARN</strong> &mdash; a "no X" constraint with one significant word matched, such as "no mongodb". Longer ones, such as "no direct database access", are advisories through 28 February 2027 and don't fail the step. In <code>strict</code> mode (the default) WARN exits 1 and fails the step; in <code>warn</code> mode PASS, WARN, and FAIL all exit 0, so findings show in the job log without blocking the PR.</li>
       <li><strong>FAIL</strong> &mdash; a typed rule or anti-pattern matched. Exit code 2 in strict mode: the step fails and the PR stays blocked until the code or the decision corpus changes.</li>
       <li><strong>INCOMPLETE</strong> &mdash; the evaluation could not complete. Exit code 2 in both modes; it is never reported as PASS.</li>
     </ul>
