@@ -11,7 +11,7 @@
   "surface": "CLI only",
   "end_up": "an ADR that makes <code>mneme check</code> fail when a file under <code>app/handlers/</code> imports the database client, plus a JSON verdict that records why.",
   "date": "2026-10-04",
-  "modified": "2026-12-17",
+  "modified": "2026-12-21",
   "answer": "Add a <code>## Constraints</code> section to an architecture decision record (ADR) with a <code>FORBID_LITERAL</code> rule: the exact text it forbids and the paths it covers. Import the ADR, and <code>mneme check</code> fails any file under those paths that contains the text. The example is ADR-012: request handlers never import the database client."
 }
 -->
@@ -25,9 +25,9 @@
     <h2>Prerequisites</h2>
     <ul class="plain">
       <li>Python 3.11 or newer.</li>
-      <li>Mneme 0.12.0, installed with <a href="https://pipx.pypa.io/" target="_blank" rel="noopener">pipx</a> (new to Mneme? start with <a href="/docs/how-to/install-mneme-and-activate-protection/">Install Mneme and activate your first protection</a>):</li>
+      <li>Mneme 0.12.1, installed with <a href="https://pipx.pypa.io/" target="_blank" rel="noopener">pipx</a> (new to Mneme? start with <a href="/docs/how-to/install-mneme-and-activate-protection/">Install Mneme and activate your first protection</a>):</li>
     </ul>
-    <pre class="term-block">pipx install "mneme-hq==0.12.0"</pre>
+    <pre class="term-block">pipx install "mneme-hq==0.12.1"</pre>
     <ul class="plain">
       <li>A repository with a <code>docs/adr/</code> directory. The example talks about <code>app/handlers/</code> (request handlers), <code>app/repositories/</code> (data access) and <code>app/db/client.py</code> (the database client). Those paths don't need to exist: <code>mneme check</code> reads the file you pass and treats <code>--target-path</code> as the path that content would have.</li>
       <li>No coding agent. <a href="/docs/how-to/stop-agent-crossing-architectural-boundary/">The next guide</a> adds one.</li>
@@ -157,7 +157,7 @@ python -m json.tool verdict.json</pre>
         <pre class="term-block" data-fixture="file:inputs/invoices_alias.py"></pre>
         <pre class="term-block" data-fixture="out:alias-import"></pre>
         Add one <code>FORBID_LITERAL</code> per import form you need to block, or run an import linter in CI alongside Mneme.</li>
-      <li>Only <code>FORBID_LITERAL</code> gives a FAIL that respects <code>include_paths</code>. A one-word <code>FORBID_DEPENDENCY</code> value, like <code>requests</code>, gives a WARN wherever the word appears, whatever the path. A name made of several words, like <code>left-pad</code>, is checked only when lookup picks that decision for the query. In strict mode a WARN exits 1, and the Claude Code hook blocks on it. Here is ADR-014, which bans <code>requests</code>:
+      <li>Only <code>FORBID_LITERAL</code> gives a FAIL that respects <code>include_paths</code>. A one-word <code>FORBID_DEPENDENCY</code> value, like <code>requests</code>, gives a WARN wherever the word appears, whatever the path. A name made of several words, like <code>left-pad</code>, is checked only when lookup picks that decision for the query, and through 28 February 2027 a match is <a href="/docs/cli/#advisories">an advisory that doesn't block</a>. In strict mode a WARN exits 1, and the Claude Code hook blocks on it. Here is ADR-014, which bans <code>requests</code>:
         <pre class="term-block" data-fixture="file:troubleshooting/dependency/ADR-014-no-requests.md"></pre>
         <pre class="term-block" data-fixture="out:dependency-warn"></pre>
         <code>FORBID_PATH</code> and <code>REQUIRE_PATH</code> are stored for guidance and the audit, and don't change a verdict.</li>

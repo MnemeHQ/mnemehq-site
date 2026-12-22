@@ -272,7 +272,7 @@
         "description": "SAST and SCA find known-unsafe code and packages. Mneme enforces rules compiled from the security decisions your team approved. Where each one fits.",
         "url": "https://mnemehq.com/compare/sast-sca/",
         "datePublished": "2026-12-01",
-        "dateModified": "2026-12-01",
+        "dateModified": "2026-12-21",
         "author": {
           "@type": "Person",
           "name": "Theo Valmis",
@@ -339,7 +339,7 @@
             "name": "Does Mneme check licences or CVEs?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. A FORBID_DEPENDENCY rule warns when a word of a package name appears in a file; for a name of several words, the check’s query must also retrieve the decision. It returns WARN, never FAIL, has no path scope, and knows nothing about the package’s advisories or licence. Use an SCA tool for those."
+              "text": "No. A FORBID_DEPENDENCY rule warns when a word of a package name appears in a file; for a name of several words, the check’s query must also retrieve the decision, and through 28 February 2027 the match is an advisory that doesn’t block. The rule never returns FAIL, has no path scope, and knows nothing about the package’s advisories or licence. Use an SCA tool for those."
             }
           },
           {
@@ -461,14 +461,14 @@
 
     <h2>What Mneme enforces, and what it does not</h2>
 
-    <p>This is the scope of mneme-hq 0.12.0, the current release. The same table, with the runs behind it, is on the <a href="/use-cases/security-compliance-guardrails/" style="color:var(--accent);text-decoration:none;">Architectural Security Governance use case</a>.</p>
+    <p>This is the scope of mneme-hq 0.12.1, the current release. The same table, with the runs behind it, is on the <a href="/use-cases/security-compliance-guardrails/" style="color:var(--accent);text-decoration:none;">Architectural Security Governance use case</a>.</p>
 
     <p>One detail decides which rules run. <code>mneme adr import</code> writes the compiled rules to a memory file, <code>.mneme/project_memory.json</code>. Each <code>mneme check</code> takes a <code>--query</code> that describes the change, and Mneme retrieves the decisions whose words match it. Path-scoped literal and numeric rules run whatever the query says. A dependency rule for a package name of several words runs only when retrieval selects its decision.</p>
 
     <div style="overflow-x:auto;margin:2rem 0;">
     <table class="answer-table scope-table">
       <thead>
-        <tr><th>Concern</th><th>mneme-hq 0.12.0</th><th>Detail</th></tr>
+        <tr><th>Concern</th><th>mneme-hq 0.12.1</th><th>Detail</th></tr>
       </thead>
       <tbody>
         <tr>
@@ -484,7 +484,7 @@
         <tr>
           <td>Package name</td>
           <td>Flagged: WARN</td>
-          <td>FORBID_DEPENDENCY: returns WARN, never FAIL. Strict mode still exits 1 on WARN, and the strict Claude Code hook refuses the write. No path scope, and it matches any single word of the name. A name of several words runs only when the query retrieves its decision.</td>
+          <td>FORBID_DEPENDENCY: returns WARN, never FAIL. Strict mode still exits 1 on WARN, and the strict Claude Code hook refuses the write. No path scope, and it matches any single word of the name. A name of several words runs only when the query retrieves its decision, and through 28 February 2027 a match is <a href="/docs/cli/#advisories">an advisory that doesn&rsquo;t block</a>.</td>
         </tr>
         <tr>
           <td>Where it runs</td>
@@ -645,7 +645,7 @@ Result: PASS</pre>
 
       <details class="faq-item">
         <summary>Does Mneme check licences or CVEs?</summary>
-        <div class="faq-body">No. A FORBID_DEPENDENCY rule warns when a word of a package name appears in a file; for a name of several words, the check&rsquo;s query must also retrieve the decision. It returns WARN, never FAIL, has no path scope, and knows nothing about the package&rsquo;s advisories or licence. Use an SCA tool for those.</div>
+        <div class="faq-body">No. A FORBID_DEPENDENCY rule warns when a word of a package name appears in a file; for a name of several words, the check&rsquo;s query must also retrieve the decision, and through 28 February 2027 the match is an advisory that doesn&rsquo;t block. The rule never returns FAIL, has no path scope, and knows nothing about the package&rsquo;s advisories or licence. Use an SCA tool for those.</div>
       </details>
 
       <details class="faq-item">

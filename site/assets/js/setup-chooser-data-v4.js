@@ -11,7 +11,7 @@
  * build and check scripts parse it with json.loads.
  */
 window.MNEME_SETUP_CHOOSER = {
-  "release": "0.12.0",
+  "release": "0.12.1",
   "popular": ["claude-code", "codex-cli", "github-actions", "gitlab-ci", "cursor", "opencode"],
   "groups": [
     {"id": "agents", "label": "Coding agents", "catalogue": "coding-agents"},

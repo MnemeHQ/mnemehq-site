@@ -90,7 +90,7 @@
       },
       "inLanguage": "en",
       "datePublished": "2026-10-04",
-      "dateModified": "2026-12-17",
+      "dateModified": "2026-12-21",
       "image": {
         "@type": "ImageObject",
         "@id": "https://mnemehq.com/docs/how-to/adr-to-enforceable-decision/#primaryimage",
@@ -343,7 +343,7 @@
   <div class="section-eyebrow">How-to guide</div>
   <h1>Turn an ADR into an enforceable decision</h1>
   <p class="lede">Add a <code>## Constraints</code> section to an architecture decision record (ADR) with a <code>FORBID_LITERAL</code> rule: the exact text it forbids and the paths it covers. Import the ADR, and <code>mneme check</code> fails any file under those paths that contains the text. The example is ADR-012: request handlers never import the database client.</p>
-  <p class="howto-meta byline">Tested with mneme-hq 0.12.0 &middot; Updated <time datetime="2026-12-17">Dec 17, 2026</time> &middot; By <a href="/founder/">Theo Valmis</a> &middot; CLI only</p>
+  <p class="howto-meta byline">Tested with mneme-hq 0.12.1 &middot; Updated <time datetime="2026-12-21">Dec 21, 2026</time> &middot; By <a href="/founder/">Theo Valmis</a> &middot; CLI only</p>
   <p class="end-up"><strong>You&rsquo;ll end up with:</strong> an ADR that makes <code>mneme check</code> fail when a file under <code>app/handlers/</code> imports the database client, plus a JSON verdict that records why.</p>
   <nav class="howto-toc" aria-label="On this page">
     <span class="howto-toc-label">On this page</span>
@@ -367,11 +367,11 @@
     <h2>Prerequisites</h2>
     <ul class="plain">
       <li>Python 3.11 or newer.</li>
-      <li>Mneme 0.12.0, installed with <a href="https://pipx.pypa.io/" target="_blank" rel="noopener">pipx</a> (new to Mneme? start with <a href="/docs/how-to/install-mneme-and-activate-protection/">Install Mneme and activate your first protection</a>):</li>
+      <li>Mneme 0.12.1, installed with <a href="https://pipx.pypa.io/" target="_blank" rel="noopener">pipx</a> (new to Mneme? start with <a href="/docs/how-to/install-mneme-and-activate-protection/">Install Mneme and activate your first protection</a>):</li>
     </ul>
     <div class="howto-code howto-code--command">
   <div class="howto-code-head"><span class="howto-code-label">Command</span><button type="button" class="howto-copy" data-howto-copy data-code-copy data-copy-text="how-to command" data-label="Copy command" aria-live="polite">Copy command</button></div>
-  <pre class="term-block">pipx install "mneme-hq==0.12.0"</pre>
+  <pre class="term-block">pipx install "mneme-hq==0.12.1"</pre>
 </div>
     <ul class="plain">
       <li>A repository with a <code>docs/adr/</code> directory. The example talks about <code>app/handlers/</code> (request handlers), <code>app/repositories/</code> (data access) and <code>app/db/client.py</code> (the database client). Those paths don't need to exist: <code>mneme check</code> reads the file you pass and treats <code>--target-path</code> as the path that content would have.</li>
@@ -719,7 +719,7 @@ def list_invoices(customer_id: str):
 Result: PASS</pre>
 </div>
         Add one <code>FORBID_LITERAL</code> per import form you need to block, or run an import linter in CI alongside Mneme.</li>
-      <li>Only <code>FORBID_LITERAL</code> gives a FAIL that respects <code>include_paths</code>. A one-word <code>FORBID_DEPENDENCY</code> value, like <code>requests</code>, gives a WARN wherever the word appears, whatever the path. A name made of several words, like <code>left-pad</code>, is checked only when lookup picks that decision for the query. In strict mode a WARN exits 1, and the Claude Code hook blocks on it. Here is ADR-014, which bans <code>requests</code>:
+      <li>Only <code>FORBID_LITERAL</code> gives a FAIL that respects <code>include_paths</code>. A one-word <code>FORBID_DEPENDENCY</code> value, like <code>requests</code>, gives a WARN wherever the word appears, whatever the path. A name made of several words, like <code>left-pad</code>, is checked only when lookup picks that decision for the query, and through 28 February 2027 a match is <a href="/docs/cli/#advisories">an advisory that doesn't block</a>. In strict mode a WARN exits 1, and the Claude Code hook blocks on it. Here is ADR-014, which bans <code>requests</code>:
         <div class="howto-code howto-code--file">
   <div class="howto-code-head"><span class="howto-code-label">File &middot; <code>troubleshooting/dependency/ADR-014-no-requests.md</code></span><button type="button" class="howto-copy" data-howto-copy data-code-copy data-copy-text="how-to file" data-label="Copy file" aria-live="polite">Copy file</button></div>
   <pre class="term-block" data-fixture="file:troubleshooting/dependency/ADR-014-no-requests.md">---

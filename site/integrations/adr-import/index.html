@@ -223,7 +223,7 @@
         "description": "Turn the ADRs already sitting in your docs/ into enforceable AI coding guardrails. One command to preview, one to apply.",
         "url": "https://mnemehq.com/integrations/adr-import/",
         "datePublished": "2026-05-12",
-        "dateModified": "2026-05-12",
+        "dateModified": "2026-12-21",
         "author": {"@type": "Person", "name": "Theo Valmis", "url": "https://mnemehq.com/founder/"},
         "publisher": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/", "logo": {"@type": "ImageObject", "url": "https://mnemehq.com/logo-v3.png"}},
         "image": "https://mnemehq.com/integrations/adr-import/og-v2.png",
@@ -237,7 +237,7 @@
           {"@type": "HowToStep", "name": "Add a Constraints section", "text": "Add a ## Constraints block to any ADR. FORBID_LITERAL is the canonical typed rule — exact, case-sensitive matching, with optional include_paths/exclude_paths applicability. Legacy FORBID_DEPENDENCY / FORBID_PATH / REQUIRE_PATH directives remain accepted."},
           {"@type": "HowToStep", "name": "Preview the import", "text": "Run mneme adr import docs/adr --memory .mneme/project_memory.json --dry-run to see the active decision set and parsed constraints without writing anything."},
           {"@type": "HowToStep", "name": "Apply the import", "text": "Run mneme adr import docs/adr --memory .mneme/project_memory.json --apply to write the compiled decisions to project memory."},
-          {"@type": "HowToStep", "name": "Verify enforcement", "text": "Run mneme check against a file that violates a constraint. A WARN verdict confirms the guardrail is active."}
+          {"@type": "HowToStep", "name": "Verify enforcement", "text": "Run mneme check against a file that violates a constraint. A FAIL or WARN verdict confirms the guardrail is active."}
         ]
       }
     ]
@@ -388,7 +388,7 @@ These must never be conflated in code-bearing surfaces.
 
 ## Constraints
 
-- FORBID_LITERAL: pip install mneme  # correct: pipx install "mneme-hq>=0.12.0"</code></pre>
+- FORBID_LITERAL: pip install mneme  # correct: pipx install "mneme-hq>=0.12.1"</code></pre>
 
     <p>The canonical, mechanically enforced directive is <strong><code>FORBID_LITERAL</code></strong>. Its value is matched as an exact, case-sensitive token sequence &mdash; no stemming, no synonyms, no regex. When a checked artifact contains the literal, the verdict is a deterministic FAIL.</p>
 
@@ -413,7 +413,7 @@ These must never be conflated in code-bearing surfaces.
 
     <h3>Legacy directives</h3>
 
-    <p>Three older directive kinds are still accepted for compatibility. They aren&rsquo;t typed rules and can&rsquo;t take <code>include_paths</code>: the structured form is a parse error for them. <code>FORBID_PATH</code> and <code>REQUIRE_PATH</code> never change a verdict. <code>FORBID_DEPENDENCY</code> does: it gives a WARN.</p>
+    <p>Three older directive kinds are still accepted for compatibility. They aren&rsquo;t typed rules and can&rsquo;t take <code>include_paths</code>: the structured form is a parse error for them. <code>FORBID_PATH</code> and <code>REQUIRE_PATH</code> never change a verdict. <code>FORBID_DEPENDENCY</code> does when the name is one word: it gives a WARN.</p>
 
     <div style="overflow-x:auto;margin:2rem 0;">
     <table class="comparison-table">
@@ -428,7 +428,7 @@ These must never be conflated in code-bearing surfaces.
         <tr>
           <td>FORBID_DEPENDENCY: X</td>
           <td>A <code>"no X"</code> decision constraint</td>
-          <td>WARN, whatever the path. A one-word name (<code>mongodb</code>) is checked on every input. A name that splits into several words (<code>left-pad</code>) is checked only when retrieval selects the decision, and then any one of its words triggers it. In strict mode a WARN exits 1, and the Claude Code hook blocks on it</td>
+          <td>A one-word name (<code>mongodb</code>) is checked on every input, whatever the path, and gives a WARN. In strict mode a WARN exits 1, and the Claude Code hook blocks on it. A name that splits into several words (<code>left-pad</code>) is checked only when retrieval selects the decision, and any one of its words triggers it. From 0.12.1 through 28 February 2027 that match is <a href="/docs/cli/#advisories">an advisory that doesn&rsquo;t block</a></td>
         </tr>
         <tr>
           <td>FORBID_PATH: glob</td>
@@ -466,7 +466,7 @@ Active set (4 ADRs):
   [ADR-001] status=active
       (no ## Constraints directives)
   [ADR-005] status=active
-      rule: FORBID_LITERAL "pip install mneme"  # correct: pipx install "mneme-hq>=0.12.0"
+      rule: FORBID_LITERAL "pip install mneme"  # correct: pipx install "mneme-hq>=0.12.1"
       constraint: FORBID_PATH site/use-cases/**/Mneme HQ*</code></pre>
 
     <p>ADRs with status <code>proposed</code>, <code>deprecated</code>, or <code>superseded</code> are excluded from the active set. Explicit supersession via the <code>supersedes</code> frontmatter field is handled silently. Active-active contradictions (two accepted ADRs sharing the same scope, priority, and date) surface as diagnostics and block the apply step until resolved. Two accepted ADRs that share a scope but differ in priority or date raise no diagnostic: the import keeps the one with higher priority, or the newer one when priorities match, and leaves the other out. ADRs with no scope share one global scope and compete the same way. Give every ADR its own scope.</p>
@@ -490,9 +490,9 @@ Active set (4 ADRs):
   --input agent-output.sh \
   --query "local development setup"</code></pre>
 
-    <p>If <code>agent-output.sh</code> contains <code>pip install mneme</code> (use <code>pipx install "mneme-hq>=0.12.0"</code> instead):</p>
+    <p>If <code>agent-output.sh</code> contains <code>pip install mneme</code> (use <code>pipx install "mneme-hq>=0.12.1"</code> instead):</p>
 
-    <pre tabindex="0"><code>FAIL  [ADR-005] FORBID_LITERAL "pip install mneme" -- trigger: pip install mneme  # correct: pipx install "mneme-hq>=0.12.0"
+    <pre tabindex="0"><code>FAIL  [ADR-005] FORBID_LITERAL "pip install mneme" -- trigger: pip install mneme  # correct: pipx install "mneme-hq>=0.12.1"
       Brand vs Package Namespace Enforcement
 
 Result: FAIL</code></pre>

@@ -11,7 +11,7 @@
   "surface": "CLI, Claude Code",
   "end_up": "the cause of an unexpected PASS, WARN, FAIL or INCOMPLETE, read from Mneme&rsquo;s own output, and the fix for it.",
   "date": "2026-12-01",
-  "modified": "2026-12-17",
+  "modified": "2026-12-21",
   "answer": "Run the check again exactly as it ran and read three outputs. The <code>PATH APPLIED</code> and <code>PATH EXCLUDED</code> lines from <code>mneme check</code> show which path each rule was matched against and why. The <code>applicability</code> list in <code>--json</code> records the same thing for a machine. The <code>mneme adr import</code> preview shows which architecture decision records (ADRs) are active decisions. Most surprises are a wrong path, a literal that needs exact text, or an ADR that never became, or never stopped being, active."
 }
 -->
@@ -31,6 +31,7 @@
           <tr><td>PASS, and the line says <code>PATH APPLIED</code></td><td><code>mneme check</code></td><td>The literal isn&rsquo;t in the file as exact text; add one rule per form</td></tr>
           <tr><td>INCOMPLETE with <code>PATH_APPLICABILITY_UNKNOWN</code>, exit 2</td><td><code>mneme check</code></td><td>Keep the memory file at <code>.mneme/project_memory.json</code></td></tr>
           <tr><td>WARN (exit 1) instead of FAIL, on any path</td><td><code>mneme check</code></td><td>The line says <code>constraint "no &hellip;"</code>: a <code>FORBID_DEPENDENCY</code> only warns. Use <code>FORBID_LITERAL</code> with <code>include_paths</code> for a FAIL</td></tr>
+          <tr><td>PASS, and the <code>Result</code> line counts advisory matches</td><td><code>mneme check</code></td><td>A constraint of several words matched but didn&rsquo;t block. Use <code>FORBID_LITERAL</code> if it has to</td></tr>
           <tr><td>A dependency rule fires for some queries and not others</td><td><code>mneme test_query</code></td><td>Put the ADR&rsquo;s scope word in the query, or use a one-word name</td></tr>
           <tr><td>An ADR&rsquo;s rule never fires</td><td><code>mneme adr import</code> preview, and the <code>SILENT_PRECEDENCE_ELIMINATION</code> warning from <code>mneme check</code></td><td>Give each accepted ADR its own scope</td></tr>
           <tr><td>A superseded ADR still fails changes</td><td><code>mneme check</code> (look for <code>LEDGER_STATUS_MISMATCH</code>)</td><td>Supersede it from a new ADR and re-import</td></tr>
@@ -43,9 +44,9 @@
   <section class="prose-section" id="prerequisites">
     <h2>Prerequisites</h2>
     <ul class="plain">
-      <li>Mneme 0.12.0, installed with <a href="https://pipx.pypa.io/" target="_blank" rel="noopener">pipx</a>:</li>
+      <li>Mneme 0.12.1, installed with <a href="https://pipx.pypa.io/" target="_blank" rel="noopener">pipx</a>:</li>
     </ul>
-    <pre class="term-block">pipx install "mneme-hq==0.12.0"</pre>
+    <pre class="term-block">pipx install "mneme-hq==0.12.1"</pre>
     <ul class="plain">
       <li>The ADR-012 example from <a href="/docs/how-to/adr-to-enforceable-decision/">Turn an ADR into an enforceable decision</a>: <code>docs/adr/ADR-012-handlers-use-repositories.md</code>, which forbids <code>from app.db.client import</code> under <code>app/handlers/</code>, and the handler <code>inputs/invoices_direct.py</code> that breaks it. If you&rsquo;re debugging your own decision, put your ADR, file and path wherever this guide uses those.</li>
       <li>For the hook cases, the setup from <a href="/docs/how-to/stop-agent-crossing-architectural-boundary/">Stop an AI coding agent from crossing an architectural boundary</a>. You can replay them without starting Claude Code.</li>
@@ -98,7 +99,7 @@ python -m json.tool verdict.json</pre>
 
   <section class="prose-section" id="troubleshooting">
     <h2>Troubleshooting</h2>
-    <p>Each case below was recorded against mneme-hq 0.12.0. Cases that need a different ADR ran in a separate small repository with its own <code>.mneme/project_memory.json</code>.</p>
+    <p>Each case below was recorded against mneme-hq 0.12.1. Cases that need a different ADR ran in a separate small repository with its own <code>.mneme/project_memory.json</code>.</p>
 
     <h3>The check passes, and the excluded path is the input file</h3>
     <p>You left out <code>--target-path</code>. Mneme then matches the rule against the <code>--input</code> path, <code>inputs/invoices_direct.py</code>, which isn&rsquo;t under <code>app/handlers/</code>:</p>
@@ -150,8 +151,9 @@ python -m json.tool verdict.json</pre>
     <p>With the query <code>edit to src/format.js</code>, nothing selects ADR-015, and a file that requires <code>left-pad</code> passes:</p>
     <pre class="term-block" data-fixture="out:left-pad-query" data-lines="1-4"></pre>
     <pre class="term-block" data-fixture="out:left-pad-unretrieved"></pre>
-    <p>The query <code>edit the frontend date format</code> contains the scope word <code>frontend</code>, so the same file now warns, triggered by the single word <code>left</code>:</p>
+    <p>The query <code>edit the frontend date format</code> contains the scope word <code>frontend</code>, so the same file now matches, triggered by the single word <code>left</code>:</p>
     <pre class="term-block" data-fixture="out:left-pad-retrieved"></pre>
+    <p>The match is an advisory: Mneme reports it, the verdict stays PASS and the exit code is 0. From mneme-hq 0.12.1 through 28 February 2027 (UTC), a name of several words doesn&rsquo;t block, because one common word such as <code>left</code> would stop files that never use the package. A file that really does use <code>left-pad</code> isn&rsquo;t blocked either. If it has to be, ban the exact import text with a <code>FORBID_LITERAL</code> rule. The <a href="/docs/cli/#advisories">advisories reference</a> covers the end date and how to turn blocking back on.</p>
     <p>Selection matches whole words of four or more letters, with no stemming. <code>handler</code> doesn&rsquo;t select ADR-012, whose scope is <code>handlers</code>:</p>
     <pre class="term-block" data-fixture="cmd">mneme test_query --memory .mneme/project_memory.json --query "fix the invoice handler"</pre>
     <pre class="term-block" data-fixture="out:query-handler" data-lines="1-4"></pre>

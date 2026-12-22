@@ -24,12 +24,12 @@
    * install step. A result that links to an integration page shows none:
    * those pages carry their own install steps. */
   var FIRST = {
-    '/setup/claude-code/': ['pipx install "mneme-hq==0.12.0"'],
-    '/setup/codex-cli/': ['python -m venv ~/.mneme-venv', '~/.mneme-venv/bin/python -m pip install "mneme-hq==0.12.0"'],
-    '/setup/opencode/': ['pipx install "mneme-hq==0.12.0"'],
-    '/setup/ci/': ['pipx install "mneme-hq==0.12.0"'],
-    '/setup/mcp/': ['pipx install "mneme-hq[mcp]==0.12.0"'],
-    '/setup/software-factory/': ['pipx install "mneme-hq==0.12.0"']
+    '/setup/claude-code/': ['pipx install "mneme-hq==0.12.1"'],
+    '/setup/codex-cli/': ['python -m venv ~/.mneme-venv', '~/.mneme-venv/bin/python -m pip install "mneme-hq==0.12.1"'],
+    '/setup/opencode/': ['pipx install "mneme-hq==0.12.1"'],
+    '/setup/ci/': ['pipx install "mneme-hq==0.12.1"'],
+    '/setup/mcp/': ['pipx install "mneme-hq[mcp]==0.12.1"'],
+    '/setup/software-factory/': ['pipx install "mneme-hq==0.12.1"']
   };
   /* Guides whose first step is the CI check, after activating a rule locally. */
   var LOCAL_FIRST = ['/setup/ci/', '/setup/opencode/', '/setup/software-factory/'];

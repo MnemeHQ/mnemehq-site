@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/assets/css/surface-v1.css?v=20261210e">
   <link rel="stylesheet" href="/assets/css/surface-reference-v1.css?v=20261211a">
   <link rel="stylesheet" href="/assets/css/setup-v3.css">
-  <meta name="description" content="Register Mneme&#x27;s Codex CLI hook from mneme-hq 0.12.0 so apply_patch changes that break a decision are denied, audit the turn at Stop, and add a required CI check." />
+  <meta name="description" content="Register Mneme&#x27;s Codex CLI hook from mneme-hq 0.12.1 so apply_patch changes that break a decision are denied, audit the turn at Stop, and add a required CI check." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
   <meta name="mneme:content-segment" content="developer_evaluation" />
@@ -20,7 +20,7 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mneme HQ" />
   <meta property="og:title" content="Set Up Mneme with Codex CLI and CI | Mneme HQ" />
-  <meta property="og:description" content="Register Mneme&#x27;s Codex CLI hook from mneme-hq 0.12.0 so apply_patch changes that break a decision are denied, audit the turn at Stop, and add a required CI check." />
+  <meta property="og:description" content="Register Mneme&#x27;s Codex CLI hook from mneme-hq 0.12.1 so apply_patch changes that break a decision are denied, audit the turn at Stop, and add a required CI check." />
   <meta property="og:url" content="https://mnemehq.com/setup/codex-cli/" />
   <meta property="og:image" content="https://mnemehq.com/setup/codex-cli/og-v2.png" />
 <meta property="og:image:width" content="1200" />
@@ -28,7 +28,7 @@
 <meta property="og:image:alt" content="Set up Mneme with Codex CLI and CI: register the hook bundle, trust it, deny an apply_patch change that breaks a decision, require the CI check." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Set Up Mneme with Codex CLI and CI | Mneme HQ" />
-  <meta name="twitter:description" content="Register Mneme&#x27;s Codex CLI hook from mneme-hq 0.12.0 so apply_patch changes that break a decision are denied, audit the turn at Stop, and add a required CI check." />
+  <meta name="twitter:description" content="Register Mneme&#x27;s Codex CLI hook from mneme-hq 0.12.1 so apply_patch changes that break a decision are denied, audit the turn at Stop, and add a required CI check." />
   <meta name="twitter:image" content="https://mnemehq.com/setup/codex-cli/og-v2.png" />
 <meta name="twitter:image:alt" content="Set up Mneme with Codex CLI and CI: register the hook bundle, trust it, deny an apply_patch change that breaks a decision, require the CI check." />
   <!-- Consent defaults -->
@@ -71,7 +71,7 @@
       ],
       "@id": "https://mnemehq.com/setup/codex-cli/#article",
       "headline": "Set up Mneme with Codex CLI and CI",
-      "description": "Register Mneme's Codex CLI hook from mneme-hq 0.12.0 so apply_patch changes that break a decision are denied, audit the turn at Stop, and add a required CI check.",
+      "description": "Register Mneme's Codex CLI hook from mneme-hq 0.12.1 so apply_patch changes that break a decision are denied, audit the turn at Stop, and add a required CI check.",
       "url": "https://mnemehq.com/setup/codex-cli/",
       "mainEntityOfPage": {
         "@type": "WebPage",
@@ -85,7 +85,7 @@
       },
       "inLanguage": "en",
       "datePublished": "2026-11-22",
-      "dateModified": "2026-12-17",
+      "dateModified": "2026-12-21",
       "image": {
         "@type": "ImageObject",
         "url": "https://mnemehq.com/setup/codex-cli/og-v2.png",
@@ -279,8 +279,8 @@
 <section class="hero hero--panel">
   <div class="section-eyebrow">Setup guide</div>
   <h1>Set up Mneme with Codex CLI and CI</h1>
-  <p class="lede">Install mneme-hq 0.12.0 into a Python environment you control, activate one decision, and register its Codex hook in your repository&rsquo;s <code>.codex/hooks.json</code>. Trust the hooks in Codex with <code>/hooks</code>. Codex then denies <code>apply_patch</code> changes that break the decision and audits the turn when it ends. Add the CI check for everything else.</p>
-  <p class="howto-meta byline">Tested with mneme-hq 0.12.0 &middot; Updated <time datetime="2026-12-17">Dec 17, 2026</time> &middot; By <a href="/founder/">Theo Valmis</a> &middot; Codex CLI, GitHub Actions or GitLab CI</p>
+  <p class="lede">Install mneme-hq 0.12.1 into a Python environment you control, activate one decision, and register its Codex hook in your repository&rsquo;s <code>.codex/hooks.json</code>. Trust the hooks in Codex with <code>/hooks</code>. Codex then denies <code>apply_patch</code> changes that break the decision and audits the turn when it ends. Add the CI check for everything else.</p>
+  <p class="howto-meta byline">Tested with mneme-hq 0.12.1 &middot; Updated <time datetime="2026-12-21">Dec 21, 2026</time> &middot; By <a href="/founder/">Theo Valmis</a> &middot; Codex CLI, GitHub Actions or GitLab CI</p>
   <div class="layer-strip" aria-label="What this guide sets up"><span class="layer-chip layer-chip--req">Agent hook: Codex CLI hook</span><span class="layer-chip layer-chip--req">CI check: required</span><span class="layer-chip layer-chip--opt">MCP lookup server: optional</span></div>
   <p class="end-up"><strong>You&rsquo;ll end up with:</strong> Codex CLI denying an apply_patch change that breaks a decision with an activated rule before it runs, an end-of-turn audit of every file the session changed, and a required CI check behind both.</p>
   <nav class="howto-toc" aria-label="On this page">
@@ -299,7 +299,7 @@
   <section class="prose-section" id="goal">
     <h2>Goal</h2>
     <p>Codex CLI writes files mainly through <code>apply_patch</code>, its built-in tool for adding and changing files. Mneme&rsquo;s Codex hook checks those patches before they run. At the end of each turn, when Codex finishes responding and fires its <strong>Stop</strong> event, the hook checks every file the session changed, which catches shell and script writes. The example decision is ADR-001, an architecture decision record (ADR) that bans the Celery library.</p>
-    <p>Mneme 0.12.0 ships the Codex hook as a Python module, with no installer and no published configuration. You register it yourself, as this guide shows.</p>
+    <p>Mneme 0.12.1 ships the Codex hook as a Python module, with no installer and no published configuration. You register it yourself, as this guide shows.</p>
   </section>
 
   <section class="prose-section" id="prerequisites">
@@ -309,7 +309,7 @@
       <li>A git repository. The next section adds a decision with an activated rule.</li>
       <li>Permission to add a CI workflow and make it a required check.</li>
     </ul>
-    <p>Tested versions: Mneme&rsquo;s own validation ran the hook against Codex CLI 0.149.1 on Windows through <code>codex exec</code>, 10 runs out of 10. Interactive sessions, other platforms and other Codex versions are not separately proven. For this guide we ran the hook commands below against mneme-hq 0.12.0 by piping Codex events to it; we did not run Codex itself.</p>
+    <p>Tested versions: Mneme&rsquo;s own validation ran the hook against Codex CLI 0.149.1 on Windows through <code>codex exec</code>, 10 runs out of 10. Interactive sessions, other platforms and other Codex versions are not separately proven. For this guide we ran the hook commands below against mneme-hq 0.12.1 by piping Codex events to it; we did not run Codex itself.</p>
   </section>
 
   <section class="prose-section" id="configure">
@@ -319,7 +319,7 @@
     <div class="howto-code howto-code--command">
   <div class="howto-code-head"><span class="howto-code-label">Command</span><button type="button" class="howto-copy" data-howto-copy data-code-copy data-copy-text="how-to command" data-label="Copy command" aria-live="polite">Copy command</button></div>
   <pre class="term-block" data-fixture="manual">python -m venv ~/.mneme-venv
-~/.mneme-venv/bin/python -m pip install "mneme-hq==0.12.0"</pre>
+~/.mneme-venv/bin/python -m pip install "mneme-hq==0.12.1"</pre>
 </div>
     <p>On Windows the interpreter is <code>.mneme-venv\Scripts\python.exe</code>. This environment also gives you the <code>mneme</code> command for the setup steps. Then print the two paths the hook configuration needs:</p>
     <div class="howto-code howto-code--command">

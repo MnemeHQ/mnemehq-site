@@ -215,7 +215,7 @@
         "description": "Run Mneme HQ's checks in your GitLab CI pipeline. Block merge requests that violate architectural decisions before they merge — enforcement after generation.",
         "url": "https://mnemehq.com/integrations/gitlab/",
         "datePublished": "2026-05-14",
-        "dateModified": "2026-05-14",
+        "dateModified": "2026-12-21",
         "author": {"@type": "Person", "name": "Theo Valmis", "url": "https://mnemehq.com/founder/"},
         "publisher": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/", "logo": {"@type": "ImageObject", "url": "https://mnemehq.com/logo-v3.png"}},
         "image": "https://mnemehq.com/integrations/gitlab/og-v2.png",
@@ -384,7 +384,7 @@ mneme-decisions:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   script:
-    - python -m pip install "mneme-hq==0.12.0"
+    - python -m pip install "mneme-hq==0.12.1"
     # Fail if an edited ADR wasn't re-imported into the memory file
     - mneme adr import docs/adr --memory .mneme/project_memory.json --apply --update-existing
     - git diff --exit-code -- .mneme/project_memory.json
@@ -417,8 +417,8 @@ mneme-decisions:
 
     <ul>
       <li>GitLab CI gates are part of the shipped foundation on the <a href="/roadmap/" style="color:var(--accent);text-decoration:none;">roadmap</a></li>
-      <li>The <code>mneme check</code> command is available today via <code>pip install "mneme-hq==0.12.0"</code></li>
-      <li>As of mneme-hq 0.12.0, Mneme doesn&rsquo;t publish a GitLab CI template. You copy the job above into your <code>.gitlab-ci.yml</code> and own it.</li>
+      <li>The <code>mneme check</code> command is available today via <code>pip install "mneme-hq==0.12.1"</code></li>
+      <li>As of mneme-hq 0.12.1, Mneme doesn&rsquo;t publish a GitLab CI template. You copy the job above into your <code>.gitlab-ci.yml</code> and own it.</li>
     </ul>
 
     <h2>Layered governance model</h2>
@@ -436,8 +436,8 @@ mneme-decisions:
     <p>The job runs <code>mneme check</code> in strict mode, the default, on each changed file against the project&rsquo;s decision corpus. Each file gets one of four verdicts:</p>
 
     <ul>
-      <li><strong>PASS</strong>: no enforced rule matched the file. Exit code 0.</li>
-      <li><strong>WARN</strong>: a constraint matched, for example a <code>FORBID_DEPENDENCY</code> word. Exit code 1 in strict mode, which fails the job. With <code>--mode warn</code>, PASS, WARN and FAIL exit 0 and findings appear only in the job log; INCOMPLETE still exits 2.</li>
+      <li><strong>PASS</strong>: no violation in the file. Exit code 0. The verdict can still carry <a href="/docs/cli/#advisories">advisories</a>.</li>
+      <li><strong>WARN</strong>: a constraint matched, for example a one-word <code>FORBID_DEPENDENCY</code> name. A name of several words is only an advisory through 28 February 2027 and doesn&rsquo;t fail the job. WARN is exit code 1 in strict mode, which fails the job. With <code>--mode warn</code>, PASS, WARN and FAIL exit 0 and findings appear only in the job log; INCOMPLETE still exits 2.</li>
       <li><strong>FAIL</strong>: a typed rule or anti-pattern matched. Exit code 2; the job fails until the code or the decision corpus changes.</li>
       <li><strong>INCOMPLETE</strong>: the evaluation couldn&rsquo;t finish. Exit code 2, never reported as PASS.</li>
     </ul>
