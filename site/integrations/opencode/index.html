@@ -60,7 +60,7 @@
         "description": "Mneme's experimental OpenCode adapter: its Python bridge ships in mneme-hq 0.12.1 and its plugin is in the source repository. It checks Python file writes and edits against FORBID_LITERAL rules before they land, through the terminal CLI tool hook. One host surface, documented bypasses, no support-level claim.",
         "url": "https://mnemehq.com/integrations/opencode/",
         "datePublished": "2026-06-05",
-        "dateModified": "2026-12-17",
+        "dateModified": "2026-12-21",
         "author": {"@type": "Person", "name": "Theo Valmis", "url": "https://mnemehq.com/founder/"},
         "publisher": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/"}
       },
@@ -356,7 +356,7 @@
       <span class="eyebrow-meta">7 min read</span>
     </div>
     <h1>OpenCode Governance</h1>
-    <p class="article-lede">OpenCode runs an open-source coding agent across the terminal, an IDE extension, and a desktop app. Mneme has an <strong>experimental</strong> adapter for the terminal command-line interface (CLI): it checks Python file writes and edits against recorded architectural decisions (the decision records kept in the repository) before they land. If you run OpenCode in a terminal on a Python codebase and want those decisions enforced before a change lands, this page is for you. The adapter covers one surface and two Python operations. Race resistance has not been established, and it is not a supported integration. It is merged on <code>main</code>; no published release includes it yet.</p>
+    <p class="article-lede">OpenCode runs an open-source coding agent across the terminal, an IDE extension, and a desktop app. Mneme has an <strong>experimental</strong> adapter for the terminal command-line interface (CLI): it checks Python file writes and edits against recorded architectural decisions (the decision records kept in the repository) before they land. If you run OpenCode in a terminal on a Python codebase and want those decisions enforced before a change lands, this page is for you. The adapter covers one surface and two Python operations. Race resistance has not been established, and it is not a supported integration. Its Python bridge ships in mneme-hq 0.12.1; its OpenCode plugin loads from the source repository.</p>
   </header>
 
   <div class="article-body">
@@ -368,14 +368,14 @@
     <div class="callout"><p><strong>OpenCode coordinates execution across surfaces.</strong> Mneme&rsquo;s adapter attaches to the terminal CLI only. Coverage there does not imply coverage in the IDE extension or the desktop app.</p></div>
 
     <h2>The integration surface: OpenCode's tool hook</h2>
-    <p>OpenCode&rsquo;s plugin system exposes an <code>execute.before</code> hook that fires before a tool mutates files. This adapter registers on that hook in the terminal CLI only; it is not wired into the IDE extension or the desktop app. It runs <code>mneme check</code> against the team&rsquo;s recorded decisions, and a confirmed literal-rule violation makes OpenCode refuse the change. What is merged is narrower than the hook surface: two Python operations on the terminal CLI.</p>
+    <p>OpenCode&rsquo;s plugin system exposes an <code>execute.before</code> hook that fires before a tool mutates files. This adapter registers on that hook in the terminal CLI only; it is not wired into the IDE extension or the desktop app. It runs <code>mneme check</code> against the team&rsquo;s recorded decisions, and a confirmed literal-rule violation makes OpenCode refuse the change. What the adapter covers is narrower than the hook surface: two Python operations on the terminal CLI.</p>
 
     <div style="overflow-x:auto;margin:2rem 0;">
     <table class="gov-table">
       <thead><tr><th>Hook / operation</th><th>Mneme action</th><th>Status</th></tr></thead>
       <tbody>
-        <tr><td><code>write</code> &mdash; new <code>.py</code> file</td><td>Checked before the write; a block makes OpenCode refuse it</td><td>Merged: new-file write</td></tr>
-        <tr><td><code>edit</code> &mdash; existing <code>.py</code> file</td><td>Checks only the lines the edit adds; a block makes OpenCode refuse it</td><td>Merged: existing-file edit</td></tr>
+        <tr><td><code>write</code> &mdash; new <code>.py</code> file</td><td>Checked before the write; a block makes OpenCode refuse it</td><td>Experimental: new-file write</td></tr>
+        <tr><td><code>edit</code> &mdash; existing <code>.py</code> file</td><td>Checks only the lines the edit adds; a block makes OpenCode refuse it</td><td>Experimental: existing-file edit</td></tr>
         <tr><td>after-execution and session-idle hooks</td><td>No advisory pass is wired</td><td>Not implemented</td></tr>
         <tr class="accent-row"><td>session compaction</td><td>Evaluated and closed &mdash; the completed experiment returned a NULL verdict (no measurable effect)</td><td>Closed (NULL verdict)</td></tr>
       </tbody>

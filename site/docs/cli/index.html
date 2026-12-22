@@ -525,7 +525,7 @@ Migrated .mneme/project_memory.json: decision_index is now authoritative.</pre>
     </div>
 
     <div class="callout">
-      <p><strong>Mode semantics.</strong> <code>strict</code> exits non-zero on any violation, making it suitable as a merge gate. <a href="#advisories">Advisories</a> aren&rsquo;t violations. <code>warn</code> exits zero for every verdict (an INCOMPLETE evaluation still exits <code>2</code>), useful while a team is still shaping its decision corpus and does not want a noisy corpus to block work.</p>
+      <p><strong>Mode semantics.</strong> <code>strict</code> exits non-zero on any violation, making it suitable as a merge gate. <a href="#advisories">Advisories</a>, matches that Mneme reports without blocking, aren&rsquo;t violations. <code>warn</code> exits zero for every verdict (an INCOMPLETE evaluation still exits <code>2</code>), useful while a team is still shaping its decision corpus and does not want a noisy corpus to block work.</p>
     </div>
 
     <div class="callout">
@@ -769,7 +769,7 @@ Migrated .mneme/project_memory.json: decision_index is now authoritative.</pre>
           <thead><tr><th>Verdict</th><th>strict (default)</th><th>warn</th><th>Meaning</th></tr></thead>
           <tbody>
             <tr><td>PASS</td><td>0</td><td>0</td><td>No violations. The check can still report <a href="#advisories">advisories</a>.</td></tr>
-            <tr><td>WARN</td><td>1</td><td>0</td><td>A <code>"no X"</code> constraint matched, where X has one significant word. In <code>strict</code> mode the verdict stays WARN but the process exits non-zero; <code>warn</code> mode exits zero.</td></tr>
+            <tr><td>WARN</td><td>1</td><td>0</td><td>A <code>"no X"</code> constraint matched, where X has one <a href="#advisories">significant word</a>. In <code>strict</code> mode the verdict stays WARN but the process exits non-zero; <code>warn</code> mode exits zero.</td></tr>
             <tr><td>FAIL</td><td>2</td><td>0</td><td>Typed rule or anti-pattern hit. In <code>strict</code> mode this is a hard fail.</td></tr>
             <tr><td>INCOMPLETE</td><td>2</td><td>2</td><td>Evaluation could not complete (<code>evaluation_complete: false</code>). Never reported as PASS &mdash; machine consumers should fail open on their own terms.</td></tr>
           </tbody>
@@ -779,15 +779,15 @@ Migrated .mneme/project_memory.json: decision_index is now authoritative.</pre>
 
     <div class="exit-table" id="advisories">
       <div class="et-title">Advisories &middot; mneme check</div>
-      <p>From mneme-hq 0.12.1, a match on a <code>"no X"</code> constraint where X has two or more significant words is reported as an advisory. It doesn&rsquo;t block, even in strict mode. This covers prose constraints such as <code>no direct database access</code> and <code>FORBID_DEPENDENCY</code> names such as <code>left-pad</code>. A significant word has three or more letters or digits and isn&rsquo;t a common word such as &ldquo;use&rdquo; or &ldquo;the&rdquo;.</p>
+      <p>From mneme-hq 0.12.1, a match on a <code>"no X"</code> constraint where X has two or more significant words is reported as an advisory. It doesn&rsquo;t block, even in strict mode. Mneme checks these constraints only when <code>--query</code> selects their decision. This covers prose constraints such as <code>no direct database access</code> and <code>FORBID_DEPENDENCY</code> names such as <code>left-pad</code>. A significant word has three or more letters or digits and isn&rsquo;t a common word such as &ldquo;use&rdquo; or &ldquo;the&rdquo;.</p>
 <pre tabindex="0">ADVISORY [ADR-101] constraint "no direct database access" -- trigger: access
       Controllers use services
       ADVISORY under interim exception ADR-035-IE-879 (expires 2027-02-28): "no X" constraint 'no direct database access' matched 'access'; downgraded from WARN, not blocking. This is a reported match, not a pass.
 
 Result: PASS (1 advisory match(es) under interim exception ADR-035-IE-879; not blocking)</pre>
       <p>One matching word is enough to trigger these constraints, so strict mode was blocking files that had nothing to do with the rule. The advisory is a temporary measure while that problem stays <a class="ext" href="https://github.com/MnemeHQ/mneme/issues/879" target="_blank" rel="noopener">open</a>. Mneme can&rsquo;t tell a real violation of these constraints from a false match, so <strong>real violations don&rsquo;t block either</strong>.</p>
-      <p><strong>What still blocks.</strong> Typed rules, anti-patterns, and <code>"no X"</code> constraints with one significant word, such as <code>no mongodb</code>. If a longer constraint has to block, write it as a <code>FORBID_LITERAL</code> rule or an anti-pattern.</p>
-      <p><strong>When it ends.</strong> The exception applies through 28 February 2027 (UTC). From 1 March 2027 the installed version blocks on these matches again, without an upgrade. To restore blocking now, set <code>MNEME_INTERIM_879=off</code> where <code>mneme</code> or your agent host runs.</p>
+      <p><strong>What still blocks.</strong> Typed rules, anti-patterns, and <code>"no X"</code> constraints with one significant word, such as <code>no mongodb</code>. If a longer constraint has to block, write it as a <code>FORBID_LITERAL</code> rule. An anti-pattern of several words also blocks, but only when <code>--query</code> selects its decision and the whole phrase appears.</p>
+      <p><strong>When it ends.</strong> The output calls this an interim exception. It applies through 28 February 2027 (UTC). From 1 March 2027 the installed version blocks on these matches again, without an upgrade. To restore blocking now, set <code>MNEME_INTERIM_879=off</code> where <code>mneme</code> or your agent host runs.</p>
       <p><strong>Where advisories appear.</strong> The command line prints them, <code>--json</code> adds an <code>advisories</code> list, and the Claude Code hook passes them to the agent. Other integrations may let the change through without showing the advisory. A JSON verdict can be <code>PASS</code> while <code>advisories</code> has entries, so scripts should read both.</p>
     </div>
 
