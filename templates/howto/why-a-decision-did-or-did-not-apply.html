@@ -182,7 +182,7 @@ python -m json.tool verdict.json</pre>
     <h3>Claude Code isn&rsquo;t blocked</h3>
     <p>Replay the hook with a recorded payload, a JSON file shaped like the one Claude Code sends, to see what it does. <a href="/docs/how-to/stop-agent-crossing-architectural-boundary/">Stop an AI coding agent from crossing an architectural boundary</a> has the payload files. Four causes can be replayed; check them in this order:</p>
     <ul class="plain">
-      <li><strong>No memory file found.</strong> The hook allows the write, prints nothing and exits 0. For a file write it looks for <code>.mneme/project_memory.json</code> in that file&rsquo;s directory and each parent; for shell commands and the end-of-turn check it starts from the session&rsquo;s working directory. If it finds no file there, it uses the path in the <code>MNEME_MEMORY</code> environment variable, if you set one. Keep the memory file at that name in the repository the agent edits. Run from a directory outside the repository, the hook shows this case:</li>
+      <li><strong>No memory file found.</strong> The hook allows the write and exits 0. It prints nothing, unless the <code>MNEME_MEMORY</code> environment variable names a file that doesn&rsquo;t exist. For a file write it looks for <code>.mneme/project_memory.json</code> in that file&rsquo;s directory and each parent; for shell commands and the end-of-turn check it starts from the session&rsquo;s working directory. If it finds no file there, it uses the path in <code>MNEME_MEMORY</code>, if you set one. Keep the memory file at that name in the repository the agent edits. Run from a directory outside the repository, the hook shows this case:</li>
     </ul>
     <pre class="term-block" data-fixture="cmd">repo=$PWD
 mkdir -p ../outside
