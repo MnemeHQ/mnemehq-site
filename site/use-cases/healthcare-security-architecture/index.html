@@ -212,7 +212,7 @@
       "description": "Your team decided patient records never go into application logs. When a coding agent writes logger.debug(patient.to_dict()) into the records service, Mneme stops the change on that exact text. Security decisions written as ADRs become FORBID_LITERAL, FORBID_NUMERIC_ABOVE or FORBID_DEPENDENCY rules that mneme check runs.",
       "url": "https://mnemehq.com/use-cases/healthcare-security-architecture/",
       "datePublished": "2026-12-01",
-      "dateModified": "2026-12-16",
+      "dateModified": "2026-12-23",
       "author": {
         "@type": "Person",
         "name": "Theo Valmis",
@@ -267,15 +267,15 @@
 
   <div class="section-wrap">
     <div class="section-eyebrow">The problem</div>
-    <h2 class="section-title">Patient record logging</h2>
+    <h2 class="section-title">Patient records in debug logs</h2>
     <p class="prose">In this example, your security architects require the records service to log only the record ID and operation, because more people can read the logs. That&rsquo;s ADR-318, an architecture decision record (ADR) in <code>docs/adr/</code>.</p>
-    <p class="prose" style="margin-top:1rem;">While adding an appointment reminder opt-out, an agent leaves <code>logger.debug(patient.to_dict())</code> in <code>src/records/reminders.py</code>. Debug logging is off in production, so nobody notices. When an engineer later turns it on to chase a bug, whole patient records go to the logs.</p>
+    <p class="prose" style="margin-top:1rem;">While adding an appointment reminder opt-out, an agent leaves <code>logger.debug(patient.to_dict())</code> in <code>src/records/reminders.py</code>. Debug logging is off in production, so the line goes unnoticed. When an engineer later turns it on to chase a bug, whole patient records go to the logs.</p>
     <p class="prose" style="margin-top:1rem;">With that line banned, Mneme stops the change and the output provides you with ADR-318.</p>
   </div>
 
   <div class="section-wrap">
     <div class="section-eyebrow">What changes</div>
-    <h2 class="section-title">Checking the logs</h2>
+    <h2 class="section-title">Finding out what was exposed</h2>
     <p class="prose">If the statement reaches production, the team has to find out whether debug logging was on, what was logged and who had access. A check for that exact line means a reviewer doesn&rsquo;t have to spot it.</p>
 
     <aside class="cta-band hub-band" aria-label="Estimate the payback">
@@ -289,7 +289,7 @@
 
   <div class="section-wrap">
     <div class="section-eyebrow">Guidance</div>
-    <h2 class="section-title">What agent instructions don&rsquo;t check</h2>
+    <h2 class="section-title">Instructions don&rsquo;t check the code</h2>
     <p class="prose">The agent might read ADR-318 in <code>CLAUDE.md</code>, or look it up with Mneme&rsquo;s <code>/mneme:context</code> command, which returns the decisions that match a task. The agent may still ignore ADR-318, and neither of those checks the file it writes.</p>
   </div>
 
