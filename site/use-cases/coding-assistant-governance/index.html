@@ -212,7 +212,7 @@
       "description": "Claude Code, Copilot and Cursor can each write a database call that skips your tenant filter. Mneme stops the banned call and provides you with the decision behind it.",
       "url": "https://mnemehq.com/use-cases/coding-assistant-governance/",
       "datePublished": "2026-04-15",
-      "dateModified": "2026-12-17",
+      "dateModified": "2026-12-23",
       "author": {
         "@type": "Person",
         "name": "Theo Valmis",
@@ -267,7 +267,7 @@
 
   <div class="section-wrap">
     <div class="section-eyebrow">The problem</div>
-    <h2 class="section-title">The same query from two assistants</h2>
+    <h2 class="section-title">Two assistants make the same mistake</h2>
     <p class="prose">In this example, HTTP handlers go through the data layer, which filters by customer. The team recorded this as ADR-004, an architecture decision record (ADR).</p>
     <p class="prose" style="margin-top:1rem;">One developer uses Claude Code and another uses GitHub Copilot. Both ask for a search endpoint, and both assistants write <code>db.execute(</code> into the handler, skipping the customer filter.</p>
     <p class="prose" style="margin-top:1rem;">With that call banned in a Mneme rule, Mneme stops the change and the output provides you with the file and ADR-004.</p>
@@ -275,7 +275,7 @@
 
   <div class="section-wrap">
     <div class="section-eyebrow">What changes</div>
-    <h2 class="section-title">The same review comment twice</h2>
+    <h2 class="section-title">Reviewers have to catch it twice</h2>
     <p class="prose">Both pull requests need the same review comment. Miss it once, and one customer could see another&rsquo;s data.</p>
 
     <aside class="cta-band hub-band" aria-label="Estimate the payback">
@@ -289,13 +289,13 @@
 
   <div class="section-wrap">
     <div class="section-eyebrow">Context</div>
-    <h2 class="section-title">Instructions files drift apart</h2>
+    <h2 class="section-title">Each assistant has its own instructions file</h2>
     <p class="prose">Each assistant has its own instructions file, and none of those files checks what gets written. One rule checks the code, whichever tool wrote it.</p>
   </div>
 
   <div class="section-wrap" id="evidence">
     <div class="section-eyebrow">Test repository</div>
-    <h2 class="section-title">A direct query in a handler</h2>
+    <h2 class="section-title">Testing the database query rule</h2>
     <p class="prose">The ban goes in the Constraints section of the ADR. It&rsquo;s an exact-text rule (<code>FORBID_LITERAL</code>), for request handlers:</p>
     <div class="code-block">
       <div class="code-block-label">docs/adr/ADR-004-handlers-and-the-database.md (Constraints section)</div>
