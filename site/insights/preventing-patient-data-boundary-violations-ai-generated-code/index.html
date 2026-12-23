@@ -81,7 +81,7 @@
       "description": "AI coding agents can wire patient records into analytics code that passes every test. How to turn patient data boundaries into checks that block the change.",
       "url": "https://mnemehq.com/insights/preventing-patient-data-boundary-violations-ai-generated-code/",
       "datePublished": "2026-12-03",
-      "dateModified": "2026-12-03",
+      "dateModified": "2026-12-23",
       "author": {
         "@type": "Person",
         "name": "Theo Valmis",
@@ -414,7 +414,7 @@ def engagement_metrics():
   <li><strong>Identifiers written to logs.</strong> A debugging line prints a patient object or a record identifier into an application log that a wider group can read. The Common Weakness Enumeration (CWE), a public catalogue of software weaknesses, lists this as <a href="https://cwe.mitre.org/data/definitions/532.html" target="_blank" rel="noopener">CWE-532</a>, <!-- voice-ok: verbatim CWE name -->"Insertion of Sensitive Information into Log File".</li>
   <li><strong>A model call that skips the approved gateway.</strong> An agent adds a direct client for an external AI service so it can summarise notes, instead of the gateway the team approved for any traffic that carries patient data.</li>
 </ul>
-<p>A static check reads source code without running it, and it handles these cases unevenly. The restricted import and the gateway bypass leave text in a source file: an import, a client library, a host name. Leaked identifiers in logs depend on what a variable holds when the program runs, and reading the file cannot tell you that.</p>
+<p>A static check reads source code without running it, and it handles these cases unevenly. The restricted import and the gateway bypass leave text in a source file: an import, a client library, a host name. Leaked identifiers in logs depend on what a variable holds when the program runs, and reading the file cannot tell you that. A rule can still ban one known statement, as in our <a href="/use-cases/healthcare-security-architecture/">tested example of a debug line that logs whole patient records</a>.</p>
 
 <h2 id="write-the-boundary-as-a-rule">Write the boundary as a rule a machine can check</h2>
 <p>Many teams already record decisions like this in an architecture decision record (ADR), a short document that states one decision and why it was made. An ADR explains the boundary to a person. A coding agent or a continuous integration (CI) job, the automated build that runs on every change, does not read it. The decision needs a second form: a rule with exact semantics.</p>
