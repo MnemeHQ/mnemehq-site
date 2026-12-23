@@ -9,7 +9,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "site" / "use-cases"
 HUB = (ROOT / "index.html").read_text(encoding="utf-8")
-SUB_HUBS = ("ai-coding-workflows", "architecture-decisions", "platform-data-ui-standards")
+SUB_HUBS = ("ai-coding-workflows", "architecture-decisions", "platform-data-ui-standards",
+            "security")
 SLUGS = sorted(p.parent.name for p in ROOT.glob("*/index.html") if p.parent.name not in SUB_HUBS)
 LINK_RE = re.compile(r'<a href="/use-cases/([a-z0-9-]+)/" class="collection-link">(.*?)</a>')
 CARD_RE = re.compile(
