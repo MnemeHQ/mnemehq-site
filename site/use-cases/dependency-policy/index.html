@@ -290,14 +290,14 @@
     <div class="section-eyebrow">The problem</div>
     <h2 class="section-title">A package outside the approved list</h2>
     <p class="prose">In this example, your security team keeps a list of approved packages. Services make web requests through <code>platform_http</code>, and <code>requests</code> isn&rsquo;t on the list. ADR-218, an architecture decision record (ADR), sets that rule.</p>
-    <p class="prose" style="margin-top:1rem;">An agent is asked for an exchange rate report. It writes <code>import requests</code> in <code>services/reports/exchange_rates.py</code>, because that package appears in many Python examples. The report works, and your service now depends on a package your security team hasn&rsquo;t approved.</p>
+    <p class="prose" style="margin-top:1rem;">An agent is asked for an exchange rate report. It writes <code>import requests</code> in <code>services/reports/exchange_rates.py</code>, because that package appears in many Python examples. The report works. Your service now uses an unapproved package.</p>
     <p class="prose" style="margin-top:1rem;">With that import banned in <code>services/</code>, Mneme stops the change and the output provides you with ADR-218.</p>
   </div>
 
   <div class="section-wrap">
     <div class="section-eyebrow">What changes</div>
     <h2 class="section-title">Removing a package later</h2>
-    <p class="prose">Once a package ships, someone has to track its security fixes. Removing it means rewriting every file that uses it and testing those services again.</p>
+    <p class="prose">Your team must track security fixes for the package once it ships. Removing it means updating every file that uses it and retesting the services.</p>
 
     <aside class="cta-band hub-band" aria-label="Estimate the payback">
       <h3>What do repeat violations cost you?</h3>
@@ -311,7 +311,7 @@
   <div class="section-wrap">
     <div class="section-eyebrow">Context</div>
     <h2 class="section-title">What a vulnerability scan covers</h2>
-    <p class="prose">A dependency scanner looks for packages with known vulnerabilities. A package can pass that scan and still not be on your approved list. Mneme checks for the imports you ban.</p>
+    <p class="prose">A dependency scanner looks for packages with known vulnerabilities. An unapproved package can pass the scan. Mneme checks for the imports you ban.</p>
   </div>
 
   <div class="section-wrap" id="evidence">

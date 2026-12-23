@@ -290,14 +290,14 @@
     <div class="section-eyebrow">The problem</div>
     <h2 class="section-title">Skipping the signature check</h2>
     <p class="prose">In this example, your API identifies users by a signed token. One library, <code>libs/auth</code>, checks the signature on every request. ADR-224, an architecture decision record (ADR), says services must use it.</p>
-    <p class="prose" style="margin-top:1rem;">An agent adds an endpoint that needs the current user. In <code>services/api/session.py</code> it calls <code>jwt.decode()</code> itself and turns signature checking off. Anyone can now write a token with another user&rsquo;s ID, and the endpoint will accept it.</p>
+    <p class="prose" style="margin-top:1rem;">An agent adds an endpoint that needs to identify the user. In <code>services/api/session.py</code> it calls <code>jwt.decode()</code> itself and turns signature checking off. Anyone can now write a token with another user&rsquo;s ID, and the endpoint will accept it.</p>
     <p class="prose" style="margin-top:1rem;">With <code>jwt.decode(</code> banned in <code>services/</code>, Mneme stops the change and the output provides you with ADR-224.</p>
   </div>
 
   <div class="section-wrap">
     <div class="section-eyebrow">What changes</div>
     <h2 class="section-title">After a login flaw ships</h2>
-    <p class="prose">Your team has to fix the endpoint, search the logs for forged tokens and check whose accounts were accessed. Customers may need to be told.</p>
+    <p class="prose">Your team has to fix the endpoint, search the logs for forged tokens and check whose accounts were accessed. You may need to notify customers.</p>
 
     <aside class="cta-band hub-band" aria-label="Estimate the payback">
       <h3>What do repeat violations cost you?</h3>
@@ -311,7 +311,7 @@
   <div class="section-wrap">
     <div class="section-eyebrow">Context</div>
     <h2 class="section-title">Tests with valid tokens</h2>
-    <p class="prose">A test that signs in with a real token passes with or without the signature check. The gap only shows when someone sends a forged one.</p>
+    <p class="prose">A test that signs in with a real token passes with or without the signature check. The problem appears when a forged token is used.</p>
   </div>
 
   <div class="section-wrap" id="evidence">
