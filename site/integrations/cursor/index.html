@@ -3,29 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cursor Governance: ADR Enforcement via Rules Export — Mneme HQ</title>
+  <title>Grok Build (formerly Cursor) Governance: ADR Rules Export — Mneme HQ</title>
   <link rel="preload" href="/assets/fonts/InstrumentSerif-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/base.css?v=20261204b">
   <link rel="stylesheet" href="/assets/css/surface-v1.css?v=20261210e">
-  <meta name="description" content="Cursor governance for AI-assisted teams. Mneme HQ holds the structured decision corpus and generates ADR-backed rules into Cursor with a single command — with conflict resolution and versioning that flat Cursor Rules files lack." />
+  <meta name="description" content="Generate Grok Build project rules from Mneme decisions using the existing Cursor rules export. The rules provide context; check generated changes in CI." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
   <link rel="canonical" href="https://mnemehq.com/integrations/cursor/" />
   <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mneme HQ" />
-  <meta property="og:title" content="Cursor Governance — Mneme HQ" />
-  <meta property="og:description" content="Cursor governance for AI-assisted teams. Mneme HQ holds the structured decision corpus and generates ADR-backed rules into Cursor with a single command — with conflict resolution and versioning that flat Cursor Rules files lack." />
+  <meta property="og:title" content="Grok Build (formerly Cursor) Governance — Mneme HQ" />
+  <meta property="og:description" content="Generate Grok Build project rules from Mneme decisions using the existing Cursor rules export. The rules provide context; check generated changes in CI." />
   <meta property="og:url" content="https://mnemehq.com/integrations/cursor/" />
   <meta property="og:image" content="https://mnemehq.com/integrations/cursor/og-v2.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="Integration: Mneme HQ + Cursor. One structured corpus. Exported to Cursor Rules, enforced via Claude Code hooks." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Cursor Governance — Mneme HQ" />
-  <meta name="twitter:description" content="Cursor governance for AI-assisted teams. Mneme HQ holds the structured decision corpus and generates ADR-backed rules into Cursor with a single command — with conflict resolution and versioning that flat Cursor Rules files lack." />
+  <meta name="twitter:title" content="Grok Build (formerly Cursor) Governance — Mneme HQ" />
+  <meta name="twitter:description" content="Generate Grok Build project rules from Mneme decisions using the existing Cursor rules export. The rules provide context; check generated changes in CI." />
   <meta name="twitter:image" content="https://mnemehq.com/integrations/cursor/og-v2.png" />
 <meta name="twitter:image:alt" content="Integration: Mneme HQ + Cursor. One structured corpus. Exported to Cursor Rules, enforced via Claude Code hooks." />
   <meta name="author" content="Theo Valmis" />
@@ -211,11 +211,11 @@
       },
       {
         "@type": "Article",
-        "headline": "Mneme HQ + Cursor",
-        "description": "Keep architectural decisions in Mneme HQ. Surface them as Cursor Rules with a single generate command — with conflict resolution and versioning that flat Cursor Rules files lack.",
+        "headline": "Mneme HQ + Grok Build (formerly Cursor)",
+        "description": "Generate Grok Build project rules from Mneme decisions using the existing Cursor rules export. The rules provide context; check generated changes in CI.",
         "url": "https://mnemehq.com/integrations/cursor/",
         "datePublished": "2026-05-07",
-        "dateModified": "2026-08-24",
+        "dateModified": "2026-12-22",
         "author": {"@type": "Person", "name": "Theo Valmis", "url": "https://mnemehq.com/founder/"},
         "publisher": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/", "logo": {"@type": "ImageObject", "url": "https://mnemehq.com/logo-v3.png"}},
         "image": "https://mnemehq.com/integrations/cursor/og-v2.png",
@@ -224,9 +224,9 @@
       {
         "@type": "FAQPage",
         "mainEntity": [
-          {"@type": "Question", "name": "Does Mneme replace Cursor Rules entirely?", "acceptedAnswer": {"@type": "Answer", "text": "No — Mneme generates the Cursor Rules file from a structured source. Cursor still reads .cursor/rules/ at session start; the difference is that the file is now a derived artifact with precedence resolution and version history rather than a manual document."}},
+          {"@type": "Question", "name": "Does Mneme replace Cursor Rules entirely?", "acceptedAnswer": {"@type": "Answer", "text": "No. Mneme generates the rules file from recorded decisions. Grok Build documents support for .cursor/rules/*.mdc; the generated file is model guidance, not an enforcement hook."}},
           {"@type": "Question", "name": "Can I edit .cursor/rules/mneme.mdc directly while Mneme is in place?", "acceptedAnswer": {"@type": "Answer", "text": "You can, but the next regenerate will overwrite it. The recommended workflow is to update project_memory.json and re-run mneme cursor generate. That way the change is tracked as a decision-record edit rather than a quiet rule-file change."}},
-          {"@type": "Question", "name": "Does this work with Cursor's MCP integration?", "acceptedAnswer": {"@type": "Answer", "text": "Since 0.9.0, Mneme ships a generic local stdio MCP server for decision retrieval and non-authoritative proposals. This page does not claim verified Cursor-specific MCP configuration or compatibility; the validated Cursor path documented here remains the rules export."}}
+          {"@type": "Question", "name": "Does this work with Grok Build's MCP integration?", "acceptedAnswer": {"@type": "Answer", "text": "Mneme ships a local stdio Decision MCP server. Grok Build documents MCP support, but Mneme has not validated its server on the new hosts."}}
         ]
       }
     ]
@@ -343,90 +343,57 @@
 <article class="article-wrap">
   <header class="article-header">
     <div class="article-eyebrow">
-      <span class="eyebrow-tag">Integration &middot; Cursor</span>
+      <span class="eyebrow-tag">Integration &middot; Rules export</span>
       <span class="eyebrow-dot"></span>
       <span class="eyebrow-meta">4 min read &nbsp;·&nbsp; May 2026</span>
     </div>
-    <h1>Cursor Governance</h1>
-    <p class="article-lede">Cursor coordinates execution; Mneme enforces architectural intent. Cursor Rules are one surface that intent shows up on &mdash; generated from the decision corpus, structured, versioned, and resolved across conflicting rules before they reach Cursor. The two run side by side: Cursor as the harness, Mneme as the decision and control layer underneath it.</p>
+    <h1>Grok Build (formerly Cursor) Governance</h1>
+    <p class="article-lede">Mneme HQ generates project rules from recorded architectural decisions. Grok Build, formerly Cursor, still documents support for the same rules format. The generated file guides the model; a separate CI check evaluates the code it produces.</p>
   </header>
 
   <div class="article-body">
 
-    <h2>How it works together</h2>
+    <h2>Moving from Cursor to Grok Build</h2>
 
-    <p>Mneme generates the <code>.cursor/rules/mneme.mdc</code> file from the decision corpus when you run <code>mneme cursor generate</code> &mdash; regeneration is a manual step, not an automatic background process, so Cursor always reads the rule set you last generated: conflict-resolved and derived from the corpus rather than hand-maintained.</p>
+    <p>On November 30, 2026, <a href="https://grok.com/news/cursor-is-now-grok-build">SpaceXSI announced that Cursor became Grok Build</a>. Its desktop Agents Window still uses <a href="https://docs.grok.com/build/agents-window/rules">project rules in <code>.cursor/rules/</code></a>. The <a href="https://docs.grok.com/build/features/project-rules">Terminal UI also documents support for top-level <code>.mdc</code> files</a> but handles rule discovery differently. Keep the existing Mneme command and output path. Compatibility with these new host versions has not yet been tested by Mneme.</p>
 
-    <ul>
-      <li>Mneme HQ stores architectural decisions in <code>.mneme/project_memory.json</code> — typed, scoped, versioned</li>
-      <li>A single generate command writes a <code>.cursor/rules/mneme.mdc</code> file from the active decision corpus</li>
-      <li>Mneme's precedence engine resolves conflicts before generation — Cursor sees a clean, non-contradictory rule set</li>
-      <li>You edit decisions in Mneme; regenerate to update Cursor Rules</li>
-    </ul>
+    <h2>Generate project rules</h2>
 
-    <h2>What Mneme adds to the workflow</h2>
-
-    <ul>
-      <li><strong>Source of truth is structured JSON</strong> — not the <code>.cursor/rules/mneme.mdc</code> file itself</li>
-      <li><strong>Conflict resolution happens in Mneme</strong> before Cursor ever sees the rules</li>
-      <li>Decisions carry <code>rationale</code>, <code>supersedes</code>, and <code>status</code> fields — the generated rule file carries none of this</li>
-      <li>When you add Claude Code to the stack, Mneme's hook-level enforcement applies automatically — no migration</li>
-    </ul>
-
-    <h2>Setup</h2>
+    <p>The exporter retrieves decisions matching a query from <code>project_memory.json</code> and writes their text and constraints to <code>.cursor/rules/mneme.mdc</code>. Regenerate the file when the recorded decisions or task change.</p>
 
     <pre tabindex="0"><code>pip install "mneme-hq>=0.12.1"
-# Generate Cursor Rules from active decisions
 mneme cursor generate --memory .mneme/project_memory.json --query "service boundaries"</code></pre>
 
-    <h2>Recommended workflow</h2>
+    <p>Keep the output in <code>.cursor/rules/</code> at the repository root. The file is generated with <code>alwaysApply: false</code>, a description and a path pattern. Grok Build determines when the rule enters model context.</p>
 
-    <ol>
-      <li>Record decisions via <code>/mneme-record</code> (Claude Code) or edit <code>project_memory.json</code> directly</li>
-      <li>Regenerate before opening Cursor: <code>mneme cursor generate --memory .mneme/project_memory.json --query "..."</code></li>
-      <li>Commit both files — Mneme corpus is the source, <code>.cursor/rules/mneme.mdc</code> is the derived surface</li>
-    </ol>
+    <h2>Check changes in CI</h2>
 
-    <h2>If you use Cursor and Claude Code</h2>
+    <p>Rules export is the shipped Mneme integration. It provides model context and does not block file writes. Use <a href="/integrations/github-actions/">the CI check</a> on changes produced by Grok Build, or <a href="/integrations/claude-code/">the Claude Code hook</a> when running Claude Code separately.</p>
 
-    <p>Running both editors against the same codebase? Mneme keeps them consistent without duplication:</p>
+    <h2>Hooks and MCP</h2>
 
-    <ul>
-      <li>Cursor sessions use the generated <code>.cursor/rules/mneme.mdc</code> file for context injection</li>
-      <li>Claude Code sessions use the PreToolUse hook for enforcement</li>
-      <li>Both draw from the same Mneme corpus — one authoritative source, two surfaces</li>
-    </ul>
+    <p>Grok Build documents separate <a href="https://docs.grok.com/build/agents-window/hooks">Agents Window</a> and <a href="https://docs.grok.com/build/features/hooks">Terminal UI</a> hook contracts. Mneme has no shipped Grok Build hook adapter. A <a href="https://github.com/MnemeHQ/mneme/blob/22e63fc6e495f8649d43d9dbcbf72f110271893e/validation/cursor-hook-compat/m3-verdicts.md">Cursor 3.17.8 experiment</a> demonstrated direct-edit blocking through a transport wrapper, with partial mutation coverage. That result does not establish compatibility with Grok Build.</p>
+
+    <p>Mneme also ships a <a href="/integrations/mcp/">local stdio Decision MCP server</a>. Grok Build documents MCP configuration, including <a href="https://docs.grok.com/build/agents-window/mcp">compatibility with <code>.cursor/mcp.json</code></a>. Mneme has not validated the new hosts with its server.</p>
 
     <div class="callout">
-      <p><strong>See how they compare.</strong> For a detailed breakdown of what each tool does and where they overlap, read the full comparison: <a href="/compare/cursor-rules/" style="color:var(--accent);text-decoration:none;">Mneme HQ vs Cursor Rules &rarr;</a></p>
+      <p><a href="/compare/cursor-rules/">Compare Mneme HQ with Cursor Rules</a> to see the difference between model instructions and decision checks.</p>
     </div>
-
-    <h2>What changes when you wire Mneme into Cursor</h2>
-
-    <p>Cursor's strength is interactive coding: an engineer types intent, the editor surfaces context, the model responds. The <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.cursor/rules/mneme.mdc</code> file is how that context arrives at the model. Without governance, that rule file accumulates ad-hoc rules that the editor injects on every session &mdash; useful for personal preferences, weak as architectural enforcement.</p>
-
-    <p>With Mneme, the rules become a <em>generated artifact</em> rather than a hand-edited file. The decision corpus in <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">project_memory.json</code> is the source of truth; <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">mneme cursor generate</code> writes a scoped <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.cursor/rules/mneme.mdc</code> file that Cursor picks up automatically. Three things change in practice:</p>
-
-    <ul>
-      <li><strong>Rules get version-controlled with the code.</strong> Architectural decisions live in the same repo and same review process as the rest of the codebase. Changes show up in PR diffs.</li>
-      <li><strong>Conflicts get resolved deterministically.</strong> When two rules overlap (e.g. team-wide vs service-specific), the precedence engine picks the more specific scope. Cursor sees a single resolved view.</li>
-      <li><strong>The same corpus drives every other surface.</strong> Claude Code hooks and the GitHub Actions enforcement gate read the same JSON. The Cursor session, the terminal session, and CI all enforce the same decisions without duplication.</li>
-    </ul>
 
     <h2>FAQ</h2>
 
     <div class="faq-list" style="margin-top:1.5rem;">
       <details class="faq-item" style="border-top:1px solid var(--border); padding:1.05rem 0;">
         <summary style="cursor:pointer; font-size:0.92rem; color:var(--text); font-weight:500; list-style:none; position:relative; padding-right:2rem;">Does Mneme replace Cursor Rules entirely?</summary>
-        <div style="padding-top:0.85rem; font-size:0.85rem; color:var(--muted); line-height:1.8;">No &mdash; Mneme generates the Cursor Rules file from a structured source. Cursor still reads <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.cursor/rules/</code> at session start; the difference is that the file is now a derived artifact with precedence resolution and version history rather than a manual document. See <a href="/compare/cursor-rules/" style="color:var(--accent);">the full comparison</a>.</div>
+        <div style="padding-top:0.85rem; font-size:0.85rem; color:var(--muted); line-height:1.8;">No. Mneme generates the rules file from recorded decisions. Grok Build documents support for <code>.cursor/rules/*.mdc</code>; the generated file is model guidance, not an enforcement hook. See <a href="/compare/cursor-rules/" style="color:var(--accent);">the full comparison</a>.</div>
       </details>
       <details class="faq-item" style="border-top:1px solid var(--border); padding:1.05rem 0;">
         <summary style="cursor:pointer; font-size:0.92rem; color:var(--text); font-weight:500; list-style:none; position:relative; padding-right:2rem;">Can I edit <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.cursor/rules/mneme.mdc</code> directly while Mneme is in place?</summary>
         <div style="padding-top:0.85rem; font-size:0.85rem; color:var(--muted); line-height:1.8;">You can, but the next regenerate will overwrite it. The recommended workflow is to update <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">project_memory.json</code> and re-run <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">mneme cursor generate</code>. That way the change is tracked as a decision-record edit rather than a quiet rule-file change.</div>
       </details>
       <details class="faq-item" style="border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:1.05rem 0;">
-        <summary style="cursor:pointer; font-size:0.92rem; color:var(--text); font-weight:500; list-style:none; position:relative; padding-right:2rem;">Does this work with Cursor's MCP integration?</summary>
-        <div style="padding-top:0.85rem; font-size:0.85rem; color:var(--muted); line-height:1.8;">Since 0.9.0, Mneme ships a generic <a href="/integrations/mcp/" style="color:var(--accent);">local stdio MCP server</a> for decision retrieval and non-authoritative proposals. This page does not claim verified Cursor-specific MCP configuration or compatibility; the validated Cursor path documented here remains the rules export.</div>
+        <summary style="cursor:pointer; font-size:0.92rem; color:var(--text); font-weight:500; list-style:none; position:relative; padding-right:2rem;">Does this work with Grok Build's MCP integration?</summary>
+        <div style="padding-top:0.85rem; font-size:0.85rem; color:var(--muted); line-height:1.8;">Mneme ships a <a href="/integrations/mcp/" style="color:var(--accent);">local stdio Decision MCP server</a>. Grok Build documents MCP support, but Mneme has not validated its server on the new hosts.</div>
       </details>
     </div>
 
@@ -444,7 +411,7 @@ mneme cursor generate --memory .mneme/project_memory.json --query "service bound
 
     <div class="cta-block integration-end-cta">
   <span class="integration-end-cta__eyebrow">Continue</span>
-  <h2>Ready to govern Cursor?</h2>
+  <h2>Set up Grok Build rules</h2>
   <p>The setup chooser shows what Mneme covers for this tool and links the matching guide.</p>
   <div class="integration-end-cta__actions">
     <a href="/setup/#setup=cursor/full" class="cta-btn-primary" data-cta-intent="setup" data-cta-position="end" data-cta-component="end_block">Choose your setup</a>
