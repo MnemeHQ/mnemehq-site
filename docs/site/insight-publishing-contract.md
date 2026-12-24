@@ -64,6 +64,10 @@ For every `site/insights/<slug>/index.html`, the following must all be true:
 
 11. **A diagram reuses a primitive or is a documented exception** — an inline `<svg>` in the article body is a diagram unless it is a decorative icon marked `aria-hidden="true"`. A diagram either uses one of the canonical primitives in [`site/assets/css/diagrams-v2.css`](../../site/assets/css/diagrams-v2.css), which are HTML and CSS and contain no `<svg>`, or has an entry in [`docs/site/insight-diagram-exceptions.json`](insight-diagram-exceptions.json) keyed by the page slug and the diagram's exact `aria-label`, with a pattern and a rationale. `scripts/check_insights.py` (CI) fails on an unregistered or unlabelled diagram, on two diagrams sharing a label, on an exception that matches no diagram on its page, and on primitive markup without the stylesheet. The registry holds the 45 diagrams published before the rule (2026-11-13), each classified by reuse potential and ranked for consolidation. Shrink it as diagrams move to primitives; add to it only when no primitive fits.
 
+**Article layout**
+
+12. **The prose has its wrapper** — the article text sits in `<div class="article-body">`, which carries all paragraph, heading and list styling, and `<article>` and `<main>` close before the site footer. `scripts/new_article.py` adds both. For a page built another way, run `python scripts/wrap_article_body.py --write`.
+
 ## How to register a new insight
 
 After writing `site/insights/<slug>/index.html`, do the following before opening the PR:

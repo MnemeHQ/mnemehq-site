@@ -366,6 +366,8 @@
     <p class="byline">By <a href="/founder/">Theo Valmis</a><span class="sep">&middot;</span><time datetime="2026-11-14">November 2026</time></p>
   </header>
 
+  <div class="article-body">
+
 <h2 id="the-radar-moved-self-improving-harnesses-into-trial">The Radar moved self-improving harnesses into Trial</h2>
 <p>On November 4, 2026, Thoughtworks placed <a href="https://www.thoughtworks.com/radar/techniques/self-improving-harness" target="_blank" rel="noopener">self-improving harness</a> in the Trial ring of its Technology Radar. Trial means teams should try the technique on projects that can absorb some risk. A harness is everything around the model that turns a model call into a working agent: the prompts, context rules, workflows, skills, tools, memory and middleware (code that runs between the model and its tools). A self-improving harness reads its own execution traces and evaluation feedback, then proposes or makes changes to those parts.</p>
 <p>The Radar entry attaches two conditions. Teams should run bounded experiments with regression testing, and humans should set the objectives and the modification boundaries, then judge whether an improvement generalizes to new tasks.</p>
@@ -439,6 +441,8 @@
 <p>The checks run in CI and in coding agents including Claude Code, and the command-line interface (CLI) agents Codex CLI and Kiro CLI 3.0, where each agent's native write tools are checked before the write lands. In CI, strict mode fails the job on a violation (warn mode reports without failing), and each violation names the decision it broke. Decisions live in the <a href="/docs/decision-index/">Decision Index</a>, Mneme's persisted, versioned record of a repository's decisions, with each decision's lifecycle status and, where known, its source. It does not record who approved a decision.</p>
 <p>Gating a harness optimizer's promotion step on Mneme's results is not a shipped integration. Teams would wire it through their own pipeline: the optimizer opens a pull request, and the CI check runs on it like any other change. Mneme does not yet follow the base-branch practice above: its CI check reads the decision file from the pull request's own checkout. Until reading rules from a protected state ships, protect that file with code-owner rules, or an optimizer's pull request could edit the rule it is judged by.</p>
 
+  </div><!-- /.article-body -->
+
   <aside class="context-cta" data-mneme-cta="context" aria-label="Run the Architecture Audit">
     <div class="context-cta-eyebrow">Architecture Audit</div>
     <p class="context-cta-copy">See which of your engineering decisions a typed rule enforces today, before an optimizer starts editing the harness that applies them.</p>
@@ -463,6 +467,9 @@
     <div style="padding:0 1.25rem 1.25rem;color:var(--muted);font-size:0.88rem;line-height:1.8;">Keep the harness in version control and treat every optimizer edit as a proposal. Record the fixed constraints where the optimizer cannot edit them, check each proposed edit against them in CI using rules read from the protected base branch, keep held-out regression tests, and require a named owner to promote any edit that touches a recorded constraint.</div>
   </details>
 </section>
+
+</article>
+</main>
 
 <footer style="border-top: 1px solid var(--border); padding: 3rem 2rem 1.5rem; text-align: left;">
   <style>

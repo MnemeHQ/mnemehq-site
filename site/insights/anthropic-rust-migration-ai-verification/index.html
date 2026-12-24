@@ -169,6 +169,7 @@
     .article-body ul, .article-body ol { margin: 0 0 1.25rem 1.5rem; color: var(--muted); }
     .article-body li { margin-bottom: 0.5rem; }
     .article-body li strong { color: var(--text); font-weight: 500; }
+    .article-body pre, .article-body table:not([class]) { display: block; max-width: 100%; overflow-x: auto; margin-bottom: 1.25rem; }
 
     .callout { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; padding: 1.25rem 1.5rem; margin: 2rem 0; }
     .callout p { margin: 0; color: var(--muted); font-size: 0.88rem; }
@@ -374,6 +375,8 @@
     <p class="byline">By <a href="/founder/">Theo Valmis</a><span class="sep">&middot;</span><time datetime="2026-12-01">December 2026</time></p>
   </header>
 
+  <div class="article-body">
+
 <h2 id="what-anthropic-reported">What Anthropic reported</h2>
 <p>On November 25, 2026, Anthropic published <a href="https://www.anthropic.com/research/migrating-api-to-rust" target="_blank" rel="noopener">Migrating our Messages API to Rust</a>, an engineering account by Lance Martin and five Anthropic colleagues. The Messages API is the interface developers use to send requests to Claude models. The team moved it from Python to Rust while the Python version kept changing, without taking the service offline or freezing feature work. Public traffic moved to Rust in September 2026.</p>
 <p>Claude wrote a first version of the core request path in about a week. Most of the post is about what came after: proving that the new code did what the old code did. Anthropic reports that the finished migration uses about 70% less processor (CPU) time per request and more than 80% less memory per request, and cuts median time to first token, the wait before the first part of a reply arrives, by about 20%. Its first lesson is that verification, not code generation, is now the hard part.</p>
@@ -445,6 +448,8 @@
 <p>Accepting a candidate writes a new version into the Decision Index, the part of the memory file that keeps every version of every decision and each decision's lifecycle status, such as active or superseded. Acceptance does not turn on enforcement. A person activates the rule in a separate step. A person must run the command to accept, but the index does not record which person: it stores each version and its source, not an approver's name.</p>
 <p>The CI job reads its decisions from the PR's own checkout, so an agent that can edit the ADRs, the memory file or the workflow can weaken what it enforces. That weakness in Mneme's own check is the same exposure as Anthropic's weakened assertions, and the protection we recommend is required owner review on those files. We have not run Mneme on a migration like Anthropic's.</p>
 
+  </div><!-- /.article-body -->
+
   <aside class="context-cta" data-mneme-cta="context" aria-label="Run the Architecture Audit">
     <div class="context-cta-eyebrow">Architecture Audit</div>
     <p class="context-cta-copy">Before agents start a migration, see which of your recorded decisions a deterministic rule can enforce today and which still depend on a reviewer noticing.</p>
@@ -482,6 +487,9 @@
       <li><a href="/concepts/engineering-decision-governance/"><div class="rel-title">Engineering decision governance</div><p class="rel-desc">Which decisions govern a change, why, and with what evidence.</p></a></li>
     </ul>
   </section>
+
+</article>
+</main>
 
 <footer style="border-top: 1px solid var(--border); padding: 3rem 2rem 1.5rem; text-align: left;">
   <style>

@@ -29,6 +29,9 @@ Checks (all hard errors):
     ERROR  -- TechArticle/Article JSON-LD missing
     ERROR  -- TechArticle url does not match the article's canonical URL
     ERROR  -- TechArticle headline missing or empty
+  Article layout:
+    ERROR  -- the prose is not inside an .article-body element
+    ERROR  -- <article> or <main> is not closed before the site footer
   Hub schema:
     ERROR  -- slug missing from CollectionPage.hasPart on the hub
   Diagrams (docs/site/insight-diagram-exceptions.json):
@@ -50,6 +53,7 @@ from html import unescape
 from pathlib import Path
 
 import og_manifest
+from wrap_article_body import BODY_ELEMENT
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SITE_DIR = REPO_ROOT / "site"
@@ -499,16 +503,9 @@ def check_slug(
             f"`.article-body a {{ color: #8be0c8; ... }}` rule. Unstyled links render "
             f"the inaccessible browser-default blue on the dark background."
         )
-    # 9b. that rule only reaches links inside .article-body. Some builds put the
-    #     prose directly in <article class="article-wrap">, where it does not apply.
-    elif ('<article class="article-wrap">' in html and 'class="article-body' not in html
-          and not re.search(r"\.article-wrap > p a:not\(\[class\]\)[^{]*\{[^}]*color\s*:", html)):
-        errors.append(
-            f"Inline body links not styled in {slug}: the prose sits directly in "
-            f".article-wrap with no .article-body wrapper, so the `.article-body a` rule "
-            f"misses it. Wrap the prose in <div class=\"article-body\"> or add an "
-            f"`.article-wrap > p a:not([class])` colour rule."
-        )
+    # 9b. that rule, and all paragraph and heading spacing, only reaches prose
+    #     inside an .article-body element.
+    errors.extend(check_article_body(slug, html))
 
     # 10. contextual CTA placement and tracking (docs/site/cta-system.md):
     #     it follows the prose, so it sits before the FAQ, and every link in it
@@ -523,6 +520,29 @@ def check_slug(
             f"run python scripts/insert_mid_cta_band.py --write"
         )
 
+    return errors
+
+
+def check_article_body(slug: str, html: str) -> list[str]:
+    """The prose sits in an .article-body element, and <article> and <main> close
+    before the site footer."""
+    errors: list[str] = []
+    fix = "run python scripts/wrap_article_body.py --write"
+    start = html.find("<body")
+    body = html[start:] if start != -1 else html
+    if not BODY_ELEMENT.search(body):
+        errors.append(
+            f"No article-body element in {slug}: the prose loses its paragraph and "
+            f"heading spacing; {fix}"
+        )
+    footer = body.find("<footer style=")
+    content = body[:footer] if footer != -1 else body
+    for tag in ("</article>", "</main>"):
+        if tag not in content:
+            errors.append(
+                f"No {tag} before the site footer in {slug}: the footer is laid out "
+                f"inside the article; {fix}"
+            )
     return errors
 
 

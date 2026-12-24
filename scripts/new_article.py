@@ -46,6 +46,7 @@ from pathlib import Path
 
 from check_insight_types import CANONICAL_TYPES, type_href
 from insert_mid_cta_band import stamp as stamp_mid_cta_band
+from wrap_article_body import wrap as wrap_article_body
 
 REPO = Path(__file__).resolve().parent.parent
 SITE = REPO / "site"
@@ -205,6 +206,10 @@ def main(argv: list[str]) -> int:
     if leftover:
         print(f"FATAL: unresolved tokens after render: {leftover}", file=sys.stderr)
         return 1
+
+    # The template opens <article> but has no prose wrapper and no closing tags,
+    # because a body file may end with the CTA, FAQ and related panels.
+    html_text = wrap_article_body(html_text)
 
     # The template carries no mid-article band; place it at the end of the
     # first full section, as every other insight has it.
