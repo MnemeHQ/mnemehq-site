@@ -439,7 +439,7 @@
 
     <ul>
       <li><strong>A violation would cost more than a re-prompt.</strong> A banned package reaches main, or payments code imports the wrong database driver. If you can write the rule as forbidden text, Mneme HQ blocks the Edit or Write before the file changes.</li>
-      <li><strong>A path-specific rule has to hold.</strong> <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">services/payments/**</code> has different storage rules than <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">analytics/**</code>. Claude Code can load different guidance for each, from a subfolder <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">CLAUDE.md</code> or a rules file with a <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">paths</code> list, but it's still guidance. A Mneme <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">FORBID_LITERAL</code> rule can carry the same kind of path glob, and an edit to a matching file is blocked if it contains the forbidden text.</li>
+      <li><strong>A path-specific rule has to hold.</strong> <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">services/payments/**</code> has different storage rules than <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">analytics/**</code>. A subfolder <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">CLAUDE.md</code> or a path-scoped rules file can tell Claude this, and Claude can still ignore it. A Mneme <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">FORBID_LITERAL</code> rule limited to the same paths blocks the edit.</li>
       <li><strong>You have conflicting rules.</strong> If two instructions contradict each other, Claude may pick either one. In Mneme, a decision that supersedes another wins, then the one with the higher priority within the same scope label. If neither settles it, Mneme reports a conflict and your team decides.</li>
       <li><strong>You run more than one agent.</strong> CLAUDE.md is Claude Code's surface. Cursor reads <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.cursor/rules</code>; Codex reads <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">AGENTS.md</code>. Mneme keeps one set of decisions: hooks check supported agents' edits, <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">mneme cursor generate</code> writes a Cursor rules file, and CI checks changes from any tool.</li>
       <li><strong>Decision history matters.</strong> CLAUDE.md is a file you overwrite, so the reason for a change lives in git history at best. Mneme tracks <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">supersedes</code> chains, so you can trace which decision replaced which.</li>
@@ -447,15 +447,13 @@
 
     <h2>Can Mneme HQ and Claude Code memory be used together?</h2>
 
-    <p>Yes, and that's the setup we recommend. CLAUDE.md is for the context the model needs to do useful work in your repo: layout, commands, conventions, the kind of orientation a new contributor would get from a README.</p>
-
-    <p>If a line in CLAUDE.md says <em>always</em>, <em>never</em> or <em>must</em>, and you can write it as forbidden text, move it to Mneme. Leave build commands, layout and habits where they are.</p>
+    <p>Yes, and that's the setup we recommend. If a line in CLAUDE.md says <em>always</em>, <em>never</em> or <em>must</em>, and you can write it as forbidden text, move it to Mneme. Leave build commands, layout and habits where they are.</p>
 
     <h2>Why instructions cannot enforce</h2>
 
     <p>Claude Code adds CLAUDE.md to the conversation as a message after the system prompt, and its docs say there's no guarantee of strict compliance. If you don't approve each edit by hand, a broken rule is on disk before you see the diff.</p>
 
-    <p>The hook checks Edit and Write calls against your forbidden-text rules first, whether or not the model read them.</p>
+    <p>The hook checks each Edit and Write before the file changes, whether or not Claude read the rule.</p>
 
     <h2>Claude Code memory alternatives</h2>
 
@@ -503,7 +501,7 @@
 
     <div class="cta-block">
       <h3>Mneme HQ enforces architectural decisions at the source</h3>
-      <p>Structured decision schema, deterministic precedence engine, and hook-level enforcement for Claude Code. Open source, self-hosted, MIT licence.</p>
+      <p>Write the rule once, and a hook checks Claude Code's edits against it. Open source, self-hosted, MIT licence.</p>
       <p>See which decisions in your Claude Code memory files should remain context and which can become enforceable controls.</p>
       <a href="/audit/" class="btn-primary" data-cta-intent="audit" data-cta-position="end" data-cta-component="end_block" style="margin-right:0.5rem;">Run the Architecture Audit &rarr;</a>
       <a href="https://github.com/MnemeHQ/mneme" class="btn-primary" data-cta-intent="github" data-cta-position="end" data-cta-component="end_block" style="background:transparent;border:1px solid var(--border2);color:var(--text);">View on GitHub &rarr;</a>
