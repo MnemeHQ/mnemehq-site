@@ -248,9 +248,8 @@
       {
         "@type": "FAQPage",
         "mainEntity": [
-          {"@type": "Question", "name": "Can I keep my CLAUDE.md and use Mneme HQ?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. CLAUDE.md stays as the human-readable intent surface that onboards engineers and gives the model narrative context. Mneme holds the subset of decisions that must be enforced, as typed rules. The instructions file explains; Mneme enforces. They operate on different layers and do not conflict."}},
-          {"@type": "Question", "name": "Does Mneme HQ replace CLAUDE.md?", "acceptedAnswer": {"@type": "Answer", "text": "No. It is complementary, not a replacement. A CLAUDE.md is good at narrative onboarding and soft conventions; it is bad at guaranteeing a rule holds. Mneme does not try to be a prose doc. It takes the load-bearing rules out of the file and makes them deterministic and blocking, while CLAUDE.md keeps doing what prose does well."}},
-          {"@type": "Question", "name": "Why does CLAUDE.md stop working as it grows?", "acceptedAnswer": {"@type": "Answer", "text": "An instructions file is advisory context competing for attention in the model's window. As it grows, the model is more likely to skip rules, apply them inconsistently, or let later sessions drift from earlier intent. The rules are still correct; they are just no longer reliably applied. Enforcement that runs at edit time does not have this failure mode."}},
+          {"@type": "Question", "name": "Can I keep my CLAUDE.md and use Mneme HQ?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, keep it. CLAUDE.md gives the model context, and Mneme holds the rules that must block. The Claude Code integration guide covers the setup."}},
+          {"@type": "Question", "name": "Why does CLAUDE.md stop working as it grows?", "acceptedAnswer": {"@type": "Answer", "text": "It shares the model's context window with everything else in the session. As the file grows, the model is more likely to skip rules or apply them inconsistently. A hook checks the edit however long the file is."}},
           {"@type": "Question", "name": "Can CLAUDE.md rules apply to only part of a repo?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Claude Code reads CLAUDE.md files in subfolders when it works there, and a file in .claude/rules/ can list the paths it applies to. That controls which guidance Claude sees. It does not check the edit. A Mneme FORBID_LITERAL rule can also be limited to paths, and the hook blocks a Claude Code edit that breaks it."}},
           {"@type": "Question", "name": "Does this apply to AGENTS.md and Copilot instructions too?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. CLAUDE.md, AGENTS.md, .cursor/rules, and .github/copilot-instructions.md are the same pattern: markdown loaded as advisory context. Most are tied to one tool, AGENTS.md is read by several, and none is binding. Mneme checks the code itself against one set of decisions: before the edit is saved in agents with a Mneme hook, and in CI for the rest."}}
         ]
@@ -375,7 +374,7 @@
         </tr>
         <tr>
           <td>Audit</td>
-          <td>"The model read it": unprovable</td>
+          <td>No record of whether the model followed a rule</td>
           <td>Each violation names the decision, the rule and the path; CI can save the verdict as JSON</td>
         </tr>
         <tr>
@@ -387,17 +386,11 @@
     </table>
     </div>
 
-    <div class="callout">
-      <p><strong>In short:</strong> Claude reads CLAUDE.md and decides what to do with it. Mneme checks the edit against the rule, whatever Claude decided.</p>
-    </div>
-
-    <h2>They overlap on purpose</h2>
+    <h2>Which rules to move into Mneme</h2>
 
         <p>Think of your <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">CLAUDE.md</code> as the README the model reads: narrative context, onboarding, soft preferences, and how you think about the codebase. Then take the handful of rules in that file where a violation is a bug, not a style nit. If a rule can be written as forbidden text, record it as a Mneme decision with a <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">FORBID_LITERAL</code> rule, and the hook blocks a Claude Code edit that breaks it.</p>
 
-    <div class="callout">
-      <p><strong>Keep the prose. Promote the rules.</strong> The CLAUDE.md keeps the context. The rules that must hold go into Mneme, so they no longer depend on the model paying attention.</p>
-    </div>
+    <p>A rule you can't write as forbidden text stays in CLAUDE.md as guidance, and your reviewers still apply it.</p>
 
     <h2>When CLAUDE.md alone is enough</h2>
 
@@ -412,12 +405,12 @@
     <h2>When you have outgrown the file</h2>
 
     <ul>
-      <li><strong>The file has grown and the model started missing things.</strong> This is the most common trigger, and it is structural, not a wording problem; see <a href="/insights/why-claude-md-stops-scaling/" style="color:var(--accent);text-decoration:none;">why CLAUDE.md stops scaling</a>.</li>
-      <li><strong>A rule has to block, not suggest.</strong> "Never call the payments API directly from the UI layer" is not a preference. If it can be ignored, it will eventually be ignored.</li>
-      <li><strong>One area needs a rule that holds.</strong> A rules file for your UI folder can tell Claude not to call the payments API, and Claude can still write the call. A forbidden-text rule limited to that folder blocks a Claude Code edit that contains it.</li>
-      <li><strong>You run more than one tool or agent.</strong> Keeping <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">CLAUDE.md</code>, <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.cursor/rules</code>, and a Copilot file in sync by hand is a losing game. Mneme checks changes from all of them against one set of decisions, in CI where the tool has no hook.</li>
+      <li><strong>The file has grown and the model started missing things.</strong> Rewording the file only helps so much; see <a href="/insights/why-claude-md-stops-scaling/" style="color:var(--accent);text-decoration:none;">why CLAUDE.md stops scaling</a>.</li>
+      <li><strong>A rule has to block.</strong> For example, UI code must never import the payments client.</li>
+      <li><strong>One area needs a rule that holds.</strong> A rules file for your UI folder can tell Claude not to import the payments client, and Claude can still write the import. A Mneme rule that forbids that import line in the UI folder blocks the edit.</li>
+      <li><strong>You run more than one tool or agent.</strong> You have to keep <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">CLAUDE.md</code>, <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.cursor/rules</code> and a Copilot file in sync by hand. Mneme checks changes from all of them against one set of decisions. Tools without a Mneme hook, such as Cursor and Copilot, are checked in CI.</li>
       <li><strong>Rules conflict.</strong> The org file says one thing and a team's file says another. Mneme orders the two decisions by which supersedes the other, then by priority within the same scope, and reports a tie for your team to settle.</li>
-      <li><strong>You need to prove it held.</strong> Compliance and incident review need "this decision blocked this edit," not "we wrote it down and hoped."</li>
+      <li><strong>A review needs the reason.</strong> When an edit breaks a rule, Mneme names the decision, the rule and the path. In CI you can save that verdict as JSON.</li>
     </ul>
 
     <h2>How they coexist, concretely</h2>
@@ -430,7 +423,7 @@
       <li>Add <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">mneme check</code> to CI so the same decisions gate pull requests, including those opened by agents.</li>
     </ol>
 
-    <p>The CLAUDE.md gets shorter and clearer (the enforcement-grade rules have moved out), and the rules that matter are checked on each supported Claude Code edit and on every pull request.</p>
+    <p>The CLAUDE.md gets shorter and clearer once those rules move out. Mneme checks them on each Edit, Write and MultiEdit in Claude Code, and on every pull request once CI is set up.</p>
 
     <h2>A note on Claude Code Memory specifically</h2>
 
@@ -441,17 +434,12 @@
     <div class="faq-list">
       <details class="faq-item">
         <summary>Can I keep my CLAUDE.md and use Mneme HQ?</summary>
-        <div class="faq-body">Yes. CLAUDE.md stays as the human-readable intent surface that onboards engineers and gives the model narrative context. Mneme holds the subset of decisions that must be enforced, as typed rules. The instructions file explains; Mneme enforces. They operate on different layers and do not conflict; see the <a href="/integrations/claude-code/">Claude Code integration guide</a>.</div>
-      </details>
-
-      <details class="faq-item">
-        <summary>Does Mneme HQ replace CLAUDE.md?</summary>
-        <div class="faq-body">No. It is complementary, not a replacement. A CLAUDE.md is good at narrative onboarding and soft conventions; it is bad at guaranteeing a rule holds. Mneme does not try to be a prose doc. It takes the load-bearing rules out of the file and makes them deterministic and blocking, while CLAUDE.md keeps doing what prose does well.</div>
+        <div class="faq-body">Yes, keep it. CLAUDE.md gives the model context, and Mneme holds the rules that must block. The <a href="/integrations/claude-code/">Claude Code integration guide</a> covers the setup.</div>
       </details>
 
       <details class="faq-item">
         <summary>Why does CLAUDE.md stop working as it grows?</summary>
-        <div class="faq-body">An instructions file is advisory context competing for attention in the model's window. As it grows, the model is more likely to skip rules, apply them inconsistently, or let later sessions drift from earlier intent. The rules are still correct; they are just no longer reliably applied. Enforcement that runs at edit time does not have this failure mode; the full argument is in <a href="/insights/why-claude-md-stops-scaling/">why CLAUDE.md stops scaling</a>.</div>
+        <div class="faq-body">It shares the model's context window with everything else in the session. As the file grows, the model is more likely to skip rules or apply them inconsistently. A hook checks the edit however long the file is. The full argument is in <a href="/insights/why-claude-md-stops-scaling/">why CLAUDE.md stops scaling</a>.</div>
       </details>
 
       <details class="faq-item">
@@ -471,7 +459,7 @@
     <div class="related-panel-label" id="related-panel-label">Related governance concepts</div>
     <ul class="related-list">
       <li><a href="/concepts/governance-before-generation/"><div class="rel-title">Governance before generation</div><p class="rel-desc">Enforce architectural constraints before the model produces output, not after it ships.</p></a></li>
-      <li><a href="/concepts/deterministic-enforcement/"><div class="rel-title">Deterministic enforcement</div><p class="rel-desc">Same input, same verdict, every time: the property an advisory file cannot offer.</p></a></li>
+      <li><a href="/concepts/deterministic-enforcement/"><div class="rel-title">Deterministic enforcement</div><p class="rel-desc">Same input, same verdict, every time: the hook does not depend on how the model reads a file.</p></a></li>
       <li><a href="/concepts/precedence-semantics/"><div class="rel-title">Precedence semantics</div><p class="rel-desc">Ordered rules that resolve overlapping decisions in a fixed order: supersession, then priority within a scope. A tie is reported as a conflict for your team to resolve.</p></a></li>
       <li><a href="/concepts/governance-infrastructure/"><div class="rel-title">Governance infrastructure</div><p class="rel-desc">The platform layer that encodes, distributes, versions, and enforces decisions across agents and CI.</p></a></li>
     </ul>
