@@ -299,7 +299,7 @@
       <span class="eyebrow-meta">9 min read &nbsp;·&nbsp; May 2026</span>
     </div>
     <h1>Precedence Semantics</h1>
-    <p class="article-lede">In January a team decides how its services access data. In April it writes a second decision on the same subject. Mneme, an open-source tool that checks code changes against a team&rsquo;s architecture decision records (ADRs), works out which one applies when you import them, or reports that it can&rsquo;t.</p>
+    <p class="article-lede">In January a team decides how its services access data. In April it writes a second decision under the same scope, the name that says what a decision covers. Mneme, an open-source tool that checks code changes against a team&rsquo;s architecture decision records (ADRs), works out which one applies when you import them, or reports that it can&rsquo;t.</p>
   </header>
 
   <div class="article-body">
@@ -368,7 +368,7 @@
     <ol>
       <li><strong>Status.</strong> Only accepted decisions compete. Proposed, deprecated, and superseded ADRs are excluded from the active set.</li>
       <li><strong>Explicit supersession.</strong> A decision that another accepted decision names in <code>supersedes: [ADR-0017]</code> is removed.</li>
-      <li><strong>Same-scope priority.</strong> Each ADR sets a <code>priority</code>: <code>foundational</code>, <code>normal</code> or <code>exception</code>, from highest to lowest. When two accepted decisions share a scope, the higher one wins and the other is not enforced. An ADR marked <code>exception</code> therefore loses to the others in its scope.</li>
+      <li><strong>Same-scope priority.</strong> Each ADR sets a <code>priority</code>: <code>foundational</code>, <code>normal</code> or <code>exception</code>, from highest to lowest. When two accepted decisions share a scope, the higher one wins and the other is not enforced. Despite its name, <code>exception</code> is the lowest priority: an ADR with it loses to any <code>foundational</code> or <code>normal</code> ADR in its scope.</li>
     </ol>
 
     <h3>When two decisions tie</h3>
@@ -397,7 +397,7 @@ scope: services             scope: services</code></pre>
 
     <h3>A narrower scope does not override a broader one</h3>
 
-    <p><code>services</code> and <code>services.billing.legacy</code> both stay in the active set, and the rules of both are checked. A carve-out like "legacy billing keeps direct DAO access" is expressed by excluding that path from the broader rule in its rule. <code>FORBID_LITERAL</code>, the rule type that bans an exact piece of text, takes the paths it covers under <code>include_paths</code> and the ones to skip under <code>exclude_paths</code>. <a href="/integrations/adr-import/">ADR import</a> shows the syntax.</p>
+    <p><code>services</code> and <code>services.billing.legacy</code> both stay in the active set, and the rules of both are checked. To let legacy billing keep direct data access, exclude its folder from the broader decision&rsquo;s rule. <code>FORBID_LITERAL</code>, the rule type that bans an exact piece of text, takes the paths it covers under <code>include_paths</code> and the ones to skip under <code>exclude_paths</code>. <a href="/integrations/adr-import/">ADR import</a> shows the syntax.</p>
 
     <h3>What the Decision Index records</h3>
 
@@ -456,7 +456,7 @@ scope: services             scope: services</code></pre>
 
     <ul>
       <li><strong>Each violation leads back to an ADR.</strong> It points to the decision and the constraint that fired. The reason that decision outranked another is in the ADRs, in their <code>supersedes</code> links and priorities.</li>
-      <li><strong>Imported decisions don&rsquo;t disappear quietly.</strong> If a new ADR outranks one you have already imported, <code>--apply</code> refuses until you add a <code>supersedes</code> link or separate the scopes. A new ADR that loses on priority is left out of the import without a report, but <code>mneme check</code> compares the stored corpus with your ADR folder (<code>docs/adr</code> by default) and warns about it.</li>
+      <li><strong>An imported decision stays until you retire it.</strong> If a new ADR outranks one you have already imported, <code>--apply</code> refuses until you add a <code>supersedes</code> link or separate the scopes. A new ADR that loses on priority is left out of the import without a report, but <code>mneme check</code> compares the stored corpus with your ADR folder (<code>docs/adr</code> by default) and warns about it.</li>
     </ul>
 
   </div>
