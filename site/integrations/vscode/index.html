@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/base.css?v=20261204b">
   <link rel="stylesheet" href="/assets/css/surface-v1.css?v=20261210e">
-  <meta name="description" content="In VS Code, Mneme HQ checks Claude Code's file edits before they are saved. Copilot's changes are checked in CI, on the pull request." />
+  <meta name="description" content="In VS Code, Mneme HQ checks supported Claude Code file edits before they are saved. Copilot's changes are checked in CI, on the pull request." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
   <link rel="canonical" href="https://mnemehq.com/integrations/vscode/" />
@@ -17,7 +17,7 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mneme HQ" />
   <meta property="og:title" content="Mneme HQ + VS Code" />
-  <meta property="og:description" content="In VS Code, Mneme HQ checks Claude Code's file edits before they are saved. Copilot's changes are checked in CI, on the pull request." />
+  <meta property="og:description" content="In VS Code, Mneme HQ checks supported Claude Code file edits before they are saved. Copilot's changes are checked in CI, on the pull request." />
   <meta property="og:url" content="https://mnemehq.com/integrations/vscode/" />
   <meta property="og:image" content="https://mnemehq.com/integrations/vscode/og-v3.png" />
 <meta property="og:image:width" content="1200" />
@@ -25,7 +25,7 @@
 <meta property="og:image:alt" content="Integration: Mneme HQ + VS Code. Claude Code runs in VS Code. Mneme checks its file edits before they are saved." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Mneme HQ + VS Code" />
-  <meta name="twitter:description" content="In VS Code, Mneme HQ checks Claude Code's file edits before they are saved. Copilot's changes are checked in CI, on the pull request." />
+  <meta name="twitter:description" content="In VS Code, Mneme HQ checks supported Claude Code file edits before they are saved. Copilot's changes are checked in CI, on the pull request." />
   <meta name="twitter:image" content="https://mnemehq.com/integrations/vscode/og-v3.png" />
 <meta name="twitter:image:alt" content="Integration: Mneme HQ + VS Code. Claude Code runs in VS Code. Mneme checks its file edits before they are saved." />
   <meta name="author" content="Theo Valmis" />
@@ -224,7 +224,7 @@
       {
         "@type": "Article",
         "headline": "Mneme HQ + VS Code",
-        "description": "In VS Code, Mneme HQ checks Claude Code's file edits before they are saved. Copilot's changes are checked in CI, on the pull request.",
+        "description": "In VS Code, Mneme HQ checks supported Claude Code file edits before they are saved. Copilot's changes are checked in CI, on the pull request.",
         "url": "https://mnemehq.com/integrations/vscode/",
         "datePublished": "2026-05-14",
         "dateModified": "2026-12-24",
@@ -359,7 +359,7 @@
       <span class="eyebrow-meta">5 min read &nbsp;·&nbsp; May 2026</span>
     </div>
     <h1>Mneme HQ + VS Code</h1>
-    <p class="article-lede">Many teams write code in VS Code, and Claude Code and Copilot now write code there too. Mneme HQ checks both against your recorded architectural decisions, at different points. Claude Code&rsquo;s file edits are checked before they are saved. Copilot&rsquo;s changes are checked in CI, on the pull request.</p>
+    <p class="article-lede">Mneme HQ checks code against your recorded architectural decisions. Supported Claude Code file edits are checked before they are saved. Copilot&rsquo;s changes are checked in CI, on the pull request.</p>
   </header>
 
   <div class="article-body">
@@ -380,13 +380,13 @@
       <tbody>
         <tr>
           <td>VS Code</td>
-          <td>IDE: the editor surface, terminal, and extension host</td>
+          <td>Editor, terminal and extension host</td>
           <td>Out of scope (no code generation)</td>
         </tr>
         <tr>
           <td>Claude Code</td>
           <td>AI coding agent running inside the VS Code terminal</td>
-          <td>Yes, through the PreToolUse hook</td>
+          <td>Supported file edits, through the PreToolUse hook</td>
         </tr>
         <tr>
           <td>GitHub Copilot</td>
@@ -421,9 +421,9 @@
         <pre tabindex="0"><code>pipx install "mneme-hq&gt;=0.12.1"</code></pre>
       </li>
       <li>
-        <strong>Scaffold project memory (if you don't have one yet)</strong>
+        <strong>Create project memory (if needed)</strong>
         <pre tabindex="0"><code>mneme init</code></pre>
-        <p>Creates <code>.mneme/project_memory.json</code> with an empty valid decision corpus; refuses to overwrite an existing corpus unless <code>--force</code> is supplied.</p>
+        <p>Creates <code>.mneme/project_memory.json</code> with an empty, valid set of decisions. It will not overwrite an existing file unless you use <code>--force</code>.</p>
       </li>
       <li>
         <strong>Load the plugin</strong>
@@ -432,25 +432,25 @@
         <p>A legacy flat installer (<code>python scripts/install_claude_code.py</code>, with hyphenated <code>/mneme-check</code> commands) still works from a git clone, but <code>scripts/</code> is not shipped in the PyPI wheel.</p>
       </li>
       <li>
-        <strong>Verify inside VS Code</strong>
-        <p>Open the project in VS Code, open the integrated terminal, run <code>claude</code>, and ask the agent to edit a file in a way that violates a recorded decision. The hook should block the edit and surface the decision id back to Claude Code, visible directly in the VS Code terminal pane.</p>
+        <strong>Test the hook in VS Code</strong>
+        <p>Open the project and the integrated terminal in VS Code. Run <code>claude</code> and ask the agent to make an edit that breaks a recorded decision&rsquo;s rule. The hook should block the edit and show the decision ID in the VS Code terminal.</p>
       </li>
     </ol>
 
     <h2>VS Code-specific tips</h2>
 
     <h3>Integrated terminal vs external terminal</h3>
-    <p>There is no difference from Mneme's point of view. The hook reads <code>$PATH</code> and <code>.claude/settings.json</code> from the environment Claude Code is launched in. If <code>mneme-hook</code> is on <code>$PATH</code> in the VS Code integrated terminal (run <code>where mneme-hook</code> to confirm on Windows, <code>which mneme-hook</code> on macOS / Linux), the hook fires.</p>
+    <p>Mneme works the same way in either terminal. The hook reads <code>$PATH</code> and <code>.claude/settings.json</code> from the environment Claude Code is launched in. If <code>mneme-hook</code> is on <code>$PATH</code> in the VS Code integrated terminal (run <code>where mneme-hook</code> to confirm on Windows, <code>which mneme-hook</code> on macOS / Linux), the hook fires.</p>
 
     <h3>Remote-SSH and WSL</h3>
     <p>VS Code's Remote-SSH and WSL workflows put Claude Code inside the remote environment. Install <code>mneme</code> in that same environment, not on the local Windows host, and the hook works identically. The <code>.mneme/project_memory.json</code> file lives in the repository, so it travels with the project regardless of where the agent runs.</p>
 
-    <h3>Multiple workspaces, one decision corpus</h3>
-    <p>VS Code multi-root workspaces with several repos behave fine: the hook resolves <code>.mneme/project_memory.json</code> from the file being edited, walking up to the nearest ancestor. Each repo can have its own corpus, and Claude Code's edits are checked against the right one regardless of which folder is focused.</p>
+    <h3>Multiple repositories in one workspace</h3>
+    <p>In a multi-root workspace, the hook searches the edited file&rsquo;s parent folders for the nearest <code>.mneme/project_memory.json</code>. Each repository can have its own decisions, and Claude Code's edits are checked against the right one regardless of which folder is focused.</p>
 
     <h2>Why not a VS Code extension instead?</h2>
 
-    <p>Claude Code already offers a hook that runs before each file edit, so Mneme uses that. The same hook works in any editor or terminal that runs Claude Code.</p>
+    <p>Claude Code already offers a hook that runs before its file-editing tools, so Mneme uses that. The same hook works in any editor or terminal that runs Claude Code.</p>
 
     <p>Copilot is covered in CI. Mneme has no Copilot adapter or VS Code extension, and neither is on the <a href="/roadmap/">roadmap</a>.</p>
 
