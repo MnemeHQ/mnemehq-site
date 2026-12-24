@@ -234,7 +234,7 @@
           {
             "@type": "Question",
             "name": "What happens when the precedence ladder cannot resolve a conflict?",
-            "acceptedAnswer": {"@type": "Answer", "text": "It is a compile-time error. If two accepted decisions share the same scope and priority and have no supersession link, mneme adr import reports an active-active contradiction and refuses to apply, whatever their dates. The team resolves it by adding a supersedes link or changing a priority. Passing --approve-conflicts imports the other scopes and skips every decision in the conflicting one, so no winner is guessed."}
+            "acceptedAnswer": {"@type": "Answer", "text": "It is a compile-time error. If two accepted decisions share the same scope and priority and have no supersession link, mneme adr import reports an active-active contradiction and refuses to apply, whatever their dates. The team resolves it by adding a supersedes link, giving each decision its own scope, or changing a priority if the losing ADR has not been imported yet. Passing --approve-conflicts imports the other scopes and skips every decision in the conflicting one, so no winner is guessed."}
           },
           {
             "@type": "Question",
@@ -299,41 +299,41 @@
       <span class="eyebrow-meta">9 min read &nbsp;·&nbsp; May 2026</span>
     </div>
     <h1>Precedence Semantics</h1>
-    <p class="article-lede">Every real-world team has overlapping rules. The repository pattern applies to all services except the legacy billing service, which has its own explicit exemption. Mneme settles that overlap when you import your ADRs, and reports a conflict when its rules can't pick a winner.</p>
+    <p class="article-lede">The repository pattern applies to all services, except that the legacy billing service has its own exemption. Mneme, an open-source tool that checks code changes against a team&rsquo;s architecture decision records (ADRs), settles overlaps like this when you import the ADRs.</p>
   </header>
 
   <div class="article-body">
 
-    <p>Architectural decisions overlap. A broad standard ("services use the repository pattern") gets carved by a narrower exception ("legacy billing keeps direct DAO access until migrated"). A newer ADR supersedes an older one. A team-wide convention has a service-specific override.</p>
+    <p>Overlap comes in several forms. A broad standard ("services use the repository pattern") gets carved by a narrower exception ("legacy billing keeps direct DAO access until migrated"). A newer ADR supersedes an older one. A team-wide convention has a service-specific override.</p>
 
     <p>When two decisions both apply to the file an agent is about to write, <strong>which one wins, and is the answer the same on every run and every machine?</strong> The rules that settle it are the precedence semantics.</p>
 
     <figure class="diagram-figure" aria-labelledby="ps-diag-title">
       <svg viewBox="0 0 800 380" role="img" aria-labelledby="ps-diag-title ps-diag-desc" xmlns="http://www.w3.org/2000/svg">
         <title id="ps-diag-title">Precedence resolution for overlapping decisions</title>
-        <desc id="ps-diag-desc">Two overlapping decisions match the same file path. The current compiler resolves them in order: explicit supersession, then same-scope priority. A tie on priority is a compile-time error, and the date is not used. Here the newer decision in the same scope supersedes the older one, which leaves the active set everywhere. A scoped carve-out would use a path selector instead.</desc>
+        <desc id="ps-diag-desc">Two accepted decisions share the same scope. The current compiler resolves them in order: explicit supersession, then same-scope priority. A tie on priority is a compile-time error, and the date is not used. Here the newer decision in the same scope supersedes the older one, which leaves the active set everywhere. A scoped carve-out would use a path selector instead.</desc>
         <g>
-          <text x="40" y="28" fill="#b5cc7a" font-family="DM Mono, monospace" font-size="10" letter-spacing="0.06em">QUERY · which decision applies to services/orders/repo.py?</text>
+          <text x="40" y="28" fill="#b5cc7a" font-family="DM Mono, monospace" font-size="10" letter-spacing="0.06em">IMPORT · two accepted ADRs share the scope "services"</text>
 
           <!-- Decision A -->
           <rect x="40" y="56" width="340" height="90" rx="8" fill="#141416" stroke="#2e2e34"/>
           <text x="60" y="78" fill="#8be0c8" font-family="DM Mono, monospace" font-size="10">DECISION A · ADR-0017</text>
           <text x="60" y="98" fill="#e8e8ec" font-family="Inter, sans-serif" font-size="12" font-weight="500">Use repository pattern</text>
           <text x="60" y="118" fill="#88889a" font-family="DM Mono, monospace" font-size="10">scope: services</text>
-          <text x="60" y="134" fill="#88889a" font-family="DM Mono, monospace" font-size="10">created: 2026-01 · priority: normal</text>
+          <text x="60" y="134" fill="#88889a" font-family="DM Mono, monospace" font-size="10">date: 2026-01 · priority: normal</text>
 
           <!-- Decision B -->
           <rect x="420" y="56" width="340" height="90" rx="8" fill="#141416" stroke="#2e2e34"/>
           <text x="440" y="78" fill="#8be0c8" font-family="DM Mono, monospace" font-size="10">DECISION B · ADR-0042</text>
           <text x="440" y="98" fill="#e8e8ec" font-family="Inter, sans-serif" font-size="12" font-weight="500">Repository pattern v2</text>
           <text x="440" y="118" fill="#88889a" font-family="DM Mono, monospace" font-size="10">scope: services · supersedes: [ADR-0017]</text>
-          <text x="440" y="134" fill="#88889a" font-family="DM Mono, monospace" font-size="10">created: 2026-04 · priority: normal</text>
+          <text x="440" y="134" fill="#88889a" font-family="DM Mono, monospace" font-size="10">date: 2026-04 · priority: normal</text>
 
           <!-- Conflict arrow down -->
           <path d="M 400 146 L 400 175" stroke="#b5cc7a" stroke-width="1.5" fill="none"/>
           <polygon points="395,170 405,170 400,178" fill="#b5cc7a"/>
 
-          <text x="400" y="170" text-anchor="middle" fill="#b5cc7a" font-family="DM Mono, monospace" font-size="10">BOTH MATCH · resolve precedence</text>
+          <text x="400" y="170" text-anchor="middle" fill="#b5cc7a" font-family="DM Mono, monospace" font-size="10">SAME SCOPE · apply the rules</text>
 
           <!-- Precedence ladder -->
           <rect x="40" y="186" width="720" height="142" rx="10" fill="rgba(181, 204, 122,0.05)" stroke="#b5cc7a" stroke-width="1.5"/>
@@ -361,12 +361,6 @@
       <figcaption class="diagram-caption"><strong>ADR-0042 wins because it supersedes ADR-0017.</strong> If no rule picks a winner, the import reports the tie.</figcaption>
     </figure>
 
-    <h2>What the rules have to do</h2>
-
-    <p>The result can&rsquo;t depend on the order the decisions were loaded or retrieved in. Either one of them wins, or the team hears about the conflict.</p>
-
-    <p>A reviewer also needs to know why a decision won. "ADR-0042 supersedes ADR-0017" is a usable reason in a review. "ADR-0042 was chosen" is not.</p>
-
     <h2>How Mneme resolves overlap</h2>
 
     <p>Mneme applies precedence when you import your ADRs, before any check runs. An ADR&rsquo;s scope is a dotted name in its frontmatter, such as <code>services</code> or <code>services.billing.legacy</code>. The import compiles the ADRs into one decision corpus, the stored set of decisions that hooks, CI and agents read.</p>
@@ -375,13 +369,13 @@
 
     <ol>
       <li><strong>Status.</strong> Only accepted decisions compete. Proposed, deprecated, and superseded ADRs are excluded from the active set.</li>
-      <li><strong>Explicit supersession.</strong> A decision that another accepted decision names in <code>supersedes: [ADR-0017]</code> is removed. This is the strongest rule because it is an authored statement that one decision replaces another, not just refines it.</li>
+      <li><strong>Explicit supersession.</strong> A decision that another accepted decision names in <code>supersedes: [ADR-0017]</code> is removed. It comes first because the author has said outright that one decision replaces the other.</li>
       <li><strong>Same-scope priority.</strong> When two accepted decisions share a scope, the higher priority wins: <code>foundational</code> over <code>normal</code> over <code>exception</code>. The other decision is left out of the active set. <code>exception</code> ranks lowest, so an exception for one folder needs a path selector instead (see below).</li>
     </ol>
 
     <h3>When two decisions tie</h3>
 
-    <p>Take two accepted ADRs with the same scope and priority, written three months apart:</p>
+    <p>Take the two ADRs from the diagram, but without the <code>supersedes</code> line:</p>
 
     <pre tabindex="0"><code>id: ADR-0017                id: ADR-0042
 status: accepted            status: accepted
@@ -389,7 +383,7 @@ priority: normal            priority: normal
 date: "2026-01-10"          date: "2026-04-10"
 scope: services             scope: services</code></pre>
 
-    <p>Neither lists the other under <code>supersedes</code>, so the import preview reports the tie (mneme-hq 0.12.1):</p>
+    <p>Run <code>mneme adr import docs/adr --memory .mneme/project_memory.json</code>. Without <code>--apply</code> this only previews the import, and it reports the tie (mneme-hq 0.12.1):</p>
 
     <pre tabindex="0"><code>Active-active contradiction diagnostics:
   - Active-active contradiction at scope 'services' between: ADR-0017, ADR-0042.
@@ -397,10 +391,10 @@ scope: services             scope: services</code></pre>
     priority; ADR date never breaks a tie) or pass --approve-conflicts to
     import the rest of the corpus and skip this scope.</code></pre>
 
-    <p>"Active-active" means both decisions claim to be in force. By default the import refuses <code>--apply</code> until the team settles it. If ADR-0042 replaces ADR-0017, add <code>supersedes: [ADR-0017]</code> to it. If one should outrank the other and the losing ADR has not been imported yet, change a priority. Once it has been imported, only <code>supersedes</code> retires it. If both should stay active, give each its own scope.</p>
+    <p>"Active-active" means both decisions claim to be in force. By default the import refuses <code>--apply</code> until the team settles it. If ADR-0042 replaces ADR-0017, add <code>supersedes: [ADR-0017]</code> to it. If one should outrank the other and the losing ADR has not been imported yet, change a priority. Once it has been imported, the import refuses the priority change, and only <code>supersedes</code> retires it. If both should stay active, give each its own scope.</p>
 
     <div class="callout">
-      <p><strong>The date never decides.</strong> Before mneme-hq 0.11.0 the newer ADR won this tie. A date records when an ADR was written, not which one governs. Running the import with <code>--apply --approve-conflicts</code> doesn&rsquo;t pick a winner either: it imports the other scopes and skips every decision in the tied one. Anything you imported from that scope earlier stays enforced.</p>
+      <p><strong>The date never decides.</strong> Before mneme-hq 0.11.0 the newer ADR won this tie. Running the import with <code>--apply --approve-conflicts</code> doesn&rsquo;t pick a winner either: it imports the other scopes and skips every decision in the tied one. Anything you imported from that scope earlier stays enforced.</p>
     </div>
 
     <h3>A narrower scope does not override a broader one</h3>
@@ -413,7 +407,7 @@ scope: services             scope: services</code></pre>
 
     <h2>Why resolve it at import, not at check time</h2>
 
-    <p>A governance system could instead look at each matching decision and pick one when the query arrives. That moves the decision to the moment an agent is waiting for an answer.</p>
+    <p>A tool could instead pick between matching decisions each time it checks a file.</p>
 
     <p>Resolving precedence at import puts the conflict in front of the team early, while they are editing the ADRs. It also means a hook and a CI job read the same resolved corpus. If each of them applied its own rules at check time, they could disagree about the winner, and you would find out only when one passed a change that the other failed.</p>
 
@@ -443,7 +437,7 @@ scope: services             scope: services</code></pre>
         </tr>
         <tr>
           <td>Longest-rule-wins</td>
-          <td>Routing tables, some linters</td>
+          <td>Routing tables, robots.txt</td>
           <td>A longer path is not always the more important rule, and an ADR that replaces another gets no say</td>
         </tr>
         <tr>
@@ -460,14 +454,12 @@ scope: services             scope: services</code></pre>
     </table>
     </div>
 
-    <p>Mneme combines explicit rules instead: status, then supersession, then same-scope priority. A tie is an error, and narrowing is done with path selectors.</p>
-
     <h2>What this gives a team</h2>
 
     <ul>
       <li><strong>Hooks and CI agree.</strong> They read one resolved corpus, so the winning decision doesn&rsquo;t depend on which tool asked.</li>
       <li><strong>Each violation leads back to an ADR.</strong> It points to the decision and the constraint that fired. The reason that decision outranked another is in the ADRs, in their <code>supersedes</code> links and priorities.</li>
-      <li><strong>Safer changes to old decisions.</strong> You can replace or narrow a decision, and the import tells you if the result is a tie. A decision that loses on priority is not reported by the import. <code>mneme check</code> warns about it when it reads your ADR directory.</li>
+      <li><strong>Imported decisions don&rsquo;t disappear quietly.</strong> If a new ADR outranks one you have already imported, <code>--apply</code> refuses until you add a <code>supersedes</code> link or separate the scopes. A new ADR that loses on priority is left out of the import without a report, but <code>mneme check</code> compares the stored corpus with your ADR folder (<code>docs/adr</code> by default) and warns about it.</li>
     </ul>
 
   </div>
@@ -512,7 +504,7 @@ scope: services             scope: services</code></pre>
 
     <div class="cta-block">
       <h3>See where the import fits</h3>
-      <p>Mneme's compiler applies supersession and same-scope priority before the corpus is written. By default, a tie stops the import. Each violation points to the decision and the constraint that fired.</p>
+      <p>The architecture page explains how Mneme stores, selects and checks decisions.</p>
       <a href="/architecture/" class="btn-primary">See the architecture →</a>
     <p style="margin-top:2.5rem;"><a class="cta-link" href="/demo/" data-cta-intent="demo" data-cta-position="end" data-cta-component="concept_link">See this enforced in the 2-minute demo &rarr;</a></p>
 </div>
