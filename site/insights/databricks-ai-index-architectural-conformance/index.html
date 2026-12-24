@@ -161,6 +161,7 @@
     .article-body ul, .article-body ol { margin: 0 0 1.25rem 1.5rem; color: var(--muted); }
     .article-body li { margin-bottom: 0.5rem; }
     .article-body li strong { color: var(--text); font-weight: 500; }
+    .article-body pre, .article-body table:not([class]) { display: block; max-width: 100%; overflow-x: auto; margin-bottom: 1.25rem; }
 
     .callout { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; padding: 1.25rem 1.5rem; margin: 2rem 0; }
     .callout p { margin: 0; color: var(--muted); font-size: 0.88rem; }
@@ -366,6 +367,8 @@
     <p class="byline">By <a href="/founder/">Theo Valmis</a><span class="sep">&middot;</span><time datetime="2026-11-29">November 2026</time></p>
   </header>
 
+  <div class="article-body">
+
 <h2 id="what-the-databricks-ai-index-found">What the Databricks AI Index found</h2>
 <p>On November 16, 2026, Databricks launched the <a href="https://developers.databricks.com/ai-index" target="_blank" rel="noopener">Databricks AI Index</a>, a public record of how enterprises use AI models and what coding agents cost, which Databricks says it will update weekly. It draws on two kinds of data. The first is aggregated, anonymized usage from thousands of companies using Unity Gateway, the Databricks service through which companies reach and control the AI models they use. The second is a coding-agent benchmark built from real tasks in Databricks' own codebase.</p>
 <p>Two figures in the <a href="https://www.databricks.com/blog/introducing-databricks-ai-index-state-enterprise-ai-tokenomics" target="_blank" rel="noopener">launch post</a> describe how fast model choice is spreading:</p>
@@ -447,6 +450,8 @@ mneme check --memory examples/project_memory.json \
 <p>The Mneme check is deterministic: the same input against the same decisions gets the same verdict, and a failing verdict names the decision it broke. Model choice belongs to routing; <a href="/concepts/model-independent-governance/">model-independent governance</a> keeps the decisions outside any one model.</p>
 <p>Where the check runs depends on the agent, not the model. Claude Code offers a hook, a point where outside code can inspect an action first: Mneme uses it to block a file edit that breaks a decision before the edit reaches disk. OpenAI's command-line interface (CLI) coding agent, Codex CLI, gets the same check on its native patch tool. An agent can also write files by running shell commands, and most of those writes reach disk before any check; both agents check them when the agent ends its turn. For every agent, the CI check on the pull request is the backstop. The <a href="/integrations/">integrations page</a> lists each agent's status and limits.</p>
 
+  </div><!-- /.article-body -->
+
   <aside class="context-cta" data-mneme-cta="context" aria-label="Run the governed coding demo">
     <div class="context-cta-eyebrow">Runnable demo</div>
     <p class="context-cta-copy">Run one decision against a violating task and a compliant one, and see the verdict that a model comparison would score. The <a href="/audit/" data-cta-intent="audit" data-cta-position="end" data-cta-component="context">Architecture Audit</a> lists the architectural decisions your repository already documents and which of them a machine check enforces today.</p>
@@ -471,6 +476,9 @@ mneme check --memory examples/project_memory.json \
     <div style="padding:0 1.25rem 1.25rem;color:var(--muted);font-size:0.88rem;line-height:1.8;">A proposed measure for comparing coding models on one codebase: the total cost of all attempts, including retries, CI time and review effort, divided by the tasks that pass both their functional tests and a check against the team's recorded architectural decisions. It is a measurement framework, not an established benchmark.</div>
   </details>
 </section>
+
+</article>
+</main>
 
 <footer style="border-top: 1px solid var(--border); padding: 3rem 2rem 1.5rem; text-align: left;">
   <style>

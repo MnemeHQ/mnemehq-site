@@ -175,6 +175,7 @@
     .article-body ul, .article-body ol { margin: 0 0 1.25rem 1.5rem; color: var(--muted); }
     .article-body li { margin-bottom: 0.5rem; }
     .article-body li strong { color: var(--text); font-weight: 500; }
+    .article-body pre, .article-body table:not([class]) { display: block; max-width: 100%; overflow-x: auto; margin-bottom: 1.25rem; }
 
     .callout { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; padding: 1.25rem 1.5rem; margin: 2rem 0; }
     .callout p { margin: 0; color: var(--muted); font-size: 0.88rem; }
@@ -382,6 +383,8 @@
     <p class="byline">By <a href="/founder/">Theo Valmis</a><span class="sep">&middot;</span><time datetime="2026-12-17">December 2026</time></p>
   </header>
 
+  <div class="article-body">
+
 <h2 id="the-bill-moved">The bill moved from seats to tokens</h2>
 <p>For most of the short history of AI coding tools, the cost question had a one-line answer: a seat price per developer per month. That answer no longer holds. On June 1, 2026, GitHub began billing Copilot usage by tokens. Its <a href="https://github.blog/news-insights/company-news/github-copilot-is-moving-to-usage-based-billing/" target="_blank" rel="noopener">announcement</a> says usage is calculated on token consumption, "including input, output, and cached tokens," at each model's listed API rate. Copilot Business still has a <a href="https://docs.github.com/en/copilot/get-started/plans" target="_blank" rel="noopener">seat price</a> of $19 per seat per month, which includes a monthly usage allowance. Usage beyond that allowance, agent work included, is billed at published rates unless an admin caps spend.</p>
 <p>Anthropic's <a href="https://code.claude.com/docs/en/costs" target="_blank" rel="noopener">Claude Code cost documentation</a> gives a reference point for agent spend. Across enterprise deployments, it says, the average is around $13 per developer per active day and $150 to $250 per developer per month, and below $30 per active day for 90% of users. The same page says per-developer costs "vary widely" with model choice, codebase size and usage patterns, and tells teams to run a pilot group to set their own baseline.</p>
@@ -455,6 +458,11 @@
 <p>Mneme checks at two points. The first is inside Claude Code, through a hook, a point where Claude Code lets outside code inspect an action before it runs. Mneme's hook refuses a direct file edit that breaks an active rule before the file changes. Most edits made through shell commands are checked later, when the agent ends its turn; the file has already changed, and the hook sends the agent back to fix it.</p>
 <p>The second point is CI. There, <code>mneme check</code> runs on every text file a PR adds or modifies and fails on a broken rule; make it a required check and that failure blocks the merge. The <a href="/setup/claude-code/">Claude Code setup guide</a> and the <a href="/setup/ci/">CI setup guide</a> list what each part covers and what it does not.</p>
 <p>Mneme's own effect on token spend has not been measured. Its blocks and feedback add tokens; a violation stopped before review may save a later rework session. Start in warn mode, which reports violations without blocking anything: the hook lets edits through, and <code>mneme check --mode warn</code> lists what would have been blocked. Then count both sides on your own repository.</p>
+
+  </div><!-- /.article-body -->
+
+</article>
+</main>
 
 <footer style="border-top: 1px solid var(--border); padding: 3rem 2rem 1.5rem; text-align: left;">
   <style>
