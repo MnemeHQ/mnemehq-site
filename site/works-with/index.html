@@ -51,7 +51,7 @@
       {
         "@type": "WebPage",
         "name": "Works With | Mneme HQ",
-        "description": "Which models, coding agents, agent frameworks and environments Mneme HQ works with, and the support status of each.",
+        "description": "Which coding agents, agent frameworks and CI systems Mneme HQ works with, and the support status of each. The model behind the agent makes no difference.",
         "url": "https://mnemehq.com/works-with/",
         "datePublished": "2026-05-10",
         "dateModified": "2026-12-24",
@@ -240,20 +240,20 @@
 
 <main id="main-content" tabindex="-1">
 <div class="answer-capsule">
-  <strong>Mneme HQ</strong> stores your team&rsquo;s architectural decisions in the repository and checks code changes against the rules attached to them. It has shipped adapters for six agent environments and a check you can run in CI (continuous integration, the automated jobs on a pull request). Those decisions stay the same when you change model, agent or framework.
+  <strong>Mneme HQ</strong> stores your team&rsquo;s architectural decisions in the repository and checks code changes against the rules you attach to them. An adapter connects that check to a coding agent. Six have shipped: Claude Code, Claude Agent SDK, Codex CLI, Kiro CLI, Google Antigravity and LangChain. The same check also runs in CI (continuous integration, the automated jobs on a pull request).
 </div>
 
 <div class="hero">
   <div class="section-eyebrow">Works With</div>
   <h1>Governance across AI coding models and agent frameworks</h1>
-  <p class="hero-sub">Where an agent has a Mneme adapter, file edits are checked before they are saved. For every other tool, the check runs on the pull request.</p>
+  <p class="hero-sub">Where an agent has a Mneme adapter, edits made with its file-writing tools are checked before they are saved. For everything else, a CI job can check the pull request.</p>
 </div>
 
 <div class="cards-wrap">
-  <p class="hub-intro">This page describes compatibility, not partnership. The label on each agent, framework and CI card is its support status in mneme-hq 0.12.1, the current release. <strong>Shipped</strong> means it is in that release. <strong>No adapter</strong> means Mneme has nothing for the tool itself, and the label names the shipped check that still reaches its changes. <strong>Research</strong> means nothing is built. The <a href="/integrations/" style="color:var(--accent);text-decoration:none;">integrations catalogue</a> has the full list, including experimental adapters. For why agents need this check at all, read <a href="/insights/harness-engineering-still-needs-governance/" style="color:var(--accent);text-decoration:none;">Harness Engineering Still Needs Governance</a>.</p>
+  <p class="hub-intro">The label on each agent, framework and CI card is its support status in mneme-hq 0.12.1, the current release. <strong>Shipped</strong> means it is in that release. <strong>No adapter</strong> means Mneme has nothing for the tool itself, and the label names the shipped check that still reaches its changes. <strong>Research</strong> means nothing is built. A CI check runs once you add the job to your repository. The <a href="/integrations/" style="color:var(--accent);text-decoration:none;">integrations catalogue</a> lists every adapter, including the experimental ones, which are not for production use. For why agents need this check at all, read <a href="/insights/harness-engineering-still-needs-governance/" style="color:var(--accent);text-decoration:none;">Harness Engineering Still Needs Governance</a>.</p>
 
   <h2 class="group-title">Model providers</h2>
-  <p class="group-lede">Mneme HQ is model-agnostic. The check compares the changed code with your recorded decisions, so it does not matter which model wrote it. What matters is the agent running the model, or the CI job that checks the result. The models below are examples.</p>
+  <p class="group-lede">Mneme HQ is model-agnostic. The check applies your rules to the changed code, so it gives the same answer whichever model wrote it. The models below are examples.</p>
 
   <div class="cards-grid">
 
@@ -336,7 +336,7 @@
   </div>
 
   <h2 class="group-title">Coding agent ecosystem</h2>
-  <p class="group-lede">The first five agents below have an adapter that checks file edits before they are saved. Cursor gets your decisions as a rules file. The rest have no Mneme adapter, so a CI job running <code>mneme check</code> on the pull request is what covers them.</p>
+  <p class="group-lede">The first five agents below have an adapter that checks edits made with the agent&rsquo;s file-writing tools before they are saved. Files written by shell commands skip that check, and some adapters catch them at the end of the turn. Cursor gets the decisions that match a query you choose, as a rules file. The rest have no Mneme adapter. To cover them, add a CI job that runs <code>mneme check</code> on pull requests.</p>
 
   <div class="cards-grid">
 
@@ -411,7 +411,7 @@
           <span class="card-tag">Shipped &middot; rules export</span>
         </div>
         <h3>Cursor</h3>
-        <p><code>mneme cursor generate</code> writes a Cursor Rules file from your recorded decisions. Cursor passes it to the model as context. The rules file blocks nothing, so use the CI check to enforce.</p>
+        <p><code>mneme cursor generate</code> writes a Cursor Rules file from the recorded decisions that match your query. Cursor passes it to the model as context. The rules file blocks nothing, so use the CI check to enforce.</p>
         <div class="card-footer">
           <span class="read-link">Integration page &rarr;</span>
         </div>
@@ -424,7 +424,7 @@
           <span class="card-tag">No adapter &middot; CI check (shipped)</span>
         </div>
         <h3>GitHub Copilot</h3>
-        <p>Copilot has no hook Mneme can use. The CI check covers its changes when they reach a pull request.</p>
+        <p>Mneme has no adapter for Copilot&rsquo;s hooks. The CI check covers its changes when they reach a pull request.</p>
         <div class="card-footer">
           <span class="read-link">Integration page &rarr;</span>
         </div>
@@ -436,7 +436,7 @@
         <span class="card-tag">No adapter &middot; CI check (shipped)</span>
       </div>
       <h3>OpenHands</h3>
-      <p>Open-source autonomous coding agent, formerly OpenDevin. Pull requests it opens go through the same CI check as any other.</p>
+      <p>Open-source platform for running coding agents, formerly OpenDevin.</p>
     </div>
 
     <div class="compare-card">
@@ -452,7 +452,7 @@
         <span class="card-tag">No adapter &middot; CI check (shipped)</span>
       </div>
       <h3>Cline</h3>
-      <p>Autonomous coding agent for VS Code and other editors. Mneme has no Cline hook, so its changes are checked in CI.</p>
+      <p>Autonomous coding agent for VS Code and other editors. Mneme has no adapter for it.</p>
     </div>
 
     <div class="compare-card">
@@ -460,7 +460,7 @@
         <span class="card-tag">No adapter &middot; CI check (shipped)</span>
       </div>
       <h3>Grok Build CLI</h3>
-      <p>xAI&rsquo;s coding agent for the terminal. Its changes are checked in CI.</p>
+      <p>The Grok coding agent for the terminal.</p>
     </div>
 
     <div class="compare-card">
@@ -468,7 +468,7 @@
         <span class="card-tag">No adapter &middot; CI check (shipped)</span>
       </div>
       <h3>Mistral Vibe</h3>
-      <p>Mistral&rsquo;s coding agent for the terminal and editor. Its changes are checked in CI.</p>
+      <p>Mistral&rsquo;s coding agent for the terminal and editor.</p>
     </div>
 
     <div class="compare-card">
@@ -476,7 +476,7 @@
         <span class="card-tag">No adapter &middot; CI check (shipped)</span>
       </div>
       <h3>Oh My Pi &middot; OMP</h3>
-      <p>Open-source coding agent for the terminal. Its changes are checked in CI.</p>
+      <p>Open-source coding agent for the terminal.</p>
     </div>
 
     <div class="compare-card">
@@ -484,7 +484,7 @@
         <span class="card-tag">No adapter &middot; CI check (shipped)</span>
       </div>
       <h3>DeepSeek Harness</h3>
-      <p>DeepSeek&rsquo;s open-source, plugin-based agent runtime, released as a developer preview. Its changes are checked in CI.</p>
+      <p>DeepSeek&rsquo;s open-source, plugin-based agent runtime, released as a developer preview.</p>
     </div>
 
     <a href="/works-with/devin/" class="compare-card-link">
@@ -506,7 +506,7 @@
           <span class="card-tag">Claude Code hook or CI (shipped)</span>
         </div>
         <h3>Claude Marketplace</h3>
-        <p>A marketplace of partner products built on Claude. Mneme has no integration with the marketplace itself. Its checks apply when the work runs in Claude Code or reaches a pull request.</p>
+        <p>Anthropic&rsquo;s hub for Claude plugins, partner products and service partners. Mneme has no integration with the partner products. Its checks apply when the work runs in Claude Code with the Mneme plugin, or in CI on the pull request.</p>
         <div class="card-footer">
           <span class="read-link">Works alongside &rarr;</span>
         </div>
@@ -516,7 +516,7 @@
   </div>
 
   <h2 class="group-title">Agent frameworks</h2>
-  <p class="group-lede">For teams building their own agents, Mneme ships one framework adapter, for LangChain agents running on LangGraph. The others are research. Whatever the framework, code that reaches a pull request can be checked in CI.</p>
+  <p class="group-lede">For teams building their own agents, Mneme ships an adapter for LangChain agents running on LangGraph, and one for the Claude Agent SDK, listed above. The other frameworks here are research. Whatever the framework, code that reaches a pull request can be checked in CI.</p>
 
   <div class="cards-grid">
 
@@ -546,7 +546,7 @@
         <span class="card-tag">Research &middot; no adapter</span>
       </div>
       <h3>CrewAI</h3>
-      <p>Crew agents can load tools from MCP (Model Context Protocol) servers, so a crew could look up decisions through <a href="/integrations/mcp/" style="color:var(--accent);">Mneme&rsquo;s MCP server</a>. Nothing checks what the crew writes.</p>
+      <p>Crew agents can load tools from MCP (Model Context Protocol) servers, so a crew could look up decisions through <a href="/integrations/mcp/" style="color:var(--accent);">Mneme&rsquo;s MCP server</a>. Nothing checks what the crew writes before it reaches a pull request.</p>
     </div>
 
     <div class="compare-card">
@@ -560,7 +560,7 @@
   </div>
 
   <h2 class="group-title">Execution &amp; deployment environments</h2>
-  <p class="group-lede">Mneme is a command-line tool. It runs on a laptop or a CI runner, with no hosted service to connect to.</p>
+  <p class="group-lede">Mneme is a command-line tool. It runs on a laptop or a CI runner, with no hosted service required.</p>
 
   <div class="cards-grid">
 
@@ -569,7 +569,7 @@
         <span class="card-tag">Local</span>
       </div>
       <h3>Local developer workflows</h3>
-      <p>The <code>mneme</code> command runs on the developer&rsquo;s machine. Agents with a Mneme adapter have their file edits checked there, before they are saved.</p>
+      <p>The <code>mneme</code> command runs on the developer&rsquo;s machine. When an agent with a Mneme adapter uses its file-writing tools, the edit is checked there before it is saved.</p>
     </div>
 
     <a href="/integrations/warp/" class="compare-card-link">
@@ -613,7 +613,7 @@
 
     <div class="compare-card">
       <div class="card-meta">
-        <span class="card-tag">CLI</span>
+        <span class="card-tag">Shipped CLI &middot; job you write</span>
       </div>
       <h3>Other CI systems</h3>
       <p><code>mneme check</code> is a Python command. A runner with Python 3.11 or later can run it, but you write the job yourself.</p>
@@ -643,21 +643,21 @@
   </div>
 
   <h2 class="group-title">The decision and control layer</h2>
-  <p class="group-lede">Models, agents and frameworks propose changes. Mneme checks those changes against your recorded decisions, in the agent where an adapter exists and in CI everywhere else.</p>
+  <p class="group-lede">Models, agents and frameworks propose changes. Mneme checks those changes against your recorded decisions, in the agent where an adapter exists and in CI once you add the job.</p>
 
   <div class="diagram">
-    <div class="dt">Architecture &middot; positioning</div>
+    <div class="dt">Where Mneme sits</div>
     <div class="diagram-row">
       <div class="diagram-node">
         <div class="label">Upstream</div>
-        <div class="title">Models &amp; agents</div>
+        <div class="title">Agents &amp; frameworks</div>
         <div class="sub">Claude Code &middot; Codex CLI<br>Kiro CLI &middot; Antigravity<br>LangChain / LangGraph</div>
       </div>
       <div class="diagram-arrow">&rarr;</div>
       <div class="diagram-node center">
         <div class="label">Decision and control layer</div>
         <div class="title">Mneme HQ</div>
-        <div class="sub">recorded decisions &middot; precedence<br>checks before save and in CI</div>
+        <div class="sub">your recorded decisions<br>checks in the agent and in CI</div>
       </div>
       <div class="diagram-arrow">&rarr;</div>
       <div class="diagram-node">
@@ -666,13 +666,13 @@
         <div class="sub">repos &middot; PRs &middot; pipelines<br>review &middot; merge gates</div>
       </div>
     </div>
-    <p class="caption">The upstream box shows examples with a shipped adapter. Changes from any other tool are checked in CI.</p>
+    <p class="caption">The upstream box shows examples with a shipped adapter. Changes from a tool without one can be checked in CI.</p>
   </div>
 
   <div class="position-block">
-    <div class="pb-eyebrow">Core positioning</div>
+    <div class="pb-eyebrow">Why it is separate</div>
     <div class="pb-quote">Models will change.<br><em>Architectural governance must persist.</em></div>
-    <p class="pb-sub">Mneme HQ is built to be the layer that does not have to be re-chosen every time a frontier model, coding agent, or framework gets replaced.</p>
+    <p class="pb-sub">Your decisions stay in your repository when you replace a model, an agent or a framework.</p>
   </div>
 
   <h2 class="group-title">Get started</h2>
@@ -691,11 +691,11 @@
     <a class="cta-card" href="/benchmark/">
       <span class="cta-label">Methodology</span>
       <span class="cta-title">Benchmark results &rarr;</span>
-      <span class="cta-sub">How governance adherence is measured and reported.</span>
+      <span class="cta-sub">How we measure whether decisions are followed.</span>
     </a>
   </div>
 
-  <p class="boundary-note">Nothing on this page implies a partnership with, or endorsement by, the companies named. The <a href="/integrations/">integrations catalogue</a> is the reference for status.</p>
+  <p class="boundary-note">Nothing on this page implies a partnership with, or endorsement by, the companies named. The <a href="/integrations/">integrations catalogue</a> is the reference for the status of every Mneme adapter.</p>
 
   <p class="boundary-note" style="margin-top:1rem;">For why decisions should not depend on one model or agent, read <a href="/concepts/model-independent-governance/">Model-Independent Governance</a> and <a href="/insights/models-are-temporary-architectural-intent-is-not/">Models Are Temporary. Architectural Intent Is Not.</a></p>
 
