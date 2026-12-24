@@ -355,7 +355,7 @@
         <tr>
           <td>Conflicting rules</td>
           <td>Claude may pick either one</td>
-          <td>Fixed order: a superseding decision wins, then the higher priority within the same scope; a tie is reported as a conflict</td>
+          <td>Fixed order: a superseding decision wins, then the higher priority within the same scope label; a tie is reported as a conflict</td>
         </tr>
         <tr>
           <td>Behavior as it grows</td>
@@ -406,10 +406,10 @@
 
     <ul>
       <li><strong>The file has grown and the model started missing things.</strong> Rewording the file only helps so much; see <a href="/insights/why-claude-md-stops-scaling/" style="color:var(--accent);text-decoration:none;">why CLAUDE.md stops scaling</a>.</li>
-      <li><strong>A rule has to block.</strong> For example, UI code must never import the payments client.</li>
+      <li><strong>A rule has to block.</strong> For example, no file in the UI folder may contain the payments client's import line.</li>
       <li><strong>One area needs a rule that holds.</strong> A rules file for your UI folder can tell Claude not to import the payments client, and Claude can still write the import. A Mneme rule that forbids that import line in the UI folder blocks the edit.</li>
       <li><strong>You run more than one tool or agent.</strong> You have to keep <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">CLAUDE.md</code>, <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.cursor/rules</code> and a Copilot file in sync by hand. Mneme checks changes from all of them against one set of decisions. Tools without a Mneme hook, such as Cursor and Copilot, are checked in CI.</li>
-      <li><strong>Rules conflict.</strong> The org file says one thing and a team's file says another. Mneme orders the two decisions by which supersedes the other, then by priority within the same scope, and reports a tie for your team to settle.</li>
+      <li><strong>Rules conflict.</strong> The org file says one thing and a team's file says another. Mneme orders the two decisions by which supersedes the other, then by priority within the same scope label, and reports a tie for your team to settle.</li>
       <li><strong>A review needs the reason.</strong> When an edit breaks a rule, Mneme names the decision, the rule and the path. In CI you can save that verdict as JSON.</li>
     </ul>
 
@@ -419,7 +419,7 @@
       <li>Keep your <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">CLAUDE.md</code>. It is still the best place for narrative context and onboarding.</li>
       <li>Run <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">mneme init</code> to scaffold <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.mneme/project_memory.json</code>.</li>
       <li>Walk the file and pull out every rule that must hold. If you can state it as forbidden text, such as an import line or a package name, write it as an architecture decision record (ADR) with a <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">FORBID_LITERAL</code> rule and import it with <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">mneme adr import</code>. The rule can list the paths it applies to.</li>
-      <li>Enable the Claude Code hook so Edit, Write, and MultiEdit operations check the corpus before applying.</li>
+      <li>Enable the Claude Code hook so Edit, Write, and MultiEdit operations are checked against your decisions before they apply. Most shell writes are checked at the end of the turn.</li>
       <li>Add <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">mneme check</code> to CI so the same decisions gate pull requests, including those opened by agents.</li>
     </ol>
 
@@ -427,7 +427,7 @@
 
     <h2>A note on Claude Code Memory specifically</h2>
 
-    <p>This page is about the instructions <em>file</em> as a cross-tool workflow artifact. If your question is specifically about Claude Code's built-in memory feature (how it persists across sessions and where it stops), the <a href="/compare/claude-code-memory/" style="color:var(--accent);text-decoration:none;">Mneme HQ vs Claude Code Memory</a> comparison covers that angle directly. For the per-repo rules-file equivalent in Cursor, see <a href="/compare/cursor-rules/" style="color:var(--accent);text-decoration:none;">Mneme HQ vs Cursor Rules</a>. For the cross-agent file that Claude Code also reads when a repository has no CLAUDE.md, see <a href="/compare/agents-md/" style="color:var(--accent);text-decoration:none;">AGENTS.md: what it is and what it can&rsquo;t enforce</a>.</p>
+    <p>This page is about the instructions <em>file</em> as a cross-tool workflow artifact. If your question is specifically about Claude Code's built-in memory feature (CLAUDE.md, rules files and auto memory), the <a href="/compare/claude-code-memory/" style="color:var(--accent);text-decoration:none;">Mneme HQ vs Claude Code Memory</a> comparison covers that angle directly. For the per-repo rules-file equivalent in Cursor, see <a href="/compare/cursor-rules/" style="color:var(--accent);text-decoration:none;">Mneme HQ vs Cursor Rules</a>. For the cross-agent file that Claude Code also reads when a repository has no CLAUDE.md, see <a href="/compare/agents-md/" style="color:var(--accent);text-decoration:none;">AGENTS.md: what it is and what it can&rsquo;t enforce</a>.</p>
 
     <h2>FAQ</h2>
 
@@ -449,7 +449,7 @@
 
       <details class="faq-item">
         <summary>Does this apply to AGENTS.md and Copilot instructions too?</summary>
-        <div class="faq-body">Yes. CLAUDE.md, AGENTS.md, <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.cursor/rules</code>, and <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.github/copilot-instructions.md</code> are the same pattern: markdown loaded as advisory context. Most are tied to one tool, AGENTS.md is read by several, and none is binding. Mneme checks the code itself against one set of decisions: before the edit is saved in agents with a Mneme hook, and in CI for the rest; the architectural argument is on the <a href="/insights/architectural-governance-across-heterogeneous-ai-coding-agents/">heterogeneous-agents article</a>.</div>
+        <div class="faq-body">Yes. CLAUDE.md, AGENTS.md, <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.cursor/rules</code>, and <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.github/copilot-instructions.md</code> are the same pattern: markdown loaded as advisory context. Most are tied to one tool, AGENTS.md is read by several, and none is binding. Mneme checks the code itself against one set of decisions: before the edit is saved in agents with a Mneme hook, and in CI for the rest. For more, see the <a href="/insights/architectural-governance-across-heterogeneous-ai-coding-agents/">heterogeneous-agents article</a>.</div>
       </details>
     </div>
 
@@ -470,7 +470,7 @@
 
     <div class="cta-block">
       <h3>Keep your CLAUDE.md. Enforce the rules that matter.</h3>
-      <p>Mneme HQ promotes the load-bearing rules out of your instructions file into typed decisions with a precedence engine and hook-level enforcement for Claude Code. Open source, self-hosted, MIT licence.</p>
+      <p>Move the rules that must hold out of your instructions file and into Mneme HQ as typed decisions. In Claude Code, a hook checks edits against them. Open source, self-hosted, MIT licence.</p>
       <p>See which decisions in your CLAUDE.md should remain guidance and which can become enforceable controls.</p>
       <a href="/audit/" class="btn-primary" data-cta-intent="audit" data-cta-position="end" data-cta-component="end_block" style="margin-right:0.5rem;">Run the Architecture Audit &rarr;</a>
       <a href="https://github.com/MnemeHQ/mneme" class="btn-primary" data-cta-intent="github" data-cta-position="end" data-cta-component="end_block" style="background:transparent;border:1px solid var(--border2);color:var(--text);">View on GitHub →</a>

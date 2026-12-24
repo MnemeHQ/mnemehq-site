@@ -274,9 +274,8 @@
         "mainEntity": [
           {"@type": "Question", "name": "Is Mneme HQ an alternative to Claude Code memory?", "acceptedAnswer": {"@type": "Answer", "text": "No, you use it with CLAUDE.md. If you want an alternative because Claude keeps ignoring instructions, a bigger memory file won't fix that. Mneme HQ blocks a violating Edit or Write in Claude Code before it lands, and checks pull requests in CI."}},
           {"@type": "Question", "name": "When should a team switch from Claude Code memory to Mneme HQ?", "acceptedAnswer": {"@type": "Answer", "text": "You don't switch. Add Mneme HQ when a rule has to block an edit, when a rule for one path has to hold, or when more than one agent touches the code."}},
-          {"@type": "Question", "name": "Does Mneme HQ replace CLAUDE.md, or do they coexist?", "acceptedAnswer": {"@type": "Answer", "text": "They coexist. Keep CLAUDE.md for commands, layout and conventions, and put the rules that must block in Mneme HQ."}},
           {"@type": "Question", "name": "Does Mneme HQ work for agents other than Claude Code?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Claude Code, Codex CLI and a few other agents have a Mneme hook or adapter that checks supported edits before they are saved. For the rest, Mneme checks the change in CI. It can also write a Cursor rules file, and agents that support MCP can look up decisions. CLAUDE.md is Claude Code's own file."}},
-          {"@type": "Question", "name": "What does a Mneme decision look like compared to a CLAUDE.md instruction?", "acceptedAnswer": {"@type": "Answer", "text": "A CLAUDE.md instruction is a sentence of prose: 'Do not import sqlite3 in services/payments.' A Mneme decision is a structured record: an id, a topic label, a status, a rationale, the decision it supersedes, and the rule to check, such as the forbidden text 'import sqlite3' limited to services/payments/**. You can put path scope on a CLAUDE.md instruction too, by moving it to .claude/rules/. The difference is that the hook checks the edit against the Mneme rule."}}
+          {"@type": "Question", "name": "What does a Mneme decision look like compared to a CLAUDE.md instruction?", "acceptedAnswer": {"@type": "Answer", "text": "In CLAUDE.md it is a sentence: 'Do not import sqlite3 in services/payments.' In Mneme it is a record with an id, a status, a rationale and a rule that forbids 'import sqlite3' in services/payments/**. You can limit a CLAUDE.md instruction to those paths too, by moving it to .claude/rules/, but only the Mneme rule is checked against the edit."}}
         ]
       },
       {
@@ -382,10 +381,8 @@
       <li>Reads <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">CLAUDE.md</code> files and adds them to the model's context: the project root file at session start, a subfolder's file when Claude works in that folder</li>
       <li>Reads rules files in <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.claude/rules/</code>; a rule with a <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">paths</code> list loads only when Claude works on a matching file</li>
       <li>Combines organization, user, project and local memory files by joining their text</li>
-      <li>Lets the developer write conventions, build commands, and rules in free-form markdown</li>
+      <li>Keeps auto memory, notes Claude writes for itself, and loads the start of its <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">MEMORY.md</code> index each session</li>
     </ul>
-
-    <p>A CLAUDE.md tells each new session how your project works. The model still decides whether to follow it.</p>
 
     <h2>What Mneme HQ does differently</h2>
 
@@ -402,22 +399,12 @@
         <tr>
           <td>Format</td>
           <td>Markdown instructions file</td>
-          <td>Structured JSON decision corpus</td>
-        </tr>
-        <tr>
-          <td>Enforcement</td>
-          <td>Model reads and may follow</td>
-          <td>Hook blocks Edit/Write at violation</td>
+          <td>Structured JSON records: id, scope, rationale, supersedes</td>
         </tr>
         <tr>
           <td>Scope</td>
           <td>Whole repo, subfolder, or matching paths; decides which guidance loads</td>
           <td>Path globs on a forbidden-text rule; decides which edits are checked against it</td>
-        </tr>
-        <tr>
-          <td>Conflict resolution</td>
-          <td>Model judgment</td>
-          <td>Fixed order: a superseding decision wins, then the higher priority within the same scope; a tie is reported as a conflict</td>
         </tr>
         <tr>
           <td>Decision versioning</td>
@@ -428,11 +415,6 @@
           <td>Multi-agent</td>
           <td>Claude Code's own files; it can also read AGENTS.md</td>
           <td>One set of decisions, checked by a hook in supported agents and in CI for the rest</td>
-        </tr>
-        <tr>
-          <td>Specificity</td>
-          <td>Free-form prose</td>
-          <td>Typed fields: id, scope, rationale, supersedes</td>
         </tr>
         <tr>
           <td>Open source</td>
@@ -458,7 +440,7 @@
     <ul>
       <li><strong>A violation would cost more than a re-prompt.</strong> A banned package reaches main, or payments code imports the wrong database driver. If you can write the rule as forbidden text, Mneme HQ blocks the Edit or Write before the file changes.</li>
       <li><strong>A path-specific rule has to hold.</strong> <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">services/payments/**</code> has different storage rules than <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">analytics/**</code>. Claude Code can load different guidance for each, from a subfolder <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">CLAUDE.md</code> or a rules file with a <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">paths</code> list, but it's still guidance. A Mneme <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">FORBID_LITERAL</code> rule can carry the same kind of path glob, and an edit to a matching file is blocked if it contains the forbidden text.</li>
-      <li><strong>You have conflicting rules.</strong> If two instructions contradict each other, Claude may pick either one. In Mneme, a decision that supersedes another wins, then the one with the higher priority within the same scope. If neither settles it, Mneme reports a conflict and your team decides.</li>
+      <li><strong>You have conflicting rules.</strong> If two instructions contradict each other, Claude may pick either one. In Mneme, a decision that supersedes another wins, then the one with the higher priority within the same scope label. If neither settles it, Mneme reports a conflict and your team decides.</li>
       <li><strong>You run more than one agent.</strong> CLAUDE.md is Claude Code's surface. Cursor reads <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.cursor/rules</code>; Codex reads <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">AGENTS.md</code>. Mneme keeps one set of decisions: hooks check supported agents' edits, <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">mneme cursor generate</code> writes a Cursor rules file, and CI checks changes from any tool.</li>
       <li><strong>Decision history matters.</strong> CLAUDE.md is a file you overwrite, so the reason for a change lives in git history at best. Mneme tracks <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">supersedes</code> chains, so you can trace which decision replaced which.</li>
     </ul>
@@ -467,15 +449,13 @@
 
     <p>Yes, and that's the setup we recommend. CLAUDE.md is for the context the model needs to do useful work in your repo: layout, commands, conventions, the kind of orientation a new contributor would get from a README.</p>
 
-    <p>A practical division: anything in CLAUDE.md that starts with <em>always</em>, <em>never</em>, or <em>must</em> is a candidate for Mneme, if you can state it as forbidden text. Everything else (the build commands, the layout, the "we tend to do it this way") stays in CLAUDE.md.</p>
+    <p>If a line in CLAUDE.md says <em>always</em>, <em>never</em> or <em>must</em>, and you can write it as forbidden text, move it to Mneme. Leave build commands, layout and habits where they are.</p>
 
     <h2>Why instructions cannot enforce</h2>
 
-    <p>Claude Code adds CLAUDE.md to the conversation as a message after the system prompt, and its docs say there's no guarantee of strict compliance. As the conversation grows, those instructions compete with everything else in the context window. The model may not tell you it ignored a rule; from the outside it looks like a normal edit. Unless you approve each edit by hand, the violation is already on disk by the time you see the diff.</p>
+    <p>Claude Code adds CLAUDE.md to the conversation as a message after the system prompt, and its docs say there's no guarantee of strict compliance. If you don't approve each edit by hand, a broken rule is on disk before you see the diff.</p>
 
-    <p>The hook checks each Edit or Write against your decisions and allows or blocks it, whether or not the model read them.</p>
-
-    <p>For the broader argument that prompt-level instructions are not architectural governance, see <a href="/insights/prompt-engineering-is-not-governance/" style="color:var(--accent);text-decoration:none;">prompt engineering is not governance</a>.</p>
+    <p>The hook checks Edit and Write calls against your forbidden-text rules first, whether or not the model read them.</p>
 
     <h2>Claude Code memory alternatives</h2>
 
@@ -495,18 +475,13 @@
       </details>
 
       <details class="faq-item">
-        <summary>Does Mneme HQ replace CLAUDE.md, or do they coexist?</summary>
-        <div class="faq-body">They coexist. Keep CLAUDE.md for commands, layout and conventions, and put the rules that must block in Mneme HQ.</div>
-      </details>
-
-      <details class="faq-item">
         <summary>Does Mneme HQ work for agents other than Claude Code?</summary>
         <div class="faq-body">Yes. Claude Code, Codex CLI and a few other agents have a Mneme hook or adapter that checks supported edits before they are saved. For the rest, Mneme checks the change in CI. It can also write a Cursor rules file, and agents that support MCP can look up decisions. CLAUDE.md is Claude Code's own file.</div>
       </details>
 
       <details class="faq-item">
         <summary>What does a Mneme decision look like compared to a CLAUDE.md instruction?</summary>
-        <div class="faq-body">A CLAUDE.md instruction is a sentence of prose: "Do not import sqlite3 in services/payments." A Mneme decision is a structured record: an id, a topic label, a status, a rationale, the decision it supersedes, and the rule to check, such as the forbidden text <code>import sqlite3</code> limited to <code>services/payments/**</code>. You can put path scope on a CLAUDE.md instruction too, by moving it to <code>.claude/rules/</code>. The difference is that the hook checks the edit against the Mneme rule.</div>
+        <div class="faq-body">In CLAUDE.md it is a sentence: "Do not import sqlite3 in services/payments." In Mneme it is a record with an id, a status, a rationale and a rule that forbids <code>import sqlite3</code> in <code>services/payments/**</code>. You can limit a CLAUDE.md instruction to those paths too, by moving it to <code>.claude/rules/</code>, but only the Mneme rule is checked against the edit.</div>
       </details>
     </div>
 
@@ -516,10 +491,10 @@
   <aside class="related-panel" aria-labelledby="related-panel-label">
     <div class="related-panel-label" id="related-panel-label">Related governance concepts</div>
     <ul class="related-list">
-      <li><a href="/concepts/multi-agent-continuity/"><div class="rel-title">Multi-agent continuity</div><p class="rel-desc">Decisions persist across agents, sessions, and time.</p></a></li>
+      <li><a href="/concepts/multi-agent-continuity/"><div class="rel-title">Multi-agent continuity</div><p class="rel-desc">Decisions persist across agents and sessions.</p></a></li>
       <li><a href="/concepts/enforcement-provenance/"><div class="rel-title">Enforcement provenance</div><p class="rel-desc">Every violation traceable back to the decision behind it.</p></a></li>
       <li><a href="/concepts/governance-infrastructure/"><div class="rel-title">Governance infrastructure</div><p class="rel-desc">The platform layer that encodes, distributes, versions, and enforces decisions across agents and CI.</p></a></li>
-      <li><a href="/concepts/deterministic-enforcement/"><div class="rel-title">Deterministic enforcement</div><p class="rel-desc">Same input, same verdict: every run, every agent, every consumer.</p></a></li>
+      <li><a href="/concepts/deterministic-enforcement/"><div class="rel-title">Deterministic enforcement</div><p class="rel-desc">The same input gets the same verdict on every run.</p></a></li>
     </ul>
   </aside>
 
