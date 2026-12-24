@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mneme HQ vs GitHub Copilot &mdash; Governance for Copilot Workspaces</title>
+  <title>Mneme HQ vs GitHub Copilot: How They Work Together</title>
   <link rel="preload" href="/assets/fonts/InstrumentSerif-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/base.css?v=20261204b">
   <link rel="stylesheet" href="/assets/css/surface-v1.css?v=20261210e">
   <link rel="stylesheet" href="/assets/css/surface-reference-v1.css?v=20261211a">
-  <meta name="description" content="GitHub Copilot is an AI coding assistant. Mneme HQ is the decision and control layer that runs alongside it. Compare how Copilot Instructions and Spaces handle architectural decisions versus deterministic enforcement." />
+  <meta name="description" content="GitHub Copilot writes code. Mneme HQ checks code against recorded decisions. For Copilot, that check runs in CI, on the pull request." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
   <link rel="canonical" href="https://mnemehq.com/compare/github-copilot/" />
@@ -18,17 +18,17 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mneme HQ" />
   <meta property="og:title" content="Mneme HQ vs GitHub Copilot" />
-  <meta property="og:description" content="GitHub Copilot writes code. Mneme HQ enforces what that code is allowed to do &mdash; deterministically, at edit time, regardless of which coding agent produced it." />
+  <meta property="og:description" content="GitHub Copilot writes code. Mneme HQ checks code against recorded decisions. For Copilot, that check runs in CI, on the pull request." />
   <meta property="og:url" content="https://mnemehq.com/compare/github-copilot/" />
-  <meta property="og:image" content="https://mnemehq.com/compare/github-copilot/og-v2.png" />
+  <meta property="og:image" content="https://mnemehq.com/compare/github-copilot/og-v3.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Comparison: Mneme HQ vs GitHub Copilot. Copilot writes code. Mneme enforces what that code is allowed to do." />
+<meta property="og:image:alt" content="Comparison: Mneme HQ vs GitHub Copilot. Copilot writes the code. Mneme checks it in CI." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Mneme HQ vs GitHub Copilot" />
-  <meta name="twitter:description" content="Copilot writes code. Mneme HQ enforces what that code is allowed to do. The two layers operate at structurally different points in the AI coding pipeline." />
-  <meta name="twitter:image" content="https://mnemehq.com/compare/github-copilot/og-v2.png" />
-<meta name="twitter:image:alt" content="Comparison: Mneme HQ vs GitHub Copilot. Copilot writes code. Mneme enforces what that code is allowed to do." />
+  <meta name="twitter:description" content="GitHub Copilot writes code. Mneme HQ checks code against recorded decisions. For Copilot, that check runs in CI, on the pull request." />
+  <meta name="twitter:image" content="https://mnemehq.com/compare/github-copilot/og-v3.png" />
+<meta name="twitter:image:alt" content="Comparison: Mneme HQ vs GitHub Copilot. Copilot writes the code. Mneme checks it in CI." />
   <meta name="author" content="Theo Valmis" />
   <meta property="article:published_time" content="2026-05-28T00:00:00Z" />
   <meta property="article:author" content="https://mnemehq.com/founder/" />
@@ -202,13 +202,13 @@
       {
         "@type": "Article",
         "headline": "Mneme HQ vs GitHub Copilot",
-        "description": "GitHub Copilot is an AI coding assistant. Mneme HQ is the decision and control layer that runs alongside it. Compare how Copilot Instructions and Spaces handle architectural decisions versus deterministic enforcement.",
+        "description": "GitHub Copilot writes code. Mneme HQ checks code against recorded decisions. For Copilot, that check runs in CI, on the pull request.",
         "url": "https://mnemehq.com/compare/github-copilot/",
         "datePublished": "2026-05-28",
-        "dateModified": "2026-05-28",
+        "dateModified": "2026-12-24",
         "author": {"@type": "Person", "name": "Theo Valmis", "url": "https://mnemehq.com/founder/"},
         "publisher": {"@type": "Organization", "@id": "https://mnemehq.com/#organization", "name": "Mneme HQ", "url": "https://mnemehq.com/", "logo": {"@type": "ImageObject", "url": "https://mnemehq.com/logo-v3.png"}},
-        "image": "https://mnemehq.com/compare/github-copilot/og-v2.png",
+        "image": "https://mnemehq.com/compare/github-copilot/og-v3.png",
         "mainEntityOfPage": "https://mnemehq.com/compare/github-copilot/",
         "about": [
           {
@@ -232,36 +232,10 @@
       {
         "@type": "FAQPage",
         "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "Is Mneme HQ an alternative to GitHub Copilot?",
-            "acceptedAnswer": {"@type": "Answer", "text": "Not a replacement, a complementary enforcement layer. Copilot generates code; Mneme HQ blocks a violating Edit or Write before it lands, across Claude Code and CI. If you are searching for GitHub Copilot alternatives because generated code keeps violating your architecture, the fix is enforcement on top of Copilot, not a different generator. Mneme HQ governs generated code; it does not write it, and it does not replace Copilot."}
-          },
-          {
-            "@type": "Question",
-            "name": "When should a team switch from GitHub Copilot to Mneme HQ?",
-            "acceptedAnswer": {"@type": "Answer", "text": "You do not switch away, you add Mneme HQ. Copilot stays as your generator; Mneme HQ is the enforcement layer. Add it when a decision must actually block rather than depend on whether Copilot recalled the instruction, when rules differ by path, when more than one agent or editor touches the code, or when you need an audit trail of when a decision changed."}
-          },
-          {
-            "@type": "Question",
-            "name": "Is Mneme HQ a Copilot alternative?",
-            "acceptedAnswer": {"@type": "Answer", "text": "No. GitHub Copilot is an AI coding assistant that generates code completions, chat answers, and increasingly multi-file edits via Copilot Workspaces. Mneme HQ is the decision and control layer that runs alongside any coding agent, including Copilot, to enforce architectural decisions at edit time. The two operate at different layers of the same pipeline: Copilot proposes, Mneme decides whether the proposed edit is allowed under your architectural decisions. Most teams that adopt Mneme keep Copilot."}
-          },
-          {
-            "@type": "Question",
-            "name": "Can Mneme HQ enforce my Copilot Instructions file?",
-            "acceptedAnswer": {"@type": "Answer", "text": "Yes, indirectly. Mneme imports the decisions implied by your .github/copilot-instructions.md (or Copilot Spaces context) into a typed decision corpus with explicit scope, precedence, and machine-evaluable predicates. Where the instructions file is prose the model interprets, Mneme stores the same intent as a structured constraint that fires on every edit regardless of whether the model retrieved the instruction this turn. The instructions file remains the human-readable source."}
-          },
-          {
-            "@type": "Question",
-            "name": "Do GitHub Copilot Workspaces solve architectural governance?",
-            "acceptedAnswer": {"@type": "Answer", "text": "Not directly. Copilot Workspaces give the model a planning surface to reason about a multi-step task, scaffold a plan, and propose edits across multiple files. The planning helps, but Workspaces still depend on the model correctly recalling and applying your architectural decisions across multi-step runs. The longer a Workspace plan runs, the more opportunities for architectural drift. Mneme enforces the boundaries deterministically at every Edit and Write, regardless of how long the Workspace plan has been running."}
-          },
-          {
-            "@type": "Question",
-            "name": "Should I use Copilot's custom instructions and Mneme together?",
-            "acceptedAnswer": {"@type": "Answer", "text": "Yes \u2014 they operate at different layers. Copilot's custom instructions and Spaces give the model project-specific context and steering, which improves average-case generation quality. Mneme enforces the subset of that intent that must never be violated: architectural decisions, dependency policies, scope rules. The dual-stack pattern most teams settle on is Copilot for generation guided by instructions, Mneme for blocking architectural violations at edit time."}
-          }
+          {"@type": "Question", "name": "Is Mneme HQ an alternative to GitHub Copilot?", "acceptedAnswer": {"@type": "Answer", "text": "No. Copilot writes code and Mneme HQ does not. Mneme checks the code against the architectural decisions your team has recorded, so you can use the two together. If you are looking for an alternative because Copilot's code keeps breaking your architecture, another assistant can break the same decisions."}},
+          {"@type": "Question", "name": "Does Mneme HQ block Copilot's edits as they happen?", "acceptedAnswer": {"@type": "Answer", "text": "No. GitHub documents a preToolUse hook that can deny an agent's tool calls in Copilot CLI and the Copilot cloud agent, but Mneme has no adapter for it. Mneme doesn't check inline suggestions either. It checks Copilot's changes in CI, when they reach a pull request."}},
+          {"@type": "Question", "name": "Can Mneme HQ enforce my Copilot instructions file?", "acceptedAnswer": {"@type": "Answer", "text": "Not directly. Mneme does not read .github/copilot-instructions.md. Record the instructions your code must follow as decisions. Give each a rule, such as text a file must not contain. Mneme checks those rules in CI, and the instructions file stays as guidance for Copilot."}},
+          {"@type": "Question", "name": "When should a team add Mneme HQ to Copilot?", "acceptedAnswer": {"@type": "Answer", "text": "Add it when a broken decision should fail the pull request, when a rule applies to some folders only, or when several people or tools edit one repository. The CI check applies the same rules to every pull request, whoever or whatever wrote it."}}
         ]
       }
     ]
@@ -304,16 +278,16 @@
     <div class="article-eyebrow">
       <span class="eyebrow-tag">Comparative</span>
       <span class="eyebrow-dot"></span>
-      <span class="eyebrow-meta">6 min read &nbsp;&middot;&nbsp; May 2026</span>
+      <span class="eyebrow-meta">4 min read &nbsp;&middot;&nbsp; December 2026</span>
     </div>
     <h1>Mneme HQ vs GitHub Copilot</h1>
-    <p class="article-lede">GitHub Copilot writes code. Mneme HQ enforces what that code is allowed to do. Copilot Instructions and Spaces let teams steer Copilot with prose &mdash; but architectural decisions need recall that doesn&rsquo;t depend on whether the model surfaced the file this turn.</p>
+    <p class="article-lede">Copilot can miss your written architecture rules. Mneme HQ checks Copilot&rsquo;s changes in CI, on the pull request, against the decisions your team has recorded.</p>
     <p class="byline">
       By <a href="/founder/">Theo Valmis</a>
       <span class="sep">&middot;</span>
       <time datetime="2026-05-28">Published May 2026</time>
       <span class="sep">&middot;</span>
-      <time datetime="2026-05-28">Updated May 2026</time>
+      <time datetime="2026-12-24">Updated December 2026</time>
     </p>
   </header>
 
@@ -321,82 +295,53 @@
 
     <div class="verdict-box">
       <div class="verdict-label">Verdict</div>
-      <p><strong>GitHub Copilot and Mneme HQ are not alternatives &mdash; Copilot generates code, Mneme HQ governs what that code is allowed to do, so teams run both.</strong> Copilot is the fastest way to write code inside your editor; Mneme HQ adds hook-level enforcement that blocks a violating Edit or Write before it lands on disk, so architectural decisions hold regardless of whether the model surfaced the right instruction this turn. Use Copilot for generation speed and Mneme HQ for enforcement. Mneme HQ does not write code and does not replace Copilot.</p>
+      <p><strong>Use both.</strong> Copilot writes code, and Mneme HQ checks the pull request in CI. In strict mode, the default, a rule violation fails the job. Mneme does not write code, and it does not check Copilot&rsquo;s edits as they happen.</p>
     </div>
 
-    <h2>Mneme HQ vs GitHub Copilot</h2>
-
-    <p>At a glance &mdash; what each tool is best for, where it falls short, and the point at which teams add Mneme HQ:</p>
+    <h2>What each tool is for</h2>
 
     <div style="overflow-x:auto;">
     <table class="answer-table">
       <thead>
-        <tr><th>Tool</th><th>Best for</th><th>Weakness</th><th>When to use Mneme HQ</th></tr>
+        <tr><th>Tool</th><th>Best for</th><th>Limits</th><th>When to use Mneme HQ</th></tr>
       </thead>
       <tbody>
         <tr>
           <td>GitHub Copilot</td>
-          <td>Fast in-editor code generation and autocomplete; steering the model with Copilot Instructions and Spaces</td>
-          <td>Prose instructions are suggestions the model can miss or ignore; nothing blocks a violating change; recall depends on what surfaced this turn</td>
-          <td>When an architectural decision must actually hold &mdash; blocked at Edit/Write time, not left to whether Copilot recalled it</td>
+          <td>Writing code in the editor, the terminal and on GitHub</td>
+          <td>The model can miss or ignore its written instructions</td>
+          <td>When a broken decision should fail the pull request</td>
         </tr>
         <tr>
           <td>Mneme HQ</td>
-          <td>Enforcing architectural decisions at Edit/Write time across Claude Code and CI; multi-agent teams</td>
-          <td>Governs, does not generate code; native hooks are Claude Code today (Copilot, Cursor, and Windsurf are governed via CI export)</td>
-          <td>Add it alongside Copilot the moment enforcement, precedence, or multi-agent scope starts to matter</td>
+          <td>Checking code against recorded decisions in CI, and before edits are saved in agents with a Mneme hook or adapter, such as Claude Code</td>
+          <td>Does not write code; has no Copilot adapter, so Copilot&rsquo;s changes are checked in CI</td>
+          <td>Alongside Copilot, as a CI job</td>
         </tr>
       </tbody>
     </table>
     </div>
 
-    <div class="bestfor-grid">
-      <div class="bestfor-card">
-        <div class="bf-tool">GitHub Copilot</div>
-        <div class="bf-row"><span class="bf-tag yes">Best for</span> fast code generation, autocomplete, and steering with Copilot Instructions and Spaces.</div>
-        <div class="bf-row"><span class="bf-tag no">Not for</span> hard blocking of violations, deterministic precedence, or governance that spans agents and CI.</div>
-      </div>
-      <div class="bestfor-card">
-        <div class="bf-tool">Mneme HQ</div>
-        <div class="bf-row"><span class="bf-tag yes">Best for</span> teams that need a decision to actually hold &mdash; hook-level enforcement, deterministic precedence, CI gating.</div>
-        <div class="bf-row"><span class="bf-tag no">Not for</span> writing code for you, or replacing Copilot &mdash; it runs alongside it as the enforcement layer.</div>
-      </div>
-    </div>
+    <h2>How Copilot uses instructions</h2>
 
-    <h2>What GitHub Copilot brings to the editor</h2>
+    <p>Copilot completes code as you type, answers questions in chat, and has agents that edit files themselves. Teams tell it about a project in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">.github/copilot-instructions.md</code>, or by collecting reference material in a Copilot Space. Both give Copilot project context. The model decides how to use it.</p>
 
-    <p>GitHub Copilot is the default AI coding tool inside VS Code, JetBrains IDEs, Neovim, and the github.com web interface. The base experience &mdash; inline completions in the editor &mdash; expanded into chat panels, multi-file edits, Copilot Workspaces that scaffold whole tasks from a GitHub issue, and Copilot Spaces that let an organization curate context for a project. The most recent additions, <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">.github/copilot-instructions.md</code> and Spaces&rsquo; prose-based steering, are GitHub&rsquo;s answer to the question &ldquo;how do we tell Copilot what we already decided?&rdquo;</p>
-
-    <p>The improvements are real. The instructions file scales beyond one developer&rsquo;s preferences, the Space concept lets teams scope context to a project or repo, and Workspaces give the model a planning surface to reason about multi-step changes before any edit lands.</p>
-
-    <ul>
-      <li>Inline code completions and chat in VS Code, JetBrains, Neovim, and github.com</li>
-      <li><code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">.github/copilot-instructions.md</code> for repo-wide prose steering of the assistant</li>
-      <li>Copilot Spaces &mdash; organization-curated context bundles per project</li>
-      <li>Copilot Workspaces &mdash; planning plus multi-file edits scaffolded from a GitHub issue</li>
-      <li>Tight integration with GitHub PRs, code search, and the rest of the platform</li>
-    </ul>
-
-    <p>Mneme HQ is not in this category. It does not generate code. It enforces architectural decisions on the edit that any AI coding agent &mdash; Copilot included &mdash; tries to make. The two tools occupy adjacent but structurally different layers: <strong>generation</strong> and <strong>governance</strong>.</p>
+    <p>Copilot also has hooks. GitHub documents a <a href="https://docs.github.com/en/copilot/concepts/agents/coding-agent/about-hooks" target="_blank" rel="noopener"><code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">preToolUse</code> hook</a> that can deny an agent&rsquo;s tool calls in Copilot CLI and the Copilot cloud agent. Mneme has no adapter for it.</p>
 
     <div class="memory-split">
       <div class="memory-card memory-card--contextual">
-        <div class="memory-card-label">Copilot Instructions and Spaces</div>
-        <div class="memory-card-title">Prose-driven steering</div>
-        <p>The model reads the instructions or Space context and decides how to apply them. Best for tone, conventions, and average-case generation quality. Suggestion-shaped: even when an instruction is precise, enforcement is a model decision.</p>
+        <div class="memory-card-label">Copilot instructions and Spaces</div>
+        <div class="memory-card-title">Written context for the model</div>
+        <p>Read while Copilot is working. Best for tone, conventions, examples and preferred libraries.</p>
       </div>
       <div class="memory-card memory-card--decision">
-        <div class="memory-card-label">Mneme HQ enforcement</div>
-        <div class="memory-card-title">Typed decision corpus</div>
-        <p>The system &mdash; not the model &mdash; resolves which decisions apply to each edit by scope. Best for architectural boundaries, dependency policies, and supersessions. Blocking-shaped: violations are stopped before they land in the codebase.</p>
+        <div class="memory-card-label">Mneme HQ</div>
+        <div class="memory-card-title">Typed rules, checked in CI</div>
+        <p>Run on the files a pull request changes, whichever tool wrote them. Best for decisions you can write as a rule, such as a forbidden import or call.</p>
       </div>
     </div>
 
-    <div class="callout">
-      <p><strong>The framing that resolves the confusion:</strong> Copilot generates code. Mneme enforces architectural decisions on the code that gets written &mdash; whether Copilot, Cursor, Claude Code, or another agent produced it.</p>
-    </div>
-
-    <h2>Where they differ as layers in the stack</h2>
+    <h2>Copilot and Mneme side by side</h2>
 
     <div style="overflow-x:auto;margin:2rem 0;">
     <table class="comparison-table">
@@ -410,126 +355,94 @@
       <tbody>
         <tr>
           <td>What it produces</td>
-          <td>Completions, chat answers, multi-file edits</td>
-          <td>Blocking enforcement decisions</td>
+          <td>Completions, chat answers and file edits</td>
+          <td>A pass, warn or fail result for the changed files</td>
         </tr>
         <tr>
-          <td>Configuration surface</td>
-          <td><code style="font-family:'DM Mono',monospace;font-size:0.92em;">.github/copilot-instructions.md</code> plus Spaces</td>
-          <td>Typed decision corpus with scope and precedence</td>
+          <td>Where you configure it</td>
+          <td><code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">.github/copilot-instructions.md</code> and Spaces</td>
+          <td><code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">.mneme/project_memory.json</code>, in your repository</td>
         </tr>
         <tr>
-          <td>Scope handling</td>
-          <td>Markdown prose &mdash; model interprets</td>
-          <td>Explicit per-file globs and directory scopes</td>
+          <td>When it applies</td>
+          <td>While Copilot writes the code</td>
+          <td>For Copilot, in CI on the pull request</td>
         </tr>
         <tr>
-          <td>Cross-IDE applicability</td>
-          <td>Copilot-supported clients only</td>
-          <td>Any agent, any editor, any CI step</td>
+          <td>Exceptions</td>
+          <td>Written as prose, for the model to interpret</td>
+          <td>Paths can be excluded in the decision&rsquo;s rule</td>
         </tr>
         <tr>
-          <td>Precedence when rules conflict</td>
-          <td>None built in &mdash; model decides</td>
-          <td>Precedence engine resolves deterministically</td>
+          <td>Which tools it covers</td>
+          <td>Copilot</td>
+          <td>Any tool whose changes reach a pull request</td>
         </tr>
         <tr>
-          <td>Enforcement guarantee</td>
-          <td>Suggestion to the model</td>
-          <td>Hook-level block on Edit and Write</td>
-        </tr>
-        <tr>
-          <td>Audit trail</td>
-          <td>No native provenance for instructions applied</td>
-          <td>Every enforcement event is traceable per decision</td>
+          <td>What a violation does</td>
+          <td>An instruction blocks nothing; the model decides</td>
+          <td>Fails the CI job in strict mode, the default</td>
         </tr>
       </tbody>
     </table>
     </div>
 
-    <h2>Three failure modes for prose-as-configuration</h2>
+    <h2>Limits of project instructions</h2>
 
-    <p>The gap between &ldquo;the instruction is in the file&rdquo; and &ldquo;the agent obeyed it on this edit&rdquo; is where these failure modes live. None of them are bugs in Copilot &mdash; they are the cost of using prose as the configuration surface for decisions that must hold every time.</p>
+    <h3>The model misses an instruction</h3>
 
-    <h3>1. The instruction never reaches the edit</h3>
+    <p>A team writes &ldquo;don&rsquo;t import <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">requests</code>, use our HTTP client&rdquo; in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">.github/copilot-instructions.md</code>. In a long task across many files, Copilot adds <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">import requests</code> anyway. If the decision has a Mneme rule that forbids that text, the CI job fails on the file.</p>
 
-    <p>A team puts a decision in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">.github/copilot-instructions.md</code>. The instructions file is loaded into Copilot&rsquo;s context. The model is doing a long Workspaces run and the relevant constraint was mentioned briefly, six steps ago. By the time Copilot proposes the violating edit, the instruction is buried in the context window and no longer steering generation. The instruction exists; it did not fire. Mneme fires the same constraint on every Edit and Write operation, independent of context-window dynamics.</p>
+    <h3>The exception isn&rsquo;t written down</h3>
 
-    <h3>2. Scope is ambiguous in prose</h3>
+    <p>The legacy code in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">services/auth/</code> still uses <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">requests</code>, and the file doesn&rsquo;t say so. The instruction and the code disagree, and a check without the exception would fail that folder. A Mneme rule can list <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">services/auth/**</code> as an excluded path, so the check skips that folder and applies everywhere else.</p>
 
-    <p>The instructions file says &ldquo;we use Pydantic v2 in the API layer.&rdquo; A new endpoint in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">services/auth/</code> &mdash; exempt from this rule for legacy reasons &mdash; is being edited. Copilot applies the instruction because the prose doesn&rsquo;t disambiguate the exception. Or the opposite: a file deep in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">vendor/</code> is edited and Copilot ignores the instruction because the model decides it doesn&rsquo;t apply. Both are correct readings of imprecise prose. A typed decision with explicit exception scope would have resolved the same case deterministically.</p>
+    <h3>The team uses more than one assistant</h3>
 
-    <h3>3. Multi-IDE and multi-agent drift</h3>
+    <p>One developer uses Copilot, another uses Cursor, and a third uses Claude Code. The team has several instructions files to keep consistent. With Mneme the rule is written once, and CI checks pull requests from all three against it. In Claude Code, a Mneme hook also checks file edits before they are saved.</p>
 
-    <p>A team standardizes on Copilot in VS Code for one developer, Cursor for another, and Claude Code on the CI server. Each tool reads instructions differently &mdash; the VS Code Copilot plugin weights <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">.github/copilot-instructions.md</code> differently than JetBrains, and Cursor and Claude Code don&rsquo;t read that file at all. The same architectural decision is followed inconsistently across the team. Mneme&rsquo;s enforcement layer runs at the Edit and Write hook regardless of which agent triggered it, so the same constraint applies whether Copilot, Cursor, or Claude Code is generating.</p>
-
-    <h2>Why generation and governance are different layers</h2>
-
-    <p>GitHub Copilot is a code-generation product. Its core question is &ldquo;what is the best completion for this position?&rdquo; The architectural-governance question is different: &ldquo;is this edit allowed by the decisions this codebase has made?&rdquo; Both are real questions. They have different answers, different surfaces, and different operating points.</p>
-
-    <p>Copilot Instructions and Spaces try to push some of the second question&rsquo;s answers into the first question&rsquo;s surface. That works for the easy cases &mdash; tone, formatting, libraries to prefer &mdash; because the model can act on them at generation time. It works less well for the hard cases &mdash; architectural decisions with explicit scope and precedence &mdash; because prose is the wrong shape for them.</p>
-
-    <p>Mneme treats decisions as typed records. Each has explicit scope, machine-evaluable predicates, and a precedence position. When any coding agent &mdash; Copilot, Cursor, Claude Code, Aider &mdash; proposes an Edit or Write, Mneme matches by scope, resolves precedence deterministically, and either lets the edit through or blocks it with the specific decision that fired. Same edit, same verdict, every time.</p>
-
-    <p>This is not a richer Copilot Instructions. It is a different primitive: structured enforcement against a typed corpus, designed for the property Copilot cannot offer &mdash; deterministic recall of decisions that must hold regardless of what the model surfaced this turn.</p>
-
-    <h2>Can Mneme HQ and GitHub Copilot be used together?</h2>
-
-    <p>Yes &mdash; and for most teams that is the recommended setup. The dual-stack pattern most teams settle on treats the two tools as complementary layers rather than competing options.</p>
+    <h2>How to use Mneme HQ with Copilot</h2>
 
     <ol>
-      <li><strong>Keep Copilot for generation.</strong> Inline completions, chat, Workspaces, Spaces. The generation quality, IDE integration, and team familiarity are all real wins.</li>
-      <li><strong>Move architectural decisions to a typed corpus.</strong> Anything that must hold every time &mdash; dependency policies, layering rules, language version, security boundaries &mdash; encoded in Mneme with explicit scope and precedence.</li>
-      <li><strong>Keep <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">.github/copilot-instructions.md</code> for prose steering.</strong> Tone, conventions, examples, &ldquo;here is how we write code.&rdquo; Things Copilot can act on at generation time.</li>
-      <li><strong>Hook Mneme into Edit and Write at the agent boundary.</strong> When Copilot (or any other agent) proposes an edit, Mneme matches the file scope, evaluates relevant decisions, and blocks violations before they land.</li>
-      <li><strong>Treat exceptions as first-class decision records.</strong> When a team intentionally diverges from a decision in one directory, the override is a typed record with rationale &mdash; not a sentence buried in an instructions file.</li>
+      <li><strong>Record the decisions your code must follow.</strong> Start with the ones you can write as forbidden text, such as an import or a call.</li>
+      <li><strong>Keep the instructions file for guidance.</strong> Mneme does not read or generate it. Add any decision Copilot needs to that file manually.</li>
+      <li><strong>Add the CI check.</strong> Copy the <a href="/integrations/github-actions/">GitHub Actions workflow</a> or the <a href="/integrations/gitlab/">GitLab CI job</a> into your repository. It runs <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">mneme check</code> on the files each pull or merge request changes.</li>
+      <li><strong>Make the job a required check.</strong> A failed job then blocks the merge.</li>
     </ol>
 
-    <p>In this architecture, Copilot is the memory of <em>how we write code</em>. Mneme is the memory of <em>what we have decided</em>. Workflows that use both have stronger generation quality and harder compliance guarantees than either provides alone &mdash; and the failure modes of prose-as-configuration disappear, because prose is no longer being asked to do the work of typed governance.</p>
-
-    <h2>When should a team switch from GitHub Copilot to Mneme HQ?</h2>
-
-    <p>This is the wrong framing for most teams: you do not switch away from Copilot. Copilot generates code; Mneme HQ governs it. What teams actually do is <em>add</em> Mneme HQ once an architectural decision has to hold &mdash; when a violation should block the change rather than depend on whether Copilot recalled the instruction, when rules differ by path, when more than one agent or editor touches the code, or when you need an audit trail of when a decision changed. Keep Copilot for generation; add Mneme HQ for enforcement.</p>
+    <p>The <a href="/integrations/copilot/">Copilot integration page</a> has the current status.</p>
 
     <h2>GitHub Copilot alternatives</h2>
 
-    <p>If you are evaluating <strong>GitHub Copilot alternatives</strong>, most are other code generators &mdash; Cursor, Claude Code, Windsurf, Continue &mdash; that occupy the same generation layer and share the same ceiling: prose instructions the model can ignore. Mneme HQ is not an alternative in that sense; it is the enforcement layer you add on top of whichever generator you choose, turning an architectural decision into a hook that blocks the Edit/Write call. Choose by what is failing: if code gets generated that violates your architecture, you need enforcement, not a different generator.</p>
+    <p>Most <strong>GitHub Copilot alternatives</strong> are other coding assistants, such as Cursor, Claude Code, Windsurf and Continue. Any of these assistants can miss written instructions. If the problem is code that breaks your architecture, add a check that runs on every pull request, whichever assistant you choose.</p>
 
     <section class="faq-list" aria-labelledby="faq-heading">
       <h2 id="faq-heading" style="font-family:'Inter',sans-serif;font-size:1.25rem;font-weight:600;letter-spacing:-0.015em;margin-bottom:1.25rem;">Frequently asked questions</h2>
       <details class="faq-item">
         <summary>Is Mneme HQ an alternative to GitHub Copilot?</summary>
-        <div class="faq-body">Not a replacement &mdash; a complementary enforcement layer. Copilot generates code; Mneme HQ blocks a violating Edit or Write before it lands, across Claude Code and CI. If you are searching for &ldquo;GitHub Copilot alternatives&rdquo; because generated code keeps violating your architecture, the fix is enforcement on top of Copilot, not a different generator. Mneme HQ governs generated code; it does not write it, and it does not replace Copilot.</div>
+        <div class="faq-body">No. Copilot writes code and Mneme HQ does not. Mneme checks the code against the architectural decisions your team has recorded, so you can use the two together. If you are looking for an alternative because Copilot's code keeps breaking your architecture, another assistant can break the same decisions.</div>
       </details>
       <details class="faq-item">
-        <summary>When should a team switch from GitHub Copilot to Mneme HQ?</summary>
-        <div class="faq-body">You do not switch away &mdash; you add Mneme HQ. Copilot stays as your generator; Mneme HQ is the enforcement layer. Add it when a decision must actually block rather than depend on whether Copilot recalled the instruction, when rules differ by path, when more than one agent or editor touches the code, or when you need an audit trail of when a decision changed.</div>
+        <summary>Does Mneme HQ block Copilot's edits as they happen?</summary>
+        <div class="faq-body">No. GitHub documents a preToolUse hook that can deny an agent's tool calls in Copilot CLI and the Copilot cloud agent, but Mneme has no adapter for it. Mneme doesn't check inline suggestions either. It checks Copilot's changes in CI, when they reach a pull request.</div>
       </details>
       <details class="faq-item">
-        <summary>Is Mneme HQ a Copilot alternative?</summary>
-        <div class="faq-body">No. GitHub Copilot is an AI coding assistant that generates code completions, chat answers, and increasingly multi-file edits via Copilot Workspaces. Mneme HQ is the decision and control layer that runs alongside any coding agent, including Copilot, to enforce architectural decisions at edit time. The two operate at different layers of the same pipeline: Copilot proposes, Mneme decides whether the proposed edit is allowed under your architectural decisions. Most teams that adopt Mneme keep Copilot.</div>
+        <summary>Can Mneme HQ enforce my Copilot instructions file?</summary>
+        <div class="faq-body">Not directly. Mneme does not read .github/copilot-instructions.md. Record the instructions your code must follow as decisions. Give each a rule, such as text a file must not contain. Mneme checks those rules in CI, and the instructions file stays as guidance for Copilot.</div>
       </details>
       <details class="faq-item">
-        <summary>Can Mneme HQ enforce my Copilot Instructions file?</summary>
-        <div class="faq-body">Yes, indirectly. Mneme imports the decisions implied by your .github/copilot-instructions.md (or Copilot Spaces context) into a typed decision corpus with explicit scope, precedence, and machine-evaluable predicates. Where the instructions file is prose the model interprets, Mneme stores the same intent as a structured constraint that fires on every edit regardless of whether the model retrieved the instruction this turn. The instructions file remains the human-readable source.</div>
-      </details>
-      <details class="faq-item">
-        <summary>Do GitHub Copilot Workspaces solve architectural governance?</summary>
-        <div class="faq-body">Not directly. Copilot Workspaces give the model a planning surface to reason about a multi-step task, scaffold a plan, and propose edits across multiple files. The planning helps, but Workspaces still depend on the model correctly recalling and applying your architectural decisions across multi-step runs. The longer a Workspace plan runs, the more opportunities for architectural drift. Mneme enforces the boundaries deterministically at every Edit and Write, regardless of how long the Workspace plan has been running.</div>
-      </details>
-      <details class="faq-item">
-        <summary>Should I use Copilot's custom instructions and Mneme together?</summary>
-        <div class="faq-body">Yes — they operate at different layers. Copilot's custom instructions and Spaces give the model project-specific context and steering, which improves average-case generation quality. Mneme enforces the subset of that intent that must never be violated: architectural decisions, dependency policies, scope rules. The dual-stack pattern most teams settle on is Copilot for generation guided by instructions, Mneme for blocking architectural violations at edit time.</div>
+        <summary>When should a team add Mneme HQ to Copilot?</summary>
+        <div class="faq-body">Add it when a broken decision should fail the pull request, when a rule applies to some folders only, or when several people or tools edit one repository. The CI check applies the same rules to every pull request, whoever or whatever wrote it.</div>
       </details>
     </section>
 
   <aside class="related-panel" aria-labelledby="related-panel-label">
     <div class="related-panel-label" id="related-panel-label">Related governance concepts</div>
     <ul class="related-list">
-      <li><a href="/concepts/governance-before-generation/"><div class="rel-title">Governance before generation</div><p class="rel-desc">Why architectural constraints belong upstream of code generation, not in post-hoc review of what the model produced.</p></a></li>
-      <li><a href="/concepts/governance-propagation/"><div class="rel-title">Governance propagation</div><p class="rel-desc">How architectural decisions reach every agent and surface that touches the code &mdash; not only the one the instructions file targets.</p></a></li>
-      <li><a href="/concepts/deterministic-enforcement/"><div class="rel-title">Deterministic enforcement</div><p class="rel-desc">Same edit, same verdict &mdash; every run, every agent, every consumer. The precondition for auditability across Copilot, Cursor, and the rest.</p></a></li>
-      <li><a href="/concepts/multi-agent-continuity/"><div class="rel-title">Multi-agent continuity</div><p class="rel-desc">Why decision recall has to be model-independent: different coding agents read the same instructions file differently.</p></a></li>
+      <li><a href="/concepts/governance-before-generation/"><div class="rel-title">Governance before generation</div><p class="rel-desc">Giving an agent the relevant decisions before it writes, where the tool supports it.</p></a></li>
+      <li><a href="/concepts/governance-propagation/"><div class="rel-title">Governance propagation</div><p class="rel-desc">How teams share one set of decisions across tools.</p></a></li>
+      <li><a href="/concepts/deterministic-enforcement/"><div class="rel-title">Deterministic enforcement</div><p class="rel-desc">The same files and rules give the same result on every run.</p></a></li>
+      <li><a href="/concepts/multi-agent-continuity/"><div class="rel-title">Multi-agent continuity</div><p class="rel-desc">Keeping decisions consistent when a team uses several coding agents.</p></a></li>
     </ul>
   
   </aside>
@@ -539,9 +452,9 @@
   <footer class="article-footer">
     <a href="/compare/" class="back-link">&larr; Back to Compare</a>
     <div class="cta-block">
-      <h3>Enforce architectural decisions across every coding agent</h3>
-      <p>Mneme HQ hooks into AI coding agents &mdash; Copilot, Cursor, Claude Code, and others &mdash; at the Edit and Write boundary, matches your typed architectural decisions by scope, and blocks violations deterministically. Open source, self-hosted, model-agnostic.</p>
-      <p>See which architectural decisions Copilot-assisted changes are expected to hold in your repository.</p>
+      <h3>Check Copilot's pull requests against your decisions</h3>
+      <p>Mneme HQ has no Copilot adapter. It checks the files a pull request changes against your rules in CI, whichever tool wrote them, and in strict mode a violation fails the job. Open source, self-hosted, model-agnostic.</p>
+      <p>The Architecture Audit shows which decisions in your repository could become rules.</p>
       <a href="/audit/" class="btn-primary" data-cta-intent="audit" data-cta-position="end" data-cta-component="end_block" style="margin-right:0.5rem;">Run the Architecture Audit &rarr;</a>
       <a href="https://github.com/MnemeHQ/mneme" class="btn-primary" data-cta-intent="github" data-cta-position="end" data-cta-component="end_block" style="background:transparent;border:1px solid var(--border2);color:var(--text);">View on GitHub &rarr;</a>
       <a href="/pilot/" class="cta-secondary" data-cta-intent="pilot" data-cta-position="end" data-cta-component="end_block">Evaluating for your team? Request a pilot &rarr;</a>

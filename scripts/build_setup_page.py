@@ -9,7 +9,7 @@ every empty ``<pre data-fixture="out:STEP">`` or ``<pre data-fixture="file:PATH"
 from tests/setup/, the outputs recorded from mneme-hq (scripts/core_version.json).
 
 The hub's no-JavaScript chooser fallback (``<!-- setup:fallback -->``) is
-rendered from site/assets/js/setup-chooser-data-v4.js, the same data the
+rendered from site/assets/js/setup-chooser-data-v5.js, the same data the
 interactive chooser reads, so the two cannot disagree.
 
 After building, run:
@@ -34,7 +34,7 @@ import surface_assets  # noqa: E402
 W = Path(__file__).resolve().parents[1]
 SRC = W / "templates" / "setup"
 FIXTURE = W / "tests" / "setup"
-DATA_JS = W / "site" / "assets" / "js" / "setup-chooser-data-v4.js"
+DATA_JS = W / "site" / "assets" / "js" / "setup-chooser-data-v5.js"
 SETUP_CSS = '  <link rel="stylesheet" href="/assets/css/setup-v3.css">\n'
 HUB_URL = "https://mnemehq.com/setup/"
 
@@ -188,7 +188,7 @@ def build(slug: str) -> Path:
             "</section>\n\n"
         )
         main = hero + '<div class="setup-wrap">\n\n' + body + "\n\n</div>\n\n"
-        scripts = ('<script src="/assets/js/setup-chooser-data-v4.js"></script>\n'
+        scripts = ('<script src="/assets/js/setup-chooser-data-v5.js"></script>\n'
                    '<script src="/assets/js/setup-chooser-v5.js"></script>\n')
         page_tail = tail.replace("</body>", howto.COPY_SCRIPT + scripts + "\n</body>")
     else:
