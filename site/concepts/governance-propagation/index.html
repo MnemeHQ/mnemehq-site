@@ -202,7 +202,7 @@
         "headline": "Governance Propagation — Mneme HQ Concepts",
         "description": "Governance propagation is the property that a single compiled decision reaches every agent, every developer, every CI run with identical enforcement semantics.",
         "url": "https://mnemehq.com/concepts/governance-propagation/",
-        "dateModified": "2026-05-15",
+        "dateModified": "2026-12-24",
         "author": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/"},
         "publisher": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/", "logo": {"@type": "ImageObject", "url": "https://mnemehq.com/logo-v3.png"}},
         "image": "https://mnemehq.com/concepts/governance-propagation/og-v2.png",
@@ -240,7 +240,7 @@
           {
             "@type": "Question",
             "name": "What does governance propagation enable?",
-            "acceptedAnswer": {"@type": "Answer", "text": "When propagation holds, several downstream properties become possible that are otherwise unachievable. Decisions are enforced everywhere immediately rather than only as long as a file stays in sync. Onboarding becomes one bootstrap that works in every agent. Auditability improves because the same compiled record applies and every consumer returns the same answer. Drift becomes a detectable violation rather than the default. Above all, propagation is what makes governance composable: a Claude Code session can hand off to a Cursor refactor that merges through CI, and the same architectural decision is enforced at every step because every step queries the same corpus."}
+            "acceptedAnswer": {"@type": "Answer", "text": "When propagation holds, several downstream properties become possible that are otherwise unachievable. Decisions are enforced everywhere immediately rather than only as long as a file stays in sync. Onboarding starts from one set of decisions instead of one rules file per tool. Auditability improves because the same compiled record applies and every consumer returns the same answer. Drift becomes a detectable violation rather than the default. Above all, propagation is what makes governance composable: a Claude Code session can hand off to a Cursor refactor that merges through CI, and one architectural decision covers the whole path. With Mneme, a hook checks the Claude Code edits, and the CI job checks the pull request, including what Cursor changed."}
           }
         ]
       },
@@ -307,8 +307,8 @@
     <figure class="diagram-figure">
       <div class="mneme-diagram mneme-diagram--propagation" role="img"
            aria-labelledby="gp-diag-title gp-diag-desc">
-        <p id="gp-diag-title" class="mneme-diagram__title">One decision · identical semantics · every consumer</p>
-        <p id="gp-diag-desc" class="mneme-diagram__sr-desc">A single compiled decision propagates from a source decision through a compiler into a corpus, then fans out to five consumers (Claude Code, Cursor, Copilot, CI merge gate, JetBrains) which each produce the same verdict.</p>
+        <p id="gp-diag-title" class="mneme-diagram__title">One set of decisions, and where Mneme checks it</p>
+        <p id="gp-diag-desc" class="mneme-diagram__sr-desc">An ADR is compiled into project_memory.json. Mneme checks changes against it in two of the places shown: a Claude Code hook, before supported edits are saved, and a CI job on the pull request. Cursor gets a generated rules file that guides the model and blocks nothing. Copilot and JetBrains have no Mneme adapter. Changes made with Cursor, Copilot or JetBrains are checked by the CI job.</p>
 
         <div class="pipeline">
           <div class="node node--source">
@@ -332,32 +332,32 @@
         <div class="consumers">
           <div class="consumer node">
             <div class="n-title">Claude Code</div>
-            <div class="n-sub">pre-tool-use hook</div>
+            <div class="n-sub">hook checks edits</div>
           </div>
           <div class="consumer node">
             <div class="n-title">Cursor</div>
-            <div class="n-sub">rules emission</div>
+            <div class="n-sub">rules file, guidance only</div>
           </div>
           <div class="consumer node">
             <div class="n-title">Copilot</div>
-            <div class="n-sub">instructions file</div>
+            <div class="n-sub">no adapter, checked in CI</div>
           </div>
           <div class="consumer consumer--gate node node--gate">
             <div class="n-title">CI gate</div>
-            <div class="n-sub">merge enforcement</div>
+            <div class="n-sub">checks every pull request</div>
           </div>
           <div class="consumer node">
             <div class="n-title">JetBrains</div>
-            <div class="n-sub">corpus context</div>
+            <div class="n-sub">no adapter, checked in CI</div>
           </div>
         </div>
 
         <div class="equiv">
-          verdict(claude) ≡ verdict(cursor) ≡ verdict(copilot) ≡ verdict(ci)
-          <small>same query · same corpus · same scope · same precedence · same answer</small>
+          verdict(claude code hook) ≡ verdict(ci)
+          <small>same rule · same text · same path · same answer</small>
         </div>
       </div>
-      <figcaption class="diagram-caption"><strong>Propagation is a one-to-many invariant.</strong> A decision is compiled once. Every consumer reads the same corpus, applies the same scope and precedence rules, and produces the same verdict. There is no second copy of the truth to drift against.</figcaption>
+      <figcaption class="diagram-caption"><strong>One set of decisions, two places that return a verdict.</strong> The Claude Code hook and the CI job read the same decisions, so the same text at the same path gets the same answer. Cursor, Copilot and JetBrains return no Mneme verdict themselves. Their changes get one in CI, on the pull request.</figcaption>
     </figure>
 
     <h2>What governance propagation actually means</h2>
@@ -442,7 +442,7 @@
         <tr>
           <td>Onboarding</td>
           <td>Per-tool configuration, per-developer</td>
-          <td>One bootstrap; works in every agent</td>
+          <td>One set of decisions, shared by every tool</td>
         </tr>
         <tr>
           <td>Auditability</td>
@@ -463,7 +463,7 @@
     </table>
     </div>
 
-    <p>The connective property here is that propagation is what makes governance composable. You can have a constraint that applies to a Claude Code session that hands off to a Cursor refactor that gets merged through CI — and the same architectural decision is enforced at every step, because every step queries the same corpus.</p>
+    <p>The connective property here is that propagation is what makes governance composable. A Claude Code session can hand off to a Cursor refactor that merges through CI, and one architectural decision covers the whole path. With Mneme, a hook checks the Claude Code edits, and the CI job checks the pull request, including what Cursor changed.</p>
 
     <h2>Related concepts</h2>
 
@@ -490,11 +490,11 @@
     <div class="concept-metadata-group">
       <div class="concept-metadata-label tint-teal">Enforcement surfaces</div>
       <ul class="concept-metadata-list is-grid">
-      <li><a href="/integrations/claude-code/"><div class="rel-title">Claude Code</div><p class="rel-desc">PreToolUse hook enforces governance constraints before every file write.</p></a></li>
-      <li><a href="/integrations/cursor/"><div class="rel-title">Cursor</div><p class="rel-desc">CLAUDE.md-equivalent governance surface for Cursor-based development.</p></a></li>
+      <li><a href="/integrations/claude-code/"><div class="rel-title">Claude Code</div><p class="rel-desc">A PreToolUse hook checks supported file edits before they are saved.</p></a></li>
+      <li><a href="/integrations/cursor/"><div class="rel-title">Cursor</div><p class="rel-desc">A rules file generated from your decisions guides the model. Changes are checked in CI.</p></a></li>
       <li><a href="/integrations/copilot/"><div class="rel-title">GitHub Copilot</div><p class="rel-desc">Architectural decisions applied to Copilot-assisted generation via shared constraint records.</p></a></li>
-      <li><a href="/integrations/jetbrains/"><div class="rel-title">JetBrains AI Assistant</div><p class="rel-desc">IDE-level enforcement surface for JetBrains AI Assistant workflows.</p></a></li>
-      <li><a href="/integrations/vscode/"><div class="rel-title">VS Code</div><p class="rel-desc">Governance constraints surfaced inside VS Code via the Mneme extension.</p></a></li>
+      <li><a href="/integrations/jetbrains/"><div class="rel-title">JetBrains AI Assistant</div><p class="rel-desc">No Mneme adapter. Changes made in a JetBrains IDE are checked in CI.</p></a></li>
+      <li><a href="/integrations/vscode/"><div class="rel-title">VS Code</div><p class="rel-desc">Claude Code sessions inside VS Code use the same Mneme hook. Other changes are checked in CI.</p></a></li>
       <li><a href="/integrations/github-actions/"><div class="rel-title">GitHub Actions</div><p class="rel-desc">CI enforcement gate: every PR is checked against the compiled constraint set.</p></a></li>
       <li><a href="/integrations/gitlab/"><div class="rel-title">GitLab</div><p class="rel-desc">Reference CI job runs mneme check on merge requests.</p></a></li>
       </ul>
@@ -502,7 +502,7 @@
     <div class="concept-metadata-group">
       <div class="concept-metadata-label tint-teal">Related demos</div>
       <ul class="concept-metadata-list">
-      <li><a href="/demo/multi-agent-governance/"><div class="rel-title">Multi-Agent Governance</div><p class="rel-desc">Governance constraints propagate identically across Claude, Cursor, and CI in a single workflow.</p></a></li>
+      <li><a href="/demo/multi-agent-governance/"><div class="rel-title">Multi-Agent Governance</div><p class="rel-desc">What works today and what is still needed to keep several agents on the same rules.</p></a></li>
       <li><a href="/demo/agent-sdk-governance/"><div class="rel-title">Claude Agent SDK Governance</div><p class="rel-desc">Governance before generation wired into the Claude Agent SDK tool-call layer.</p></a></li>
       </ul>
     </div>
@@ -521,7 +521,7 @@
     <a href="/concepts/" class="back-link">← Back to Concepts</a>
 
     <div class="cta-block">
-      <h3>Governance that propagates to every agent</h3>
+      <h3>One set of decisions for every tool</h3>
       <p>Mneme compiles your decisions into a single corpus that Claude Code, Cursor, Copilot, JetBrains, and CI all query directly. One source. Identical semantics. Every surface.</p>
       <a href="/works-with/" class="btn-primary">See supported surfaces →</a>
     <p style="margin-top:2.5rem;"><a class="cta-link" href="/demo/" data-cta-intent="demo" data-cta-position="end" data-cta-component="concept_link">See this enforced in the 2-minute demo &rarr;</a></p>
