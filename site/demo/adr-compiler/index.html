@@ -157,7 +157,7 @@
         <span class="demo-meta-item"><span class="demo-meta-label">Outcome</span><span class="demo-meta-value outcome-warn">WARN</span></span>
       </div>
       <h1>Your ADRs become constraints the rest of the system can <em>enforce</em>.</h1>
-      <p class="lede">You already have architecture decision records (ADRs). Mneme imports the ones that have its frontmatter, turns their constraint directives into rules, and uses those rules to check a proposed change. This walkthrough uses Mneme's own ADR-005 and needs no model or external service.</p>
+      <p class="lede">You already have architecture decision records (ADRs). Mneme imports the accepted ones that have its frontmatter, turns their enforceable constraint directives into rules, and uses those rules to check a proposed change. This walkthrough uses Mneme's own ADR-005 and needs no model or external service.</p>
     </header>
 
     <div class="body">
@@ -209,9 +209,9 @@
         <h2 id="run-title">Run it yourself</h2>
         <div class="demo-run">
           <h3>Import Mneme's own ADRs</h3>
-          <p>You need Python 3.11 or later, pipx and git. Work in an empty directory. The clone creates a <code>mneme</code> folder with five example ADRs, including ADR-005, and <code>mneme init</code> creates an empty project memory file.</p>
+          <p>You need Python 3.11 or later, pipx and git. Work in an empty directory. The clone creates a <code>mneme</code> folder with five example ADRs, including ADR-005, and <code>mneme init</code> creates an empty project memory file. The <code>core.longpaths</code> option lets git check out the repository's long file paths on Windows.</p>
           <pre tabindex="0" style="margin-bottom:1rem"><code>pipx install "mneme-hq&gt;=0.12.1"
-git clone --branch v0.12.1 --depth 1 https://github.com/MnemeHQ/mneme
+git clone -c core.longpaths=true --branch v0.12.1 --depth 1 https://github.com/MnemeHQ/mneme
 mneme init --path demo-memory.json
 mneme adr import mneme/examples/mneme-own-adrs --memory demo-memory.json --apply</code></pre>
           <p>The import prints a preview of the five ADRs and ends with <code>Wrote 5 decisions to demo-memory.json</code>.</p>
@@ -234,7 +234,7 @@ Result: WARN</code></pre>
       <section class="demo-section" aria-labelledby="happened-title">
         <h2 id="happened-title">What happened</h2>
         <div class="demo-explanation">
-          <div class="demo-explanation-item"><strong>Your ADR stays readable.</strong><p>Markdown remains the source. Mneme copies the ADR text into project memory and turns its constraint directives into checks.</p></div>
+          <div class="demo-explanation-item"><strong>Your ADR stays readable.</strong><p>Markdown remains the source. Mneme copies the ADR text into project memory and turns its enforceable constraint directives into checks. <code>FORBID_PATH</code> and <code>REQUIRE_PATH</code> are stored but don't change a verdict.</p></div>
           <div class="demo-explanation-item"><strong>Conflicts are settled at import.</strong><p>When two accepted ADRs share a scope and neither supersedes the other, the higher priority is imported. If they tie, the import stops by default and writes nothing.</p></div>
           <div class="demo-explanation-item"><strong>The result is a usable rule.</strong><p><code>mneme check</code> applies it on your machine and in CI. The <a href="/demo/architectural-drift/">architectural drift demo</a> shows the same command returning FAIL on another decision.</p></div>
         </div>
@@ -258,7 +258,7 @@ Result: WARN</code></pre>
       <div class="next-bar">
         <a class="next-card" href="/demo/governed-python-agent/"><div class="nc-label">Flagship proof</div><h4>See a blocked change</h4><p>Run a denial, correction, and passing retry against a recorded storage decision.</p><span class="nc-arrow">Continue &rarr;</span></a>
         <a class="next-card" href="/integrations/adr-import/"><div class="nc-label">Integration reference</div><h4>ADR import CLI</h4><p>See supported frontmatter, directives, and command options.</p><span class="nc-arrow">Open reference &rarr;</span></a>
-        <a class="next-card" href="/audit/" data-cta-intent="audit" data-cta-position="end" data-cta-component="next_bar"><div class="nc-label">Your repository</div><h4>Audit your own ADRs</h4><p>This demo compiles one decision. See which of the decisions you already maintain a coding agent could violate today.</p><span class="nc-arrow">Run the Architecture Audit &rarr;</span></a>
+        <a class="next-card" href="/audit/" data-cta-intent="audit" data-cta-position="end" data-cta-component="next_bar"><div class="nc-label">Your repository</div><h4>Audit your own ADRs</h4><p>This demo checks a change against one decision. See which of the decisions you already maintain a coding agent could violate today.</p><span class="nc-arrow">Run the Architecture Audit &rarr;</span></a>
       </div>
 
       <aside class="related-panel related-panel--compact" aria-labelledby="related-panel-label">
