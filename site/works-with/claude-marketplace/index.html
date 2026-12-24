@@ -76,7 +76,7 @@
           {
             "@type": "Question",
             "name": "Is Mneme part of the Claude Marketplace?",
-            "acceptedAnswer": {"@type": "Answer", "text": "Mneme is not one of the partner products in the marketplace, and it has no integration with them. It has an open-source plugin for Claude Code, installed from Claude's plugin directory. For code written by any other Claude-powered tool, the check runs in CI on the pull request. Agents built with the Claude Agent SDK can also use Mneme's adapter."}
+            "acceptedAnswer": {"@type": "Answer", "text": "Mneme is not one of the partner products in the marketplace. It has an open-source plugin for Claude Code, installed from Claude's plugin directory. One partner product, GitLab, can run Mneme's check as a CI job on merge requests. For code written by any other Claude-powered tool, the check runs in CI on the pull request. Agents built with the Claude Agent SDK can also use Mneme's adapter."}
           },
           {
             "@type": "Question",
@@ -91,7 +91,7 @@
           {
             "@type": "Question",
             "name": "How is Mneme different from Claude-based code review tools?",
-            "acceptedAnswer": {"@type": "Answer", "text": "Review tools use a model to comment on a pull request. Mneme does not call a model. It compares code with rules taken from your recorded decisions, before the file is saved in Claude Code or on the pull request in CI, so the same code and rules always give the same result."}
+            "acceptedAnswer": {"@type": "Answer", "text": "Review tools use a model to comment on a pull request. Mneme does not call a model. It compares code with rules taken from your recorded decisions. In Claude Code it checks what an edit adds before the file is saved, and in CI it checks each changed file in full."}
           }
         ]
       }
@@ -242,19 +242,17 @@
 </section>
 
 <section class="section narrow">
-  <h2>What the marketplace offers</h2>
-  <p>The Claude Marketplace has three parts:</p>
+  <h2>How Mneme relates to the marketplace</h2>
+  <p>The Claude Marketplace offers plugins, products from partners, and service partners who help a company adopt Claude.</p>
   <ul>
-    <li><strong>Plugins</strong> that add skills, commands and tools to Claude</li>
-    <li><strong>Agents and products</strong> from partners, such as the code review tool CodeRabbit</li>
-    <li><strong>Service partners</strong>, firms that help a company adopt Claude</li>
+    <li><strong>Plugins.</strong> Mneme has a Claude Code plugin, installed from Claude&rsquo;s plugin directory.</li>
+    <li><strong>Partner products.</strong> Mneme isn&rsquo;t one of them. GitLab is, and it can run Mneme&rsquo;s check <a href="/integrations/gitlab/">as a CI job</a>. Code written by other products is checked when it reaches a pull request.</li>
   </ul>
-  <p>Mneme has no integration with the partner products. It checks the code in your repository against decisions your team has written down, a job we call <a href="/concepts/architectural-governance/">architectural governance</a>.</p>
 </section>
 
 <section class="section narrow">
   <h2>When each check runs</h2>
-  <p>A Mneme rule usually comes from an architecture decision record (ADR). Most rules forbid exact text, such as an import or a call. A file that breaks a rule is caught at one of these points:</p>
+  <p>A Mneme rule usually comes from an architecture decision record (ADR). Most rules forbid exact text. If your team has decided against Celery, a rule can forbid <code>import celery</code>. Mneme checks at these points:</p>
   <div class="contrast">
     <div class="pane teal">
       <h4>During a Claude Code session</h4>
@@ -267,7 +265,7 @@
       <h4>On the pull request</h4>
       <ul>
         <li><code>mneme check</code> reads each changed file, whichever tool wrote it.</li>
-        <li>A violation fails the CI job. Make the job a required check to block the merge.</li>
+        <li>A violation fails the CI job, and the output identifies the decision and the rule. Make the job a required check to block the merge.</li>
       </ul>
     </div>
   </div>
@@ -293,7 +291,7 @@
       <p>For agents you build yourself. Adds relevant decisions when a task starts and checks proposed file changes before they are written.</p>
     </a>
     <a href="/integrations/adr-import/" class="adjacency-card">
-      <div class="adjacency-card-eyebrow">Decision corpus</div>
+      <div class="adjacency-card-eyebrow">Shipped</div>
       <h3>ADR import</h3>
       <p>Reads the ADRs you already have. The ones that declare a rule can be checked.</p>
     </a>
@@ -301,13 +299,13 @@
 </section>
 
 <section class="section narrow">
-  <h2>Why keep the decisions in the repository</h2>
-  <p>An instruction typed into one Claude session is gone in the next, and a rule set up in one tool is missing from the others. Decisions stored in the repository don&rsquo;t depend on either. Every pull request is checked against the same rules.</p>
+  <h2>Where the rules are stored</h2>
+  <p>The rules live in <code>.mneme/project_memory.json</code>, in your repository. Claude Code and the CI job read the same file, so a rule you change there applies in both places.</p>
 </section>
 
 <div class="cta-band">
   <h2>Get started</h2>
-  <p>Mneme is open source. Start with the Claude Code plugin, and add the CI check to cover code from other tools.</p>
+  <p>Install the Claude Code plugin first. Add the CI check to cover code from other tools.</p>
   <div class="cta-band-buttons">
     <a href="https://github.com/MnemeHQ/mneme" class="cta-btn-outline">GitHub</a>
     <a href="/works-with/" class="btn-secondary">All works-with</a>

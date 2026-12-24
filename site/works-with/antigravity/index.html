@@ -149,7 +149,7 @@
 <section class="hero">
   <div class="hero-eyebrow">Works alongside &middot; Agent-first IDE</div>
   <h1>Mneme Works Alongside Google Antigravity</h1>
-  <p class="hero-sub">Antigravity&rsquo;s agents work across the editor, terminal and browser. When they use one of Antigravity&rsquo;s three file-writing tools, Mneme checks the change against your recorded architecture decisions before the file is saved.</p>
+  <p class="hero-sub">Antigravity&rsquo;s agents work across the editor, terminal and browser. With Mneme&rsquo;s adapter installed, a change made through one of the three file-writing tools is checked against your recorded architecture decisions before the file is saved.</p>
   <div class="hero-ctas">
     <a href="/integrations/antigravity/" class="btn-primary">Integration page &rarr;</a>
     <a href="https://github.com/MnemeHQ/mneme" class="btn-secondary">GitHub</a>
@@ -159,13 +159,13 @@
 <section class="section narrow">
   <h2>What Antigravity does and what Mneme does</h2>
   <p>Antigravity runs the agent, which plans tasks, edits files, runs terminal commands and uses the browser. Mneme checks file changes against rules taken from your architecture decision records (ADRs). Most rules forbid exact text, such as an import or a call.</p>
-  <p>Mneme does not add decisions to the agent&rsquo;s context. The agent can still propose a change that breaks a rule. The check is what stops it.</p>
+  <p>Mneme does not add decisions to the agent&rsquo;s context. The agent can still propose a change that breaks a rule. In strict mode, the default, the adapter denies it when it comes through one of the three tools.</p>
 </section>
 
 <section class="section narrow">
   <h2>What gets checked, and when</h2>
   <ul>
-    <li><strong>Before a file is written.</strong> Mneme&rsquo;s adapter runs on Antigravity&rsquo;s <code>PreToolUse</code> hook for <code>write_to_file</code>, <code>replace_file_content</code> and <code>multi_replace_file_content</code>. In strict mode, the default, a change that breaks a rule is denied, with the reason. In warn mode it is only reported.</li>
+    <li><strong>Before a file is written.</strong> Mneme&rsquo;s adapter runs on Antigravity&rsquo;s <code>PreToolUse</code> hook for <code>write_to_file</code>, <code>replace_file_content</code> and <code>multi_replace_file_content</code>. A denied change comes back with the reason. In warn mode a violation is only reported.</li>
     <li><strong>Shell commands.</strong> The adapter does not check files written by terminal commands.</li>
     <li><strong>On the pull request.</strong> If you add <a href="/integrations/github-actions/">the CI workflow</a>, <code>mneme check</code> runs on every changed file, including those a terminal command wrote.</li>
   </ul>

@@ -225,7 +225,7 @@
         "@type": "FAQPage",
         "mainEntity": [
           {"@type": "Question", "name": "Does Mneme HQ hook directly into Copilot's suggestions in VS Code or JetBrains?", "acceptedAnswer": {"@type": "Answer", "text": "No. GitHub documents a preToolUse hook that can deny an agent's tool calls in Copilot CLI and the Copilot cloud agent, but Mneme has no adapter for it. Mneme doesn't check inline suggestions either. It checks Copilot's changes in CI, when they reach a pull request."}},
-          {"@type": "Question", "name": "Then what's the practical integration between Mneme and Copilot?", "acceptedAnswer": {"@type": "Answer", "text": "There are two. First, you can copy the decisions that matter into Copilot's custom instructions by hand; Mneme HQ does not generate those files. Second, mneme check runs in CI on the files each pull request changes, whichever tool produced them. In strict mode, a Copilot-authored change that violates an enforced decision fails the job."}},
+          {"@type": "Question", "name": "Then what's the practical integration between Mneme and Copilot?", "acceptedAnswer": {"@type": "Answer", "text": "You can copy the decisions that matter into Copilot's custom instructions by hand; Mneme HQ does not generate those files. The second part is the CI check: mneme check runs in CI on the files each pull request changes, whichever tool produced them. In strict mode, a Copilot-authored change that violates an enforced decision fails the job."}},
           {"@type": "Question", "name": "Why use Mneme HQ if our team is on Copilot rather than Claude Code?", "acceptedAnswer": {"@type": "Answer", "text": "Your team may change assistants, or use several at once. Database and dependency decisions stay the same, so it helps to keep them in the repository and check them in CI, where the result does not depend on which assistant wrote the code."}}
         ]
       }
@@ -357,11 +357,11 @@
 
     <ul>
       <li>Your decisions are stored in <code>.mneme/project_memory.json</code>, in your repository</li>
-      <li>A decision can carry a rule that forbids exact text, such as <code>import openai</code>. The check enforces rules like that one</li>
+      <li>A decision can carry a rule that forbids exact text, such as <code>import openai</code>. The check fails a changed file that contains the text</li>
       <li>In strict mode, the default, a violation fails the CI job. In warn mode it is only reported</li>
     </ul>
 
-    <h2>Why this matters</h2>
+    <h2>One rule for every assistant</h2>
 
     <p>A team may use Claude Code, Copilot and Cursor on one repository. Each has its own instructions file, and the files fall out of step when someone updates one and forgets the others.</p>
 
@@ -369,9 +369,9 @@
 
     <h2>What Mneme does and does not do for Copilot</h2>
 
-    <p><strong>What it does not do:</strong> Mneme does not check Copilot's edits as they happen. GitHub documents a <a href="https://docs.github.com/en/copilot/concepts/agents/coding-agent/about-hooks" style="color:var(--accent);text-decoration:none;" target="_blank" rel="noopener"><code>preToolUse</code> hook</a> that can deny an agent's tool calls in Copilot CLI and the Copilot cloud agent, but Mneme has no adapter for it. Mneme does check edits before they are written in <a href="/integrations/claude-code/" style="color:var(--accent);text-decoration:none;">Claude Code</a> and in the other agents that have a shipped Mneme hook or adapter, listed on the <a href="/integrations/" style="color:var(--accent);text-decoration:none;">integrations page</a>.</p>
+    <p>Mneme does not check Copilot's edits as they happen. GitHub documents a <a href="https://docs.github.com/en/copilot/concepts/agents/coding-agent/about-hooks" style="color:var(--accent);text-decoration:none;" target="_blank" rel="noopener"><code>preToolUse</code> hook</a> that can deny an agent's tool calls in Copilot CLI and the Copilot cloud agent, but Mneme has no adapter for it. Mneme does check edits before they are written in <a href="/integrations/claude-code/" style="color:var(--accent);text-decoration:none;">Claude Code</a> and in the other agents that have a shipped Mneme hook or adapter, listed on the <a href="/integrations/" style="color:var(--accent);text-decoration:none;">integrations page</a>.</p>
 
-    <p><strong>What it does do:</strong> Mneme checks the files a pull request changes, whichever tool wrote them. Make the CI job a required status check to block the merge.</p>
+    <p>In CI, Mneme checks the files a pull request changes, whichever tool wrote them. Make the CI job a required status check to block the merge.</p>
 
     <h2>How to use the two together</h2>
 
@@ -391,7 +391,7 @@
 
     <div class="callout">
       <p>
-        <strong>Claude Code:</strong> hooks check each proposed edit before it is written<br>
+        <strong>Claude Code:</strong> hooks check edits made with its file tools before they are written, and the turn&rsquo;s changes at the end<br>
         <strong>Cursor:</strong> a rules file generated from your decisions, read as context<br>
         <strong>Copilot:</strong> custom instructions you maintain by hand<br>
         <strong>Every tool:</strong> <code>mneme check</code> in GitHub Actions, for code from any source
@@ -408,7 +408,7 @@
       </details>
       <details class="faq-item" style="border-top:1px solid var(--border); padding:1.05rem 0;">
         <summary style="cursor:pointer; font-size:0.92rem; color:var(--text); font-weight:500; list-style:none; position:relative; padding-right:2rem;">Then what's the practical integration between Mneme and Copilot?</summary>
-        <div style="padding-top:0.85rem; font-size:0.85rem; color:var(--muted); line-height:1.8;">There are two. First, you can copy the decisions that matter into Copilot's custom instructions by hand; Mneme HQ does not generate those files. Second, <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">mneme check</code> runs in CI on the files each pull request changes, whichever tool produced them. In strict mode, a Copilot-authored change that violates an enforced decision fails the job.</div>
+        <div style="padding-top:0.85rem; font-size:0.85rem; color:var(--muted); line-height:1.8;">You can copy the decisions that matter into Copilot's custom instructions by hand; Mneme HQ does not generate those files. The second part is the CI check: <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">mneme check</code> runs in CI on the files each pull request changes, whichever tool produced them. In strict mode, a Copilot-authored change that violates an enforced decision fails the job.</div>
       </details>
       <details class="faq-item" style="border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:1.05rem 0;">
         <summary style="cursor:pointer; font-size:0.92rem; color:var(--text); font-weight:500; list-style:none; position:relative; padding-right:2rem;">Why use Mneme HQ if our team is on Copilot rather than Claude Code?</summary>
