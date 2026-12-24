@@ -374,14 +374,14 @@
         <tr>
           <th>Layer</th>
           <th>Role</th>
-          <th>Governed by Mneme?</th>
+          <th>Checked by Mneme?</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td>VS Code</td>
           <td>Editor, terminal and extension host</td>
-          <td>Out of scope (no code generation)</td>
+          <td>No, the editor writes no code itself</td>
         </tr>
         <tr>
           <td>Claude Code</td>
@@ -396,7 +396,7 @@
         <tr>
           <td>Mneme HQ</td>
           <td>Decision and control layer: recorded decisions and the checks that enforce them</td>
-          <td>The enforcement layer itself</td>
+          <td>Runs the checks</td>
         </tr>
       </tbody>
     </table>
@@ -423,24 +423,23 @@
       <li>
         <strong>Create project memory (if needed)</strong>
         <pre tabindex="0"><code>mneme init</code></pre>
-        <p>Creates <code>.mneme/project_memory.json</code> with an empty, valid set of decisions. It will not overwrite an existing file unless you use <code>--force</code>.</p>
+        <p>Creates <code>.mneme/project_memory.json</code> with no decisions in it yet. It will not overwrite an existing file unless you use <code>--force</code>.</p>
       </li>
       <li>
-        <strong>Load the plugin</strong>
-        <pre tabindex="0"><code>claude --plugin-dir ./integrations/claude-code-plugin</code></pre>
-        <p>The plugin bundles the enforcement hook, the <code>mneme</code> skill, and the namespaced slash commands (<code>/mneme:check</code>, <code>/mneme:context</code>, <code>/mneme:record</code>, <code>/mneme:review</code>). Applies to Claude Code sessions launched from any VS Code window.</p>
-        <p>A legacy flat installer (<code>python scripts/install_claude_code.py</code>, with hyphenated <code>/mneme-check</code> commands) still works from a git clone, but <code>scripts/</code> is not shipped in the PyPI wheel.</p>
+        <strong>Install the plugin</strong>
+        <pre tabindex="0"><code>claude plugin install mneme@anthropic-plugin-directory</code></pre>
+        <p>The plugin bundles the enforcement hook, the <code>mneme</code> skill, and the namespaced slash commands (<code>/mneme:check</code>, <code>/mneme:context</code>, <code>/mneme:record</code>, <code>/mneme:review</code>). It starts in strict mode.</p>
       </li>
       <li>
         <strong>Test the hook in VS Code</strong>
-        <p>Open the project and the integrated terminal in VS Code. Run <code>claude</code> and ask the agent to make an edit that breaks a recorded decision&rsquo;s rule. The hook should block the edit and show the decision ID in the VS Code terminal.</p>
+        <p>Open the project and the integrated terminal in VS Code. Once you have an active rule, run <code>claude</code> and ask the agent for an edit that breaks it. The hook should block the edit and show the decision ID in the VS Code terminal. To create the rule, follow <a href="/docs/how-to/install-mneme-and-activate-protection/">Install Mneme and activate your first protection</a>.</p>
       </li>
     </ol>
 
     <h2>VS Code-specific tips</h2>
 
     <h3>Integrated terminal vs external terminal</h3>
-    <p>Mneme works the same way in either terminal. The hook reads <code>$PATH</code> and <code>.claude/settings.json</code> from the environment Claude Code is launched in. If <code>mneme-hook</code> is on <code>$PATH</code> in the VS Code integrated terminal (run <code>where mneme-hook</code> to confirm on Windows, <code>which mneme-hook</code> on macOS / Linux), the hook fires.</p>
+    <p>Mneme works the same way in either terminal. The plugin runs a command called <code>mneme-hook</code>, so that command must be on <code>$PATH</code> in the terminal you start Claude Code from. To confirm, run <code>where mneme-hook</code> on Windows or <code>which mneme-hook</code> on macOS and Linux.</p>
 
     <h3>Remote-SSH and WSL</h3>
     <p>VS Code's Remote-SSH and WSL workflows put Claude Code inside the remote environment. Install <code>mneme</code> in that same environment, not on the local Windows host, and the hook works identically. The <code>.mneme/project_memory.json</code> file lives in the repository, so it travels with the project regardless of where the agent runs.</p>
