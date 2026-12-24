@@ -359,7 +359,7 @@
       <span class="eyebrow-meta">4 min read &nbsp;&middot;&nbsp; May 2026</span>
     </div>
     <h1>Import Existing ADRs</h1>
-    <p class="article-lede">Your ADRs are already written. This makes them enforceable. Add a <code>## Constraints</code> section, run one command to preview, one to apply, and the decisions are live in the enforcement pipeline.</p>
+    <p class="article-lede">Turn the ADRs you already have into rules Mneme can check. Add a <code>## Constraints</code> section, run one command to preview, one to apply, and Mneme starts checking them.</p>
   </header>
 
   <div class="article-body">
@@ -368,29 +368,29 @@
 
     <p>Most teams have ADRs. They sit in <code>docs/adr/</code>, and nothing checks an AI coding agent&rsquo;s changes against them. An agent can break a decision the team already made without anyone being told.</p>
 
-    <p><code>mneme adr import</code> closes that gap without requiring you to rewrite your ADRs or adopt a new format. Add a single section to flag machine-readable constraints, run the import, and Mneme checks those rules wherever your integration runs: before a supported agent writes a file, or in CI.</p>
+    <p>With <code>mneme adr import</code> you keep your ADRs where they are. Add frontmatter and a section of machine-readable constraints, run the import, and Mneme checks those rules wherever your integration runs: before a supported agent writes a file, or in CI.</p>
 
     <h2>Step 1: add a Constraints section</h2>
 
     <p>ADR files need YAML frontmatter and an optional <code>## Constraints</code> section. The <code>scope</code> is a dotted name you choose, such as <code>code</code> or <code>handlers.http</code>; empty means global. The rest of the body is free-form markdown and is preserved as rationale.</p>
 
     <pre tabindex="0"><code>---
-id: ADR-005
-title: Brand vs Package Namespace Enforcement
+id: ADR-012
+title: Request handlers do not import the database client
 status: accepted
 priority: foundational
 date: "2026-05-04"
-scope: code
+scope: handlers
 ---
 
-The package namespace is `mneme`. The brand name is "Mneme HQ".
-These must never be conflated in code-bearing surfaces.
+Request handlers go through the repository layer.
+They never open a database connection themselves.
 
 ## Constraints
 
-- FORBID_LITERAL: pip install mneme  # correct: pipx install "mneme-hq>=0.12.1"</code></pre>
+- FORBID_LITERAL: from app.db.client import</code></pre>
 
-    <p>The canonical, mechanically enforced directive is <strong><code>FORBID_LITERAL</code></strong>. Its value is matched as an exact, case-sensitive token sequence: no stemming, no synonyms, no regex. When a checked artifact contains the literal, the verdict is a deterministic FAIL.</p>
+    <p>The canonical, mechanically enforced directive is <strong><code>FORBID_LITERAL</code></strong>. Its value is matched as an exact, case-sensitive token sequence: no stemming, no synonyms, no regex. Everything after the colon is part of the value, so don&rsquo;t add a comment on that line. When a checked artifact contains the literal, the verdict is a deterministic FAIL.</p>
 
     <h3>Typed rules with path applicability</h3>
 
@@ -462,14 +462,11 @@ These must never be conflated in code-bearing surfaces.
     <pre tabindex="0"><code>ADR import preview
 ============================================================
 
-Active set (4 ADRs):
-  [ADR-001] status=active
-      (no ## Constraints directives)
-  [ADR-005] status=active
-      rule: FORBID_LITERAL "pip install mneme"  # correct: pipx install "mneme-hq>=0.12.1"
-      constraint: FORBID_PATH site/use-cases/**/Mneme HQ*</code></pre>
+Active set (1 ADRs):
+  [ADR-012] status=active
+      rule: FORBID_LITERAL from app.db.client import</code></pre>
 
-    <p>ADRs with status <code>proposed</code>, <code>deprecated</code>, or <code>superseded</code> are excluded from the active set. When one ADR lists another under <code>supersedes</code>, the older one leaves the active set.</p>
+    <p>The import covers accepted ADRs only. ADRs with status <code>proposed</code>, <code>deprecated</code>, or <code>superseded</code> are excluded from the active set. When one ADR lists another under <code>supersedes</code>, the older one leaves the active set.</p>
 
     <p>Active-active contradictions (two accepted ADRs sharing the same scope and priority) surface as diagnostics and block the apply step until resolved. Since 0.11.0 the ADR <code>date</code> never breaks that tie. Two accepted ADRs that share a scope but differ in priority raise no diagnostic: the import keeps the one with higher priority and leaves the other out. ADRs with no scope share one global scope and compete the same way. If both decisions should stay active, give each ADR its own scope.</p>
 
@@ -481,43 +478,44 @@ Active set (4 ADRs):
 
     <p>On success, the command reports what was written:</p>
 
-    <pre tabindex="0"><code>Wrote 4 decisions to .mneme/project_memory.json</code></pre>
+    <pre tabindex="0"><code>Wrote 1 decisions to .mneme/project_memory.json</code></pre>
 
     <h2>Step 4: verify enforcement</h2>
 
-    <p>Once imported, typed rules enter the <code>MemoryStore &rarr; DecisionRetriever &rarr; check_prompt</code> pipeline unchanged. Unlike legacy constraints, they are enforced corpus-wide: the query does not need to retrieve the decision for the rule to fire.</p>
+    <p>Run a check against a file. <code>--query</code> describes the task and is required, but a typed rule is checked whatever the query says.</p>
 
     <pre tabindex="0"><code>mneme check \
   --memory .mneme/project_memory.json \
-  --input agent-output.sh \
-  --query "local development setup"</code></pre>
+  --input orders.py \
+  --query "order handler"</code></pre>
 
-    <p>If <code>agent-output.sh</code> contains <code>pip install mneme</code> (use <code>pipx install "mneme-hq>=0.12.1"</code> instead):</p>
+    <p>If <code>orders.py</code> contains <code>from app.db.client import connect</code>, the check fails and exits with code 2:</p>
 
-    <pre tabindex="0"><code>FAIL  [ADR-005] FORBID_LITERAL "pip install mneme" -- trigger: pip install mneme  # correct: pipx install "mneme-hq>=0.12.1"
-      Brand vs Package Namespace Enforcement
+    <pre tabindex="0"><code>FAIL  [ADR-012] FORBID_LITERAL "from app.db.client import" -- trigger: from app.db.client import
+      Request handlers do not import the database client
+      path: orders.py
 
 Result: FAIL</code></pre>
 
-    <p>A path-scoped rule additionally reports its applicability outcome against the target path (<code>PATH APPLIED</code> or <code>PATH EXCLUDED</code> lines, or <code>ERROR PATH_APPLICABILITY_UNKNOWN</code> when the path cannot be resolved), so scoped policies stay explainable:</p>
+    <p>A path-scoped rule additionally reports its applicability outcome against the target path (<code>PATH APPLIED</code> or <code>PATH EXCLUDED</code> lines, or <code>ERROR PATH_APPLICABILITY_UNKNOWN</code> when the path cannot be resolved):</p>
 
     <pre tabindex="0"><code>PATH  EXCLUDED [ADR-009] docs/history/2025-migration.md via docs/history/** -- an exclude selector matched
 
 Result: PASS</code></pre>
 
-    <p>The same input without the forbidden literal passes cleanly with <code>Result: PASS</code>.</p>
+    <p>The same file without that import passes with <code>Result: PASS</code>.</p>
 
     <h2>Conflict handling</h2>
 
-    <p><strong>Same-id collision.</strong> If an incoming ADR id already exists in the target memory file's <code>decisions[]</code> array, the import refuses. Pass <code>--update-existing</code> to overwrite the existing entry in place. This updates only ADRs that are still active. Deprecating, superseding or deleting an ADR file leaves its decision active and enforced. To retire one, add a new ADR that lists it under <code>supersedes</code> (keep the old ADR file in <code>docs/adr</code>; the import rejects a <code>supersedes</code> reference to an ADR that isn&rsquo;t there) and re-import with <code>--apply --update-existing</code>: the old decision is marked superseded and stops producing verdicts. Don&rsquo;t remove it from the memory file by hand; from 0.10.0, a memory file whose decisions no longer match its decision index fails to load.</p>
+    <p><strong>Same-id collision.</strong> If an incoming ADR id already exists in the target memory file's <code>decisions[]</code> array, the import refuses. Pass <code>--update-existing</code> to overwrite the existing entry in place. This updates only ADRs that are still active. Once a decision has been imported, changing its ADR&rsquo;s status or deleting the file leaves the decision active and enforced. To retire one, add a new ADR that lists it under <code>supersedes</code> (keep the old ADR file in <code>docs/adr</code>; the import rejects a <code>supersedes</code> reference to an ADR that isn&rsquo;t there) and re-import with <code>--apply --update-existing</code>: the old decision is marked superseded and stops producing verdicts. Don&rsquo;t remove it from the memory file by hand; from 0.10.0, a memory file whose decisions no longer match its decision index fails to load.</p>
 
     <p><strong>Active-active contradiction.</strong> If two accepted ADRs share the same scope and priority, and neither supersedes the other, the compiler does not pick a winner. The import surfaces this as a diagnostic and refuses <code>--apply</code> unless <code>--approve-conflicts</code> is also passed, which imports the other scopes and skips every ADR in the conflicting one. The fix is to edit the contradicting ADRs: list the older one under <code>supersedes</code> in its replacement, give one a higher priority, or give each its own scope. Changing a date does not resolve it.</p>
 
     <h2>Dogfooding</h2>
 
-    <p>Mneme HQ enforces its own ADRs this way. The <code>docs/adr/</code> directory in the public repo contains the team's architectural decisions, and <code>ADR-005</code> (namespace enforcement) is imported into the project's live memory with its <code>FORBID_LITERAL</code> typed rule active. When an AI-assisted task generates content using the wrong package namespace, Mneme catches it deterministically.</p>
+    <p>Mneme HQ enforces its own ADRs this way. The <code>docs/adr/</code> directory in the public repo contains the team's architectural decisions, and <code>ADR-005</code> (namespace enforcement) is imported into the project's live memory with its <code>FORBID_LITERAL</code> typed rule active. If a change uses the wrong package name, the check fails.</p>
 
-    <p>The runnable demo is at <code>examples/demo-adr-import.py</code> in the repo. It imports the ADR corpus, applies it to a fresh memory file, and shows the WARN and PASS verdicts end-to-end.</p>
+    <p>The runnable demo is at <code>examples/demo-adr-import.py</code> in the repo. It imports the ADR corpus, applies it to a fresh memory file, and runs a check against a file that breaks ADR-005.</p>
 
   </div>
 
@@ -536,7 +534,7 @@ Result: PASS</code></pre>
 
     <div class="cta-block integration-end-cta">
   <span class="integration-end-cta__eyebrow">Continue</span>
-  <h2>Ready to govern Import Existing ADRs?</h2>
+  <h2>Ready to import your ADRs?</h2>
   <p>The setup chooser shows what Mneme covers for your tool and links the matching guide.</p>
   <div class="integration-end-cta__actions">
     <a href="/setup/" class="cta-btn-primary" data-cta-intent="setup" data-cta-position="end" data-cta-component="end_block">Choose your setup</a>

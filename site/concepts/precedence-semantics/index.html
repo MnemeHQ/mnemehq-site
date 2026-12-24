@@ -57,6 +57,9 @@
     .article-body li strong { color: var(--text); font-weight: 500; }
     .article-body code { font-family: 'DM Mono', monospace; font-size: 0.82em; color: var(--teal); background: var(--surface); padding: 0.1em 0.35em; border-radius: 4px; }
 
+    .article-body pre { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; margin: 0 0 1.25rem; overflow-x: auto; line-height: 1.6; }
+    .article-body pre code { background: none; padding: 0; color: var(--text); font-size: 0.8rem; }
+
     .callout { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; padding: 1.25rem 1.5rem; margin: 2rem 0; }
     .callout p { margin: 0; color: var(--muted); font-size: 0.88rem; }
     .callout p strong { color: var(--accent); }
@@ -358,57 +361,61 @@
       <figcaption class="diagram-caption"><strong>Ordered rules, deterministic outcome.</strong> The rules run from top to bottom. If none of them picks a winner, the import reports the tie, and the model is never asked to break it.</figcaption>
     </figure>
 
-    <h2>What precedence semantics actually mean</h2>
+    <h2>What the rules have to do</h2>
 
-    <p>A precedence semantics is a function from a set of matching decisions to one winning decision, or to a conflict the team has to settle. Given two or more records whose scope patterns both match the same query, the same records always give the same outcome, and you can trace that outcome to the rule that produced it.</p>
+    <p>When two decisions compete, there are two acceptable results: one of them wins, or the team is told there is a conflict. The same records have to give the same result every time, whatever order they were loaded or retrieved in.</p>
 
-    <p>Three properties separate this from ad-hoc conflict handling:</p>
+    <p>It should also be possible to say why a decision won. "ADR-0042 supersedes ADR-0017" is a usable reason in a review. "ADR-0042 was chosen" is not.</p>
 
-    <ul>
-      <li><strong>Complete:</strong> every conflict has a defined outcome: a winner, or an error for the team to settle.</li>
-      <li><strong>Deterministic:</strong> the same set of records always produces the same outcome, regardless of which order they were loaded, retrieved, or evaluated.</li>
-      <li><strong>Citable:</strong> the winner comes with the precedence rule that selected it. This is part of the full model; Mneme&rsquo;s verdicts do not record it yet. "ADR-0042 won by supersession" is a usable audit record; "ADR-0042 was chosen" is not.</li>
-    </ul>
-
-    <h2>The standard precedence ladder</h2>
+    <h2>How Mneme resolves overlap</h2>
 
     <p>Mneme applies precedence when you import your ADRs, before any check runs. An ADR&rsquo;s scope is a dotted name in its frontmatter, such as <code>services</code> or <code>services.billing.legacy</code>. The import compiles the ADRs into one decision corpus, the stored set of decisions that hooks, CI and agents read.</p>
-
-    <h3>Today: how the current compiler resolves overlap</h3>
 
     <p>When you run <code>mneme adr import</code>, the compiler applies three rules in this order:</p>
 
     <ol>
       <li><strong>Status.</strong> Only accepted decisions compete. Proposed, deprecated, and superseded ADRs are excluded from the active set.</li>
       <li><strong>Explicit supersession.</strong> A decision that another accepted decision names in <code>supersedes: ADR-0017</code> is removed. This is the strongest rule because it is an authored statement that one decision replaces another, not just refines it.</li>
-      <li><strong>Same-scope priority.</strong> When two accepted decisions share a scope, the higher priority wins: <code>foundational</code> over <code>normal</code> over <code>exception</code>. An <code>exception</code> ADR ranks lowest, so it yields to the others in its scope.</li>
+      <li><strong>Same-scope priority.</strong> When two accepted decisions share a scope, the higher priority wins: <code>foundational</code> over <code>normal</code> over <code>exception</code>. The other decision is left out of the active set. <code>exception</code> ranks lowest, so it yields to the others in its scope; it is not the way to carve out a path.</li>
     </ol>
 
+    <h3>When two decisions tie</h3>
+
+    <p>Take two accepted ADRs with the same scope and priority, written three months apart:</p>
+
+    <pre tabindex="0"><code>id: ADR-0017                id: ADR-0042
+status: accepted            status: accepted
+priority: normal            priority: normal
+date: "2026-01-10"          date: "2026-04-10"
+scope: services             scope: services</code></pre>
+
+    <p>Neither lists the other under <code>supersedes</code>, so the import preview reports the tie (mneme-hq 0.12.1):</p>
+
+    <pre tabindex="0"><code>Active-active contradiction diagnostics:
+  - Active-active contradiction at scope 'services' between: ADR-0017, ADR-0042.
+    Resolve by editing the ADRs (mark one superseded or give one a higher
+    priority; ADR date never breaks a tie) or pass --approve-conflicts to
+    import the rest of the corpus and skip this scope.</code></pre>
+
+    <p>"Active-active" means both decisions claim to be in force. The import refuses <code>--apply</code> until the team settles it. If ADR-0042 replaces ADR-0017, add <code>supersedes: [ADR-0017]</code> to it. If one should outrank the other, change a priority. If both should stay active, give each its own scope.</p>
+
     <div class="callout">
-      <p><strong>A tie on scope and priority is a compile-time error.</strong> When two accepted decisions share a scope and a priority and neither supersedes the other, <code>mneme adr import</code> reports an active-active contradiction, meaning both decisions claim to be in force, and refuses to apply. The team resolves it by adding a <code>supersedes</code> link, changing a priority, or giving each ADR its own scope. Running it with <code>--apply --approve-conflicts</code> imports the other scopes and skips every decision in the conflicting one. Before mneme-hq 0.11.0 the newer ADR won this tie. Now the date never decides, because it records when an ADR was written, not which one governs.</p>
+      <p><strong>The date never decides.</strong> Before mneme-hq 0.11.0 the newer ADR won this tie. A date records when an ADR was written, not which one governs. Running the import with <code>--apply --approve-conflicts</code> doesn&rsquo;t pick a winner either: it imports the other scopes and skips every decision in the tied one.</p>
     </div>
 
-    <h3>Specificity orders; it does not override</h3>
+    <h3>A narrower scope does not override a broader one</h3>
 
-    <p>In the current compiler, a narrower scope does not defeat a broader one. <code>services</code> and <code>services.billing.legacy</code> both stay in the active set, sorted most-specific-first so consumers see the narrower constraint first, and every active rule is evaluated at check time. A carve-out like "legacy billing keeps direct DAO access" is expressed by excluding that path from the broader rule with a path selector (<a href="/integrations/adr-import/"><code>exclude_paths</code></a> on a <code>FORBID_LITERAL</code> rule).</p>
+    <p>A narrower scope does not defeat a broader one. <code>services</code> and <code>services.billing.legacy</code> both stay in the active set, and the rules of both are checked. A carve-out like "legacy billing keeps direct DAO access" is expressed by excluding that path from the broader rule with a path selector (<a href="/integrations/adr-import/"><code>exclude_paths</code></a> on a <code>FORBID_LITERAL</code> rule).</p>
 
     <h3>What the Decision Index records</h3>
 
-    <p>The <a href="/docs/decision-index/">Decision Index</a> (<a href="https://github.com/MnemeHQ/mneme/blob/main/docs/adr/ADR-023-canonical-decision-index-and-runtime-projection-boundary.md">ADR-023</a>), authoritative since mneme-hq 0.10.0, is where the import stores the result. Each decision has one or more immutable versions, and the index records which one is active. Supersession is stored as a relationship between decisions, and superseded decisions stay in the index with their lifecycle. The runtime loads only the active version of each active decision. Precedence between two different accepted decisions in the same scope is still resolved by the compiler as described above.</p>
+    <p>The <a href="/docs/decision-index/">Decision Index</a> is where the import stores the result. Each decision has one or more immutable versions, and the index records which one is active. Supersession is stored as a relationship between decisions, and superseded decisions stay in the index with their lifecycle. Checks load only the active version of each active decision.</p>
 
-    <h2>Why precedence has to be at compile time, not runtime</h2>
+    <h2>Why resolve it at import, not at check time</h2>
 
     <p>A governance system could instead look at each matching decision and pick one when the query arrives. That is hard to test and hard to audit.</p>
 
-    <p>Resolving precedence at import time has three advantages:</p>
-
-    <ul>
-      <li><strong>Conflicts surface during build, not during enforcement.</strong> If two decisions cannot be reconciled, the import step stops and reports the contradiction, so the team can settle it before the corpus is used.</li>
-      <li><strong>The resolved corpus is reviewable.</strong> Teams can inspect which decision applies to which scope before any agent queries the corpus.</li>
-      <li><strong>Resolution is identical across all consumers.</strong> Because precedence resolves at compile time, every consumer, such as a hook or a CI job, reads the same resolved corpus. None of them has to implement the precedence rules itself.</li>
-    </ul>
-
-    <p>With runtime precedence, each consumer implements its own resolution. Two of them can disagree about the winner, and you find out only when they return different verdicts.</p>
+    <p>Resolving precedence at import puts the conflict in front of the team early, while they are editing the ADRs. It also means a hook and a CI job read the same resolved corpus. If each of them applied its own rules at check time, they could disagree about the winner, and you would find out only when one passed a change that the other failed.</p>
 
     <div class="yt-facade" data-video-id="tktp6ik0Gxk" data-title="Precedence Semantics" role="button" tabindex="0" aria-label="Play video: Precedence Semantics">
       <img class="yt-facade__thumb" src="https://i.ytimg.com/vi/tktp6ik0Gxk/maxresdefault.jpg" alt="" loading="lazy">
@@ -437,7 +444,7 @@
         <tr>
           <td>Longest-rule-wins</td>
           <td>Routing tables, some linters</td>
-          <td>Depth ≠ specificity for paths; ignores authoring intent like supersession</td>
+          <td>A longer path is not always the more important rule, and an ADR that replaces another gets no say</td>
         </tr>
         <tr>
           <td>Most-specific-wins (alone)</td>
@@ -447,7 +454,7 @@
         <tr>
           <td>Newest-wins (alone)</td>
           <td>Document-oriented systems</td>
-          <td>A new broad rule silently shadows older targeted exceptions</td>
+          <td>A new broad rule overrides an older, narrower exception without anyone being told</td>
         </tr>
       </tbody>
     </table>
@@ -455,23 +462,12 @@
 
     <p>Mneme combines explicit rules instead: status, then supersession, then same-scope priority. A tie is an error, and narrowing is done with path selectors.</p>
 
-    <h2>What precedence semantics enable</h2>
-
-    <p>Other governance properties depend on it:</p>
+    <h2>What this gives a team</h2>
 
     <ul>
-      <li><strong>Deterministic enforcement:</strong> without a deterministic conflict-resolution rule, the same query can produce different verdicts.</li>
-      <li><strong>Auditability:</strong> a verdict can be traced to the decision that produced it. Today Mneme&#39;s verdicts cite the decision and the rule that fired. They do not record which precedence rule selected that decision.</li>
-      <li><strong>Safe evolution:</strong> teams can supersede or narrow a decision, and the compiler reports a tie as an error instead of guessing.</li>
-      <li><strong>Cross-consumer agreement:</strong> every supported surface reaches the same verdict because they all read an already-resolved corpus.</li>
-    </ul>
-
-    <h2>Related concepts</h2>
-
-    <ul>
-      <li><strong>Architectural compiler:</strong> the pipeline in which precedence resolution happens. The "resolve" stage is precedence semantics applied to the candidate record set.</li>
-      <li><strong>Deterministic enforcement:</strong> the property that depends on precedence resolution producing the same answer every time.</li>
-      <li><strong>Governance propagation:</strong> the property that becomes meaningful when every consumer reads an already-resolved corpus. Without precedence, propagation distributes ambiguity.</li>
+      <li><strong>The same result everywhere.</strong> Hooks and CI read one resolved corpus, so the winning decision doesn&rsquo;t depend on which tool asked.</li>
+      <li><strong>A reason you can check.</strong> A violation points to the decision and the constraint that fired. It does not record why that decision outranked another, so look at the <code>supersedes</code> links and priorities in the ADRs for that.</li>
+      <li><strong>Safer changes to old decisions.</strong> You can replace or narrow a decision, and the import tells you if the result is a tie. A decision that loses on priority is not reported by the import. <code>mneme check</code> warns about it when it reads your ADR directory.</li>
     </ul>
 
   </div>
@@ -516,7 +512,7 @@
 
     <div class="cta-block">
       <h3>Precedence as a compile-time guarantee</h3>
-      <p>Mneme's compiler applies supersession and same-scope priority before the corpus is written. By default, a tie stops the import. Each violation points to the decision and the rule that fired.</p>
+      <p>Mneme's compiler applies supersession and same-scope priority before the corpus is written. By default, a tie stops the import. Each violation points to the decision and the constraint that fired.</p>
       <a href="/architecture/" class="btn-primary">See the architecture →</a>
     <p style="margin-top:2.5rem;"><a class="cta-link" href="/demo/" data-cta-intent="demo" data-cta-position="end" data-cta-component="concept_link">See this enforced in the 2-minute demo &rarr;</a></p>
 </div>
