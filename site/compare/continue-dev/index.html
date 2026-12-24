@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mneme HQ vs Continue.dev &mdash; Rules vs Architectural Governance</title>
+  <title>Mneme HQ vs Continue.dev: Rule Files and a CI Check</title>
   <link rel="preload" href="/assets/fonts/InstrumentSerif-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/base.css?v=20261204b">
   <link rel="stylesheet" href="/assets/css/surface-v1.css?v=20261210e">
   <link rel="stylesheet" href="/assets/css/surface-reference-v1.css?v=20261211a">
-  <meta name="description" content="Continue.dev is an open-source AI code assistant with a rules file. Mneme HQ is a decision and control layer with a precedence engine. Compare how each handles architectural decisions across IDEs and agents." />
+  <meta name="description" content="Continue's rule files tell the model how to write code. Mneme HQ checks that code against recorded decisions in CI, on the pull request." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
   <link rel="canonical" href="https://mnemehq.com/compare/continue-dev/" />
@@ -18,17 +18,17 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mneme HQ" />
   <meta property="og:title" content="Mneme HQ vs Continue.dev" />
-  <meta property="og:description" content="Continue.dev rules are configuration the model interprets. Mneme HQ is enforcement the system resolves &mdash; typed decisions with a precedence engine." />
+  <meta property="og:description" content="Continue's rule files tell the model how to write code. Mneme HQ checks that code against recorded decisions in CI, on the pull request." />
   <meta property="og:url" content="https://mnemehq.com/compare/continue-dev/" />
-  <meta property="og:image" content="https://mnemehq.com/compare/continue-dev/og-v2.png" />
+  <meta property="og:image" content="https://mnemehq.com/compare/continue-dev/og-v3.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Comparison: Mneme HQ vs Continue.dev. Continue rules are configuration the model interprets. Mneme is enforcement the system resolves." />
+<meta property="og:image:alt" content="Comparison: Mneme HQ vs Continue.dev. Continue passes rules to the model. Mneme checks the change in CI." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Mneme HQ vs Continue.dev" />
-  <meta name="twitter:description" content="Continue.dev rules steer the model. Mneme HQ enforces architectural decisions at the Edit/Write boundary, with a precedence engine for overlaps." />
-  <meta name="twitter:image" content="https://mnemehq.com/compare/continue-dev/og-v2.png" />
-<meta name="twitter:image:alt" content="Comparison: Mneme HQ vs Continue.dev. Continue rules are configuration the model interprets. Mneme is enforcement the system resolves." />
+  <meta name="twitter:description" content="Continue passes your rules to the model as text. Mneme HQ checks the finished change against recorded decisions in CI, on the pull request." />
+  <meta name="twitter:image" content="https://mnemehq.com/compare/continue-dev/og-v3.png" />
+<meta name="twitter:image:alt" content="Comparison: Mneme HQ vs Continue.dev. Continue passes rules to the model. Mneme checks the change in CI." />
   <meta name="author" content="Theo Valmis" />
   <meta property="article:published_time" content="2026-05-28T00:00:00Z" />
   <meta property="article:author" content="https://mnemehq.com/founder/" />
@@ -185,13 +185,13 @@
       {
         "@type": "Article",
         "headline": "Mneme HQ vs Continue.dev",
-        "description": "Continue.dev is an open-source AI code assistant with a rules file. Mneme HQ is a decision and control layer with a precedence engine. Compare how each handles architectural decisions across IDEs and agents.",
+        "description": "Continue's rule files tell the model how to write code. Mneme HQ checks that code against recorded decisions in CI, on the pull request.",
         "url": "https://mnemehq.com/compare/continue-dev/",
         "datePublished": "2026-05-28",
-        "dateModified": "2026-05-28",
+        "dateModified": "2026-12-24",
         "author": {"@type": "Person", "name": "Theo Valmis", "url": "https://mnemehq.com/founder/"},
         "publisher": {"@type": "Organization", "@id": "https://mnemehq.com/#organization", "name": "Mneme HQ", "url": "https://mnemehq.com/", "logo": {"@type": "ImageObject", "url": "https://mnemehq.com/logo-v3.png"}},
-        "image": "https://mnemehq.com/compare/continue-dev/og-v2.png",
+        "image": "https://mnemehq.com/compare/continue-dev/og-v3.png",
         "mainEntityOfPage": "https://mnemehq.com/compare/continue-dev/",
         "about": [
           {
@@ -215,26 +215,10 @@
       {
         "@type": "FAQPage",
         "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "Is Mneme HQ a Continue.dev alternative?",
-            "acceptedAnswer": {"@type": "Answer", "text": "No. Continue.dev is an open-source AI code assistant that runs inside VS Code and JetBrains. It supports custom rules, context providers, and a configurable model backend. Mneme HQ is not a coding assistant; it is the decision and control layer that runs at the Edit/Write boundary, enforcing typed architectural decisions regardless of which agent (Continue included) proposed the edit. The two solve adjacent but structurally different problems."}
-          },
-          {
-            "@type": "Question",
-            "name": "Can Continue rules enforce architectural decisions?",
-            "acceptedAnswer": {"@type": "Answer", "text": "Continue rules are prose strings in config.yaml that Continue injects into the model's context. The model still decides how to apply them. That works for tone, library preferences, and average-case quality. It is weaker for architectural decisions that must apply every time with explicit scope, because Continue has no precedence engine and no per-edit enforcement step. Mneme stores the same intent as typed decisions evaluated against every edit, deterministically."}
-          },
-          {
-            "@type": "Question",
-            "name": "How does Mneme's precedence engine compare to rule ordering?",
-            "acceptedAnswer": {"@type": "Answer", "text": "Continue rules are evaluated in the order they appear in config.yaml. There is no native concept of supersession, scope precedence, or override-as-record. Mneme's precedence engine explicitly resolves overlapping decisions: which scope is narrower, which decision supersedes which, which override applies and why. When two decisions conflict on an edit, the engine picks the right one deterministically, with the reasoning auditable per event."}
-          },
-          {
-            "@type": "Question",
-            "name": "Should I use Continue and Mneme together?",
-            "acceptedAnswer": {"@type": "Answer", "text": "Yes, at different layers. Continue gives engineers an open-source, IDE-embedded coding assistant with flexible rules and context providers. Mneme gives the team a typed enforcement layer that runs at the Edit/Write hook. Continue rules continue to steer generation; Mneme blocks violations of architectural decisions that the rules cannot deterministically enforce on their own."}
-          }
+          {"@type": "Question", "name": "Is Mneme HQ a Continue.dev alternative?", "acceptedAnswer": {"@type": "Answer", "text": "No. Continue writes code and Mneme HQ does not. If you are replacing Continue because its repository is now read-only, you need another coding assistant. Mneme checks the code that assistant writes."}},
+          {"@type": "Question", "name": "Can Continue rules enforce architectural decisions?", "acceptedAnswer": {"@type": "Answer", "text": "No. Continue puts rules in the system message for Agent, Chat and Edit requests, and the model decides how to follow them. To fail a change that breaks a decision, you need a check on the code itself, such as mneme check in CI."}},
+          {"@type": "Question", "name": "Does Mneme HQ block Continue's edits as they happen?", "acceptedAnswer": {"@type": "Answer", "text": "No. Mneme has no Continue adapter. It checks Continue's changes in CI, when they reach a pull request. In strict mode, the default, a change that breaks a rule fails the job."}},
+          {"@type": "Question", "name": "What happens to our decisions if we leave Continue?", "acceptedAnswer": {"@type": "Answer", "text": "They stay in .mneme/project_memory.json, in your repository, and the CI job keeps using them."}}
         ]
       }
     ]
@@ -277,174 +261,122 @@
     <div class="article-eyebrow">
       <span class="eyebrow-tag">Comparative</span>
       <span class="eyebrow-dot"></span>
-      <span class="eyebrow-meta">5 min read &nbsp;&middot;&nbsp; May 2026</span>
+      <span class="eyebrow-meta">3 min read &nbsp;&middot;&nbsp; December 2026</span>
     </div>
     <h1>Mneme HQ vs Continue.dev</h1>
-    <p class="article-lede">Continue.dev is the open-source IDE coding assistant of choice for teams that want self-hosted AI without vendor lock-in. Its rules and context providers are great for steering the model. Mneme HQ is what runs underneath &mdash; the precedence-aware enforcement layer that makes architectural decisions deterministic across editors, agents, and CI.</p>
+    <p class="article-lede">Continue gives your rules to the model as text, and the model can miss one. Mneme HQ checks the pull request against decisions stored in your repository, and they stay there if you change assistants.</p>
     <p class="byline">
       By <a href="/founder/">Theo Valmis</a>
       <span class="sep">&middot;</span>
       <time datetime="2026-05-28">Published May 2026</time>
       <span class="sep">&middot;</span>
-      <time datetime="2026-05-28">Updated May 2026</time>
+      <time datetime="2026-12-24">Updated December 2026</time>
     </p>
   </header>
 
   <div class="article-body">
-    <div class="callout"><p><strong>The bottom line.</strong> Continue.dev is an IDE coding assistant with rules files; Mneme is a decision and control layer that enforces architectural decisions at Edit/Write with a precedence engine, so decisions are enforced rather than suggested. They compose: Continue generates, Mneme governs.</p></div>
+    <div class="callout"><p><strong>Continue&rsquo;s status.</strong> Continue has <a href="https://continue.dev/">joined Cursor</a>. Its <a href="https://github.com/continuedev/continue">repository</a> is read-only after a final 2.0.0 release of the VS Code extension, the CLI and the JetBrains plugin.</p></div>
 
-    <h2>What Continue.dev brings to the IDE</h2>
+    <h2>How Continue uses your rules</h2>
 
-    <p>Continue.dev is the closest open-source sibling to Cursor and the commercial AI coding assistants. It runs inside VS Code and JetBrains, supports a configurable model backend (Anthropic, OpenAI, local Ollama, others), and exposes two of the surfaces most relevant to a governance comparison: <strong>rules</strong> defined in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">config.yaml</code>, and <strong>context providers</strong> that pull project information into each session.</p>
+    <p>Continue rules are Markdown or YAML files, usually kept in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">.continue/rules</code>. A rule can apply always, or only when a file matching its <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">globs</code> pattern is in the context. Continue joins the rules that apply, in order, into the system message.</p>
 
-    <p>For engineering teams that want the productivity of a modern IDE coding assistant without locking into a closed-source vendor, Continue is the strongest current option. Its rules and context providers cover most of what a team would otherwise put in a prose conventions file, with the bonus of being model-agnostic and self-hostable.</p>
+    <p>That covers Agent, Chat and Edit requests. <a href="https://docs.continue.dev/customize/deep-dives/rules">Continue&rsquo;s documentation</a> says rules are not included in autocomplete. In those three modes, the model decides how to follow them.</p>
 
-    <ul>
-      <li>Open-source AI code assistant for VS Code and JetBrains</li>
-      <li>Configurable model backend &mdash; Anthropic, OpenAI, local, others</li>
-      <li>Rules in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">config.yaml</code> for project-level steering</li>
-      <li>Context providers for grounding the model in the repo</li>
-      <li>Self-hostable; no vendor lock-in on the model</li>
-    </ul>
+    <h2>Two rules that disagree</h2>
 
-    <p>Mneme HQ does not compete with the IDE coding-assistant category. It is the decision and control layer that enforces architectural decisions on the edits any coding assistant &mdash; Continue, Cursor, Copilot &mdash; proposes. The structural difference is the same one that appears in every comparison on this hub: prose rules steer the model; typed decisions are evaluated by the system.</p>
+    <p>Say <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">01-general.md</code> tells the model to use the shared HTTP client instead of <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">axios</code>. A second file, <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">05-legacy.md</code>, says the code in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">src/legacy/</code> should stay as it is. Both files can reach the model in the same request, and nothing marks the second as an exception to the first.</p>
 
-    <div class="memory-split">
-      <div class="memory-card memory-card--contextual">
-        <div class="memory-card-label">Continue rules</div>
-        <div class="memory-card-title">Prose in config.yaml</div>
-        <p>Loaded into Continue&rsquo;s session context. The model reads them and decides how to apply them on each turn. Strong for tone, conventions, and average-case quality. Suggestion-shaped: there is no enforcement step.</p>
-      </div>
-      <div class="memory-card memory-card--decision">
-        <div class="memory-card-label">Mneme HQ enforcement</div>
-        <div class="memory-card-title">Typed corpus with precedence engine</div>
-        <p>Evaluated against every Edit/Write. The system matches scope, resolves precedence, and either allows or blocks with the specific decision that fired. Blocking-shaped: violations never reach the codebase.</p>
-      </div>
-    </div>
+    <p>Mneme lets you write the exception into the rule. The decision forbids the text <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">from "axios"</code> in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">src/**</code> and excludes <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">src/legacy/**</code>. A new import in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">src/orders/api.ts</code> fails the check. The same line in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">src/legacy/api.ts</code> passes.</p>
 
-    <div class="callout">
-      <p><strong>The framing:</strong> Continue rules are configuration the model interprets. Mneme is enforcement the system resolves. Both are useful; they answer different questions.</p>
-    </div>
+    <p>Mneme matches the exact text you record, so if your code also uses single quotes, record that form too. The check reads the whole changed file, which means an old import in it fails as well.</p>
 
-    <h2>Where they differ as layers in the stack</h2>
+    <h2>Continue rules and Mneme decisions compared</h2>
 
     <div style="overflow-x:auto;margin:2rem 0;">
     <table class="comparison-table">
       <thead>
         <tr>
           <th>Dimension</th>
-          <th>Continue.dev</th>
+          <th>Continue rules</th>
           <th>Mneme HQ</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td>Architecture</td>
-          <td>IDE coding assistant plus rules</td>
-          <td>Decision and control layer at Edit/Write</td>
+          <td>Stored in</td>
+          <td><code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">.continue/rules</code> or Continue&rsquo;s config file</td>
+          <td><code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">.mneme/project_memory.json</code>, in your repository</td>
         </tr>
         <tr>
-          <td>Rule format</td>
-          <td>Prose strings in <code style="font-family:'DM Mono',monospace;font-size:0.88em;">config.yaml</code></td>
-          <td>Typed decision records with predicates</td>
+          <td>Read by</td>
+          <td>The model, in Agent, Chat and Edit</td>
+          <td><code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">mneme check</code>, in CI for Continue&rsquo;s changes</td>
         </tr>
         <tr>
-          <td>Scope model</td>
-          <td>Implicit, or glob in config</td>
-          <td>Explicit per-decision scope</td>
+          <td>Limited to some files</td>
+          <td><code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">globs</code> on the files in context</td>
+          <td>Included and excluded paths on the rule</td>
         </tr>
         <tr>
-          <td>Precedence</td>
-          <td>None &mdash; order-dependent in the file</td>
-          <td>Precedence engine resolves overlaps</td>
+          <td>When two disagree</td>
+          <td>Both go to the model</td>
+          <td>You can mark one decision as replacing another. Otherwise the higher priority wins within a scope, and a tie is reported as a conflict</td>
         </tr>
         <tr>
-          <td>Cross-IDE behavior</td>
-          <td>Continue-installed editors (VS Code, JetBrains)</td>
-          <td>Any agent or CI step that triggers Edit/Write</td>
-        </tr>
-        <tr>
-          <td>Enforcement</td>
-          <td>Suggestion to the model</td>
-          <td>Hook-level block on the proposed edit</td>
-        </tr>
-        <tr>
-          <td>Audit</td>
-          <td>No native per-event log</td>
-          <td>Every enforcement event is traceable per decision</td>
+          <td>Result</td>
+          <td>Guidance</td>
+          <td>Pass, warn or fail for each changed file</td>
         </tr>
       </tbody>
     </table>
     </div>
 
-    <h2>Three failure modes for prose rules</h2>
+    <h2>Moving to another assistant</h2>
 
-    <p>Continue&rsquo;s rules are competently designed for what they are. These failure modes are general to any prose-as-rules surface and are the reason teams reach for a typed governance layer once enforcement (not just steering) becomes the requirement.</p>
+    <p>Continue&rsquo;s rule files are written for Continue. If your team picks another assistant, someone has to carry them over to its format and check that nothing was lost.</p>
 
-    <h3>1. Rule ordering as accidental precedence</h3>
+    <p>Mneme decisions don&rsquo;t belong to an assistant. The decisions file and the CI job stay where they are, and pull requests are checked the same way whichever tool wrote the code. Some assistants add an earlier check: Claude Code, for example, has a Mneme hook that checks file edits before they are saved. Mneme has no Continue adapter.</p>
 
-    <p>Two rules in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">config.yaml</code> overlap. One says &ldquo;prefer functional style.&rdquo; The other says &ldquo;in the orchestration layer, use classes with explicit lifecycle.&rdquo; Whichever appears later in the file wins by accident of ordering. There is no &ldquo;narrower scope wins&rdquo; semantics, no supersession record, no override-as-decision. Mneme&rsquo;s precedence engine resolves the same overlap explicitly and traceably.</p>
-
-    <h3>2. Scope drift between editor and CI</h3>
-
-    <p>A team adds a rule that depends on file path. Continue applies it correctly inside VS Code where the rule is loaded. The same code path runs on a CI script that uses a different agent &mdash; Continue&rsquo;s rules don&rsquo;t apply there. The architectural decision is enforced in one place and not the other. Mneme runs at the Edit/Write hook regardless of which surface triggered it, so a CI-time edit and an in-editor edit go through the same enforcement.</p>
-
-    <h3>3. The rule is right but the model didn&rsquo;t use it</h3>
-
-    <p>A rule is in config.yaml. Continue injects it into context. The model is solving a multi-step task and is several turns deep. The rule is in context but not in the model&rsquo;s attention for the violating turn. The rule exists; it did not fire. Mneme&rsquo;s enforcement runs on the edit itself, not in the model&rsquo;s context window, so the verdict does not depend on whether the model was paying attention.</p>
-
-    <h2>Why a precedence engine matters</h2>
-
-    <p>Once a team has more than a handful of architectural decisions, overlap is inevitable. A repo-wide rule conflicts with a service-specific rule. A new ADR supersedes an older one. An override carves out a specific directory from a general policy. These cases need explicit resolution semantics, not file-order accidents.</p>
-
-    <p>Mneme&rsquo;s precedence engine treats this as a first-class concern: each decision has explicit scope, a position in the precedence graph, and a record of what (if anything) it supersedes. When two decisions could apply to the same edit, the engine picks one deterministically and produces an audit record of why. The same edit produces the same verdict every run.</p>
-
-    <p>This is the property a prose <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">config.yaml</code> cannot provide, even with the most disciplined ordering convention. Ordering is a workaround; precedence is the model.</p>
-
-    <h2>Using Continue and Mneme together</h2>
-
-    <p>Continue stays the IDE coding assistant. Mneme stays the enforcement layer underneath. The two compose cleanly because they answer different questions.</p>
+    <h2>Setting up the check for a Continue team</h2>
 
     <ol>
-      <li><strong>Keep Continue for IDE coding.</strong> Rules, context providers, model choice &mdash; all of the productivity surface stays exactly where it is.</li>
-      <li><strong>Move enforceable decisions to Mneme.</strong> Anything where the answer must be the same every time, regardless of which model or which editor is running.</li>
-      <li><strong>Use Continue rules for steering.</strong> Tone, library preferences, &ldquo;here is how we write code&rdquo; &mdash; things the model can act on at generation time.</li>
-      <li><strong>Hook Mneme into Edit/Write.</strong> When Continue proposes an edit, Mneme matches the scope, resolves precedence, and blocks violations before they land.</li>
-      <li><strong>Encode supersessions and overrides as decisions, not config ordering.</strong> Reading <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">config.yaml</code> top-to-bottom should not be how a team learns which rule wins.</li>
+      <li><strong>Pick the rules that must hold.</strong> Read through <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">.continue/rules</code> and choose the ones you can write as forbidden text, such as an import or a call. Mneme does not read those files, so <a href="/docs/how-to/adr-to-enforceable-decision/">record each one as a decision</a>.</li>
+      <li><strong>Leave the rest with Continue.</strong> Tone, examples and preferred style are still useful to the model.</li>
+      <li><strong>Add the CI job.</strong> Copy the <a href="/integrations/github-actions/">GitHub Actions workflow</a> or the <a href="/integrations/gitlab/">GitLab CI job</a>. In strict mode, the default, a broken rule fails the job. Make the job a required check if that should block the merge.</li>
     </ol>
 
-    <p>Mneme runs as the enforcement step on whatever Continue proposes. When Continue produces an edit, the same command evaluates it against your typed decisions at the Edit/Write hook:</p>
-    <pre class="cmd-snippet" tabindex="0"><span class="cp">$</span> mneme check --memory .mneme/project_memory.json --input src/orchestration/runner.py --query "orchestration layer style"</pre>
+    <p>You can run the same check on one file before you push:</p>
 
-    <p>In this architecture, Continue is the engineer&rsquo;s coding surface; Mneme is the team&rsquo;s enforcement layer. The two compose without overlap, and the failure modes of prose-as-rules disappear because prose is no longer being asked to do the work of typed precedence.</p>
+    <pre class="cmd-snippet" tabindex="0"><span class="cp">$</span> mneme check --memory .mneme/project_memory.json --input src/orders/api.ts --query "http client"</pre>
 
     <section class="faq-list" aria-labelledby="faq-heading">
       <h2 id="faq-heading" style="font-family:'Inter',sans-serif;font-size:1.25rem;font-weight:600;letter-spacing:-0.015em;margin-bottom:1.25rem;">Frequently asked questions</h2>
       <details class="faq-item">
         <summary>Is Mneme HQ a Continue.dev alternative?</summary>
-        <div class="faq-body">No. Continue.dev is an open-source AI code assistant that runs inside VS Code and JetBrains. It supports custom rules, context providers, and a configurable model backend. Mneme HQ is not a coding assistant; it is the decision and control layer that runs at the Edit/Write boundary, enforcing typed architectural decisions regardless of which agent (Continue included) proposed the edit. The two solve adjacent but structurally different problems.</div>
+        <div class="faq-body">No. Continue writes code and Mneme HQ does not. If you are replacing Continue because its repository is now read-only, you need another coding assistant. Mneme checks the code that assistant writes.</div>
       </details>
       <details class="faq-item">
         <summary>Can Continue rules enforce architectural decisions?</summary>
-        <div class="faq-body">Continue rules are prose strings in config.yaml that Continue injects into the model's context. The model still decides how to apply them. That works for tone, library preferences, and average-case quality. It is weaker for architectural decisions that must apply every time with explicit scope, because Continue has no precedence engine and no per-edit enforcement step. Mneme stores the same intent as typed decisions evaluated against every edit, deterministically.</div>
+        <div class="faq-body">No. Continue puts rules in the system message for Agent, Chat and Edit requests, and the model decides how to follow them. To fail a change that breaks a decision, you need a check on the code itself, such as mneme check in CI.</div>
       </details>
       <details class="faq-item">
-        <summary>How does Mneme's precedence engine compare to rule ordering?</summary>
-        <div class="faq-body">Continue rules are evaluated in the order they appear in config.yaml. There is no native concept of supersession, scope precedence, or override-as-record. Mneme's precedence engine explicitly resolves overlapping decisions: which scope is narrower, which decision supersedes which, which override applies and why. When two decisions conflict on an edit, the engine picks the right one deterministically, with the reasoning auditable per event.</div>
+        <summary>Does Mneme HQ block Continue's edits as they happen?</summary>
+        <div class="faq-body">No. Mneme has no Continue adapter. It checks Continue's changes in CI, when they reach a pull request. In strict mode, the default, a change that breaks a rule fails the job.</div>
       </details>
       <details class="faq-item">
-        <summary>Should I use Continue and Mneme together?</summary>
-        <div class="faq-body">Yes, at different layers. Continue gives engineers an open-source, IDE-embedded coding assistant with flexible rules and context providers. Mneme gives the team a typed enforcement layer that runs at the Edit/Write hook. Continue rules continue to steer generation; Mneme blocks violations of architectural decisions that the rules cannot deterministically enforce on their own.</div>
+        <summary>What happens to our decisions if we leave Continue?</summary>
+        <div class="faq-body">They stay in .mneme/project_memory.json, in your repository, and the CI job keeps using them.</div>
       </details>
     </section>
 
   <aside class="related-panel" aria-labelledby="related-panel-label">
     <div class="related-panel-label" id="related-panel-label">Related governance concepts</div>
     <ul class="related-list">
-      <li><a href="/concepts/precedence-semantics/"><div class="rel-title">Precedence semantics</div><p class="rel-desc">The model behind explicit override and supersession &mdash; what file ordering cannot give you.</p></a></li>
-      <li><a href="/concepts/governance-infrastructure/"><div class="rel-title">Governance infrastructure</div><p class="rel-desc">Why enforcement belongs in a layer, not inside one editor&rsquo;s config.yaml.</p></a></li>
-      <li><a href="/concepts/deterministic-enforcement/"><div class="rel-title">Deterministic enforcement</div><p class="rel-desc">Same edit, same verdict, every time &mdash; independent of model attention or rule ordering.</p></a></li>
-      <li><a href="/concepts/architectural-compiler/"><div class="rel-title">Architectural compiler</div><p class="rel-desc">Compiling architectural intent into machine-evaluable predicates that any agent resolves against.</p></a></li>
+      <li><a href="/concepts/precedence-semantics/"><div class="rel-title">Precedence semantics</div><p class="rel-desc">How one decision supersedes another, and how priority settles an overlap.</p></a></li>
+      <li><a href="/concepts/governance-infrastructure/"><div class="rel-title">Governance infrastructure</div><p class="rel-desc">Keeping decisions outside any one assistant&rsquo;s config files.</p></a></li>
+      <li><a href="/concepts/deterministic-enforcement/"><div class="rel-title">Deterministic enforcement</div><p class="rel-desc">The same files and rules give the same result on every run.</p></a></li>
+      <li><a href="/concepts/architectural-compiler/"><div class="rel-title">Architectural compiler</div><p class="rel-desc">Turning a written decision into a rule a program can check.</p></a></li>
     </ul>
   
   </aside>
@@ -454,8 +386,8 @@
   <footer class="article-footer">
     <a href="/compare/" class="back-link">&larr; Back to Compare</a>
     <div class="cta-block">
-      <h3>Precedence-aware governance underneath every coding agent</h3>
-      <p>Mneme HQ enforces architectural decisions with explicit scope and a precedence engine. It runs at the Edit/Write hook for Continue, Cursor, Claude Code, Copilot, and any other AI coding agent. Open source, self-hosted, model-agnostic.</p>
+      <h3>Keep your decisions when the assistant changes</h3>
+      <p>Mneme HQ stores decisions in your repository and checks each pull request against them in CI. It has no Continue adapter, so Continue&rsquo;s own edits are not checked as they happen. Open source and self-hosted.</p>
       <a href="/pilot/" class="btn-primary" data-cta-intent="pilot" data-cta-position="end" data-cta-component="end_block" style="margin-right:0.5rem;">Request a pilot &rarr;</a>
       <a href="https://github.com/MnemeHQ/mneme" class="btn-primary" data-cta-intent="github" data-cta-position="end" data-cta-component="end_block" style="background:transparent;border:1px solid var(--border2);color:var(--text);">View on GitHub &rarr;</a>
       <a href="/insights/why-architectural-governance-needs-precedence-semantics/" class="cta-secondary">Read: Why architectural governance needs precedence semantics &rarr;</a>
