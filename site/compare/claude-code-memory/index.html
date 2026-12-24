@@ -273,7 +273,6 @@
         "@type": "FAQPage",
         "mainEntity": [
           {"@type": "Question", "name": "Is Mneme HQ an alternative to Claude Code memory?", "acceptedAnswer": {"@type": "Answer", "text": "No. Use it with CLAUDE.md. A bigger memory file won't stop Claude ignoring an instruction. A Mneme rule blocks the matching Edit or Write in Claude Code, and CI checks the pull request."}},
-          {"@type": "Question", "name": "When should a team switch from Claude Code memory to Mneme HQ?", "acceptedAnswer": {"@type": "Answer", "text": "You don't switch. Add Mneme HQ when a rule has to block an edit, when a rule for one path has to hold, or when more than one agent touches the code."}},
           {"@type": "Question", "name": "Does Mneme HQ work for agents other than Claude Code?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Claude Code, Codex CLI and a few other agents have a Mneme hook or adapter that checks supported edits before they are saved. For the rest, Mneme checks the change in CI. It can also write a Cursor rules file, and agents that support MCP can look up decisions. CLAUDE.md is Claude Code's own file."}},
           {"@type": "Question", "name": "What does a Mneme decision look like compared to a CLAUDE.md instruction?", "acceptedAnswer": {"@type": "Answer", "text": "In CLAUDE.md it is a sentence: 'Do not import sqlite3 in services/payments.' In Mneme it is a record with an id, a status, a rationale and a rule that forbids 'import sqlite3' in services/payments/**. You can limit a CLAUDE.md instruction to those paths too, by moving it to .claude/rules/, but only the Mneme rule is checked against the edit."}}
         ]
@@ -452,21 +451,12 @@
     <h2>Why instructions cannot enforce</h2>
 
     <p>Claude Code adds CLAUDE.md to the conversation as a message after the system prompt, and its docs say there's no guarantee of strict compliance. If you don't approve each edit by hand, a broken rule is on disk before you see the diff.</p>
-    <h2>Claude Code memory alternatives</h2>
-
-    <p>Cursor Rules, Copilot Instructions and <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">.clinerules</code> are also instruction files, and the model can ignore them. Retrieval (RAG) memory adds context to the prompt but does not block an edit. Mneme HQ is not a memory file. It checks the code the model writes.</p>
-
     <h2>FAQ</h2>
 
     <div class="faq-list">
       <details class="faq-item">
         <summary>Is Mneme HQ an alternative to Claude Code memory?</summary>
         <div class="faq-body">No. Use it with CLAUDE.md. A bigger memory file won't stop Claude ignoring an instruction. A Mneme rule blocks the matching Edit or Write in Claude Code, and CI checks the pull request.</div>
-      </details>
-
-      <details class="faq-item">
-        <summary>When should a team switch from Claude Code memory to Mneme HQ?</summary>
-        <div class="faq-body">You don't switch. Add Mneme HQ when a rule has to block an edit, when a rule for one path has to hold, or when more than one agent touches the code.</div>
       </details>
 
       <details class="faq-item">
