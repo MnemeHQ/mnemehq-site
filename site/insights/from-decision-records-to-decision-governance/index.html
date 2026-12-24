@@ -81,7 +81,7 @@
       "description": "Follow one ADR through eight stages, from record to governed decision, and see what an AI coding agent gets wrong if your decision records stop at each one.",
       "url": "https://mnemehq.com/insights/from-decision-records-to-decision-governance/",
       "datePublished": "2026-10-14",
-      "dateModified": "2026-12-10",
+      "dateModified": "2026-12-24",
       "author": {
         "@type": "Person",
         "name": "Theo Valmis",
@@ -460,7 +460,7 @@
   <li><strong>Lifecycle and versions.</strong> Its <a href="/docs/decision-index/">Decision Index</a>, the versioned record of a repository's decisions shipped in mneme-hq 0.10.0, keeps each decision's immutable versions and lifecycle status. Supersession comes from the ADR's own frontmatter, and only active decisions are enforced.</li>
   <li><strong>Scope.</strong> A typed rule can carry path selectors, so it fires only in the paths it names.</li>
   <li><strong>Authority.</strong> Agents can propose decisions through Mneme's local Model Context Protocol (MCP) server, and a person accepts them on the command line. For proposals, authority comes from that acceptance step; for imported ADRs, from the ADR's own status. The index does not store the approver's name.</li>
-  <li><strong>Precedence.</strong> When two accepted ADRs share a scope, the higher priority wins, then the newer date. The other is stored as inactive rather than deleted. The import does not report this; <code>mneme check</code> with an ADR directory warns about it.</li>
+  <li><strong>Precedence.</strong> When two accepted ADRs share a scope, the higher priority wins. The other is stored as inactive rather than deleted. The import does not report this; <code>mneme check</code> with an ADR directory warns about it. If the priorities match too, the import reports a contradiction and does not apply. Since 0.11.0, the newer date no longer decides.</li>
   <li><strong>Enforcement and evidence.</strong> The enforceable parts of a decision compile into typed rules, which are machine-checkable rules with exact meaning. They are checked by hooks inside supported coding agents, which intercept supported file writes before they land (each integration page lists the covered paths), and in continuous integration (CI). Each violation names the decision and rule that triggered it.</li>
 </ul>
 <p>Mneme's design direction goes further: resolving which decisions govern a change and why, reporting how the set of governing decisions changed between two points in time, and tying every outcome to an exact decision version. That design is accepted but not yet released.</p>

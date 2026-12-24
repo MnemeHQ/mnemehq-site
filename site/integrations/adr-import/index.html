@@ -223,7 +223,7 @@
         "description": "Turn the ADRs already sitting in your docs/ into enforceable AI coding guardrails. One command to preview, one to apply.",
         "url": "https://mnemehq.com/integrations/adr-import/",
         "datePublished": "2026-05-12",
-        "dateModified": "2026-12-21",
+        "dateModified": "2026-12-24",
         "author": {"@type": "Person", "name": "Theo Valmis", "url": "https://mnemehq.com/founder/"},
         "publisher": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/", "logo": {"@type": "ImageObject", "url": "https://mnemehq.com/logo-v3.png"}},
         "image": "https://mnemehq.com/integrations/adr-import/og-v2.png",
@@ -359,7 +359,7 @@
       <span class="eyebrow-meta">4 min read &nbsp;&middot;&nbsp; May 2026</span>
     </div>
     <h1>Import Existing ADRs</h1>
-    <p class="article-lede">Your ADRs are already written. This makes them enforceable. Add a <code>## Constraints</code> section, run one command to preview, one to apply &mdash; and the decisions are live in the enforcement pipeline.</p>
+    <p class="article-lede">Your ADRs are already written. This makes them enforceable. Add a <code>## Constraints</code> section, run one command to preview, one to apply, and the decisions are live in the enforcement pipeline.</p>
   </header>
 
   <div class="article-body">
@@ -368,7 +368,7 @@
 
     <p>Most teams have ADRs. They sit in <code>docs/adr/</code>, written in good faith, referenced in onboarding, and then quietly ignored by every AI coding agent that touches the codebase. The agent has no access to them, no enforcement against them, and no way to know when code it generates violates a decision the team already made.</p>
 
-    <p><code>mneme adr import</code> closes that gap without requiring you to rewrite your ADRs or adopt a new format. Add a single section to flag machine-readable constraints, run the import, and those decisions enter the same enforcement pipeline as any other Mneme rule &mdash; applied at whichever workflow boundary your integration supports, from pre-mutation prevention to the CI gate.</p>
+    <p><code>mneme adr import</code> closes that gap without requiring you to rewrite your ADRs or adopt a new format. Add a single section to flag machine-readable constraints, run the import, and those decisions enter the same enforcement pipeline as any other Mneme rule, applied at whichever workflow boundary your integration supports, from pre-mutation prevention to the CI gate.</p>
 
     <h2>Step 1: add a Constraints section</h2>
 
@@ -390,7 +390,7 @@ These must never be conflated in code-bearing surfaces.
 
 - FORBID_LITERAL: pip install mneme  # correct: pipx install "mneme-hq>=0.12.1"</code></pre>
 
-    <p>The canonical, mechanically enforced directive is <strong><code>FORBID_LITERAL</code></strong>. Its value is matched as an exact, case-sensitive token sequence &mdash; no stemming, no synonyms, no regex. When a checked artifact contains the literal, the verdict is a deterministic FAIL.</p>
+    <p>The canonical, mechanically enforced directive is <strong><code>FORBID_LITERAL</code></strong>. Its value is matched as an exact, case-sensitive token sequence: no stemming, no synonyms, no regex. When a checked artifact contains the literal, the verdict is a deterministic FAIL.</p>
 
     <h3>Typed rules with path applicability</h3>
 
@@ -405,7 +405,7 @@ These must never be conflated in code-bearing surfaces.
     exclude_paths:
       - "docs/history/**"</code></pre>
 
-    <p><code>include_paths</code>/<code>exclude_paths</code> determine applicability only &mdash; they never loosen the exact-match semantics. Every check reports how each scoped rule resolved against the real target path, so you can see which rules applied, which were excluded, and why. Rules without selectors stay corpus-wide.</p>
+    <p><code>include_paths</code>/<code>exclude_paths</code> determine applicability only. They never loosen the exact-match semantics. Every check reports how each scoped rule resolved against the real target path, so you can see which rules applied, which were excluded, and why. Rules without selectors stay corpus-wide.</p>
 
     <div class="callout">
       <p><strong>YAML frontmatter is required.</strong> Nygard-style <code>**Status:** Accepted</code> headers are not parsed. Adding a 6-line frontmatter block per file is a one-time, scriptable conversion.</p>
@@ -469,13 +469,13 @@ Active set (4 ADRs):
       rule: FORBID_LITERAL "pip install mneme"  # correct: pipx install "mneme-hq>=0.12.1"
       constraint: FORBID_PATH site/use-cases/**/Mneme HQ*</code></pre>
 
-    <p>ADRs with status <code>proposed</code>, <code>deprecated</code>, or <code>superseded</code> are excluded from the active set. Explicit supersession via the <code>supersedes</code> frontmatter field is handled silently. Active-active contradictions (two accepted ADRs sharing the same scope, priority, and date) surface as diagnostics and block the apply step until resolved. Two accepted ADRs that share a scope but differ in priority or date raise no diagnostic: the import keeps the one with higher priority, or the newer one when priorities match, and leaves the other out. ADRs with no scope share one global scope and compete the same way. Give every ADR its own scope.</p>
+    <p>ADRs with status <code>proposed</code>, <code>deprecated</code>, or <code>superseded</code> are excluded from the active set. Explicit supersession via the <code>supersedes</code> frontmatter field is handled silently. Active-active contradictions (two accepted ADRs sharing the same scope and priority) surface as diagnostics and block the apply step until resolved. Since 0.11.0 the ADR <code>date</code> never breaks that tie. Two accepted ADRs that share a scope but differ in priority raise no diagnostic: the import keeps the one with higher priority and leaves the other out. ADRs with no scope share one global scope and compete the same way. Give every ADR its own scope.</p>
 
     <h2>Step 3: apply the import</h2>
 
     <pre tabindex="0"><code>mneme adr import docs/adr --memory .mneme/project_memory.json --apply</code></pre>
 
-    <p>The import writes atomically: the updated memory is serialized to a sibling temp file, then swapped in with <code>os.replace()</code>. A failed write leaves the original file intact. No backup files are created &mdash; the original is always recoverable from git history.</p>
+    <p>The import writes atomically: the updated memory is serialized to a sibling temp file, then swapped in with <code>os.replace()</code>. A failed write leaves the original file intact. No backup files are created, because the original is always recoverable from git history.</p>
 
     <p>On success, the command reports what was written:</p>
 
@@ -483,7 +483,7 @@ Active set (4 ADRs):
 
     <h2>Step 4: verify enforcement</h2>
 
-    <p>Once imported, typed rules enter the <code>MemoryStore &rarr; DecisionRetriever &rarr; check_prompt</code> pipeline unchanged &mdash; and unlike legacy constraints, they are enforced corpus-wide: the query does not need to retrieve the decision for the rule to fire.</p>
+    <p>Once imported, typed rules enter the <code>MemoryStore &rarr; DecisionRetriever &rarr; check_prompt</code> pipeline unchanged. Unlike legacy constraints, they are enforced corpus-wide: the query does not need to retrieve the decision for the rule to fire.</p>
 
     <pre tabindex="0"><code>mneme check \
   --memory .mneme/project_memory.json \
@@ -509,7 +509,7 @@ Result: PASS</code></pre>
 
     <p><strong>Same-id collision.</strong> If an incoming ADR id already exists in the target memory file's <code>decisions[]</code> array, the import refuses. Pass <code>--update-existing</code> to overwrite the existing entry in place. It updates decisions for ADRs that are still active. Deprecating, superseding or deleting an ADR file leaves its decision active and enforced. To retire one, add a new ADR that lists it under <code>supersedes</code> (keep the old ADR file in <code>docs/adr</code>; the import rejects a <code>supersedes</code> reference to an ADR that isn&rsquo;t there) and re-import with <code>--apply --update-existing</code>: the old decision is marked superseded and stops producing verdicts. Don&rsquo;t remove it from the memory file by hand; from 0.10.0, a memory file whose decisions no longer match its decision index fails to load.</p>
 
-    <p><strong>Active-active contradiction.</strong> If two accepted ADRs share the same scope, priority, and date, the compiler cannot pick a winner deterministically. The import surfaces this as a diagnostic and refuses <code>--apply</code> unless <code>--approve-conflicts</code> is also passed. The fix is to edit the contradicting ADRs: mark one superseded, give one a higher priority, or give one a newer date.</p>
+    <p><strong>Active-active contradiction.</strong> If two accepted ADRs share the same scope and priority, and neither supersedes the other, the compiler does not pick a winner. The import surfaces this as a diagnostic and refuses <code>--apply</code> unless <code>--approve-conflicts</code> is also passed, which imports the other scopes and skips every ADR in the conflicting one. The fix is to edit the contradicting ADRs: list the older one under <code>supersedes</code> in its replacement, give one a higher priority, or give each its own scope. Changing a date does not resolve it.</p>
 
     <h2>Dogfooding</h2>
 
