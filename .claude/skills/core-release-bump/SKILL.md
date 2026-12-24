@@ -41,7 +41,8 @@ read templates, the version manifest, the chooser assets and the card manifest, 
 first.
 
 1. `python scripts/sync_core_version.py <new>`: manifest, every active install command in site
-   HTML (including `&quot;`-quoted ones) and `README.md`. Historical release notes are left
+   HTML (including `&quot;`-quoted ones) and `README.md`, and the roadmap's "current release"
+   label. Re-read the roadmap's shipped list against the release too. Historical release notes are left
    alone on purpose. It does not touch `templates/`, `tests/` or any non-HTML file
    under `site/`. Its edits to how-to and setup pages are overwritten by the next build unless
    the same pins change in `templates/`.

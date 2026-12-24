@@ -47,3 +47,25 @@ def test_synchronizer_self_test_passes():
 
 def test_install_command_gate_self_test_passes():
     assert check_install_command.self_test() == 0
+
+
+def test_current_release_label_syncs_on_listed_pages_only(tmp_path, monkeypatch):
+    label = "<div>Available today, current release mneme-hq {}. Since 0.5.0.</div>\n"
+    roadmap = tmp_path / "site" / "roadmap" / "index.html"
+    insight = tmp_path / "site" / "insights" / "dated" / "index.html"
+    for page in (roadmap, insight):
+        page.parent.mkdir(parents=True)
+        page.write_bytes(label.format("0.5.1").encode())
+    monkeypatch.setattr(sync_core_version, "ROOT", tmp_path)
+    monkeypatch.setattr(sync_core_version, "MANIFEST_PATH", tmp_path / "core_version.json")
+    assert len(sync_core_version.current_release_findings("0.6.0")) == 1
+
+    sync_core_version.synchronize("0.6.0")
+    assert roadmap.read_bytes().decode() == label.format("0.6.0")
+    assert insight.read_bytes().decode() == label.format("0.5.1")
+    assert sync_core_version.current_release_findings("0.6.0") == []
+
+
+def test_missing_current_release_label_is_reported(tmp_path, monkeypatch):
+    monkeypatch.setattr(sync_core_version, "ROOT", tmp_path)
+    assert len(sync_core_version.current_release_findings("0.6.0")) == 1

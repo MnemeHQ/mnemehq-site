@@ -6,8 +6,9 @@ Usage:
     python scripts/sync_core_version.py --check
     python scripts/sync_core_version.py --self-test
 
-The update command changes the manifest and every active `mneme-hq` install
-command in site HTML and the repository README. Historical release notes are
+The update command changes the manifest, every active `mneme-hq` install
+command in site HTML and the repository README, and the "current release"
+label on the pages in CURRENT_RELEASE_PAGES (the roadmap). Historical release notes are
 deliberately out of scope. `--check` is run in CI to prevent a manual edit from
 letting one page drift away from the manifest.
 """
@@ -48,6 +49,14 @@ UNPINNED_INSTALL = re.compile(
     # Do not match a requirement operator or longer package name, but allow an
     # HTML closing tag immediately after the package.
     r"(?P<suffix>(?=$|[\s\"'`,.;:!?)}\]])|(?=</))"
+)
+
+# Pages whose "current release mneme-hq X.Y.Z" label must track the manifest.
+# The list is explicit because dated insights use the same words for the release
+# that was current when they were written.
+CURRENT_RELEASE_PAGES = ("site/roadmap/index.html",)
+CURRENT_RELEASE = re.compile(
+    r"(?P<prefix>\bcurrent release,? mneme-hq )(?P<version>\d+\.\d+\.\d+)"
 )
 
 
@@ -109,6 +118,24 @@ def replace_requirements(text: str, version: str) -> str:
     return UNPINNED_INSTALL.sub(replace_unpinned, text)
 
 
+def replace_current_release(text: str, version: str) -> str:
+    return CURRENT_RELEASE.sub(lambda match: f"{match.group('prefix')}{version}", text)
+
+
+def current_release_findings(version: str) -> list[str]:
+    stale: list[str] = []
+    for page in CURRENT_RELEASE_PAGES:
+        path = ROOT / page
+        labels = list(CURRENT_RELEASE.finditer(read_source(path))) if path.exists() else []
+        if not labels:
+            # A reworded label would otherwise stop being synchronized silently.
+            stale.append(f"{page}: no 'current release mneme-hq X.Y.Z' label found")
+        stale.extend(
+            f"{page}: {match.group(0)}" for match in labels if match.group("version") != version
+        )
+    return stale
+
+
 def findings(version: str) -> list[str]:
     stale: list[str] = []
     for path in target_files():
@@ -137,6 +164,8 @@ def synchronize(version: str) -> int:
     for path in target_files():
         before = read_source(path)
         after = replace_requirements(before, version)
+        if path.relative_to(ROOT).as_posix() in CURRENT_RELEASE_PAGES:
+            after = replace_current_release(after, version)
         if after != before:
             write_source(path, after)
             changed.append(path.relative_to(ROOT))
@@ -192,6 +221,7 @@ def main(argv: list[str]) -> int:
     if args.check:
         manifest = load_manifest()
         stale = findings(manifest.minimum_version)
+        stale += current_release_findings(manifest.minimum_version)
         if stale:
             print(f"Core version reference drift from {manifest.minimum_version}:")
             for item in stale:
