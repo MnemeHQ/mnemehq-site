@@ -280,7 +280,7 @@
 
 <main id="main-content" tabindex="-1">
 <div class="answer-capsule">
-  <strong>Precedence semantics.</strong> The rules that decide which of two overlapping decisions wins. Explicit supersession beats the decision it replaces. Within a scope, higher priority wins. A tie on scope and priority is a compile-time error for the team to settle, and the date never breaks it. Without precedence semantics, which decision applies can change from run to run.
+  <strong>Precedence semantics.</strong> The rules that decide which of two overlapping decisions wins. Explicit supersession beats the decision it replaces. Between two decisions with the same scope, the higher priority wins. If the priorities match too, Mneme reports a conflict for the team to settle, whatever the dates.
 </div>
 
 <nav aria-label="Breadcrumb" class="breadcrumb-nav">
@@ -299,14 +299,12 @@
       <span class="eyebrow-meta">9 min read &nbsp;·&nbsp; May 2026</span>
     </div>
     <h1>Precedence Semantics</h1>
-    <p class="article-lede">The repository pattern applies to all services, except that the legacy billing service has its own exemption. Mneme, an open-source tool that checks code changes against a team&rsquo;s architecture decision records (ADRs), settles overlaps like this when you import the ADRs.</p>
+    <p class="article-lede">In January a team decides how its services access data. In April it writes a second decision on the same subject. Mneme, an open-source tool that checks code changes against a team&rsquo;s architecture decision records (ADRs), works out which one applies when you import them, or reports that it can&rsquo;t.</p>
   </header>
 
   <div class="article-body">
 
-    <p>Overlap comes in several forms. A broad standard ("services use the repository pattern") gets carved by a narrower exception ("legacy billing keeps direct DAO access until migrated"). A newer ADR supersedes an older one. A team-wide convention has a service-specific override.</p>
-
-    <p>When two decisions both apply to the file an agent is about to write, <strong>which one wins, and is the answer the same on every run and every machine?</strong> The rules that settle it are the precedence semantics.</p>
+    <p>Some overlaps are replacements: a newer ADR supersedes an older one. Some are carve-outs: services use the repository pattern, but legacy billing keeps direct data access until it is migrated. Precedence semantics are the rules for the first kind, where two decisions compete and only one can stay. Carve-outs are written into the broader rule, as shown further down.</p>
 
     <figure class="diagram-figure" aria-labelledby="ps-diag-title">
       <svg viewBox="0 0 800 380" role="img" aria-labelledby="ps-diag-title ps-diag-desc" xmlns="http://www.w3.org/2000/svg">
@@ -369,8 +367,8 @@
 
     <ol>
       <li><strong>Status.</strong> Only accepted decisions compete. Proposed, deprecated, and superseded ADRs are excluded from the active set.</li>
-      <li><strong>Explicit supersession.</strong> A decision that another accepted decision names in <code>supersedes: [ADR-0017]</code> is removed. It comes first because the author has said outright that one decision replaces the other.</li>
-      <li><strong>Same-scope priority.</strong> When two accepted decisions share a scope, the higher priority wins: <code>foundational</code> over <code>normal</code> over <code>exception</code>. The other decision is left out of the active set. <code>exception</code> ranks lowest, so an exception for one folder needs a path selector instead (see below).</li>
+      <li><strong>Explicit supersession.</strong> A decision that another accepted decision names in <code>supersedes: [ADR-0017]</code> is removed.</li>
+      <li><strong>Same-scope priority.</strong> Each ADR sets a <code>priority</code>: <code>foundational</code>, <code>normal</code> or <code>exception</code>, from highest to lowest. When two accepted decisions share a scope, the higher one wins and the other is not enforced. An ADR marked <code>exception</code> therefore loses to the others in its scope.</li>
     </ol>
 
     <h3>When two decisions tie</h3>
@@ -391,7 +389,7 @@ scope: services             scope: services</code></pre>
     priority; ADR date never breaks a tie) or pass --approve-conflicts to
     import the rest of the corpus and skip this scope.</code></pre>
 
-    <p>"Active-active" means both decisions claim to be in force. By default the import refuses <code>--apply</code> until the team settles it. If ADR-0042 replaces ADR-0017, add <code>supersedes: [ADR-0017]</code> to it. If one should outrank the other and the losing ADR has not been imported yet, change a priority. Once it has been imported, the import refuses the priority change, and only <code>supersedes</code> retires it. If both should stay active, give each its own scope.</p>
+    <p>"Active-active" means both decisions claim to be in force. By default the import refuses <code>--apply</code> until the team settles it. If ADR-0042 replaces ADR-0017, add <code>supersedes: [ADR-0017]</code> to it. If one should outrank the other, change a priority, provided the losing ADR has never been imported. An imported decision can only be retired with <code>supersedes</code>. If both should stay active, give each its own scope.</p>
 
     <div class="callout">
       <p><strong>The date never decides.</strong> Before mneme-hq 0.11.0 the newer ADR won this tie. Running the import with <code>--apply --approve-conflicts</code> doesn&rsquo;t pick a winner either: it imports the other scopes and skips every decision in the tied one. Anything you imported from that scope earlier stays enforced.</p>
@@ -399,7 +397,7 @@ scope: services             scope: services</code></pre>
 
     <h3>A narrower scope does not override a broader one</h3>
 
-    <p>A narrower scope does not defeat a broader one. <code>services</code> and <code>services.billing.legacy</code> both stay in the active set, and the rules of both are checked. A carve-out like "legacy billing keeps direct DAO access" is expressed by excluding that path from the broader rule with a path selector (<a href="/integrations/adr-import/"><code>exclude_paths</code></a> on a <code>FORBID_LITERAL</code> rule).</p>
+    <p><code>services</code> and <code>services.billing.legacy</code> both stay in the active set, and the rules of both are checked. A carve-out like "legacy billing keeps direct DAO access" is expressed by excluding that path from the broader rule in its rule. <code>FORBID_LITERAL</code>, the rule type that bans an exact piece of text, takes the paths it covers under <code>include_paths</code> and the ones to skip under <code>exclude_paths</code>. <a href="/integrations/adr-import/">ADR import</a> shows the syntax.</p>
 
     <h3>What the Decision Index records</h3>
 
@@ -409,7 +407,7 @@ scope: services             scope: services</code></pre>
 
     <p>A tool could instead pick between matching decisions each time it checks a file.</p>
 
-    <p>Resolving precedence at import puts the conflict in front of the team early, while they are editing the ADRs. It also means a hook and a CI job read the same resolved corpus. If each of them applied its own rules at check time, they could disagree about the winner, and you would find out only when one passed a change that the other failed.</p>
+    <p>At import, the conflict reaches the people editing the ADRs. The hook in a coding agent and the job in CI then read the same resolved corpus. If each of them applied its own rules at check time, they could disagree about the winner, and you would find out only when one passed a change that the other failed.</p>
 
     <div class="yt-facade" data-video-id="tktp6ik0Gxk" data-title="Precedence Semantics" role="button" tabindex="0" aria-label="Play video: Precedence Semantics">
       <img class="yt-facade__thumb" src="https://i.ytimg.com/vi/tktp6ik0Gxk/maxresdefault.jpg" alt="" loading="lazy">
@@ -457,7 +455,6 @@ scope: services             scope: services</code></pre>
     <h2>What this gives a team</h2>
 
     <ul>
-      <li><strong>Hooks and CI agree.</strong> They read one resolved corpus, so the winning decision doesn&rsquo;t depend on which tool asked.</li>
       <li><strong>Each violation leads back to an ADR.</strong> It points to the decision and the constraint that fired. The reason that decision outranked another is in the ADRs, in their <code>supersedes</code> links and priorities.</li>
       <li><strong>Imported decisions don&rsquo;t disappear quietly.</strong> If a new ADR outranks one you have already imported, <code>--apply</code> refuses until you add a <code>supersedes</code> link or separate the scopes. A new ADR that loses on priority is left out of the import without a report, but <code>mneme check</code> compares the stored corpus with your ADR folder (<code>docs/adr</code> by default) and warns about it.</li>
     </ul>
@@ -468,7 +465,7 @@ scope: services             scope: services</code></pre>
     <div class="concept-metadata-group">
       <div class="concept-metadata-label tint-accent">Operational implications</div>
       <ul class="concept-metadata-list is-grid">
-      <li><a href="/insights/why-architectural-governance-needs-precedence-semantics/"><div class="rel-title">Why Architectural Governance Needs Precedence Semantics</div><p class="rel-desc">When ADRs overlap, the system needs deterministic resolution — not best-effort guessing from a model.</p></a></li>
+      <li><a href="/insights/why-architectural-governance-needs-precedence-semantics/"><div class="rel-title">Why Architectural Governance Needs Precedence Semantics</div><p class="rel-desc">Why prompts, retrieval and review each resolve overlapping ADRs differently.</p></a></li>
       <li><a href="/insights/why-rag-fails-for-architectural-governance/"><div class="rel-title">Why RAG Fails for Architectural Governance</div><p class="rel-desc">Semantic retrieval finds related text. Governance requires scoped, precedence-resolved constraint records.</p></a></li>
       <li><a href="/insights/ai-coding-governance-should-be-reviewable/"><div class="rel-title">AI Coding Governance Should Be Reviewable</div><p class="rel-desc">Governance verdicts must be inspectable, citable, and disagreeable — or engineer trust collapses.</p></a></li>
       <li><a href="/insights/why-claude-md-stops-scaling/"><div class="rel-title">Why CLAUDE.md Stops Scaling</div><p class="rel-desc">Prompt files document standards but cannot deterministically enforce them across sessions and agents.</p></a></li>
@@ -493,7 +490,7 @@ scope: services             scope: services</code></pre>
       <li><a href="/concepts/engineering-decision-governance/"><div class="rel-title">Engineering Decision Governance</div><p class="rel-desc">The umbrella concept: which decisions govern a change, why, and with what evidence. Precedence is one part of it.</p></a></li>
       <li><a href="/concepts/architectural-compiler/"><div class="rel-title">Architectural Compiler</div><p class="rel-desc">Compiles a versioned decision corpus into deterministic constraint records the enforcement layer can evaluate.</p></a></li>
       <li><a href="/concepts/verification-contracts/"><div class="rel-title">Verification Contracts</div><p class="rel-desc">Pre-registered, machine-evaluable claims a generated artifact must satisfy before it is allowed to land.</p></a></li>
-      <li><a href="/concepts/deterministic-enforcement/"><div class="rel-title">Deterministic Enforcement</div><p class="rel-desc">Same input, same verdict — every time. Governance verdicts are reproducible, not probabilistic.</p></a></li>
+      <li><a href="/concepts/deterministic-enforcement/"><div class="rel-title">Deterministic Enforcement</div><p class="rel-desc">The same input gives the same verdict on every run.</p></a></li>
       </ul>
     </div>
   </aside>
