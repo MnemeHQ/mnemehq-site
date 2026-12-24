@@ -9,7 +9,6 @@ VIDEO_MAP = {
     "concepts/architectural-compiler": ("jNXDtxu0_-s", True),
     "concepts/architectural-drift": ("hP8jMyVA6D4", True),
     "concepts/governance-before-generation": ("tO_Z9rqXXfQ", True),
-    "concepts/precedence-semantics": ("tktp6ik0Gxk", True),
     "insights/ai-native-engineering-intent-debt": ("nwSBZXolBhA", True),
     "insights/barbara-liskov-python-encapsulation-ai-governance": ("qAKrMdUycb8", True),
     "insights/architectural-governance-across-heterogeneous-ai-coding-agents": ("xtTDcb2JB2c", True),
