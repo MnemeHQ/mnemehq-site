@@ -72,7 +72,8 @@ release, run one command from the repository root:
 python scripts/sync_core_version.py 0.7.0
 ```
 
-The command updates the active site and README references; CI runs
+The command updates the active site and README references and the roadmap's
+"current release" label; CI runs
 `python scripts/sync_core_version.py --check` to prevent them drifting apart.
 
 ## Deployment
