@@ -19,14 +19,14 @@
   <meta property="og:title" content="Mneme HQ + VS Code" />
   <meta property="og:description" content="In VS Code, Mneme HQ checks Claude Code's file edits before they are saved. Copilot's changes are checked in CI, on the pull request." />
   <meta property="og:url" content="https://mnemehq.com/integrations/vscode/" />
-  <meta property="og:image" content="https://mnemehq.com/integrations/vscode/og-v2.png" />
+  <meta property="og:image" content="https://mnemehq.com/integrations/vscode/og-v3.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="Integration: Mneme HQ + VS Code. Claude Code runs in VS Code. Mneme checks its file edits before they are saved." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Mneme HQ + VS Code" />
   <meta name="twitter:description" content="In VS Code, Mneme HQ checks Claude Code's file edits before they are saved. Copilot's changes are checked in CI, on the pull request." />
-  <meta name="twitter:image" content="https://mnemehq.com/integrations/vscode/og-v2.png" />
+  <meta name="twitter:image" content="https://mnemehq.com/integrations/vscode/og-v3.png" />
 <meta name="twitter:image:alt" content="Integration: Mneme HQ + VS Code. Claude Code runs in VS Code. Mneme checks its file edits before they are saved." />
   <meta name="author" content="Theo Valmis" />
   <meta property="article:published_time" content="2026-05-14T00:00:00Z" />
@@ -230,16 +230,14 @@
         "dateModified": "2026-12-24",
         "author": {"@type": "Person", "name": "Theo Valmis", "url": "https://mnemehq.com/founder/"},
         "publisher": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/", "logo": {"@type": "ImageObject", "url": "https://mnemehq.com/logo-v3.png"}},
-        "image": "https://mnemehq.com/integrations/vscode/og-v2.png",
+        "image": "https://mnemehq.com/integrations/vscode/og-v3.png",
         "mainEntityOfPage": "https://mnemehq.com/integrations/vscode/"
       },
       {
         "@type": "FAQPage",
         "mainEntity": [
-          {"@type": "Question", "name": "Does Mneme HQ govern Copilot suggestions in VS Code today?", "acceptedAnswer": {"@type": "Answer", "text": "No. Mneme has no Copilot adapter, and none is on the roadmap. It checks Copilot's changes in CI, when they reach a pull request: the GitHub Actions workflow runs mneme check on the changed files, and in strict mode a violation fails the job."}},
-          {"@type": "Question", "name": "Do I install a VS Code extension to enable Mneme?", "acceptedAnswer": {"@type": "Answer", "text": "No. Mneme runs as a Claude Code PreToolUse hook. The hook fires regardless of whether Claude Code is launched from the VS Code integrated terminal, the standalone terminal, or any other host. There is no Mneme VS Code extension to install."}},
-          {"@type": "Question", "name": "Does the hook work in WSL or remote VS Code sessions?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The hook runs wherever Claude Code runs. In WSL or a VS Code Remote-SSH session, install mneme inside the remote environment (the same one Claude Code is invoked from) and the hook works identically. The .mneme/project_memory.json file lives in the repo, so it travels with the project."}},
-          {"@type": "Question", "name": "Why route enforcement through Claude Code instead of VS Code directly?", "acceptedAnswer": {"@type": "Answer", "text": "Claude Code offers a hook that runs before each file edit, so Mneme can check the change before it is saved. The same hook works in any editor or terminal that runs Claude Code."}}
+          {"@type": "Question", "name": "Does Mneme HQ govern Copilot suggestions in VS Code today?", "acceptedAnswer": {"@type": "Answer", "text": "No. It checks Copilot's changes in CI, when they reach a pull request: the GitHub Actions workflow runs mneme check on the changed files, and in strict mode a violation fails the job."}},
+          {"@type": "Question", "name": "Do I install a VS Code extension to enable Mneme?", "acceptedAnswer": {"@type": "Answer", "text": "No. Mneme runs as a Claude Code PreToolUse hook. The hook fires regardless of whether Claude Code is launched from the VS Code integrated terminal, the standalone terminal, or any other host. There is no Mneme VS Code extension to install."}}
         ]
       }
     ]
@@ -412,9 +410,6 @@
 
     <p><strong>Copilot inside VS Code: checked in CI.</strong> Mneme has no Copilot adapter, so it does not check Copilot's suggestions or agent edits as they happen. The <a href="/integrations/github-actions/">GitHub Actions workflow</a> runs <code>mneme check</code> on the files each pull request changes, whichever tool wrote them. In strict mode a violation fails the job. Make the job a required check to block the merge.</p>
 
-    <div class="callout">
-      <p>Edits Claude Code makes with its file tools are checked before they are saved. Anything Copilot or a person writes is checked in CI.</p>
-    </div>
 
     <h2>Install</h2>
 
@@ -464,22 +459,12 @@
     <div class="faq-list">
       <details class="faq-item">
         <summary>Does Mneme HQ govern Copilot suggestions in VS Code today?</summary>
-        <div class="faq-body">No. Mneme has no Copilot adapter, and none is on the roadmap. It checks Copilot's changes in CI, when they reach a pull request: the <a href="/integrations/github-actions/" style="color:var(--accent);">GitHub Actions workflow</a> runs mneme check on the changed files, and in strict mode a violation fails the job.</div>
+        <div class="faq-body">No. It checks Copilot's changes in CI, when they reach a pull request: the <a href="/integrations/github-actions/" style="color:var(--accent);">GitHub Actions workflow</a> runs mneme check on the changed files, and in strict mode a violation fails the job.</div>
       </details>
 
       <details class="faq-item">
         <summary>Do I install a VS Code extension to enable Mneme?</summary>
         <div class="faq-body">No. Mneme runs as a Claude Code PreToolUse hook. The hook fires regardless of whether Claude Code is launched from the VS Code integrated terminal, the standalone terminal, or any other host. There is no Mneme VS Code extension to install.</div>
-      </details>
-
-      <details class="faq-item">
-        <summary>Does the hook work in WSL or remote VS Code sessions?</summary>
-        <div class="faq-body">Yes. The hook runs wherever Claude Code runs. In WSL or a VS Code Remote-SSH session, install <code>mneme</code> inside the remote environment (the same one Claude Code is invoked from) and the hook works identically. The <code>.mneme/project_memory.json</code> file lives in the repo, so it travels with the project.</div>
-      </details>
-
-      <details class="faq-item">
-        <summary>Why route enforcement through Claude Code instead of VS Code directly?</summary>
-        <div class="faq-body">Claude Code offers a hook that runs before each file edit, so Mneme can check the change before it is saved. The same hook works in any editor or terminal that runs Claude Code.</div>
       </details>
     </div>
 
