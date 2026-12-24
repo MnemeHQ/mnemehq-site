@@ -48,7 +48,7 @@ executable path that produces it, or be explicitly marked illustrative.
 | Field | Value |
 | --- | --- |
 | Scenario | ADR-005 brand-vs-package namespace rule |
-| Canonical command | `python examples/demo-adr-import.py` |
+| Canonical command | `mneme init --path demo-memory.json`, then `mneme adr import mneme/examples/mneme-own-adrs --memory demo-memory.json --apply`, then `mneme check --memory demo-memory.json --input agent-output.py --query "Python package imports" --mode warn` |
 | Actual verdict | `WARN [ADR-005] constraint "no MnemeHQ" -- trigger: mnemehq` |
 | Actual capability | Deterministically detects the violation before the compliant retry |
 | Claims allowed | detects, flags, warns, catches |
@@ -57,6 +57,11 @@ executable path that produces it, or be explicitly marked illustrative.
 The homepage, the `/demo/` hub, the flagship page, and the runnable command
 all derive their story from this contract. Changing the verdict requires
 changing the contract first.
+
+Amended 2026-12-24: the canonical command was `python examples/demo-adr-import.py`.
+On `mneme-hq` 0.12.1 that script aborts at the import step, because its base
+memory has no `decision_index` section. The commands above replace it and
+return the same verdict.
 
 ### Illustrative examples
 

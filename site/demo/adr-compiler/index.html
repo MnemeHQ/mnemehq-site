@@ -64,7 +64,7 @@
       "description": "A runnable Mneme ADR compiler walkthrough: parse Markdown decisions, resolve precedence, emit project memory, and enforce a compiled namespace constraint.",
       "url": "https://mnemehq.com/demo/adr-compiler/",
       "datePublished": "2026-05-13",
-      "dateModified": "2026-08-25",
+      "dateModified": "2026-12-24",
       "author": {
         "@type": "Person",
         "name": "Theo Valmis",
@@ -98,7 +98,7 @@
           "name": "What happens when two ADRs conflict?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "If precedence cannot be resolved deterministically, compilation stops. A human must supersede one decision, change priority, narrow scope, or otherwise remove the ambiguity."
+            "text": "Priority decides it: for ADRs with the same scope, the higher priority is imported. If the priorities are equal too, the import stops and writes nothing, and a newer date does not settle it. Before you import, mark one ADR superseded, give one a higher priority, or narrow the scope of one."
           }
         },
         {
@@ -106,7 +106,7 @@
           "name": "Why does this example end in WARN?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "This page proves that the compiler emits a working rule and that the rule can flag a bad input. The full deny-and-pass sequence is shown in the governed Python agent demo."
+            "text": "ADR-005 uses FORBID_DEPENDENCY, which imports as a constraint that returns WARN. FORBID_LITERAL imports as a typed rule that returns FAIL. For a blocked change followed by a passing retry, see the governed Python agent demo."
           }
         }
       ]
@@ -157,7 +157,7 @@
         <span class="demo-meta-item"><span class="demo-meta-label">Outcome</span><span class="demo-meta-value outcome-warn">WARN</span></span>
       </div>
       <h1>Your ADRs become constraints the rest of the system can <em>enforce</em>.</h1>
-      <p class="lede">You already have ADRs. Mneme reads the enforceable parts, turns them into rules, and uses those rules to check a proposed change. This walkthrough uses Mneme's own ADR-005&mdash;no model or external service required.</p>
+      <p class="lede">You already have architecture decision records (ADRs). Mneme reads the enforceable parts, turns them into rules, and uses those rules to check a proposed change. This walkthrough uses Mneme's own ADR-005 and needs no model or external service.</p>
     </header>
 
     <div class="body">
@@ -168,7 +168,7 @@
 
         <div class="decision-stake">
           <span class="decision-stake-label">Source decision</span>
-          <p><strong>ADR-005 &middot; Brand versus package namespace.</strong> The Python namespace is <code>mneme</code>. <code>MnemeHQ</code> is a forbidden dependency token on code-bearing surfaces.</p>
+          <p><strong>ADR-005 &middot; Brand versus package namespace.</strong> The Python namespace is <code>mneme</code>. The ADR forbids <code>MnemeHQ</code> in import paths and commands.</p>
         </div>
 
         <div class="enforcement-terminal" id="enforcement-terminal" aria-label="Four-stage ADR compiler and enforcement trace">
@@ -179,12 +179,12 @@
           <ol class="enforcement-steps">
             <li class="enforcement-step" data-demo-step>
               <div class="enforcement-stage">01 <strong>Decision</strong></div>
-              <div class="enforcement-copy"><p>A Markdown ADR carries accepted status, foundational priority, code scope, and constraint directives.</p><code class="trace-code">docs/adr/ADR-005.md <span class="trace-muted">&middot;</span> FORBID_DEPENDENCY: MnemeHQ</code></div>
+              <div class="enforcement-copy"><p>A Markdown ADR carries accepted status, foundational priority, code scope, and constraint directives.</p><code class="trace-code">ADR-005-namespace-enforcement.md <span class="trace-muted">&middot;</span> FORBID_DEPENDENCY: MnemeHQ</code></div>
 
             </li>
             <li class="enforcement-step" data-demo-step>
               <div class="enforcement-stage">02 <strong>Compile</strong></div>
-              <div class="enforcement-copy"><p>The compiler emits the active constraint into project memory.</p><code class="trace-code">ADR Markdown <span class="trace-muted">&rarr;</span> .mneme/project_memory.json</code><span class="stage-availability">Current Mneme</span></div>
+              <div class="enforcement-copy"><p>The import writes the active constraint into a project memory file.</p><code class="trace-code">ADR Markdown <span class="trace-muted">&rarr;</span> demo-memory.json</code><span class="stage-availability">Current Mneme</span></div>
 
             </li>
             <li class="enforcement-step" data-demo-step>
@@ -194,7 +194,7 @@
             </li>
             <li class="enforcement-step" data-demo-step>
               <div class="enforcement-stage">04 <strong>Result</strong></div>
-              <div class="enforcement-copy"><p>The compiled rule fires through the normal checker and names its source ADR.</p><code class="trace-code">WARN [ADR-005] <span class="trace-muted">&middot;</span> trigger: mnemehq</code></div>
+              <div class="enforcement-copy"><p><code>mneme check</code> flags the import and shows ADR-005 as the source.</p><code class="trace-code">WARN [ADR-005] <span class="trace-muted">&middot;</span> trigger: mnemehq</code></div>
               <span class="verdict-token warn">WARN</span>
             </li>
           </ol>
@@ -208,13 +208,26 @@
       <section class="demo-section" aria-labelledby="run-title">
         <h2 id="run-title">Run it yourself</h2>
         <div class="demo-run">
-          <h3>Compile Mneme's own ADRs</h3>
-          <p>The repository walkthrough previews the import, writes a fresh memory file, and checks a namespace violation.</p>
-          <pre><code>git clone https://github.com/MnemeHQ/mneme
-cd mneme
-pip install -e .
-python examples/demo-adr-import.py</code></pre>
-          <p>Unknown directives and unresolved equal-precedence conflicts fail closed instead of being silently omitted.</p>
+          <h3>Import Mneme's own ADRs</h3>
+          <p>Work in an empty directory. The clone supplies five example ADRs, including ADR-005.</p>
+          <pre tabindex="0"><code>pipx install "mneme-hq&gt;=0.12.1"
+git clone --branch v0.12.1 --depth 1 https://github.com/MnemeHQ/mneme
+mneme init --path demo-memory.json
+mneme adr import mneme/examples/mneme-own-adrs --memory demo-memory.json --apply</code></pre>
+          <p>The import prints a preview of the five ADRs and ends with <code>Wrote 5 decisions to demo-memory.json</code>.</p>
+          <h3>Check a wrong import</h3>
+          <p>Save this line as <code>agent-output.py</code>:</p>
+          <pre tabindex="0"><code>from MnemeHQ.memory_store import MemoryStore</code></pre>
+          <p>Then check the file against the imported ADRs:</p>
+          <pre tabindex="0"><code>mneme check --memory demo-memory.json --input agent-output.py --query "Python package imports" --mode warn</code></pre>
+          <p>Expected output:</p>
+          <pre tabindex="0"><code>WARN  [ADR-005] constraint "no MnemeHQ" -- trigger: mnemehq
+      Brand vs Package Namespace Enforcement
+
+Result: WARN</code></pre>
+          <p>Change <code>MnemeHQ</code> to <code>mneme</code> in the file, run the check again, and it prints <code>Result: PASS</code>.</p>
+          <p>With <code>--mode warn</code> the command reports the violation and exits 0. Without that option, <code>mneme check</code> runs in strict mode and this WARN exits 1, which fails a CI step.</p>
+          <p>If an ADR contains an unknown directive, the import stops with an error and writes nothing.</p>
         </div>
       </section>
 
@@ -222,8 +235,8 @@ python examples/demo-adr-import.py</code></pre>
         <h2 id="happened-title">What happened</h2>
         <div class="demo-explanation">
           <div class="demo-explanation-item"><strong>Your ADR stays readable.</strong><p>Markdown remains the source; Mneme extracts only the parts it needs to enforce.</p></div>
-          <div class="demo-explanation-item"><strong>Conflicts are resolved before a check runs.</strong><p>Mneme works out which ADR wins before an agent or CI job relies on it.</p></div>
-          <div class="demo-explanation-item"><strong>The result is a usable rule.</strong><p>The compiled decision can guide agents and block violations in the same way as the <a href="/demo/architectural-drift/">architectural-drift proof</a>.</p></div>
+          <div class="demo-explanation-item"><strong>Conflicts are settled at import.</strong><p>When two ADRs share a scope, the higher priority is imported. If they tie, the import stops until you edit the ADRs.</p></div>
+          <div class="demo-explanation-item"><strong>The result is a usable rule.</strong><p><code>mneme check</code> applies it on your machine and in CI. The <a href="/demo/architectural-drift/">architectural drift demo</a> shows the same command returning FAIL on another decision.</p></div>
         </div>
         <p style="margin-top:1.25rem;"><a href="/audit/" data-cta-intent="adr_check" data-cta-position="mid" data-cta-component="inline_link" data-experiment="adr-check-interest">Is your ADR enforceable as written?</a> Run the Architecture Audit on your repository to see which of its decisions are Mneme-ready today.</p>
       </section>
@@ -231,8 +244,8 @@ python examples/demo-adr-import.py</code></pre>
       <section class="demo-faq" aria-labelledby="faq-title">
         <h2 id="faq-title">Common questions</h2>
         <details><summary>Does the compiler replace Markdown ADRs?</summary><p>No. ADR files remain the source. The compiler emits a structured downstream artifact for enforcement.</p></details>
-        <details><summary>What happens when two ADRs conflict?</summary><p>If precedence cannot be resolved deterministically, compilation stops. A human must supersede one decision, change priority, narrow scope, or otherwise remove the ambiguity.</p></details>
-        <details><summary>Why does this example end in WARN?</summary><p>This page proves that the compiler emits a working rule and that the rule can flag a bad input. The full deny-and-pass sequence is shown in the <a href="/demo/governed-python-agent/">governed Python agent demo</a>.</p></details>
+        <details><summary>What happens when two ADRs conflict?</summary><p>Priority decides it: for ADRs with the same scope, the higher priority is imported. If the priorities are equal too, the import stops and writes nothing, and a newer date does not settle it. Before you import, mark one ADR superseded, give one a higher priority, or narrow the scope of one.</p></details>
+        <details><summary>Why does this example end in WARN?</summary><p>ADR-005 uses <code>FORBID_DEPENDENCY</code>, which imports as a constraint that returns WARN. <code>FORBID_LITERAL</code> imports as a typed rule that returns FAIL. For a blocked change followed by a passing retry, see the <a href="/demo/governed-python-agent/">governed Python agent demo</a>.</p></details>
       </section>
 
       <section class="install-cta" aria-labelledby="install-title">
