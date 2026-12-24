@@ -449,7 +449,7 @@ They never open a database connection themselves.
     </table>
     </div>
 
-    <p>New policies should author <code>FORBID_LITERAL</code> first: it&rsquo;s the only directive that accepts <code>include_paths</code>. Unknown directive kinds raise a parse error rather than being silently dropped, so a typo can&rsquo;t switch enforcement off.</p>
+    <p>New policies should author <code>FORBID_LITERAL</code> first: unlike the legacy directives, it accepts <code>include_paths</code>. Unknown directive kinds raise a parse error rather than being silently dropped, so a typo can&rsquo;t switch enforcement off.</p>
 
     <h2>Step 2: preview the import</h2>
 
@@ -468,7 +468,7 @@ Active set (1 ADRs):
 
     <p>The import covers accepted ADRs only. ADRs with status <code>proposed</code>, <code>deprecated</code>, or <code>superseded</code> are excluded from the active set. When one ADR lists another under <code>supersedes</code>, the older one leaves the active set.</p>
 
-    <p>Active-active contradictions (two accepted ADRs sharing the same scope and priority) surface as diagnostics and block the apply step until resolved. Since 0.11.0 the ADR <code>date</code> never breaks that tie. Two accepted ADRs that share a scope but differ in priority raise no diagnostic: the import keeps the one with higher priority and leaves the other out. ADRs with no scope share one global scope and compete the same way. If both decisions should stay active, give each ADR its own scope.</p>
+    <p>Active-active contradictions (two accepted ADRs sharing the same scope and priority) surface as diagnostics and block the apply step until resolved. Since 0.11.0 the ADR <code>date</code> never breaks that tie. Two accepted ADRs that share a scope but differ in priority raise no diagnostic: the import keeps the one with higher priority and leaves the other out. If the lower-priority ADR was already imported as active, <code>--apply</code> refuses instead, and you need a <code>supersedes</code> link or separate scopes. ADRs with no scope share one global scope and compete the same way. If both decisions should stay active, give each ADR its own scope.</p>
 
     <h2>Step 3: apply the import</h2>
 
@@ -503,19 +503,19 @@ Result: FAIL</code></pre>
 
 Result: PASS</code></pre>
 
-    <p>The same file without that import passes with <code>Result: PASS</code>.</p>
+    <p>A file without that Python import passes with <code>Result: PASS</code>.</p>
 
     <h2>Conflict handling</h2>
 
     <p><strong>Same-id collision.</strong> If an incoming ADR id already exists in the target memory file's <code>decisions[]</code> array, the import refuses. Pass <code>--update-existing</code> to overwrite the existing entry in place. This updates only ADRs that are still active. Once a decision has been imported, changing its ADR&rsquo;s status or deleting the file leaves the decision active and enforced. To retire one, add a new ADR that lists it under <code>supersedes</code> (keep the old ADR file in <code>docs/adr</code>; the import rejects a <code>supersedes</code> reference to an ADR that isn&rsquo;t there) and re-import with <code>--apply --update-existing</code>: the old decision is marked superseded and stops producing verdicts. Don&rsquo;t remove it from the memory file by hand; from 0.10.0, a memory file whose decisions no longer match its decision index fails to load.</p>
 
-    <p><strong>Active-active contradiction.</strong> If two accepted ADRs share the same scope and priority, and neither supersedes the other, the compiler does not pick a winner. The import surfaces this as a diagnostic and refuses <code>--apply</code> unless <code>--approve-conflicts</code> is also passed, which imports the other scopes and skips every ADR in the conflicting one. The fix is to edit the contradicting ADRs: list the older one under <code>supersedes</code> in its replacement, give one a higher priority, or give each its own scope. Changing a date does not resolve it.</p>
+    <p><strong>Active-active contradiction.</strong> If two accepted ADRs share the same scope and priority, and neither supersedes the other, the compiler does not pick a winner. The import surfaces this as a diagnostic and refuses <code>--apply</code> unless <code>--approve-conflicts</code> is also passed, which imports the other scopes and skips every ADR in the conflicting one. A decision from that scope that you imported earlier stays enforced. The fix is to edit the contradicting ADRs: list the older one under <code>supersedes</code> in its replacement, give one a higher priority, or give each its own scope. A priority change can&rsquo;t retire a decision you have already imported; use <code>supersedes</code> for that. Changing a date does not resolve the tie.</p>
 
     <h2>Dogfooding</h2>
 
     <p>Mneme HQ enforces its own ADRs this way. The <code>docs/adr/</code> directory in the public repo contains the team's architectural decisions, and <code>ADR-005</code> (namespace enforcement) is imported into the project's live memory with its <code>FORBID_LITERAL</code> typed rule active. If a change uses the wrong package name, the check fails.</p>
 
-    <p>The runnable demo is at <code>examples/demo-adr-import.py</code> in the repo. It imports the ADR corpus, applies it to a fresh memory file, and runs a check against a file that breaks ADR-005.</p>
+    <p>You can read the ADRs in <a href="https://github.com/MnemeHQ/mneme/tree/main/docs/adr"><code>docs/adr/</code></a> in the repo.</p>
 
   </div>
 
