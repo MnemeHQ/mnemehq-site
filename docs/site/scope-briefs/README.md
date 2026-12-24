@@ -6,8 +6,8 @@ Build by following the `publish-insight` skill ([`.claude/skills/publish-insight
 
 | Brief | Chat date (UTC created) | Kind | Status |
 |---|---|---|---|
-| [Forrester Wave, agentic development platforms](2026-12-23-forrester-wave-agentic-development-platforms.md) | read 2026-12-23 | insight (report-anchored guide) | built, planned 12-24 (#502) |
-| [Developer survey on action approval](2026-12-23-developer-survey-action-approval.md) | read 2026-12-23 | insight (report-anchored research) | built, planned 12-25 (#503) |
+| [Forrester Wave, agentic development platforms](2026-12-23-forrester-wave-agentic-development-platforms.md) | 2026-12-23 | insight (report-anchored guide) | built, queued 12-24 (#502) |
+| [Developer survey on action approval](2026-12-23-developer-survey-action-approval.md) | 2026-12-19 | insight (report-anchored research) | built, queued 12-25 (#503) |
 | [Assess OpenCodeReview Tech](2026-12-07-assess-opencodereview-tech.md) | 2026-12-07 | insight (report-anchored research) | built, queued 12-13 (#406) |
 | [Assess paper AI Coordination](2026-12-06-assess-paper-ai-coordination.md) | 2026-12-06 | insight (report-anchored research, re-angled) | built, queued 12-16 (#409) |
 | [Fintech cluster](2026-12-04-fintech-cluster.md) | 2026-12-04 | insight (1 article; cluster and roadmap are not site work) | built, queued 12-14 (#407) |

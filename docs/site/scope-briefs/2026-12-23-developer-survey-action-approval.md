@@ -1,11 +1,11 @@
 # Scope brief: From Delegation to Action Approval (developer survey)
 
-Status: **built, planned for 2026-12-25** (PR #503; not published until it is labelled and merged)
+Status: **built, queued for 2026-12-25** (PR #503)
 
 | Field | Value |
 |---|---|
 | ChatGPT chat | `Post-Article scope governance` |
-| Created / last updated (UTC) | read 2026-12-23; exact dates to be recorded at close-out |
+| Created / last updated (UTC) | created 2026-12-19; read 2026-12-23 |
 | Shape | 2 user turns, capture check passed. The second turn moved the scope from a category essay toward search intent. The owner then set the title, date and angle (2026-12-23), which replace both chat versions. |
 | Repo check | No page cites arXiv 2611.10058, its authors or its figures. Nearest pages are listed under Cannibalisation. |
 

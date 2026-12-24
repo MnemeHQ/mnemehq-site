@@ -1,11 +1,11 @@
 # Scope brief: Forrester Wave, Agentic Development Platforms
 
-Status: **built, planned for 2026-12-24** (PR #502; not published until it is labelled and merged)
+Status: **built, queued for 2026-12-24** (PR #502)
 
 | Field | Value |
 |---|---|
 | ChatGPT chat | `Post-he Forrester Wave™: Agentic Development Platforms, Q4 2026,` |
-| Created / last updated (UTC) | read 2026-12-23; exact dates to be recorded at close-out |
+| Created / last updated (UTC) | created 2026-12-23; read 2026-12-23 |
 | Shape | 2 user and 2 assistant turns, capture check passed. The chat scoped an 11-vendor market analysis. Owner decision 2026-12-23 replaced it with a buyer's guide built on the lead analyst's public post. |
 | Repo check | No page covers this report (`git grep -n -i -E "forrester\|lo giudice\|agentic development platform\|spacexsi" -- site`). The only Forrester mentions are unrelated: a citation on `/use-cases/data-platform-governance/` and one line in `kodekloud-definitive-guide-ai-for-devops`. |
 
