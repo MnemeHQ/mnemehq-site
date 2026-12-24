@@ -215,7 +215,7 @@
         "description": "GitHub Copilot generates code in VS Code and JetBrains. Mneme HQ is the architectural constraint layer above it — a structured decision corpus for AI tools.",
         "url": "https://mnemehq.com/integrations/copilot/",
         "datePublished": "2026-05-14",
-        "dateModified": "2026-10-02",
+        "dateModified": "2026-12-24",
         "author": {"@type": "Person", "name": "Theo Valmis", "url": "https://mnemehq.com/founder/"},
         "publisher": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/", "logo": {"@type": "ImageObject", "url": "https://mnemehq.com/logo-v3.png"}},
         "image": "https://mnemehq.com/integrations/copilot/og-v2.png",
@@ -224,8 +224,8 @@
       {
         "@type": "FAQPage",
         "mainEntity": [
-          {"@type": "Question", "name": "Does Mneme HQ hook directly into Copilot's suggestions in VS Code or JetBrains?", "acceptedAnswer": {"@type": "Answer", "text": "No. GitHub Copilot does not expose a PreToolUse-style API for third-party governance to gate generation in-flight. Mneme positions one layer above Copilot: it holds the architectural decision corpus that defines what your AI tools should and shouldn't do, and enforces those decisions wherever hook-level coverage exists (Claude Code today) and at the CI gate."}},
-          {"@type": "Question", "name": "Then what's the practical integration between Mneme and Copilot?", "acceptedAnswer": {"@type": "Answer", "text": "Three points of contact. First, the decision corpus is plain JSON, so you can adapt it by hand into context Copilot can see (custom instructions, repo-level guidance files); Mneme HQ does not generate those files. Second, the mneme check CI gate runs against every PR diff regardless of which tool produced the code — so Copilot-authored changes that violate a recorded decision get blocked in GitHub Actions. Third, the corpus is the single source of truth: when a decision changes, you update one file, regenerate the Cursor rules and revise the Copilot instructions from it."}},
+          {"@type": "Question", "name": "Does Mneme HQ hook directly into Copilot's suggestions in VS Code or JetBrains?", "acceptedAnswer": {"@type": "Answer", "text": "No. GitHub documents a preToolUse hook that can deny an agent's tool calls in Copilot CLI and the Copilot cloud agent, but Mneme has no adapter for it. Mneme doesn't check inline suggestions either. It checks Copilot's changes in CI, when they reach a pull request."}},
+          {"@type": "Question", "name": "Then what's the practical integration between Mneme and Copilot?", "acceptedAnswer": {"@type": "Answer", "text": "Three points of contact. First, the decision corpus is plain JSON, so you can adapt it by hand into context Copilot can see (custom instructions, repo-level guidance files); Mneme HQ does not generate those files. Second, mneme check runs in CI on the files each pull request changes, whichever tool produced them. In strict mode, a Copilot-authored change that violates an enforced decision fails the job. Third, the corpus is the single source of truth: when a decision changes, you update one file, regenerate the Cursor rules and revise the Copilot instructions from it."}},
           {"@type": "Question", "name": "Why use Mneme HQ if our team is on Copilot rather than Claude Code?", "acceptedAnswer": {"@type": "Answer", "text": "Because the corpus, not the editor, is what survives. Engineers swap tools; teams add and drop AI assistants. The architectural decisions — what database we use, which dependencies are allowed, what patterns we accept — should not be locked inside any one vendor's prompt-engineering surface. Mneme HQ gives you a versioned, structured decision corpus that any current or future tool can read, with CI enforcement as the backstop. Copilot is one consumer; tomorrow's tool will be another."}}
         ]
       }
@@ -348,7 +348,7 @@
       <span class="eyebrow-meta">4 min read &nbsp;&middot;&nbsp; May 2026</span>
     </div>
     <h1>Mneme HQ + GitHub Copilot</h1>
-    <p class="article-lede">Copilot generates code in VS Code and JetBrains via GitHub's model &mdash; it coordinates execution at the keystroke. Mneme HQ is the decision and control layer running beside it: the structured decision corpus that defines what your team's AI tools should and shouldn't do, enforced wherever hook coverage exists and at the CI gate. They are different layers of the runtime stack, not alternatives.</p>
+    <p class="article-lede">Copilot suggests code in VS Code and JetBrains, and its agents edit files themselves. Mneme HQ records your team's architectural decisions in one file and checks code against them. Mneme has no Copilot adapter, so for Copilot that check runs in CI, on the pull request.</p>
   </header>
 
   <div class="article-body">
@@ -356,29 +356,29 @@
     <h2>The position</h2>
 
     <ul>
-      <li>Copilot is a generator: it produces suggestions inside VS Code and JetBrains via GitHub's model</li>
-      <li>Mneme HQ is a decision and control layer: it records architectural decisions in a structured corpus (<code>.mneme/project_memory.json</code>) and enforces them where hooks exist and at the CI gate</li>
-      <li>The two operate at different layers &mdash; Copilot at the editor, Mneme above it</li>
+      <li>Copilot generates code: suggestions in the editor, and whole changes from its agents</li>
+      <li>Mneme HQ is a decision and control layer: it records architectural decisions in a structured corpus (<code>.mneme/project_memory.json</code>) and checks code against them, through a hook in the agents it has an adapter for and in CI for everything else</li>
+      <li>The two do different jobs: Copilot writes the change, and Mneme checks it against the decisions</li>
       <li>Teams using both get one authoritative answer to "what should our AI tools do here" instead of per-tool prompt drift</li>
     </ul>
 
     <h2>Why this matters</h2>
 
-    <p>Most engineering orgs are no longer one-tool shops. An engineer might pair with Claude Code in the terminal in the morning, take Copilot suggestions inside VS Code after lunch, and review a Cursor-authored PR in the evening. Each tool ships with its own prompt-engineering surface &mdash; custom instructions, rules files, repo-level guidance. Without an upstream source, every tool becomes its own place for architectural decisions to drift.</p>
+    <p>Most engineering orgs are no longer one-tool shops. An engineer might pair with Claude Code in the terminal in the morning, take Copilot suggestions inside VS Code after lunch, and review a Cursor-authored PR in the evening. Each tool ships with its own prompt-engineering surface: custom instructions, rules files, repo-level guidance. Without an upstream source, every tool becomes its own place for architectural decisions to drift.</p>
 
-    <p>The corpus is what survives. Tools change every quarter; architectural decisions like <strong>"we use Postgres, not Mongo"</strong> or <strong>"no openai package in this repo"</strong> need to outlast any single vendor's surface. Mneme HQ keeps those decisions in one versioned file your team owns &mdash; readable by humans, parseable by every coding tool, enforceable at CI.</p>
+    <p>The corpus is what survives. Tools change every quarter; architectural decisions like <strong>"we use Postgres, not Mongo"</strong> or <strong>"no openai package in this repo"</strong> need to outlast any single vendor's surface. Mneme HQ keeps those decisions in one versioned file your team owns. People can read it, and CI can check code against it.</p>
 
     <h2>What Mneme does and does not do for Copilot</h2>
 
-    <p><strong>What it does not do:</strong> Mneme does not hook into Copilot's generation in-flight. GitHub Copilot does not expose a third-party PreToolUse-style API that would let Mneme gate a suggestion before it reaches the editor. That kind of in-flight enforcement currently exists in Claude Code via the hook system &mdash; see the <a href="/integrations/claude-code/" style="color:var(--accent);text-decoration:none;">Claude Code integration</a>.</p>
+    <p><strong>What it does not do:</strong> Mneme does not check Copilot's edits as they happen. GitHub documents a <a href="https://docs.github.com/en/copilot/concepts/agents/coding-agent/about-hooks" style="color:var(--accent);text-decoration:none;" target="_blank" rel="noopener"><code>preToolUse</code> hook</a> that can deny an agent's tool calls in Copilot CLI and the Copilot cloud agent, but Mneme has no adapter for it. Mneme does check edits before they are written in <a href="/integrations/claude-code/" style="color:var(--accent);text-decoration:none;">Claude Code</a> and the other agents listed as shipped on the <a href="/integrations/" style="color:var(--accent);text-decoration:none;">integrations page</a>.</p>
 
-    <p><strong>What it does do:</strong> Mneme provides the upstream constraint corpus and the downstream CI gate. The corpus is the single source of architectural truth; the CI gate is the backstop that catches violations regardless of which tool produced the code &mdash; including Copilot.</p>
+    <p><strong>What it does do:</strong> Mneme keeps the decisions in one file and checks pull requests against them in CI. The CI check runs on the changed files whichever tool wrote them, including Copilot.</p>
 
     <h2>Three points of contact</h2>
 
     <ul>
       <li><strong>1. Corpus as context, maintained by hand.</strong> Mneme HQ has no Copilot generator. The decision corpus is plain JSON, so you can copy the decisions that matter into Copilot's custom instructions or a repo-level guidance file yourself, and revise them when a decision changes. Cursor is the one tool with a generated rules file (<code>mneme cursor generate</code>).</li>
-      <li><strong>2. CI gate, tool-agnostic.</strong> <code>mneme check</code> runs against every PR diff regardless of which tool produced the code. Copilot-authored changes that violate a recorded decision get blocked in GitHub Actions like any other PR. See the <a href="/integrations/github-actions/" style="color:var(--accent);text-decoration:none;">GitHub Actions integration</a> for the reference workflow.</li>
+      <li><strong>2. CI gate, tool-agnostic.</strong> The workflow runs <code>mneme check</code> on the files each pull request changes, whichever tool produced them. In strict mode, a Copilot-authored change that violates an enforced decision fails the job like any other. See the <a href="/integrations/github-actions/" style="color:var(--accent);text-decoration:none;">GitHub Actions integration</a> for the reference workflow.</li>
       <li><strong>3. One corpus, vendor-independent.</strong> The decision corpus is yours. When you swap a coding tool, switch IDEs, or add a new agent to the stack, the architectural decisions don't have to be re-described from scratch. Copilot is one consumer of the corpus; tomorrow's tool will be another.</li>
     </ul>
 
@@ -387,7 +387,7 @@
     <ul>
       <li>The decision corpus, <code>mneme check</code>, and the GitHub Actions reference workflow are available today via <code>pipx install "mneme-hq&gt;=0.12.1"</code></li>
       <li>Mneme HQ generates a rules file for Cursor only. It does not generate Copilot instruction files</li>
-      <li>Direct Copilot integration (suggestion-time enforcement) requires GitHub to ship a third-party API; this is upstream of Mneme and not on our roadmap as a near-term deliverable</li>
+      <li>Mneme has no Copilot adapter, and none is on the <a href="/roadmap/" style="color:var(--accent);text-decoration:none;">roadmap</a></li>
       <li>Teams using both Claude Code and Copilot today are covered as shown below</li>
     </ul>
 
@@ -402,18 +402,18 @@
       </p>
     </div>
 
-    <p>Copilot gets context you maintain by hand, and the CI gate catches what slips through. If GitHub ships a third-party suggestion API, the same corpus can drive enforcement there without re-describing decisions per tool.</p>
+    <p>Copilot gets context you maintain by hand, and the CI check catches violations when its changes reach a pull request.</p>
 
     <h2>FAQ</h2>
 
     <div class="faq-list" style="margin-top:1.5rem;">
       <details class="faq-item" style="border-top:1px solid var(--border); padding:1.05rem 0;">
         <summary style="cursor:pointer; font-size:0.92rem; color:var(--text); font-weight:500; list-style:none; position:relative; padding-right:2rem;">Does Mneme HQ hook directly into Copilot's suggestions in VS Code or JetBrains?</summary>
-        <div style="padding-top:0.85rem; font-size:0.85rem; color:var(--muted); line-height:1.8;">No. GitHub Copilot does not expose a PreToolUse-style API for third-party governance to gate generation in-flight. Mneme positions one layer above Copilot: it holds the architectural decision corpus that defines what your AI tools should and shouldn't do, and enforces those decisions wherever hook-level coverage exists (Claude Code today) and at the CI gate.</div>
+        <div style="padding-top:0.85rem; font-size:0.85rem; color:var(--muted); line-height:1.8;">No. GitHub documents a preToolUse hook that can deny an agent's tool calls in Copilot CLI and the Copilot cloud agent, but Mneme has no adapter for it. Mneme doesn't check inline suggestions either. It checks Copilot's changes in CI, when they reach a pull request.</div>
       </details>
       <details class="faq-item" style="border-top:1px solid var(--border); padding:1.05rem 0;">
         <summary style="cursor:pointer; font-size:0.92rem; color:var(--text); font-weight:500; list-style:none; position:relative; padding-right:2rem;">Then what's the practical integration between Mneme and Copilot?</summary>
-        <div style="padding-top:0.85rem; font-size:0.85rem; color:var(--muted); line-height:1.8;">Three points of contact. First, the decision corpus is plain JSON, so you can adapt it by hand into context Copilot can see (custom instructions, repo-level guidance files); Mneme HQ does not generate those files. Second, the <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">mneme check</code> CI gate runs against every PR diff regardless of which tool produced the code &mdash; so Copilot-authored changes that violate a recorded decision get blocked in GitHub Actions. Third, the corpus is the single source of truth: when a decision changes, you update one file, regenerate the Cursor rules and revise the Copilot instructions from it.</div>
+        <div style="padding-top:0.85rem; font-size:0.85rem; color:var(--muted); line-height:1.8;">Three points of contact. First, the decision corpus is plain JSON, so you can adapt it by hand into context Copilot can see (custom instructions, repo-level guidance files); Mneme HQ does not generate those files. Second, <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">mneme check</code> runs in CI on the files each pull request changes, whichever tool produced them. In strict mode, a Copilot-authored change that violates an enforced decision fails the job. Third, the corpus is the single source of truth: when a decision changes, you update one file, regenerate the Cursor rules and revise the Copilot instructions from it.</div>
       </details>
       <details class="faq-item" style="border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:1.05rem 0;">
         <summary style="cursor:pointer; font-size:0.92rem; color:var(--text); font-weight:500; list-style:none; position:relative; padding-right:2rem;">Why use Mneme HQ if our team is on Copilot rather than Claude Code?</summary>
