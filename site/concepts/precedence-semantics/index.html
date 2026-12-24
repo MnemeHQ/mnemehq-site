@@ -57,6 +57,9 @@
     .article-body li strong { color: var(--text); font-weight: 500; }
     .article-body code { font-family: 'DM Mono', monospace; font-size: 0.82em; color: var(--teal); background: var(--surface); padding: 0.1em 0.35em; border-radius: 4px; }
 
+    .article-body pre { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; margin: 0 0 1.25rem; overflow-x: auto; line-height: 1.6; }
+    .article-body pre code { background: none; padding: 0; color: var(--text); font-size: 0.8rem; }
+
     .callout { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; padding: 1.25rem 1.5rem; margin: 2rem 0; }
     .callout p { margin: 0; color: var(--muted); font-size: 0.88rem; }
     .callout p strong { color: var(--accent); }
@@ -198,7 +201,7 @@
         "headline": "Precedence Semantics — Mneme HQ Concepts",
         "description": "Precedence semantics define how a governance system resolves conflicts when two decisions both apply to a file. Without precedence rules, the system has no governance.",
         "url": "https://mnemehq.com/concepts/precedence-semantics/",
-        "dateModified": "2026-10-12",
+        "dateModified": "2026-12-24",
         "author": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/"},
         "publisher": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/", "logo": {"@type": "ImageObject", "url": "https://mnemehq.com/logo-v3.png"}},
         "image": "https://mnemehq.com/concepts/precedence-semantics/og-v2.png",
@@ -211,17 +214,17 @@
           {
             "@type": "Question",
             "name": "What are precedence semantics in architectural governance?",
-            "acceptedAnswer": {"@type": "Answer", "text": "Precedence semantics are the rules that determine which of two conflicting decisions wins when both apply to the same file or query. Formally, they are a function from a set of matching decisions to a single winning decision: given two or more records whose scope patterns both match, the semantics deterministically selects one and cites the rule that produced the selection. Without precedence semantics, a governance system is a stack of overlapping suggestions, and which one applies depends on the run."}
+            "acceptedAnswer": {"@type": "Answer", "text": "Precedence semantics are the rules that determine which of two conflicting decisions wins when both apply to the same file or query. Formally, they are a function from a set of matching decisions to one winning decision, or to a conflict the team has to settle: given two or more records whose scope patterns both match, the same records always give the same outcome. Without precedence semantics, which decision applies can change from run to run."}
           },
           {
             "@type": "Question",
             "name": "What rules make up Mneme's precedence ladder?",
-            "acceptedAnswer": {"@type": "Answer", "text": "Today, Mneme's compiler resolves overlapping ADRs in a fixed order: only accepted decisions compete; a decision explicitly named in another accepted decision's supersedes field is removed; within the same scope the higher priority wins (foundational over normal over exception); and on a priority tie the newer decision wins. Scope specificity orders the active set but does not defeat a broader decision. A tie none of these rules can break is a compile-time error. Since mneme-hq 0.10.0, the persisted Decision Index also records each decision's active version explicitly; the date tiebreak between decisions is unchanged in 0.10.0."}
+            "acceptedAnswer": {"@type": "Answer", "text": "Today, Mneme's compiler resolves overlapping ADRs in a fixed order: only accepted decisions compete; a decision explicitly named in another accepted decision's supersedes field is removed; and within the same scope the higher priority wins (foundational over normal over exception). Scope specificity orders the active set but does not defeat a broader decision. If two decisions share a scope and a priority and neither supersedes the other, no winner is picked: the import reports a contradiction and refuses to apply. Since mneme-hq 0.11.0, the ADR date never breaks that tie."}
           },
           {
             "@type": "Question",
             "name": "Why does supersession rank above scope specificity?",
-            "acceptedAnswer": {"@type": "Answer", "text": "Supersession captures explicit team intent. When a newer decision declares supersedes: ADR-0017 in its metadata, the team has stated that decision A is replaced, not just refined, by decision B. In Mneme's current compiler, specificity does not pick a winner at all: broader and narrower scopes both stay active, and carve-outs are expressed with path selectors on the broader rule. Supersession, then same-scope priority, decide actual conflicts."}
+            "acceptedAnswer": {"@type": "Answer", "text": "Supersession captures explicit team intent. When a newer decision declares supersedes: [ADR-0017] in its metadata, the team has stated that decision A is replaced, not just refined, by decision B. In Mneme's current compiler, specificity does not pick a winner at all: broader and narrower scopes both stay active, and carve-outs are expressed with path selectors on the broader rule. Supersession, then same-scope priority, decide actual conflicts."}
           },
           {
             "@type": "Question",
@@ -231,12 +234,12 @@
           {
             "@type": "Question",
             "name": "What happens when the precedence ladder cannot resolve a conflict?",
-            "acceptedAnswer": {"@type": "Answer", "text": "It is a compile-time error. If two accepted decisions share the same scope, priority, and date and have no supersession link, the compiler raises an error and the import stops until the team resolves the ambiguity, unless the conflict is explicitly approved. The runtime never sees a silently resolved conflict."}
+            "acceptedAnswer": {"@type": "Answer", "text": "It is a compile-time error. If two accepted decisions share the same scope and priority and have no supersession link, mneme adr import reports an active-active contradiction and refuses to apply, whatever their dates. The team resolves it by adding a supersedes link, giving each decision its own scope, or changing a priority if the losing ADR has not been imported yet. Passing --approve-conflicts imports the other scopes and skips every decision in the conflicting one, so no winner is guessed."}
           },
           {
             "@type": "Question",
             "name": "Why are first-match-wins and longest-rule-wins unsuitable for governance?",
-            "acceptedAnswer": {"@type": "Answer", "text": "First-match-wins makes resolution load-order-dependent, so it is non-deterministic across consumers. Longest-rule-wins conflates path depth with specificity and ignores authoring intent such as supersession. Most-specific-wins alone cannot express that one decision replaces another, and newest-wins alone lets a broad new rule silently shadow older targeted exceptions. Mneme composes explicit rules instead: status, then supersession, then same-scope priority, then recency, with unresolvable ties treated as compile errors."}
+            "acceptedAnswer": {"@type": "Answer", "text": "First-match-wins makes resolution load-order-dependent, so it is non-deterministic across consumers. Longest-rule-wins conflates path depth with specificity and ignores authoring intent such as supersession. Most-specific-wins alone cannot express that one decision replaces another, and newest-wins alone lets a broad new rule silently shadow older targeted exceptions. Mneme composes explicit rules instead: status, then supersession, then same-scope priority, with ties treated as compile errors."}
           }
         ]
       },
@@ -277,7 +280,7 @@
 
 <main id="main-content" tabindex="-1">
 <div class="answer-capsule">
-  <strong>Precedence semantics.</strong> The rules that decide which of two overlapping decisions wins. Explicit supersession beats the decision it replaces. Within a scope, higher priority wins, then the newer decision. Ties that cannot be broken are compile-time errors, never runtime guesses. Without precedence semantics, governance is a stack of suggestions — and which one applies depends on the run.
+  <strong>Precedence semantics.</strong> The rules that decide which of two overlapping decisions wins. Explicit supersession beats the decision it replaces. Between two decisions with the same scope, the higher priority wins. If the priorities match too, Mneme reports a conflict for the team to settle, whatever the dates.
 </div>
 
 <nav aria-label="Breadcrumb" class="breadcrumb-nav">
@@ -296,41 +299,39 @@
       <span class="eyebrow-meta">9 min read &nbsp;·&nbsp; May 2026</span>
     </div>
     <h1>Precedence Semantics</h1>
-    <p class="article-lede">Every real-world team has overlapping rules. The repository pattern applies to all services — except the legacy billing service, which has its own explicit exemption. A governance system that cannot resolve that overlap deterministically is not enforcing decisions; it is offering opinions that occasionally agree with one another.</p>
+    <p class="article-lede">In January a team decides how its services access data. In April it writes a second decision under the same scope, a label such as <code>services</code>. Mneme, an open-source tool that checks code changes against a team&rsquo;s architecture decision records (ADRs), works out which one applies when you import them, or reports that it can&rsquo;t.</p>
   </header>
 
   <div class="article-body">
 
-    <p>Architectural decisions overlap. That is not a flaw — it is how engineering teams accumulate knowledge. A broad standard ("services use the repository pattern") gets carved by a narrower exception ("legacy billing keeps direct DAO access until migrated"). A newer ADR supersedes an older one. A team-wide convention has a service-specific override. The shape of real-world governance is layered, not flat.</p>
-
-    <p>The question is not whether overlaps will exist. They will. The question is: when two decisions both apply to the file the agent is about to write, <strong>which one wins, and is that answer the same on every run, on every machine, from every consumer?</strong> The rules that determine the answer are the precedence semantics.</p>
+    <p>Some overlaps are replacements: a newer ADR supersedes an older one. Some are carve-outs: services use the repository pattern, but legacy billing keeps direct data access until it is migrated. Precedence semantics are the rules for the first kind, where two decisions compete and only one can stay. Carve-outs are written into the broader rule, as shown further down.</p>
 
     <figure class="diagram-figure" aria-labelledby="ps-diag-title">
       <svg viewBox="0 0 800 380" role="img" aria-labelledby="ps-diag-title ps-diag-desc" xmlns="http://www.w3.org/2000/svg">
         <title id="ps-diag-title">Precedence resolution for overlapping decisions</title>
-        <desc id="ps-diag-desc">Two overlapping decisions match the same file path. The current compiler resolves them in order: explicit supersession, then same-scope priority, then recency; a tie that none of these break is a compile-time error. Here the newer decision in the same scope supersedes the older one, which leaves the active set everywhere. A scoped carve-out would use a path selector instead.</desc>
+        <desc id="ps-diag-desc">Two accepted decisions share the same scope. The current compiler resolves them in order: explicit supersession, then same-scope priority. A tie on priority is a compile-time error, and the date is not used. Here the newer decision in the same scope supersedes the older one, which leaves the active set everywhere. A scoped carve-out would use a path selector instead.</desc>
         <g>
-          <text x="40" y="28" fill="#b5cc7a" font-family="DM Mono, monospace" font-size="10" letter-spacing="0.06em">QUERY · which decision applies to services/orders/repo.py?</text>
+          <text x="40" y="28" fill="#b5cc7a" font-family="DM Mono, monospace" font-size="10" letter-spacing="0.06em">IMPORT · two accepted ADRs share the scope "services"</text>
 
           <!-- Decision A -->
           <rect x="40" y="56" width="340" height="90" rx="8" fill="#141416" stroke="#2e2e34"/>
           <text x="60" y="78" fill="#8be0c8" font-family="DM Mono, monospace" font-size="10">DECISION A · ADR-0017</text>
           <text x="60" y="98" fill="#e8e8ec" font-family="Inter, sans-serif" font-size="12" font-weight="500">Use repository pattern</text>
           <text x="60" y="118" fill="#88889a" font-family="DM Mono, monospace" font-size="10">scope: services</text>
-          <text x="60" y="134" fill="#88889a" font-family="DM Mono, monospace" font-size="10">created: 2026-01 · priority: normal</text>
+          <text x="60" y="134" fill="#88889a" font-family="DM Mono, monospace" font-size="10">date: 2026-01 · priority: normal</text>
 
           <!-- Decision B -->
           <rect x="420" y="56" width="340" height="90" rx="8" fill="#141416" stroke="#2e2e34"/>
           <text x="440" y="78" fill="#8be0c8" font-family="DM Mono, monospace" font-size="10">DECISION B · ADR-0042</text>
           <text x="440" y="98" fill="#e8e8ec" font-family="Inter, sans-serif" font-size="12" font-weight="500">Repository pattern v2</text>
-          <text x="440" y="118" fill="#88889a" font-family="DM Mono, monospace" font-size="10">scope: services</text>
-          <text x="440" y="134" fill="#88889a" font-family="DM Mono, monospace" font-size="10">created: 2026-04 · priority: normal · supersedes: ADR-0017</text>
+          <text x="440" y="118" fill="#88889a" font-family="DM Mono, monospace" font-size="10">scope: services · supersedes: [ADR-0017]</text>
+          <text x="440" y="134" fill="#88889a" font-family="DM Mono, monospace" font-size="10">date: 2026-04 · priority: normal</text>
 
           <!-- Conflict arrow down -->
           <path d="M 400 146 L 400 175" stroke="#b5cc7a" stroke-width="1.5" fill="none"/>
           <polygon points="395,170 405,170 400,178" fill="#b5cc7a"/>
 
-          <text x="400" y="170" text-anchor="middle" fill="#b5cc7a" font-family="DM Mono, monospace" font-size="10">BOTH MATCH · resolve precedence</text>
+          <text x="400" y="170" text-anchor="middle" fill="#b5cc7a" font-family="DM Mono, monospace" font-size="10">SAME SCOPE · apply the rules</text>
 
           <!-- Precedence ladder -->
           <rect x="40" y="186" width="720" height="142" rx="10" fill="rgba(181, 204, 122,0.05)" stroke="#b5cc7a" stroke-width="1.5"/>
@@ -338,82 +339,75 @@
 
           <line x1="60" y1="218" x2="740" y2="218" stroke="#2e2e34"/>
 
-          <text x="60" y="242" fill="#e8e8ec" font-family="DM Mono, monospace" font-size="11">1 · SUPERSESSION</text>
-          <text x="280" y="242" fill="#88889a" font-family="DM Mono, monospace" font-size="11">explicit supersedes-link wins</text>
-          <text x="740" y="242" text-anchor="end" fill="#b5cc7a" font-family="DM Mono, monospace" font-size="11">→ ADR-0017 leaves the active set</text>
+          <text x="60" y="246" fill="#e8e8ec" font-family="DM Mono, monospace" font-size="11">1 · SUPERSESSION</text>
+          <text x="280" y="246" fill="#88889a" font-family="DM Mono, monospace" font-size="11">explicit supersedes-link wins</text>
+          <text x="740" y="246" text-anchor="end" fill="#b5cc7a" font-family="DM Mono, monospace" font-size="11">→ ADR-0017 leaves the active set</text>
 
-          <text x="60" y="266" fill="#88889a" font-family="DM Mono, monospace" font-size="11">2 · SAME-SCOPE PRIORITY</text>
-          <text x="280" y="266" fill="#88889a" font-family="DM Mono, monospace" font-size="11">higher priority wins</text>
-          <text x="740" y="266" text-anchor="end" fill="#88889a" font-family="DM Mono, monospace" font-size="11">foundational &gt; normal</text>
+          <text x="60" y="277" fill="#88889a" font-family="DM Mono, monospace" font-size="11">2 · SAME-SCOPE PRIORITY</text>
+          <text x="280" y="277" fill="#88889a" font-family="DM Mono, monospace" font-size="11">higher priority wins</text>
+          <text x="740" y="277" text-anchor="end" fill="#88889a" font-family="DM Mono, monospace" font-size="11">foundational &gt; normal</text>
 
-          <text x="60" y="290" fill="#88889a" font-family="DM Mono, monospace" font-size="11">3 · RECENCY</text>
-          <text x="280" y="290" fill="#88889a" font-family="DM Mono, monospace" font-size="11">newer date wins a priority tie</text>
-          <text x="740" y="290" text-anchor="end" fill="#88889a" font-family="DM Mono, monospace" font-size="11">2026-04 &gt; 2026-01</text>
-
-          <text x="60" y="314" fill="#88889a" font-family="DM Mono, monospace" font-size="11">4 · UNRESOLVED</text>
-          <text x="280" y="314" fill="#88889a" font-family="DM Mono, monospace" font-size="11">tie is a compile error</text>
-          <text x="740" y="314" text-anchor="end" fill="#88889a" font-family="DM Mono, monospace" font-size="11">never a runtime guess</text>
+          <text x="60" y="308" fill="#88889a" font-family="DM Mono, monospace" font-size="11">3 · UNRESOLVED TIE</text>
+          <text x="280" y="308" fill="#88889a" font-family="DM Mono, monospace" font-size="11">compile error; date is not used</text>
+          <text x="740" y="308" text-anchor="end" fill="#88889a" font-family="DM Mono, monospace" font-size="11">the team settles it</text>
 
           <!-- Verdict -->
           <rect x="220" y="346" width="360" height="28" rx="6" fill="rgba(181, 204, 122,0.05)" stroke="#b5cc7a" stroke-width="1.5"/>
           <text x="400" y="364" text-anchor="middle" fill="#b5cc7a" font-family="DM Mono, monospace" font-size="11">VERDICT · apply ADR-0042 · skip ADR-0017</text>
         </g>
       </svg>
-      <figcaption class="diagram-caption"><strong>Ordered rules, deterministic outcome.</strong> Every overlap resolves the same way, every time, from every consumer. The ladder runs top-to-bottom; the first rule that produces a winner stops the descent. No tiebreaker is ever "the model decided."</figcaption>
+      <figcaption class="diagram-caption"><strong>ADR-0042 wins because it supersedes ADR-0017.</strong> If no rule picks a winner, the import reports the tie.</figcaption>
     </figure>
 
-    <h2>What precedence semantics actually mean</h2>
+    <h2>How Mneme resolves overlap</h2>
 
-    <p>A precedence semantics is a function from a set of matching decisions to a single winning decision. Given two or more records whose scope patterns both match the same query, the semantics deterministically selects one — and the selection is auditable. Every overlap maps to a single answer, and every answer cites the rule that produced it.</p>
+    <p>Mneme applies precedence when you import your ADRs, before any check runs. An ADR&rsquo;s scope is a dotted name in its frontmatter, such as <code>services</code> or <code>services.billing.legacy</code>. The import compiles the ADRs into one decision corpus, the stored set of decisions that hooks, CI and agents read.</p>
 
-    <p>The semantics has three structural properties that distinguish it from ad-hoc conflict handling:</p>
-
-    <ul>
-      <li><strong>Total</strong> — every conflict resolves to a winner. There is no "tie" that defers to user judgment or model guessing.</li>
-      <li><strong>Deterministic</strong> — the same set of records always produces the same winner, regardless of which order they were loaded, retrieved, or evaluated.</li>
-      <li><strong>Citable</strong> — in the complete model, the winner is accompanied by the precedence rule that selected it. "ADR-0042 won by supersession" is a usable audit record; "ADR-0042 was chosen" is not.</li>
-    </ul>
-
-    <h2>The standard precedence ladder</h2>
-
-    <p>Mneme's decision model defines precedence explicitly, and resolves it before enforcement ever runs. Two things are worth separating: how the compiler resolves overlapping decisions today, and what the Decision Index, persisted since mneme-hq 0.10.0, records about the result.</p>
-
-    <h3>Today: how the current compiler resolves overlap</h3>
-
-    <p>When ADRs are compiled into the decision corpus, precedence is applied in a fixed order. The first rule that produces a winner stops the descent.</p>
+    <p>When you run <code>mneme adr import</code>, the compiler applies three rules in this order:</p>
 
     <ol>
       <li><strong>Status.</strong> Only accepted decisions compete. Proposed, deprecated, and superseded ADRs are excluded from the active set.</li>
-      <li><strong>Explicit supersession.</strong> A decision that another accepted decision names in <code>supersedes: ADR-0017</code> is removed. This is the strongest rule because it is an authored statement that one decision replaces another, not just refines it.</li>
-      <li><strong>Same-scope priority.</strong> When two accepted decisions share a scope, the higher priority wins: <code>foundational</code> over <code>normal</code> over <code>exception</code>.</li>
-      <li><strong>Recency.</strong> On a priority tie within the same scope, the newer decision wins.</li>
+      <li><strong>Explicit supersession.</strong> A decision that another accepted decision names in <code>supersedes: [ADR-0017]</code> is removed.</li>
+      <li><strong>Same-scope priority.</strong> Each ADR sets a <code>priority</code>: <code>foundational</code>, <code>normal</code> or <code>exception</code>, from highest to lowest. When two accepted decisions share a scope, the higher one wins and the other is not enforced. Despite its name, <code>exception</code> is the lowest priority: an ADR with it loses to any <code>foundational</code> or <code>normal</code> ADR in its scope.</li>
     </ol>
 
+    <h3>When two decisions tie</h3>
+
+    <p>Take the two ADRs from the diagram, but without the <code>supersedes</code> line:</p>
+
+    <pre tabindex="0"><code>id: ADR-0017                id: ADR-0042
+status: accepted            status: accepted
+priority: normal            priority: normal
+date: "2026-01-10"          date: "2026-04-10"
+scope: services             scope: services</code></pre>
+
+    <p>Run <code>mneme adr import docs/adr --memory .mneme/project_memory.json</code>. Without <code>--apply</code> this only previews the import, and it reports the tie (mneme-hq 0.12.1):</p>
+
+    <pre tabindex="0"><code>Active-active contradiction diagnostics:
+  - Active-active contradiction at scope 'services' between: ADR-0017, ADR-0042.
+    Resolve by editing the ADRs (mark one superseded or give one a higher
+    priority; ADR date never breaks a tie) or pass --approve-conflicts to
+    import the rest of the corpus and skip this scope.</code></pre>
+
+    <p>"Active-active" means both decisions claim to be in force. By default the import refuses <code>--apply</code> until the team settles it. If ADR-0042 replaces ADR-0017, add <code>supersedes: [ADR-0017]</code> to it. If one should outrank the other, change a priority, provided the losing ADR has never been imported. An imported decision can only be retired with <code>supersedes</code>. If both should stay active, give each its own scope.</p>
+
     <div class="callout">
-      <p><strong>A tie none of these rules can break is a compile-time error.</strong> Two accepted decisions with the same scope, priority, and date, and no supersession link: the compiler raises an error and the import stops until the team resolves the ambiguity, unless someone explicitly approves the conflict. The runtime never sees a silently resolved conflict.</p>
+      <p><strong>The date never decides.</strong> Before mneme-hq 0.11.0 the newer ADR won this tie. Running the import with <code>--apply --approve-conflicts</code> doesn&rsquo;t pick a winner either: it imports the other scopes and skips every decision in the tied one. Anything you imported from that scope earlier stays enforced.</p>
     </div>
 
-    <h3>Specificity orders; it does not override</h3>
+    <h3>A narrower scope does not override a broader one</h3>
 
-    <p>In the current compiler, a narrower scope does not defeat a broader one. <code>services</code> and <code>services.billing.legacy</code> both stay in the active set, sorted most-specific-first so consumers see the narrower constraint first, and every active rule is evaluated at check time. A carve-out like "legacy billing keeps direct DAO access" is expressed by excluding that path from the broader rule with a path selector, not by letting a narrower decision silently win.</p>
+    <p><code>services</code> and <code>services.billing.legacy</code> both stay in the active set, and the rules of both are checked. To let legacy billing keep direct data access, exclude its folder from the broader decision&rsquo;s rule. <code>FORBID_LITERAL</code>, the rule type that bans an exact piece of text, takes the paths it covers under <code>include_paths</code> and the ones to skip under <code>exclude_paths</code>. <a href="/integrations/adr-import/">ADR import</a> shows the syntax.</p>
 
     <h3>What the Decision Index records</h3>
 
-    <p>The <a href="/docs/decision-index/">Decision Index</a> (<a href="https://github.com/MnemeHQ/mneme/blob/main/docs/adr/ADR-023-canonical-decision-index-and-runtime-projection-boundary.md">ADR-023</a>), authoritative since mneme-hq 0.10.0, makes part of this an explicit property of the decision itself. A decision has one or more immutable versions, and its active version is recorded explicitly rather than inferred from source order or whichever record happened to load. Supersession is stored as a relationship between decisions, and superseded decisions stay in the index with their lifecycle. The runtime loads only the active version of each active decision. Precedence between two different accepted decisions in the same scope is still resolved by the compiler as described above, including the date tiebreak.</p>
+    <p>The <a href="/docs/decision-index/">Decision Index</a> is where the import stores the result. Each decision has one or more immutable versions, and the index records which one is active. Supersession is stored as a relationship between decisions, and superseded decisions stay in the index with their lifecycle. Checks load only the active version of each active decision.</p>
 
-    <h2>Why precedence has to be at compile time, not runtime</h2>
+    <h2>Why resolve it at import, not at check time</h2>
 
-    <p>It is tempting to imagine precedence as a runtime concern — let the governance system look at each matching decision and pick one when the query arrives. That model fails for the same reason ambiguous runtime behavior fails generally: it is unauditable and untestable.</p>
+    <p>A tool could instead pick between matching decisions each time it checks a file.</p>
 
-    <p>Compile-time precedence has three properties runtime precedence cannot match:</p>
-
-    <ul>
-      <li><strong>Conflicts surface during build, not during enforcement.</strong> If two decisions cannot be reconciled, the import step stops and reports the contradiction, so the team resolves it before the corpus is used, not after a violation slipped through.</li>
-      <li><strong>The resolved corpus is reviewable.</strong> Teams can inspect which decision applies to which scope before any agent queries the corpus. The resolved precedence is itself a versioned artifact.</li>
-      <li><strong>Resolution is identical across all consumers.</strong> Because precedence resolves at compile time, every consumer reads an already-resolved corpus. No consumer has to re-implement the precedence rules — and therefore no consumer can drift from them.</li>
-    </ul>
-
-    <p>Runtime precedence, by contrast, leaves each consumer to implement its own resolution. Two consumers can disagree about the winner, and the disagreement is invisible until both produce different verdicts. This is one of the most common failure modes in ad-hoc governance setups: every tool reads the same rules and quietly applies them differently.</p>
+    <p>At import, the conflict reaches the people editing the ADRs. The hook in a coding agent and the job in CI then read the same resolved corpus. If each of them applied its own rules at check time, they could disagree about the winner, and you would find out only when one passed a change that the other failed.</p>
 
     <div class="yt-facade" data-video-id="tktp6ik0Gxk" data-title="Precedence Semantics" role="button" tabindex="0" aria-label="Play video: Precedence Semantics">
       <img class="yt-facade__thumb" src="https://i.ytimg.com/vi/tktp6ik0Gxk/maxresdefault.jpg" alt="" loading="lazy">
@@ -422,7 +416,7 @@
 
     <h2>The common misread: longest-rule-wins or first-match-wins</h2>
 
-    <p>Two ad-hoc precedence rules show up often in real systems and are both unsuitable for governance:</p>
+    <p>Other systems often use one of the four rules below. For architecture decisions, each falls short on its own:</p>
 
     <div style="overflow-x:auto;margin:2rem 0;">
     <table class="comparison-table">
@@ -436,47 +430,33 @@
       <tbody>
         <tr>
           <td>First-match-wins</td>
-          <td>Many config systems, .gitignore-style</td>
-          <td>Ordering becomes load-order-dependent — non-deterministic across consumers</td>
+          <td>Firewall rule lists, many config systems</td>
+          <td>The winner depends on load order, so two tools can disagree</td>
         </tr>
         <tr>
           <td>Longest-rule-wins</td>
-          <td>Routing tables, some linters</td>
-          <td>Depth ≠ specificity for paths; ignores authoring intent like supersession</td>
+          <td>Routing tables, robots.txt</td>
+          <td>A longer path is not always the more important rule, and an ADR that replaces another gets no say</td>
         </tr>
         <tr>
           <td>Most-specific-wins (alone)</td>
           <td>CSS, some policy engines</td>
-          <td>Cannot model "this decision replaces that one" — supersession needs explicit precedence</td>
+          <td>Cannot model "this decision replaces that one"; supersession needs explicit precedence</td>
         </tr>
         <tr>
           <td>Newest-wins (alone)</td>
           <td>Document-oriented systems</td>
-          <td>A new broad rule silently shadows older targeted exceptions</td>
+          <td>A new broad rule overrides an older, narrower exception without anyone being told</td>
         </tr>
       </tbody>
     </table>
     </div>
 
-    <p>The right model is a composition of explicit rules. Mneme's current compiler applies status, then explicit supersession (authored intent), then same-scope priority, then recency, and treats any remaining tie as a compile error. Scope narrowing is expressed with path selectors rather than an implicit most-specific-wins rule. The Decision Index records each decision&rsquo;s active version explicitly; the date tiebreak between decisions remains in mneme-hq 0.10.0.</p>
-
-    <h2>What precedence semantics enable</h2>
-
-    <p>Precedence semantics are the prerequisite for several other governance properties:</p>
+    <h2>What this gives a team</h2>
 
     <ul>
-      <li><strong>Deterministic enforcement</strong> — without a deterministic conflict-resolution rule, the same query can produce different verdicts. Determinism downstream depends on precedence determinism upstream.</li>
-      <li><strong>Auditability</strong> — a verdict can be traced to the decision that produced it. Today Mneme&#39;s verdicts cite the decision and the rule that fired. Recording which precedence rule selected that decision, bound to the stable decision identity the Decision Index provides since 0.10.0, is not part of 0.10.0&#39;s verdicts.</li>
-      <li><strong>Safe evolution</strong> — teams can supersede, narrow, or refine decisions without fearing silent regressions. The compiler surfaces unresolvable overlaps as errors instead of guessing.</li>
-      <li><strong>Cross-consumer agreement</strong> — every supported surface reaches the same verdict because they all read an already-resolved corpus. Propagation depends on precedence resolution happening upstream of distribution.</li>
-    </ul>
-
-    <h2>Related concepts</h2>
-
-    <ul>
-      <li><strong>Architectural compiler</strong> — the pipeline in which precedence resolution happens. The "resolve" stage is precedence semantics applied to the candidate record set.</li>
-      <li><strong>Deterministic enforcement</strong> — the property that depends on precedence resolution producing the same answer every time.</li>
-      <li><strong>Governance propagation</strong> — the property that becomes meaningful when every consumer reads an already-resolved corpus. Without precedence, propagation distributes ambiguity.</li>
+      <li><strong>Each violation leads back to an ADR.</strong> It points to the decision and the constraint that fired. The reason that decision outranked another is in the ADRs, in their <code>supersedes</code> links and priorities.</li>
+      <li><strong>An imported decision stays until you retire it.</strong> If a new ADR outranks one you have already imported, <code>--apply</code> refuses until you add a <code>supersedes</code> link or separate the scopes. A new ADR that loses on priority is left out of the import without a report, but <code>mneme check</code> compares the stored corpus with your ADR folder (<code>docs/adr</code> by default) and warns about it.</li>
     </ul>
 
   </div>
@@ -485,7 +465,7 @@
     <div class="concept-metadata-group">
       <div class="concept-metadata-label tint-accent">Operational implications</div>
       <ul class="concept-metadata-list is-grid">
-      <li><a href="/insights/why-architectural-governance-needs-precedence-semantics/"><div class="rel-title">Why Architectural Governance Needs Precedence Semantics</div><p class="rel-desc">When ADRs overlap, the system needs deterministic resolution — not best-effort guessing from a model.</p></a></li>
+      <li><a href="/insights/why-architectural-governance-needs-precedence-semantics/"><div class="rel-title">Why Architectural Governance Needs Precedence Semantics</div><p class="rel-desc">Why prompts, retrieval and review each resolve overlapping ADRs differently.</p></a></li>
       <li><a href="/insights/why-rag-fails-for-architectural-governance/"><div class="rel-title">Why RAG Fails for Architectural Governance</div><p class="rel-desc">Semantic retrieval finds related text. Governance requires scoped, precedence-resolved constraint records.</p></a></li>
       <li><a href="/insights/ai-coding-governance-should-be-reviewable/"><div class="rel-title">AI Coding Governance Should Be Reviewable</div><p class="rel-desc">Governance verdicts must be inspectable, citable, and disagreeable — or engineer trust collapses.</p></a></li>
       <li><a href="/insights/why-claude-md-stops-scaling/"><div class="rel-title">Why CLAUDE.md Stops Scaling</div><p class="rel-desc">Prompt files document standards but cannot deterministically enforce them across sessions and agents.</p></a></li>
@@ -510,7 +490,7 @@
       <li><a href="/concepts/engineering-decision-governance/"><div class="rel-title">Engineering Decision Governance</div><p class="rel-desc">The umbrella concept: which decisions govern a change, why, and with what evidence. Precedence is one part of it.</p></a></li>
       <li><a href="/concepts/architectural-compiler/"><div class="rel-title">Architectural Compiler</div><p class="rel-desc">Compiles a versioned decision corpus into deterministic constraint records the enforcement layer can evaluate.</p></a></li>
       <li><a href="/concepts/verification-contracts/"><div class="rel-title">Verification Contracts</div><p class="rel-desc">Pre-registered, machine-evaluable claims a generated artifact must satisfy before it is allowed to land.</p></a></li>
-      <li><a href="/concepts/deterministic-enforcement/"><div class="rel-title">Deterministic Enforcement</div><p class="rel-desc">Same input, same verdict — every time. Governance verdicts are reproducible, not probabilistic.</p></a></li>
+      <li><a href="/concepts/deterministic-enforcement/"><div class="rel-title">Deterministic Enforcement</div><p class="rel-desc">The same input gives the same verdict on every run.</p></a></li>
       </ul>
     </div>
   </aside>
@@ -520,8 +500,8 @@
     <a href="/concepts/" class="back-link">← Back to Concepts</a>
 
     <div class="cta-block">
-      <h3>Precedence as a compile-time guarantee</h3>
-      <p>Mneme's compiler resolves every decision overlap before the corpus is emitted. Conflicts are build errors, not runtime surprises. Every verdict cites the rule that selected it.</p>
+      <h3>See where the import fits</h3>
+      <p>The architecture page explains how Mneme stores, selects and checks decisions.</p>
       <a href="/architecture/" class="btn-primary">See the architecture →</a>
     <p style="margin-top:2.5rem;"><a class="cta-link" href="/demo/" data-cta-intent="demo" data-cta-position="end" data-cta-component="concept_link">See this enforced in the 2-minute demo &rarr;</a></p>
 </div>
