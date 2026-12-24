@@ -218,7 +218,7 @@
           {"@type": "Question", "name": "Is Mneme HQ a Continue.dev alternative?", "acceptedAnswer": {"@type": "Answer", "text": "No. Continue writes code and Mneme HQ does not. If you are replacing Continue because its repository is now read-only, you need another coding assistant. Mneme checks the code that assistant writes."}},
           {"@type": "Question", "name": "Can Continue rules enforce architectural decisions?", "acceptedAnswer": {"@type": "Answer", "text": "No. Continue puts rules in the system message for Agent, Chat and Edit requests, and the model decides how to follow them. To fail a change that breaks a decision, you need a check on the code itself, such as mneme check in CI."}},
           {"@type": "Question", "name": "Does Mneme HQ block Continue's edits as they happen?", "acceptedAnswer": {"@type": "Answer", "text": "No. Mneme has no Continue adapter. It checks Continue's changes in CI, when they reach a pull request. In strict mode, the default, a change that breaks a rule fails the job."}},
-          {"@type": "Question", "name": "What happens to our decisions if we leave Continue?", "acceptedAnswer": {"@type": "Answer", "text": "They stay in your repository, in .mneme/project_memory.json. The CI job keeps checking pull requests against them, whichever assistant you choose next."}}
+          {"@type": "Question", "name": "What happens to our decisions if we leave Continue?", "acceptedAnswer": {"@type": "Answer", "text": "They stay in .mneme/project_memory.json, in your repository, and the CI job keeps using them."}}
         ]
       }
     ]
@@ -264,7 +264,7 @@
       <span class="eyebrow-meta">3 min read &nbsp;&middot;&nbsp; December 2026</span>
     </div>
     <h1>Mneme HQ vs Continue.dev</h1>
-    <p class="article-lede">Continue gives your rules to the model as text, and the model can miss one. Mneme HQ checks the pull request against decisions stored in your repository, so they stay in place if you move to another assistant.</p>
+    <p class="article-lede">Continue gives your rules to the model as text, and the model can miss one. Mneme HQ checks the pull request against decisions stored in your repository, and they stay there if you change assistants.</p>
     <p class="byline">
       By <a href="/founder/">Theo Valmis</a>
       <span class="sep">&middot;</span>
@@ -281,15 +281,15 @@
 
     <p>Continue rules are Markdown or YAML files, usually kept in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">.continue/rules</code>. A rule can apply always, or only when a file matching its <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">globs</code> pattern is in the context. Continue joins the rules that apply, in order, into the system message.</p>
 
-    <p>That covers Agent, Chat and Edit requests. <a href="https://docs.continue.dev/customize/deep-dives/rules">Continue&rsquo;s documentation</a> says rules are not included in autocomplete. Where they are included, the model decides how to follow them.</p>
+    <p>That covers Agent, Chat and Edit requests. <a href="https://docs.continue.dev/customize/deep-dives/rules">Continue&rsquo;s documentation</a> says rules are not included in autocomplete. In those three modes, the model decides how to follow them.</p>
 
     <h2>Two rules that disagree</h2>
 
     <p>Say <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">01-general.md</code> tells the model to use the shared HTTP client instead of <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">axios</code>. A second file, <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">05-legacy.md</code>, says the code in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">src/legacy/</code> should stay as it is. Both files can reach the model in the same request, and nothing marks the second as an exception to the first.</p>
 
-    <p>In Mneme the exception is part of the rule. The decision forbids the text <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">from "axios"</code> in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">src/**</code> and excludes <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">src/legacy/**</code>. A new import in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">src/orders/api.ts</code> fails the check. The same line in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">src/legacy/api.ts</code> passes.</p>
+    <p>Mneme lets you write the exception into the rule. The decision forbids the text <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">from "axios"</code> in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">src/**</code> and excludes <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">src/legacy/**</code>. A new import in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">src/orders/api.ts</code> fails the check. The same line in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">src/legacy/api.ts</code> passes.</p>
 
-    <p>Mneme matches the exact text you record. If your code also uses single quotes, record that form too.</p>
+    <p>Mneme matches the exact text you record, so if your code also uses single quotes, record that form too. The check reads the whole changed file, which means an old import in it fails as well.</p>
 
     <h2>Continue rules and Mneme decisions compared</h2>
 
@@ -321,7 +321,7 @@
         <tr>
           <td>When two disagree</td>
           <td>Both go to the model</td>
-          <td>A decision can supersede another, and priority decides within a scope; a tie is reported as a conflict</td>
+          <td>You can mark one decision as replacing another. Otherwise the higher priority wins within a scope, and a tie is reported as a conflict</td>
         </tr>
         <tr>
           <td>Result</td>
@@ -341,9 +341,9 @@
     <h2>Setting up the check for a Continue team</h2>
 
     <ol>
-      <li><strong>Pick the rules that must hold.</strong> Read through <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">.continue/rules</code> and choose the ones you can write as forbidden text, such as an import or a call. Mneme does not read those files, so record each one as a decision.</li>
+      <li><strong>Pick the rules that must hold.</strong> Read through <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">.continue/rules</code> and choose the ones you can write as forbidden text, such as an import or a call. Mneme does not read those files, so <a href="/docs/how-to/adr-to-enforceable-decision/">record each one as a decision</a>.</li>
       <li><strong>Leave the rest with Continue.</strong> Tone, examples and preferred style are still useful to the model.</li>
-      <li><strong>Add the CI job.</strong> Copy the <a href="/integrations/github-actions/">GitHub Actions workflow</a> or the <a href="/integrations/gitlab/">GitLab CI job</a>. Make it a required check if a failure should block the merge.</li>
+      <li><strong>Add the CI job.</strong> Copy the <a href="/integrations/github-actions/">GitHub Actions workflow</a> or the <a href="/integrations/gitlab/">GitLab CI job</a>. In strict mode, the default, a broken rule fails the job. Make the job a required check if that should block the merge.</li>
     </ol>
 
     <p>You can run the same check on one file before you push:</p>
@@ -366,7 +366,7 @@
       </details>
       <details class="faq-item">
         <summary>What happens to our decisions if we leave Continue?</summary>
-        <div class="faq-body">They stay in your repository, in .mneme/project_memory.json. The CI job keeps checking pull requests against them, whichever assistant you choose next.</div>
+        <div class="faq-body">They stay in .mneme/project_memory.json, in your repository, and the CI job keeps using them.</div>
       </details>
     </section>
 

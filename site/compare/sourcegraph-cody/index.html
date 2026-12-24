@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/assets/css/base.css?v=20261204b">
   <link rel="stylesheet" href="/assets/css/surface-v1.css?v=20261210e">
   <link rel="stylesheet" href="/assets/css/surface-reference-v1.css?v=20261211a">
-  <meta name="description" content="Sourcegraph Cody finds the code a model needs to read. Mneme HQ checks the resulting change against recorded decisions in CI, on the pull request." />
+  <meta name="description" content="Sourcegraph Cody finds existing code for the model to read. Mneme HQ can forbid a call you are retiring and check pull requests for it in CI." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
   <link rel="canonical" href="https://mnemehq.com/compare/sourcegraph-cody/" />
@@ -18,7 +18,7 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mneme HQ" />
   <meta property="og:title" content="Mneme HQ vs Sourcegraph Cody" />
-  <meta property="og:description" content="Sourcegraph Cody finds the code a model needs to read. Mneme HQ checks the resulting change against recorded decisions in CI, on the pull request." />
+  <meta property="og:description" content="Sourcegraph Cody finds existing code for the model to read. Mneme HQ can forbid a call you are retiring and check pull requests for it in CI." />
   <meta property="og:url" content="https://mnemehq.com/compare/sourcegraph-cody/" />
   <meta property="og:image" content="https://mnemehq.com/compare/sourcegraph-cody/og-v3.png" />
 <meta property="og:image:width" content="1200" />
@@ -182,7 +182,7 @@
       {
         "@type": "Article",
         "headline": "Mneme HQ vs Sourcegraph Cody",
-        "description": "Sourcegraph Cody finds the code a model needs to read. Mneme HQ checks the resulting change against recorded decisions in CI, on the pull request.",
+        "description": "Sourcegraph Cody finds existing code for the model to read. Mneme HQ can forbid a call you are retiring and check pull requests for it in CI.",
         "url": "https://mnemehq.com/compare/sourcegraph-cody/",
         "datePublished": "2026-05-28",
         "dateModified": "2026-12-24",
@@ -212,10 +212,10 @@
       {
         "@type": "FAQPage",
         "mainEntity": [
-          {"@type": "Question", "name": "Is Mneme HQ a Sourcegraph Cody alternative?", "acceptedAnswer": {"@type": "Answer", "text": "No. Cody is a coding assistant that searches your code for context. Mneme HQ does neither. It checks changes against recorded decisions. If you need to replace Cody before January 31, 2027, look for another assistant, then use Mneme to check what it writes."}},
+          {"@type": "Question", "name": "Is Mneme HQ a Sourcegraph Cody alternative?", "acceptedAnswer": {"@type": "Answer", "text": "No. Mneme HQ does not write code or search it. To replace Cody before January 31, 2027, you need another coding assistant. The Mneme CI job works the same whichever one you pick."}},
           {"@type": "Question", "name": "Does Sourcegraph Cody enforce architectural decisions?", "acceptedAnswer": {"@type": "Answer", "text": "No. Cody finds relevant code and passes it to the model. Administrators can add instructions to every chat, but Sourcegraph's documentation says it can't guarantee they are followed exactly. A check on the pull request reads the code itself."}},
           {"@type": "Question", "name": "Does Mneme HQ check Cody's edits in the editor?", "acceptedAnswer": {"@type": "Answer", "text": "No. Mneme has no Cody adapter. It checks the changed files in CI, when the work reaches a pull request."}},
-          {"@type": "Question", "name": "Can code search replace recorded decisions?", "acceptedAnswer": {"@type": "Answer", "text": "No. Search shows what the code does now. During a migration, most of the results may be the pattern you are moving away from. A recorded decision says which pattern to use."}}
+          {"@type": "Question", "name": "Can code search replace recorded decisions?", "acceptedAnswer": {"@type": "Answer", "text": "No. During a migration, most results may show the old pattern. A recorded decision says which pattern to use."}}
         ]
       }
     ]
@@ -261,7 +261,7 @@
       <span class="eyebrow-meta">3 min read &nbsp;&middot;&nbsp; December 2026</span>
     </div>
     <h1>Mneme HQ vs Sourcegraph Cody</h1>
-    <p class="article-lede">Cody shows the model how your codebase does things today, including the ways you want to stop. Mneme HQ checks each pull request against what your team has decided.</p>
+    <p class="article-lede">Cody shows the model how your codebase does things today, including patterns you want to stop using. Mneme HQ checks each pull request against what your team has decided.</p>
     <p class="byline">
       By <a href="/founder/">Theo Valmis</a>
       <span class="sep">&middot;</span>
@@ -272,27 +272,27 @@
   </header>
 
   <div class="article-body">
-    <div class="callout"><p><strong>Cody is being retired.</strong> Sourcegraph has announced that <a href="https://sourcegraph.com/blog/sunsetting-cody-future-of-code-intelligence">Cody reaches end of life on January 31, 2027</a>. Its code search and code graph continue, and other coding agents can use them through Sourcegraph&rsquo;s MCP server. The comparison below applies there too.</p></div>
+    <div class="callout"><p><strong>Cody is being retired.</strong> Sourcegraph has announced that <a href="https://sourcegraph.com/blog/sunsetting-cody-future-of-code-intelligence">Cody reaches end of life on January 31, 2027</a>. Its code search and code graph continue, and other coding agents can use them through Sourcegraph&rsquo;s MCP server. The comparison below also applies to agents that use Sourcegraph that way.</p></div>
 
     <h2>What Cody looks up</h2>
 
     <p>Cody answers questions and writes code using context from your own repositories. According to <a href="https://sourcegraph.com/docs/cody/core-concepts/context">its documentation</a>, it combines keyword search, Sourcegraph Search and a code graph of how components are used. On a large codebase, that saves the model from guessing at names and APIs.</p>
 
-    <p>The result is a description of the code you have. It shows which functions exist, who calls them and how similar problems were solved before.</p>
+    <p>Search shows which functions exist, who calls them and how your team solved similar problems before.</p>
 
-    <h2>When the old way is the common way</h2>
+    <h2>Searching during a migration</h2>
 
     <p>Suppose your team has replaced <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">LegacyAuthClient</code> with <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">SessionService</code>. The migration has just begun, so most services still call the old client. A search for &ldquo;how do we authenticate&rdquo; returns plenty of examples, and most of them are the ones you want to stop copying.</p>
 
-    <p>The search did its job. Those calls are in the code. The decision isn&rsquo;t. It may be in an architecture decision record (ADR) in another repository, or only in the heads of the people who made it.</p>
+    <p>Search is right to return those calls, because they are in the code. The choice to stop using them may be written in an architecture decision record (ADR) in another repository, or known only to the people who made it.</p>
 
-    <p>With Mneme you record that decision and give it a rule: the text <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">LegacyAuthClient(</code> is forbidden in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">services/**</code>. A pull request that adds the call to <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">services/billing/login.py</code> fails in CI, however many examples of it the model was shown.</p>
+    <p>With Mneme you record that decision and give it a rule: the text <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">LegacyAuthClient(</code> is forbidden in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">services/**</code>. A pull request that adds the call to <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">services/billing/login.py</code> fails in CI.</p>
 
     <h2>Rolling out a rule while old code remains</h2>
 
     <p>The CI check reads the whole of each file a pull request changes. If someone edits an old file that still calls <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">LegacyAuthClient(</code>, that file fails too, even if they didn&rsquo;t touch the call.</p>
 
-    <p>You can decide how to handle that. Start the rule on the services you&rsquo;ve already migrated and add paths as you go, or exclude the folders that haven&rsquo;t moved yet. Code search helps here, because it can list every remaining call.</p>
+    <p>You can decide how to handle that. Start the rule on the services you&rsquo;ve already migrated and add paths as you go, or exclude the folders that haven&rsquo;t moved yet. Use code search to find the remaining calls.</p>
 
     <h2>Cody and Mneme side by side</h2>
 
@@ -337,15 +337,15 @@
 
     <h2>Using the two together</h2>
 
-    <p>Keep using search to give the model good context. Better context usually means a better first draft. Then let the CI job check the draft against the decisions that must hold.</p>
+    <p>Keep using search to give the model good context. Then let the CI job check the change against the decisions that must hold.</p>
 
-    <p>Mneme has no Cody adapter, so nothing is installed in the editor. Record the decisions in your repository and copy the <a href="/integrations/github-actions/">GitHub Actions workflow</a> or the <a href="/integrations/gitlab/">GitLab CI job</a>. In strict mode, the default, a broken rule fails the job.</p>
+    <p>Mneme has no Cody adapter, so nothing is installed in the editor. <a href="/docs/how-to/adr-to-enforceable-decision/">Record the decisions</a> in your repository and copy the <a href="/integrations/github-actions/">GitHub Actions workflow</a> or the <a href="/integrations/gitlab/">GitLab CI job</a>. In strict mode, the default, a broken rule fails the job. Make the job a required check to block the merge.</p>
 
     <section class="faq-list" aria-labelledby="faq-heading">
       <h2 id="faq-heading" style="font-family:'Inter',sans-serif;font-size:1.25rem;font-weight:600;letter-spacing:-0.015em;margin-bottom:1.25rem;">Frequently asked questions</h2>
       <details class="faq-item">
         <summary>Is Mneme HQ a Sourcegraph Cody alternative?</summary>
-        <div class="faq-body">No. Cody is a coding assistant that searches your code for context. Mneme HQ does neither. It checks changes against recorded decisions. If you need to replace Cody before January 31, 2027, look for another assistant, then use Mneme to check what it writes.</div>
+        <div class="faq-body">No. Mneme HQ does not write code or search it. To replace Cody before January 31, 2027, you need another coding assistant. The Mneme CI job works the same whichever one you pick.</div>
       </details>
       <details class="faq-item">
         <summary>Does Sourcegraph Cody enforce architectural decisions?</summary>
@@ -357,7 +357,7 @@
       </details>
       <details class="faq-item">
         <summary>Can code search replace recorded decisions?</summary>
-        <div class="faq-body">No. Search shows what the code does now. During a migration, most of the results may be the pattern you are moving away from. A recorded decision says which pattern to use.</div>
+        <div class="faq-body">No. During a migration, most results may show the old pattern. A recorded decision says which pattern to use.</div>
       </details>
     </section>
 

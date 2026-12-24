@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/assets/css/base.css?v=20261204b">
   <link rel="stylesheet" href="/assets/css/surface-v1.css?v=20261210e">
   <link rel="stylesheet" href="/assets/css/surface-reference-v1.css?v=20261211a">
-  <meta name="description" content="Windsurf, now Devin Desktop, runs agents that edit many files in one task. Mneme HQ checks every changed file in CI, on the pull request." />
+  <meta name="description" content="Windsurf, now Devin Desktop, runs agents that edit many files in one task. Mneme HQ checks each changed file against your decisions in CI." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
   <link rel="canonical" href="https://mnemehq.com/compare/windsurf/" />
@@ -18,7 +18,7 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mneme HQ" />
   <meta property="og:title" content="Mneme HQ vs Windsurf" />
-  <meta property="og:description" content="Windsurf, now Devin Desktop, runs agents that edit many files in one task. Mneme HQ checks every changed file in CI, on the pull request." />
+  <meta property="og:description" content="Windsurf, now Devin Desktop, runs agents that edit many files in one task. Mneme HQ checks each changed file against your decisions in CI." />
   <meta property="og:url" content="https://mnemehq.com/compare/windsurf/" />
   <meta property="og:image" content="https://mnemehq.com/compare/windsurf/og-v3.png" />
 <meta property="og:image:width" content="1200" />
@@ -185,7 +185,7 @@
       {
         "@type": "Article",
         "headline": "Mneme HQ vs Windsurf",
-        "description": "Windsurf, now Devin Desktop, runs agents that edit many files in one task. Mneme HQ checks every changed file in CI, on the pull request.",
+        "description": "Windsurf, now Devin Desktop, runs agents that edit many files in one task. Mneme HQ checks each changed file against your decisions in CI.",
         "url": "https://mnemehq.com/compare/windsurf/",
         "datePublished": "2026-05-28",
         "dateModified": "2026-12-24",
@@ -217,8 +217,8 @@
         "mainEntity": [
           {"@type": "Question", "name": "Is Mneme HQ a Windsurf alternative?", "acceptedAnswer": {"@type": "Answer", "text": "No. Windsurf, now called Devin Desktop, is an editor with coding agents. Mneme HQ does not write code. It checks the code those agents write against decisions your team has recorded."}},
           {"@type": "Question", "name": "Does Mneme HQ check Cascade or Devin Local while they work?", "acceptedAnswer": {"@type": "Answer", "text": "No. Mneme has no adapter for either agent. It checks their changes in CI, when they reach a pull request."}},
-          {"@type": "Question", "name": "Are Windsurf rules enough to keep an agent within our architecture?", "acceptedAnswer": {"@type": "Answer", "text": "They help, because the agent reads them as it works. But they are instructions, and the model can miss one. If a broken decision must stop the merge, add a check that reads the code."}},
-          {"@type": "Question", "name": "Does a longer agent run make the check less reliable?", "acceptedAnswer": {"@type": "Answer", "text": "No. The check reads the changed files, not the agent's conversation. The same files and rules give the same result, however the code was written."}}
+          {"@type": "Question", "name": "Are Windsurf rules enough to keep an agent within our architecture?", "acceptedAnswer": {"@type": "Answer", "text": "They help, because the agent reads them as it works. If a broken decision must stop the merge, also check the changed files in CI."}},
+          {"@type": "Question", "name": "Can I check the agent's work before the pull request?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Run mneme check on a changed file when the agent stops. Mneme has no adapter for either agent, so the check does not run by itself during the task."}}
         ]
       }
     ]
@@ -264,7 +264,7 @@
       <span class="eyebrow-meta">3 min read &nbsp;&middot;&nbsp; December 2026</span>
     </div>
     <h1>Mneme HQ vs Windsurf</h1>
-    <p class="article-lede">Windsurf&rsquo;s agent can change many files before anyone reads them. Mneme HQ checks every changed file in the pull request, so one import that breaks a decision doesn&rsquo;t get lost in a large diff.</p>
+    <p class="article-lede">Windsurf&rsquo;s agent can change many files before anyone reads them. Mneme HQ checks every changed file in the pull request, so a forbidden import is caught even in a large diff.</p>
     <p class="byline">
       By <a href="/founder/">Theo Valmis</a>
       <span class="sep">&middot;</span>
@@ -281,25 +281,25 @@
 
     <p>You give the agent a task. It plans the work, edits files, runs commands and carries on until it is done. That saves time, but it also means the first person to read the code often reads all of it at once, in the pull request.</p>
 
-    <p>A small mistake is easy to miss there. Say eight of nine changed handlers use your repository classes, and the ninth has <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">import psycopg</code> and talks to the database directly. The ninth file works, the tests pass, and the reviewer is on file four.</p>
+    <p>A small mistake is easy to miss there. Say eight of nine changed handlers use your repository classes, but the ninth has <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">import psycopg</code> and talks to the database directly. It works and the tests pass, so a reviewer reading a large diff can easily approve it.</p>
 
-    <h2>Rules reach the agent at the start</h2>
+    <h2>How Devin Desktop loads rules</h2>
 
-    <p>Devin Local reads <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">AGENTS.md</code> and the files in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">.devin/rules/</code>. It also imports older <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">.windsurf/rules/</code> files by default. <a href="https://docs.devin.ai/desktop/devin-local/customizations">The documentation</a> describes rules as instructions added to the agent&rsquo;s context, either in every session or when a matching file is involved.</p>
+    <p>Devin Local reads <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">AGENTS.md</code> and the files in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">.devin/rules/</code>. It also imports older <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">.windsurf/rules/</code> files by default. <a href="https://docs.devin.ai/desktop/devin-local/customizations">The documentation</a> describes rules as instructions added to the agent&rsquo;s context, for example in every session, or when a matching file is involved.</p>
 
-    <p>That is the right place for conventions and advice. But a rule in the context doesn&rsquo;t look at the finished code, and a long task gives the model more chances to miss it.</p>
+    <p>Keep conventions and advice there. Nothing in that context checks the finished code, and the model can overlook a rule during a long task.</p>
 
     <p>The agent also supports hooks that can run a script before a tool call. Mneme has no adapter for them, so its check runs in CI.</p>
 
-    <h2>Nine files, one failure</h2>
+    <h2>Checking the nine-file example</h2>
 
-    <p>We ran <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">mneme check</code> on that nine-file example, with a decision that forbids <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">import psycopg</code> in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">src/handlers/**</code>. Eight files passed. The ninth failed, and the output gave the decision and the file:</p>
+    <p>We built those nine files in a test repository and ran <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">mneme check</code> on each, with an architecture decision record (ADR) that forbids <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">import psycopg</code> in <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">src/handlers/**</code>. Eight files passed. The ninth failed, and the output gave the decision and the file:</p>
 
     <pre class="cmd-snippet" tabindex="0">FAIL  [ADR-014] FORBID_LITERAL "import psycopg" -- trigger: import psycopg
       Handlers go through repositories
       path: src/handlers/h8.py via src/handlers/**</pre>
 
-    <p>In CI, the job checks every changed text file, then fails if any of them failed. It makes no difference whether the agent took three steps or sixty, because the check reads the files and not the conversation.</p>
+    <p>In CI, the job checks every changed text file, apart from the decision files themselves, and fails if any of them failed. The length of the agent&rsquo;s run makes no difference, because the check reads only the files. It reads each one in full, so a violation that was already in a changed file fails too.</p>
 
     <h2>Windsurf and Mneme by stage</h2>
 
@@ -330,16 +330,16 @@
         </tr>
         <tr>
           <td>When a rule is broken</td>
-          <td>The model may not notice</td>
+          <td>Depends on the model following it</td>
           <td>Fails the job in strict mode, the default</td>
         </tr>
       </tbody>
     </table>
     </div>
 
-    <h2>Check before the pull request too</h2>
+    <h2>Running the check</h2>
 
-    <p>If the agent builds on a wrong import, you want to know before it has written ten more files. Break the task into smaller pull requests, or run <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">mneme check</code> yourself on a file when the agent stops:</p>
+    <p>If the agent builds on a wrong import, you want to know before it writes more files that depend on it. Start by <a href="/docs/how-to/adr-to-enforceable-decision/">recording a decision with a rule</a>. Then you can run <code style="font-family:'DM Mono',monospace;font-size:0.88em;color:var(--text);">mneme check</code> yourself on a file when the agent stops:</p>
 
     <pre class="cmd-snippet" tabindex="0"><span class="cp">$</span> mneme check --memory .mneme/project_memory.json --input src/handlers/orders.py --query "handlers"</pre>
 
@@ -357,18 +357,18 @@
       </details>
       <details class="faq-item">
         <summary>Are Windsurf rules enough to keep an agent within our architecture?</summary>
-        <div class="faq-body">They help, because the agent reads them as it works. But they are instructions, and the model can miss one. If a broken decision must stop the merge, add a check that reads the code.</div>
+        <div class="faq-body">They help, because the agent reads them as it works. If a broken decision must stop the merge, also check the changed files in CI.</div>
       </details>
       <details class="faq-item">
-        <summary>Does a longer agent run make the check less reliable?</summary>
-        <div class="faq-body">No. The check reads the changed files, not the agent's conversation. The same files and rules give the same result, however the code was written.</div>
+        <summary>Can I check the agent's work before the pull request?</summary>
+        <div class="faq-body">Yes. Run mneme check on a changed file when the agent stops. Mneme has no adapter for either agent, so the check does not run by itself during the task.</div>
       </details>
     </section>
 
   <aside class="related-panel" aria-labelledby="related-panel-label">
     <div class="related-panel-label" id="related-panel-label">Related governance concepts</div>
     <ul class="related-list">
-      <li><a href="/concepts/governance-before-generation/"><div class="rel-title">Governance before generation</div><p class="rel-desc">Giving an agent the relevant decisions before it starts, where the tool supports it.</p></a></li>
+      <li><a href="/concepts/governance-before-generation/"><div class="rel-title">Governance before generation</div><p class="rel-desc">Why it helps to give an agent the relevant decisions before it starts.</p></a></li>
       <li><a href="/concepts/multi-agent-continuity/"><div class="rel-title">Multi-agent continuity</div><p class="rel-desc">Keeping decisions consistent when a team uses several coding agents.</p></a></li>
       <li><a href="/concepts/decision-continuity/"><div class="rel-title">Decision continuity</div><p class="rel-desc">Decisions that last longer than one session or one task.</p></a></li>
       <li><a href="/concepts/governance-propagation/"><div class="rel-title">Governance propagation</div><p class="rel-desc">How one set of decisions reaches the different tools a team uses.</p></a></li>
