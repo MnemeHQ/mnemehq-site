@@ -32,6 +32,8 @@ Checks (all hard errors):
   Article layout:
     ERROR  -- the prose is not inside an .article-body element
     ERROR  -- <article> or <main> is not closed before the site footer
+    ERROR  -- the current shared insight stylesheet is not linked
+    ERROR  -- that stylesheet lost its scroll rules for wide tables or code blocks
   Hub schema:
     ERROR  -- slug missing from CollectionPage.hasPart on the hub
   Diagrams (docs/site/insight-diagram-exceptions.json):
@@ -53,6 +55,7 @@ from html import unescape
 from pathlib import Path
 
 import og_manifest
+from link_insight_editorial import MARKER as INSIGHT_CSS_HREF
 from wrap_article_body import BODY_ELEMENT
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -62,6 +65,7 @@ HUB = INSIGHTS_DIR / "index.html"
 ARCHIVE = INSIGHTS_DIR / "all" / "index.html"
 TOPICS_DIR = INSIGHTS_DIR / "topics"
 SITEMAP = SITE_DIR / "sitemap.xml"
+INSIGHT_CSS = SITE_DIR / INSIGHT_CSS_HREF.lstrip("/")
 DIAGRAM_EXCEPTIONS = REPO_ROOT / "docs" / "site" / "insight-diagram-exceptions.json"
 
 SITE_BASE = "https://mnemehq.com"
@@ -507,6 +511,9 @@ def check_slug(
     #     inside an .article-body element.
     errors.extend(check_article_body(slug, html))
 
+    # 9c. wide tables and code blocks scroll on phones through the shared stylesheet
+    errors.extend(check_insight_stylesheet(slug, html))
+
     # 10. contextual CTA placement and tracking (docs/site/cta-system.md):
     #     it follows the prose, so it sits before the FAQ, and every link in it
     #     carries data-cta-intent so cta_click can report it.
@@ -544,6 +551,27 @@ def check_article_body(slug: str, html: str) -> list[str]:
                 f"inside the article; {fix}"
             )
     return errors
+
+
+def check_insight_stylesheet(slug: str, html: str) -> list[str]:
+    """The article links the current shared stylesheet, not an older version."""
+    if f'href="{INSIGHT_CSS_HREF}"' in html:
+        return []
+    return [
+        f"{INSIGHT_CSS_HREF} not linked in {slug}: wide tables and code blocks would be "
+        f"cut off on phones; run python scripts/link_insight_editorial.py --write"
+    ]
+
+
+def stylesheet_errors(css: str) -> list[str]:
+    """The shared stylesheet still makes tables and code blocks scroll."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL)
+    return [
+        f"{INSIGHT_CSS_HREF} has no `.article-body {tag} {{ ... overflow-x: auto }}` rule: "
+        f"wide {label} would be cut off on phones"
+        for tag, label in (("table", "tables"), ("pre", "code blocks"))
+        if not re.search(rf"\.article-body {tag}\s*\{{[^}}]*overflow-x:\s*auto", css)
+    ]
 
 
 def check_context_cta(slug: str, html: str) -> list[str]:
@@ -865,7 +893,12 @@ def main() -> int:
             for msg in all_errors[slug]:
                 print(f"    - {msg}", file=sys.stderr)
 
-    if total_errors or registry_errors:
+    css_errors = (stylesheet_errors(INSIGHT_CSS.read_text(encoding="utf-8"))
+                  if INSIGHT_CSS.exists() else [f"{INSIGHT_CSS_HREF} does not exist"])
+    for msg in css_errors:
+        print(f"FAIL  {msg}", file=sys.stderr)
+
+    if total_errors or registry_errors or css_errors:
         return 1
 
     n_diagrams = sum(len(v) for v in diagram_labels.values())

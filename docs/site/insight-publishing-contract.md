@@ -67,6 +67,7 @@ For every `site/insights/<slug>/index.html`, the following must all be true:
 **Article layout**
 
 12. **The prose has its wrapper** — the article text sits in `<div class="article-body">`, which carries all paragraph, heading and list styling, and `<article>` and `<main>` close before the site footer. `scripts/new_article.py` adds both. For a page built another way, run `python scripts/wrap_article_body.py --write`.
+13. **The current shared stylesheet is linked** — `site/assets/css/insight-editorial-v3.css` makes wide tables and code blocks scroll on phones; do not add per-page rules for that. A table too wide for the desktop column still needs `<div class="table-scroll">` around it; no check catches that. `python scripts/link_insight_editorial.py --write` links it and upgrades older versions.
 
 ## How to register a new insight
 

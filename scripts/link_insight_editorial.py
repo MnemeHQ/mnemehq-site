@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """
-Link the shared insight layout layer (site/assets/css/insight-editorial-v2.css)
+Link the shared insight layout layer (site/assets/css/insight-editorial-v3.css)
 on every insight article page.
 
 An insight article is site/insights/<slug>/index.html carrying
 class="article-wrap"; the index, /all/ and /topics/ listings are not articles.
 The tag goes straight after the base.css link, so a page's own inline
 <style> still loads later and wins where it styles the same component.
+
+A changed stylesheet ships under a new filename (PUBLISHING.md): copy it to the
+next version, edit the copy, change MARKER and templates/article.html, then run
+this with --write. Links to an older version are upgraded in place.
 
 Idempotent. sync_shared.py calls stamp() as a safety net for new pages.
 
@@ -21,9 +25,10 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 INSIGHTS = REPO_ROOT / "site" / "insights"
 
-MARKER = "/assets/css/insight-editorial-v2.css"
+MARKER = "/assets/css/insight-editorial-v3.css"
+ANY_VERSION = re.compile(r"/assets/css/insight-editorial-v\d+\.css")
 TAGS = (
-    '<link rel="stylesheet" href="/assets/css/insight-editorial-v2.css">',
+    f'<link rel="stylesheet" href="{MARKER}">',
 )
 BASE_LINK = re.compile(r'<link rel="stylesheet" href="/assets/css/base\.css(\?v=\d+)?">')
 
@@ -43,6 +48,8 @@ def stamp(text: str, rel_posix: str) -> str:
     """Return text with the editorial tags linked, or unchanged."""
     if MARKER in text or not is_article(rel_posix, text):
         return text
+    if ANY_VERSION.search(text):
+        return ANY_VERSION.sub(MARKER, text)
     m = BASE_LINK.search(text)
     if not m:
         return text
