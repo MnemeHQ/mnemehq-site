@@ -276,7 +276,7 @@
           {"@type": "Question", "name": "When should a team switch from Cursor Rules to Mneme HQ?", "acceptedAnswer": {"@type": "Answer", "text": "More precisely, when should a team add Mneme HQ — you keep the rules file. Add it when a rule needs to actually block rather than suggest, when rules differ by path (payments stricter than analytics), when more than one editor or agent touches the code, or when you need an audit trail of when a decision changed. Below those thresholds, Cursor Rules alone are sufficient."}},
           {"@type": "Question", "name": "Can I use Mneme HQ alongside Cursor Rules?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. They operate on different layers and do not conflict. Cursor Rules inject context into Cursor sessions; Mneme HQ runs as a hook on Edit and Write operations regardless of the editor. Many teams keep their .cursorrules file and add Mneme on top to gain structured enforcement, precedence resolution, and CI gating."}},
           {"@type": "Question", "name": "Do I have to migrate my .cursorrules file to use Mneme HQ?", "acceptedAnswer": {"@type": "Answer", "text": "Migration is the typical path but not required. Existing .cursorrules text becomes the starting input for project_memory.json — each rule is converted to a typed entry with an id, scope labels, a status, a rationale, and, where a rule only applies to some files, path globs on its typed constraint. The mneme init command scaffolds the schema; populating it is a one-time conversion."}},
-          {"@type": "Question", "name": "Does Mneme HQ work in editors other than Cursor and Claude Code?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The decision corpus is tool-agnostic. Native hooks ship for Claude Code; Cursor uses standard rules export from the same corpus; GitHub Copilot, Windsurf, and custom SDK agents are governed via the post-generation enforcement step in CI. The architectural argument for tool independence is on the heterogeneous-agents article."}},
+          {"@type": "Question", "name": "Does Mneme HQ work in editors other than Cursor and Claude Code?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The decision corpus is tool-agnostic. Hooks and adapters ship for Claude Code, Codex CLI and other agents listed on the integrations page. Cursor gets a rules file generated from the same corpus, which guides the model but blocks nothing. Changes made with Cursor, GitHub Copilot, Windsurf or any other tool without a Mneme hook are checked in CI. The architectural argument for tool independence is on the heterogeneous-agents article."}},
           {"@type": "Question", "name": "Is Cursor Rules ever the right tool on its own?", "acceptedAnswer": {"@type": "Answer", "text": "For a solo developer in a single repo, with rules that apply uniformly to every file, no precedence conflicts, and no requirement for hard blocking — Cursor Rules are sufficient. The moment any of those conditions fails, hook-level enforcement and structured precedence become load-bearing."}}
         ]
       },
@@ -375,7 +375,7 @@
         <tr>
           <td>Mneme HQ</td>
           <td>Enforcing architectural decisions at Edit/Write time across Claude Code and CI; multi-agent teams</td>
-          <td>Governs, does not generate code; native hooks are Claude Code today (Cursor, Copilot, and Windsurf are governed via CI export)</td>
+          <td>Governs, does not generate code; edits are checked before saving only in agents with a Mneme hook or adapter, such as Claude Code and Codex CLI (Cursor, Copilot and Windsurf changes are checked in CI)</td>
           <td>Add it alongside Cursor Rules the moment enforcement, precedence, or multi-agent scope starts to matter</td>
         </tr>
       </tbody>
@@ -560,7 +560,7 @@
 
       <details class="faq-item">
         <summary>Does Mneme HQ work in editors other than Cursor and Claude Code?</summary>
-        <div class="faq-body">Yes. The decision corpus is tool-agnostic. Native hooks ship for Claude Code; Cursor uses standard rules export from the same corpus; GitHub Copilot, Windsurf, and custom SDK agents are governed via the post-generation enforcement step in CI. The architectural argument for tool independence is on the <a href="/insights/architectural-governance-across-heterogeneous-ai-coding-agents/">heterogeneous-agents article</a>.</div>
+        <div class="faq-body">Yes. The decision corpus is tool-agnostic. Hooks and adapters ship for Claude Code, Codex CLI and other agents listed on the integrations page. Cursor gets a rules file generated from the same corpus, which guides the model but blocks nothing. Changes made with Cursor, GitHub Copilot, Windsurf or any other tool without a Mneme hook are checked in CI. The architectural argument for tool independence is on the <a href="/insights/architectural-governance-across-heterogeneous-ai-coding-agents/">heterogeneous-agents article</a>.</div>
       </details>
 
       <details class="faq-item">

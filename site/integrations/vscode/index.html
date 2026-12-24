@@ -227,7 +227,7 @@
         "description": "VS Code is the host for Claude Code and Copilot. Mneme HQ's PreToolUse hooks govern every Edit, Write, and MultiEdit in Claude Code sessions automatically.",
         "url": "https://mnemehq.com/integrations/vscode/",
         "datePublished": "2026-05-14",
-        "dateModified": "2026-05-14",
+        "dateModified": "2026-12-24",
         "author": {"@type": "Person", "name": "Theo Valmis", "url": "https://mnemehq.com/founder/"},
         "publisher": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/", "logo": {"@type": "ImageObject", "url": "https://mnemehq.com/logo-v3.png"}},
         "image": "https://mnemehq.com/integrations/vscode/og-v2.png",
@@ -236,10 +236,10 @@
       {
         "@type": "FAQPage",
         "mainEntity": [
-          {"@type": "Question", "name": "Does Mneme HQ govern Copilot suggestions in VS Code today?", "acceptedAnswer": {"@type": "Answer", "text": "Not yet. Copilot inline suggestions land in the editor through a different surface than Claude Code's tool calls, so the PreToolUse hook does not intercept them. Mneme catches Copilot-generated code at the next layer: the GitHub Actions enforcement gate on every PR diff. A native Copilot integration is on the roadmap; until then, CI is the enforcement point for Copilot output."}},
-          {"@type": "Question", "name": "Do I install a VS Code extension to enable Mneme?", "acceptedAnswer": {"@type": "Answer", "text": "No. Mneme runs as a Claude Code PreToolUse hook configured in .claude/settings.json — the hook fires regardless of whether Claude Code is launched from the VS Code integrated terminal, the standalone terminal, or any other host. There is no Mneme VS Code extension to install."}},
+          {"@type": "Question", "name": "Does Mneme HQ govern Copilot suggestions in VS Code today?", "acceptedAnswer": {"@type": "Answer", "text": "No. Mneme has no Copilot adapter, and none is on the roadmap. Its Claude Code hook does not see Copilot's inline suggestions or agent edits. Mneme checks Copilot's changes in CI, when they reach a pull request: the GitHub Actions workflow runs mneme check on the changed files, and in strict mode a violation fails the job."}},
+          {"@type": "Question", "name": "Do I install a VS Code extension to enable Mneme?", "acceptedAnswer": {"@type": "Answer", "text": "No. Mneme runs as a Claude Code PreToolUse hook configured in .claude/settings.json. The hook fires regardless of whether Claude Code is launched from the VS Code integrated terminal, the standalone terminal, or any other host. There is no Mneme VS Code extension to install."}},
           {"@type": "Question", "name": "Does the hook work in WSL or remote VS Code sessions?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The hook runs wherever Claude Code runs. In WSL or a VS Code Remote-SSH session, install mneme inside the remote environment (the same one Claude Code is invoked from) and the hook works identically. The .mneme/project_memory.json file lives in the repo, so it travels with the project."}},
-          {"@type": "Question", "name": "Why route enforcement through Claude Code instead of VS Code directly?", "acceptedAnswer": {"@type": "Answer", "text": "VS Code does not generate code on its own — humans and AI agents do. Mneme governs the agent. Claude Code exposes a PreToolUse hook that intercepts Edit and Write calls before disk; that is the deterministic enforcement point. A VS Code-level extension would only see what the user types directly, missing the bulk of AI-generated change."}}
+          {"@type": "Question", "name": "Why route enforcement through Claude Code instead of VS Code directly?", "acceptedAnswer": {"@type": "Answer", "text": "VS Code does not generate code on its own; people and AI agents do. Mneme governs the agent. Claude Code exposes a PreToolUse hook that intercepts Edit and Write calls before disk; that is the deterministic enforcement point. A VS Code-level extension would only see what the user types directly, missing the bulk of AI-generated change."}}
         ]
       }
     ]
@@ -361,7 +361,7 @@
       <span class="eyebrow-meta">5 min read &nbsp;·&nbsp; May 2026</span>
     </div>
     <h1>Mneme HQ + VS Code</h1>
-    <p class="article-lede">VS Code is where most engineering teams already write code &mdash; and where Claude Code and Copilot now write code too. Mneme HQ governs the AI agent running inside the editor, not the editor itself. Every Edit, Write, and MultiEdit a Claude Code session attempts inside VS Code passes through the same PreToolUse hook before it reaches disk.</p>
+    <p class="article-lede">Many teams write code in VS Code, and Claude Code and Copilot now write code there too. Mneme HQ checks the agent&rsquo;s changes, not the editor. Every Edit, Write, and MultiEdit a Claude Code session attempts inside VS Code passes through the same PreToolUse hook before it reaches disk.</p>
   </header>
 
   <div class="article-body">
@@ -382,22 +382,22 @@
       <tbody>
         <tr>
           <td>VS Code</td>
-          <td>IDE &mdash; the editor surface, terminal, and extension host</td>
+          <td>IDE: the editor surface, terminal, and extension host</td>
           <td>Out of scope (no code generation)</td>
         </tr>
         <tr>
           <td>Claude Code</td>
           <td>AI coding agent running inside the VS Code terminal</td>
-          <td>Yes &mdash; PreToolUse hook</td>
+          <td>Yes, through the PreToolUse hook</td>
         </tr>
         <tr>
           <td>GitHub Copilot</td>
-          <td>Inline AI suggestions inside the VS Code editor</td>
-          <td>Not yet at edit time; enforced in CI today</td>
+          <td>Inline suggestions and agent edits inside VS Code</td>
+          <td>In CI only, on the pull request</td>
         </tr>
         <tr>
           <td>Mneme HQ</td>
-          <td>Decision and control layer &mdash; architectural decision corpus + enforcement</td>
+          <td>Decision and control layer: recorded decisions and the checks that enforce them</td>
           <td>The enforcement layer itself</td>
         </tr>
       </tbody>
@@ -406,14 +406,14 @@
 
     <p>The important property: <strong>Mneme governs the agent, not the editor</strong>. The same hook fires whether Claude Code is launched from the VS Code integrated terminal, an external terminal, or a remote SSH session. VS Code is a host; the governance follows the agent.</p>
 
-    <h2>What works today, what is coming</h2>
+    <h2>What is checked, and when</h2>
 
-    <p><strong>Claude Code inside VS Code &mdash; full enforcement, zero extra setup.</strong> If you are already running Claude Code in the VS Code terminal, the standard installer wires up the PreToolUse hook in <code>.claude/settings.json</code>. Every <code>Edit</code>, <code>Write</code>, and <code>MultiEdit</code> the agent attempts is checked against your decision corpus before it touches the filesystem.</p>
+    <p><strong>Claude Code inside VS Code: checked before the edit is saved.</strong> If you are already running Claude Code in the VS Code terminal, the standard installer wires up the PreToolUse hook in <code>.claude/settings.json</code>. Every <code>Edit</code>, <code>Write</code>, and <code>MultiEdit</code> the agent attempts is checked against your decision corpus before it touches the filesystem.</p>
 
-    <p><strong>Copilot inside VS Code &mdash; governed in CI, not yet at edit time.</strong> Copilot's inline suggestions enter the buffer through the editor itself, not as tool calls Mneme can intercept. Until a native Copilot integration lands, the enforcement point for Copilot-generated code is the <a href="/integrations/github-actions/">GitHub Actions gate</a>: <code>mneme check</code> runs against every PR diff and blocks merges that violate recorded decisions. The diff doesn't care which agent wrote it.</p>
+    <p><strong>Copilot inside VS Code: checked in CI.</strong> Mneme has no Copilot adapter, so it does not check Copilot's suggestions or agent edits as they happen. The <a href="/integrations/github-actions/">GitHub Actions workflow</a> runs <code>mneme check</code> on the files each pull request changes, whichever tool wrote them. In strict mode a violation fails the job. Make the job a required check to block the merge.</p>
 
     <div class="callout">
-      <p><strong>Mneme governs the agent, not the editor.</strong> The PreToolUse hook fires on the tool call &mdash; not on the keystroke. Anything Claude Code edits passes through; anything Copilot or a human types directly into the buffer is caught at the CI gate instead.</p>
+      <p><strong>Mneme governs the agent, not the editor.</strong> The PreToolUse hook fires on the tool call, not on the keystroke. Edits Claude Code makes with its file tools are checked before they are saved; anything Copilot or a person writes is checked in CI instead.</p>
     </div>
 
     <h2>Install</h2>
@@ -438,7 +438,7 @@
       </li>
       <li>
         <strong>Verify inside VS Code</strong>
-        <p>Open the project in VS Code, open the integrated terminal, run <code>claude</code>, and ask the agent to edit a file in a way that violates a recorded decision. The hook should block the edit and surface the decision id back to Claude Code &mdash; visible directly in the VS Code terminal pane.</p>
+        <p>Open the project in VS Code, open the integrated terminal, run <code>claude</code>, and ask the agent to edit a file in a way that violates a recorded decision. The hook should block the edit and surface the decision id back to Claude Code, visible directly in the VS Code terminal pane.</p>
       </li>
     </ol>
 
@@ -448,28 +448,28 @@
     <p>There is no difference from Mneme's point of view. The hook reads <code>$PATH</code> and <code>.claude/settings.json</code> from the environment Claude Code is launched in. If <code>mneme-hook</code> is on <code>$PATH</code> in the VS Code integrated terminal (run <code>where mneme-hook</code> to confirm on Windows, <code>which mneme-hook</code> on macOS / Linux), the hook fires.</p>
 
     <h3>Remote-SSH and WSL</h3>
-    <p>VS Code's Remote-SSH and WSL workflows put Claude Code inside the remote environment. Install <code>mneme</code> in that same environment &mdash; not on the local Windows host &mdash; and the hook works identically. The <code>.mneme/project_memory.json</code> file lives in the repository, so it travels with the project regardless of where the agent runs.</p>
+    <p>VS Code's Remote-SSH and WSL workflows put Claude Code inside the remote environment. Install <code>mneme</code> in that same environment, not on the local Windows host, and the hook works identically. The <code>.mneme/project_memory.json</code> file lives in the repository, so it travels with the project regardless of where the agent runs.</p>
 
     <h3>Multiple workspaces, one decision corpus</h3>
     <p>VS Code multi-root workspaces with several repos behave fine: the hook resolves <code>.mneme/project_memory.json</code> from the file being edited, walking up to the nearest ancestor. Each repo can have its own corpus, and Claude Code's edits are checked against the right one regardless of which folder is focused.</p>
 
     <h2>Why not a VS Code extension instead?</h2>
 
-    <p>A VS Code extension would only see what the user types directly into the editor. The interesting volume &mdash; the AI-generated edits worth governing &mdash; arrives as agent tool calls, not as keystrokes. Intercepting at the agent's PreToolUse layer is both more precise and more general: the same enforcement runs in any editor that hosts the agent, not just VS Code.</p>
+    <p>A VS Code extension would only see what the user types directly into the editor. An agent's edits arrive as tool calls, not as keystrokes. Intercepting at the agent's PreToolUse layer is both more precise and more general: the same enforcement runs in any editor that hosts the agent, not just VS Code.</p>
 
-    <p>For Copilot specifically, that calculus may shift &mdash; Copilot's inline suggestions don't expose a tool-call layer the way Claude Code does, and a VS Code extension may be the right surface for that case. That's on the roadmap. Today, CI carries Copilot enforcement; the editor-time hook carries Claude Code.</p>
+    <p>Copilot is covered in CI. Mneme has no Copilot adapter or VS Code extension, and neither is on the <a href="/roadmap/">roadmap</a>.</p>
 
     <h2>FAQ</h2>
 
     <div class="faq-list">
       <details class="faq-item">
         <summary>Does Mneme HQ govern Copilot suggestions in VS Code today?</summary>
-        <div class="faq-body">Not yet. Copilot inline suggestions land in the editor through a different surface than Claude Code's tool calls, so the PreToolUse hook does not intercept them. Mneme catches Copilot-generated code at the next layer: the <a href="/integrations/github-actions/">GitHub Actions enforcement gate</a> on every PR diff. A native Copilot integration is on the roadmap; until then, CI is the enforcement point for Copilot output.</div>
+        <div class="faq-body">No. Mneme has no Copilot adapter, and none is on the roadmap. Its Claude Code hook does not see Copilot's inline suggestions or agent edits. Mneme checks Copilot's changes in CI, when they reach a pull request: the <a href="/integrations/github-actions/" style="color:var(--accent);">GitHub Actions workflow</a> runs mneme check on the changed files, and in strict mode a violation fails the job.</div>
       </details>
 
       <details class="faq-item">
         <summary>Do I install a VS Code extension to enable Mneme?</summary>
-        <div class="faq-body">No. Mneme runs as a Claude Code PreToolUse hook configured in <code>.claude/settings.json</code> &mdash; the hook fires regardless of whether Claude Code is launched from the VS Code integrated terminal, the standalone terminal, or any other host. There is no Mneme VS Code extension to install.</div>
+        <div class="faq-body">No. Mneme runs as a Claude Code PreToolUse hook configured in <code>.claude/settings.json</code>. The hook fires regardless of whether Claude Code is launched from the VS Code integrated terminal, the standalone terminal, or any other host. There is no Mneme VS Code extension to install.</div>
       </details>
 
       <details class="faq-item">
@@ -479,7 +479,7 @@
 
       <details class="faq-item">
         <summary>Why route enforcement through Claude Code instead of VS Code directly?</summary>
-        <div class="faq-body">VS Code does not generate code on its own &mdash; humans and AI agents do. Mneme governs the agent. Claude Code exposes a PreToolUse hook that intercepts Edit and Write calls before disk; that is the deterministic enforcement point. A VS Code-level extension would only see what the user types directly, missing the bulk of AI-generated change.</div>
+        <div class="faq-body">VS Code does not generate code on its own; people and AI agents do. Mneme governs the agent. Claude Code exposes a PreToolUse hook that intercepts Edit and Write calls before disk; that is the deterministic enforcement point. A VS Code-level extension would only see what the user types directly, missing the bulk of AI-generated change.</div>
       </details>
     </div>
 
