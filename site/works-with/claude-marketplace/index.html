@@ -76,12 +76,12 @@
           {
             "@type": "Question",
             "name": "Is Mneme part of the Claude Marketplace?",
-            "acceptedAnswer": {"@type": "Answer", "text": "Mneme is not one of the partner products in the marketplace, and it has no integration with them. It has an open-source plugin for Claude Code, installed from Claude's plugin directory. For code written by any other Claude-powered tool, the check runs in CI on the pull request."}
+            "acceptedAnswer": {"@type": "Answer", "text": "Mneme is not one of the partner products in the marketplace, and it has no integration with them. It has an open-source plugin for Claude Code, installed from Claude's plugin directory. For code written by any other Claude-powered tool, the check runs in CI on the pull request. Agents built with the Claude Agent SDK can also use Mneme's adapter."}
           },
           {
             "@type": "Question",
             "name": "What does the Claude Marketplace cover that Mneme does not?",
-            "acceptedAnswer": {"@type": "Answer", "text": "The marketplace offers plugins, partner products such as code review and knowledge-work agents, and service partners. Mneme does one job next to those: it checks code against the architecture decisions recorded in your repository."}
+            "acceptedAnswer": {"@type": "Answer", "text": "The marketplace offers plugins, agents and products from partners, and service partners. Mneme does one job next to those: it checks code against the architecture decisions recorded in your repository."}
           },
           {
             "@type": "Question",
@@ -234,7 +234,7 @@
 <section class="hero">
   <div class="hero-eyebrow">Works alongside &middot; Claude Marketplace</div>
   <h1>Architectural Governance for Claude-Powered Development Workflows</h1>
-  <p class="hero-sub">The Claude Marketplace is where teams find Claude plugins, partner products and service partners. Mneme checks the code those tools produce against your recorded architecture decisions: through hooks in Claude Code, and in CI on the pull request for everything else.</p>
+  <p class="hero-sub">If your team builds with Claude Code or products from the Claude Marketplace, Mneme can check the code against your recorded architecture decisions. In Claude Code it blocks an edit that breaks a rule. In CI it checks pull requests from any tool.</p>
   <div class="hero-ctas">
     <a href="https://github.com/MnemeHQ/mneme" class="cta-btn-outline">GitHub</a>
     <a href="/integrations/claude-code/" class="btn-secondary">Claude Code integration</a>
@@ -242,54 +242,45 @@
 </section>
 
 <section class="section narrow">
-  <h2>The emerging Claude-powered ecosystem</h2>
-  <p>Teams building software with Claude tend to combine several kinds of tool. Some of them, such as Hebbia, Legora and CodeRabbit, are partner products in the marketplace:</p>
+  <h2>What the marketplace offers</h2>
+  <p>The Claude Marketplace has three parts:</p>
   <ul>
-    <li><strong>Coding environments</strong>: sandboxed runtimes and IDE agents</li>
-    <li><strong>Memory and context</strong>: repository indexing and retrieval</li>
-    <li><strong>Orchestration</strong>: knowledge workflows and multi-agent coordination (e.g. Hebbia, Legora)</li>
-    <li><strong>Review and verification</strong>: checks on the pull request (e.g. CodeRabbit)</li>
+    <li><strong>Plugins</strong> that add skills, commands and tools to Claude</li>
+    <li><strong>Agents and products</strong> from partners, such as the code review tool CodeRabbit</li>
+    <li><strong>Service partners</strong>, firms that help a company adopt Claude</li>
   </ul>
-  <p>Mneme occupies a different layer: <a href="/concepts/architectural-governance/">architectural governance</a>. It keeps the team&rsquo;s decisions in the repository and checks code against them. Mneme has no integration with the partner products themselves.</p>
-  <div class="layer-stack">
-    <div class="layer-row"><div class="layer-name">Coding environments</div><div class="layer-vendors">IDE agents, sandboxed runtimes</div></div>
-    <div class="layer-row"><div class="layer-name">Memory / context</div><div class="layer-vendors">Codebase indexes, retrieval pipelines</div></div>
-    <div class="layer-row"><div class="layer-name">Orchestration</div><div class="layer-vendors">Hebbia, Legora, multi-agent workflows</div></div>
-    <div class="layer-row accent"><div class="layer-name">Architectural governance</div><div class="layer-vendors">Mneme: recorded decisions, checked in Claude Code and in CI</div></div>
-    <div class="layer-row"><div class="layer-name">Review / verification</div><div class="layer-vendors">CodeRabbit, other pull request checks, observability</div></div>
-  </div>
+  <p>Mneme has no integration with the partner products. It checks the code in your repository against decisions your team has written down, a job we call <a href="/concepts/architectural-governance/">architectural governance</a>.</p>
 </section>
 
 <section class="section narrow">
   <h2>When each check runs</h2>
-  <p>Review products work on a finished diff. In Claude Code, Mneme checks an edit before the file is saved. In CI, it checks the pull request, alongside review.</p>
+  <p>A Mneme rule usually comes from an architecture decision record (ADR). Most rules forbid exact text, such as an import or a call. A file that breaks a rule is caught at one of these points:</p>
   <div class="contrast">
     <div class="pane teal">
-      <h4>On the pull request</h4>
+      <h4>During a Claude Code session</h4>
       <ul>
-        <li>Code review, by people and review products</li>
-        <li><code>mneme check</code> in CI, on every changed file</li>
+        <li>An Edit, Write or MultiEdit call that breaks a rule is blocked before the file is saved.</li>
+        <li>When Claude finishes a turn, Mneme checks every changed file. This catches files written by shell commands.</li>
       </ul>
     </div>
     <div class="pane accent">
-      <h4>During a Claude Code session</h4>
+      <h4>On the pull request</h4>
       <ul>
-        <li>Edit, Write and MultiEdit calls, before the file is saved</li>
-        <li>All changed files, when Claude finishes a turn</li>
+        <li><code>mneme check</code> reads each changed file, whichever tool wrote it.</li>
+        <li>A violation fails the CI job. Make the job a required check to block the merge.</li>
       </ul>
     </div>
   </div>
-  <p>Most files written by shell commands reach disk first. The end-of-turn check in Claude Code covers those.</p>
+  <p>This describes strict mode, the default. In warn mode Mneme reports a violation without blocking it.</p>
 </section>
 
 <section class="section narrow">
-  <h2>Works alongside Claude workflows</h2>
-  <p>Four parts of Mneme matter to a team working with Claude:</p>
+  <h2>What Mneme ships for Claude users</h2>
   <div class="adjacency-grid">
     <a href="/integrations/claude-code/" class="adjacency-card">
       <div class="adjacency-card-eyebrow">Shipped</div>
       <h3>Claude Code hooks</h3>
-      <p><code>PreToolUse</code> checks edits before they are saved. <code>SessionStart</code> and <code>Stop</code> let Mneme check the whole turn&rsquo;s changes.</p>
+      <p>The plugin uses three hooks: <code>PreToolUse</code> before an edit is saved, <code>SessionStart</code> to record the starting state, and <code>Stop</code> when Claude finishes a turn.</p>
     </a>
     <a href="/integrations/github-actions/" class="adjacency-card">
       <div class="adjacency-card-eyebrow">Shipped &middot; reference workflow</div>
@@ -299,31 +290,23 @@
     <a href="/integrations/claude-agent-sdk/" class="adjacency-card">
       <div class="adjacency-card-eyebrow">Shipped</div>
       <h3>Claude Agent SDK</h3>
-      <p>For agents you build yourself. Adds relevant decisions when a task starts and checks proposed file changes before they land.</p>
+      <p>For agents you build yourself. Adds relevant decisions when a task starts and checks proposed file changes before they are written.</p>
     </a>
     <a href="/integrations/adr-import/" class="adjacency-card">
       <div class="adjacency-card-eyebrow">Decision corpus</div>
       <h3>ADR import</h3>
-      <p>Reads the architecture decision records (ADRs) you already have. The ones that declare a rule can be checked.</p>
+      <p>Reads the ADRs you already have. The ones that declare a rule can be checked.</p>
     </a>
   </div>
 </section>
 
 <section class="section narrow">
-  <h2>Why governance matters at agent scale</h2>
-  <p>When several people and agents work on one codebase, these problems get more common:</p>
-  <ul>
-    <li><strong>Architectural drift</strong>: each agent makes a reasonable local choice, and together they make the system inconsistent</li>
-    <li><strong>Multi-agent inconsistency</strong>: one agent&rsquo;s output contradicts another&rsquo;s on the same surface</li>
-    <li><strong>Long-running workflows</strong>: an instruction given early in the session loses influence later</li>
-    <li><strong>Prompt entropy</strong>: rules that worked in one session are missing from the next</li>
-    <li><strong>Governance propagation gaps</strong>: a rule set up in one tool is absent from another</li>
-  </ul>
-  <p>Mneme keeps the decisions in the repository, so every pull request is checked against the same rules, whichever tool wrote the code.</p>
+  <h2>Why keep the decisions in the repository</h2>
+  <p>An instruction typed into one Claude session is gone in the next, and a rule set up in one tool is missing from the others. Decisions stored in the repository don&rsquo;t depend on either. Every pull request is checked against the same rules.</p>
 </section>
 
 <div class="cta-band">
-  <h2>Protect architectural decisions before drift reaches production</h2>
+  <h2>Get started</h2>
   <p>Mneme is open source. Start with the Claude Code plugin, and add the CI check to cover code from other tools.</p>
   <div class="cta-band-buttons">
     <a href="https://github.com/MnemeHQ/mneme" class="cta-btn-outline">GitHub</a>

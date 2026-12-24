@@ -85,7 +85,7 @@
           {
             "@type": "Question",
             "name": "Where does architectural drift typically emerge with autonomous agents?",
-            "acceptedAnswer": {"@type": "Answer", "text": "Multi-repo edits, dependency introduction, framework leakage, undocumented conventions, and inconsistent remediation patterns. Each is a place a small local decision becomes a system-wide deviation when the agent runs at scale."}
+            "acceptedAnswer": {"@type": "Answer", "text": "Common places are new dependencies, imports that cross an internal boundary, and conventions that were never written down. Mneme's CI check catches the ones you have written as a rule."}
           },
           {
             "@type": "Question",
@@ -246,71 +246,49 @@
 </section>
 
 <section class="section narrow">
-  <h2>What Devin changes operationally</h2>
-  <p>Devin and other autonomous coding agents move the work from <em>suggestion</em> to <em>delegated execution</em>. A developer used to read each line. Now they review the outcome of a task that may span dozens of files and several runtime actions. That changes what infrastructure is required around the agent.</p>
-  <p>Nobody is reading each line as it is written, so the architecture decisions have to be recorded where a check can apply them.</p>
+  <h2>What changes when Devin writes the code</h2>
+  <p>You give Devin a task and review the result, which may touch dozens of files. A rule that relies on someone reading every changed line will sometimes be missed. Mneme moves that part into CI, for decisions you can write as a rule.</p>
 </section>
 
 <section class="section narrow">
-  <h2>Why autonomous execution increases governance pressure</h2>
-  <p>An autonomous agent doing real work compounds three problems at once:</p>
-  <ul>
-    <li><strong>Throughput</strong>: more code, more PRs, more files touched per unit time</li>
-    <li><strong>Scope</strong>: multi-file, multi-repo, multi-tool changes in a single task</li>
-    <li><strong>Continuity</strong>: long-running sessions with remediation loops that themselves modify the codebase</li>
-  </ul>
-  <p>None of those are bad in themselves. They are exactly what makes autonomous agents valuable. They also mean that any architectural rule which depends on a human reading each change before it lands quietly stops being enforced.</p>
-</section>
-
-<section class="section narrow">
-  <h2>Where architectural drift emerges</h2>
-  <p>Drift tends to appear in these places when nothing checks an agent&rsquo;s changes against the team&rsquo;s decisions. Mneme&rsquo;s check covers the ones you can write as a rule, such as a forbidden import or call:</p>
+  <h2>What the check can catch</h2>
+  <p>Most Mneme rules forbid exact text, such as an import or a call. A rule can be limited to some folders.</p>
   <div class="drift-grid">
     <div class="drift-card">
-      <div class="drift-card-eyebrow">Multi-repo edits</div>
-      <h3>Cross-repo drift</h3>
-      <p>The agent makes a locally-rational change in one repo that breaks an invariant in another. No single reviewer sees both sides.</p>
-    </div>
-    <div class="drift-card">
-      <div class="drift-card-eyebrow">Dependency introduction</div>
+      <div class="drift-card-eyebrow">Caught by a rule</div>
       <h3>Forbidden dependencies</h3>
-      <p>Libraries the team has explicitly deprecated reappear in agent-generated code because the deprecation lived in an ADR the agent never read.</p>
+      <p>Devin imports a library your team decided against. A rule that forbids the import fails the check.</p>
     </div>
     <div class="drift-card">
-      <div class="drift-card-eyebrow">Framework leakage</div>
-      <h3>Framework boundary crossings</h3>
-      <p>Internal abstractions leak into surfaces they were never meant to touch.</p>
+      <div class="drift-card-eyebrow">Caught by a rule</div>
+      <h3>Crossed boundaries</h3>
+      <p>Code in one layer imports an internal module it shouldn&rsquo;t use. A rule on that import, limited to that layer&rsquo;s folders, fails the check.</p>
     </div>
     <div class="drift-card">
-      <div class="drift-card-eyebrow">Undocumented conventions</div>
-      <h3>Tribal-knowledge violations</h3>
-      <p>The senior engineer remembers why a pattern exists. The agent has no record of it unless someone writes it down.</p>
+      <div class="drift-card-eyebrow">Needs a rule first</div>
+      <h3>Unwritten conventions</h3>
+      <p>If the reason for a pattern is only in a senior engineer&rsquo;s head, neither Devin nor Mneme can follow it. Record the decision and give it a rule.</p>
     </div>
     <div class="drift-card">
-      <div class="drift-card-eyebrow">Remediation patterns</div>
-      <h3>Inconsistent fixes</h3>
-      <p>The same problem gets a different fix each time it appears, depending on which agent ran and what context it had. Long-term, the codebase loses coherence.</p>
-    </div>
-    <div class="drift-card">
-      <div class="drift-card-eyebrow">Provenance loss</div>
-      <h3>Which decision was applied?</h3>
-      <p>After the fact, nobody can reconstruct which architectural decisions the agent considered, which it overrode, and which it never saw.</p>
+      <div class="drift-card-eyebrow">Left to review</div>
+      <h3>Design judgment</h3>
+      <p>People still decide whether the approach is right, and whether a change here breaks something in another repository.</p>
     </div>
   </div>
 </section>
 
 <section class="section narrow">
-  <h2>How Mneme fits into agent workflows</h2>
+  <h2>How Mneme fits into a Devin workflow</h2>
   <p>Mneme does not run inside Devin. Devin documents its own hooks, but Mneme has no adapter for them. The check runs in your CI, on the pull request Devin opens.</p>
   <ul>
-    <li><strong>Import your decisions</strong>: Mneme reads the architecture decision records (ADRs) you already have. The ones that declare a rule, such as a forbidden call, can be checked.</li>
-    <li><strong>Check every pull request</strong>: <code>mneme check</code> runs on the changed files, whichever agent wrote them. The same files and rules always give the same result.</li>
+    <li><strong>Import your decisions</strong>: Mneme reads the architecture decision records (ADRs) you already have. The ones that declare a rule can be checked.</li>
+    <li><strong>Check every pull request</strong>: <code>mneme check</code> reads each changed file in full, whichever agent wrote it. In strict mode, the default, a violation fails the job. In warn mode it is only reported.</li>
   </ul>
 </section>
 
 <section class="section narrow">
   <h2>What the CI check adds to code review</h2>
-  <p>Both happen on the pull request. They answer different questions.</p>
+  <p>Both happen on the pull request.</p>
   <div class="contrast">
     <div class="pane teal">
       <h4>Code review</h4>
@@ -329,7 +307,7 @@
       </ul>
     </div>
   </div>
-  <p>The check takes the repeated comments about settled decisions out of review. Reviewers still judge everything a rule can&rsquo;t express.</p>
+  <p>Reviewers no longer have to repeat comments about decisions that have a rule.</p>
 </section>
 
 <section class="section narrow">
@@ -338,15 +316,15 @@
   <div class="workflow-steps">
     <div class="step accent"><div class="step-num">01</div><div class="step-body"><strong>Devin starts the task</strong><span>It receives the issue, plans the work and edits files.</span></div></div>
     <div class="step"><div class="step-num">02</div><div class="step-body"><strong>Devin opens a pull request</strong><span>Mneme has not checked anything up to this point.</span></div></div>
-    <div class="step"><div class="step-num">03</div><div class="step-body"><strong>The CI job runs <code>mneme check</code></strong><span>It checks each changed file against the recorded rules. In strict mode a violation fails the job, and the log shows the decision and the rule.</span></div></div>
+    <div class="step"><div class="step-num">03</div><div class="step-body"><strong>The CI job runs <code>mneme check</code></strong><span>It checks each changed file against the recorded rules. If one is broken, the job fails and the log shows the decision and the rule.</span></div></div>
     <div class="step"><div class="step-num">04</div><div class="step-body"><strong>The change is fixed, or the decision is updated</strong><span>If the job is a required status check, the pull request can&rsquo;t merge until it passes.</span></div></div>
     <div class="step accent"><div class="step-num">05</div><div class="step-body"><strong>A person reviews the pull request</strong><span>The reviewer looks at whether the approach is right.</span></div></div>
   </div>
 </section>
 
 <section class="section narrow">
-  <h2>Works alongside the rest of the agent ecosystem</h2>
-  <p>The decisions live in the repository, so the CI check applies the same rules whether the change came from Devin, Claude Code or Cursor. How early a violation is caught depends on the agent.</p>
+  <h2>Coverage for other agents</h2>
+  <p>The decisions live in the repository, so the CI check applies the same rules whether the change came from Devin, Claude Code or Cursor. Claude Code can also be checked before a file is saved.</p>
   <div class="adjacency-grid">
     <a href="/integrations/claude-code/" class="adjacency-card">
       <div class="adjacency-card-eyebrow">Shipped</div>
@@ -364,16 +342,16 @@
       <p>A workflow you copy into your repository. This is the path that covers Devin.</p>
     </a>
     <a href="/works-with/" class="adjacency-card">
-      <div class="adjacency-card-eyebrow">Ecosystem</div>
-      <h3>Devin alongside the rest</h3>
+      <div class="adjacency-card-eyebrow">Full list</div>
+      <h3>Status by agent</h3>
       <p>The other coding agents and frameworks, with the status of each.</p>
     </a>
   </div>
 </section>
 
 <div class="cta-band">
-  <h2>Architectural governance for autonomous coding workflows</h2>
-  <p>Mneme is open source. To cover Devin, add the GitHub Actions workflow to the repository Devin works in.</p>
+  <h2>Add the check to Devin&rsquo;s repository</h2>
+  <p>Copy the <a href="/integrations/github-actions/">GitHub Actions workflow</a> into the repository Devin works in. Mneme is open source.</p>
   <div class="cta-band-buttons">
     <a href="https://github.com/MnemeHQ/mneme" class="cta-btn-outline">GitHub</a>
     <a href="/insights/devin-ai-software-engineer-governance/" class="btn-secondary">Read the analysis</a>
