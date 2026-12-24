@@ -194,6 +194,7 @@
   <link rel="stylesheet" href="/assets/css/diagrams-v2.css">
   <link rel="stylesheet" href="/assets/css/home-v3.css">
   <link rel="stylesheet" href="/assets/css/surface-home-v1.css?v=20261210a">
+  <link rel="stylesheet" href="/assets/css/home-install-v1.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -314,6 +315,27 @@
 
 <main id="main-content" tabindex="-1">
 
+  <!-- Copy buttons: say "Copied" only when the copy worked, and announce the result -->
+  <span id="hm-copy-status" class="hmi-sr" role="status"></span>
+  <script>
+  function hmCopy(btn, text) {
+    var label = btn.dataset.label || (btn.dataset.label = btn.textContent);
+    var status = document.getElementById('hm-copy-status');
+    function done(message) {
+      btn.textContent = status.textContent = message;
+      clearTimeout(btn.hmTimer);
+      btn.hmTimer = setTimeout(function () { btn.textContent = label; status.textContent = ''; }, 1600);
+    }
+    function failed() {
+      done('Copy failed');
+      var full = btn.closest('.hmi-agent') && btn.classList.contains('hm-btn') && document.querySelector('.hmi-full');
+      if (full) full.open = true; // show the prompt so it can be copied by hand
+    }
+    if (!navigator.clipboard) return failed();
+    navigator.clipboard.writeText(text).then(function () { done('Copied'); }, failed);
+  }
+  </script>
+
   <!-- HERO: install first, then one example verdict -->
   <section class="hm-hero hm-hero-minimal hm3-hero" aria-labelledby="home-title">
     <div class="hm-hero-inner">
@@ -326,10 +348,11 @@
           <a class="hm-btn" href="/demo/architectural-drift/" data-cta-intent="demo" data-cta-position="hero" data-cta-component="hero_cluster">See Mneme block a violation</a>
         </div>
         <div class="hm3-cmd" id="install" aria-label="Install command">
-          <code>pip install "mneme-hq>=0.12.1"</code>
+          <code>pipx install "mneme-hq==0.12.1"</code>
           <button type="button" data-code-copy
-                  onclick="navigator.clipboard.writeText('pip install &quot;mneme-hq>=0.12.1&quot;');this.textContent='Copied';setTimeout(()=>this.textContent='Copy',1600);">Copy</button>
+                  onclick="hmCopy(this,'pipx install &quot;mneme-hq==0.12.1&quot;')">Copy</button>
         </div>
+        <a class="hm3-more hmi-hero-link" href="#install-options" data-cta-intent="setup" data-cta-position="hero" data-cta-component="inline_link">Or ask your coding agent to install it &darr;</a>
         <p class="hm3-meta">Open source · MIT licensed</p>
       </div>
 
@@ -425,6 +448,55 @@
       </figure>
       <p class="hm3-links"><a class="hm3-more" href="/docs/how-enforcement-works/">How enforcement works &rarr;</a> <a class="hm3-more" href="/docs/mcp/">MCP server &rarr;</a></p>
       <p class="hm3-domains">Today Mneme checks application architecture. Infrastructure and runtime decisions are research directions, not shipped features. <a class="hm3-more" href="/concepts/decision-engineering/#decision-domains">Application, infrastructure and runtime &rarr;</a></p>
+    </div>
+  </section>
+
+  <!-- INSTALL: the setup prompt is the one on /docs/#agent-assisted-setup; keep the two identical -->
+  <section class="hm3-section" id="install-options" aria-labelledby="install-title">
+    <div class="hm-shell">
+      <div class="hm-section-label">Install</div>
+      <h2 class="hm3-title" id="install-title">Install Mneme with your coding agent.</h2>
+      <div class="hmi-grid">
+        <div class="hmi-agent">
+          <span class="hmi-tag">Claude Code, Codex or another local agent</span>
+          <p class="hmi-quote">&ldquo;Set up Mneme in this repository without enabling blocking enforcement&hellip;&rdquo;</p>
+          <p class="hmi-note">Paste the full prompt into your agent. It asks the agent to install Mneme, run setup to create one file in your repository, then stop before adding hooks or rules.</p>
+          <button type="button" class="hm-btn hm-btn-primary" data-code-copy data-copy-text="agent-assisted Mneme setup prompt"
+                  onclick="hmCopy(this,document.getElementById('home-setup-prompt').textContent.trim())">Copy setup prompt</button>
+          <details class="hmi-full"><summary>Read the full prompt</summary>
+<pre id="home-setup-prompt">Set up Mneme in this repository without enabling blocking enforcement.
+
+- Install with `pipx install "mneme-hq==0.12.1"`.
+- Run `mneme setup`.
+- Identify the coding harnesses Mneme detects.
+- For the harness I am currently using, read Mneme's official integration instructions at https://mnemehq.com/integrations/ and summarize the configuration and trust steps.
+- Do not modify harness configuration or install or load hooks or plugins. Preserve all existing agent configuration.
+- Do not activate blocking protection.
+- Verify the installation and show me every file changed.
+- If hooks, plugins, or other executable integrations require approval or trust, stop before approving them and tell me exactly what I need to review.</pre>
+          </details>
+          <div class="hmi-terminal"><span class="hmi-tag">Or use the terminal</span>
+            <div class="hm3-cmd"><code>pipx install "mneme-hq==0.12.1"</code>
+              <button type="button" data-code-copy aria-label="Copy the pipx install command"
+                      onclick="hmCopy(this,'pipx install &quot;mneme-hq==0.12.1&quot;')">Copy</button></div>
+            <p class="hmi-then">Then run <code>mneme setup</code> in your repository.</p>
+          </div>
+        </div>
+        <div class="hmi-next">
+          <h3 class="hmi-next-title">Then turn on checks</h3>
+          <ol class="hmi-ways">
+            <li><span class="hmi-tag">Your first rule</span>
+              <p>Turn one of your ADRs into a rule Mneme can check.</p>
+              <a class="hm3-more" href="/docs/how-to/install-mneme-and-activate-protection/" data-cta-intent="setup" data-cta-position="mid" data-cta-component="install_module">Turn on your first rule &rarr;</a></li>
+            <li><span class="hmi-tag">In your agent</span>
+              <p>Block file edits that break the rule.</p>
+              <span class="hm3-links"><a class="hm3-more" href="/setup/claude-code/" data-cta-intent="setup" data-cta-position="mid" data-cta-component="install_module">Claude Code setup &rarr;</a> <a class="hm3-more" href="/setup/codex-cli/" data-cta-intent="setup" data-cta-position="mid" data-cta-component="install_module">Codex CLI setup &rarr;</a></span></li>
+            <li><span class="hmi-tag">On pull requests</span>
+              <p>Use GitHub Actions or GitLab CI to fail pull requests that break the rule.</p>
+              <a class="hm3-more" href="/setup/ci/" data-cta-intent="setup" data-cta-position="mid" data-cta-component="install_module">CI setup &rarr;</a></li>
+          </ol>
+        </div>
+      </div>
     </div>
   </section>
 
