@@ -1,6 +1,6 @@
 # Scope brief: Post-Architecture Trends Assessment
 
-Status: **built** (PR #520), not yet published
+Status: **built** (PR #520, merged 2026-12-25)
 
 | Field | Value |
 |---|---|

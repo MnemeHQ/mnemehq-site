@@ -15,7 +15,7 @@ not every chat in the project.
 
 | Scope chat (ChatGPT title) | Scoped | Shipped as | PR | Merged |
 |---|---|---|---|---|
-| Post-Architecture Trends Assessment | 2026-12-24 | `software-architecture-trends-2027` | [#520](https://github.com/MnemeHQ/mnemehq-site/pull/520) | not yet merged |
+| Post-Architecture Trends Assessment | 2026-12-24 | `software-architecture-trends-2027` | [#520](https://github.com/MnemeHQ/mnemehq-site/pull/520) | 2026-12-25 |
 | ***Post-MCP Agentic SDLC Scope | 2026-09-17 | `agentic-change-management-needs-a-decision-layer` | [#136](https://github.com/MnemeHQ/mnemehq-site/pull/136) | 2026-09-17 |
 | ***Post-FDE Decision Layer Article | 2026-09-15 | `forward-deployed-architects-need-a-decision-layer` + FDE supporting cluster (4 pages) | [#132](https://github.com/MnemeHQ/mnemehq-site/pull/132) | 2026-09-15 |
 | ***Post-FDE ICP Content Cluster | 2026-09-15 | `most-valuable-ai-dataset-decisions-already-made`, `agent-economy-needs-decision-infrastructure`, + FDE cluster pages | [#129](https://github.com/MnemeHQ/mnemehq-site/pull/129) | 2026-09-15 |
