@@ -1,6 +1,6 @@
 # Scope brief: Post-Scope SEO Articles (Boris Cherny item)
 
-Status: **gathered, not built** (waiting for the owner's decision)
+Status: **built, not queued** (PR #524; the owner approved the angle on 2026-12-26, publishing not yet approved)
 
 | Field | Value |
 |---|---|
@@ -20,12 +20,12 @@ Status: **gathered, not built** (waiting for the owner's decision)
 | Report-anchored (ADR-015) | no. The source is an untitled X thread, so the title leads with the author and topic people search for. |
 | Topic hub | ai-coding-agents |
 | Content type (`--type`) | Analysis |
-| OG headline | Claude Code Projects Skip Your Repo Hooks (7 words) |
+| OG headline | Project Cloud Threads Skip Your Repo Hooks (7 words; changed after the audit, because threads run on your own computer do use hooks) |
 | Editorial gate | **pass after re-angle**: named-source entry point, plus a practical detail that the recaps we checked skip or mention only in passing. A plain list of the 12 tips would fail (see Cannibalisation). |
 | Five questions | Changed: Cherny moved from parallel terminal sessions to Projects running in the cloud. Matters: teams will copy the workflow. Breaks: cloud threads in a project load `CLAUDE.md` but not the hooks or permission rules in `.claude/settings.json`. Do: list the rules that depend on those settings, then move the ones that must hold to a required CI check. Governance: a check on the pull request applies wherever the agent ran. |
 | Cannibalisation | See below. Verdict: **re-angle** |
 | Cross-links | `claude-code-review-trusted-decision-boundary`, `claude-code-self-hosted-environments-architectural-governance`, `loop-engineering-is-not-new`; also `/setup/claude-code/` |
-| Publish date | set at build time. PR #503 is still queued, and only one insight publishes per day. |
+| Publish date | 2026-12-27 in the manifest. PR #503 is still queued ahead of it, and only one insight publishes per day. |
 
 ### Cannibalisation
 
@@ -41,14 +41,15 @@ Status: **gathered, not built** (waiting for the owner's decision)
 
 | Check | Result |
 |---|---|
-| stop-slop score (/50, pass >= 35) | |
-| `lint_prose.py` | errors: ; warnings fixed or justified: |
-| Cold read: thesis as restated | |
-| Cold read: unclear terms, and how resolved | |
+| stop-slop score (/50, pass >= 35) | 41 |
+| `lint_prose.py` | errors: 0; body warnings: 0. The built page has one, for "CLAUDE" in the file name `CLAUDE.md`, which is not an acronym. |
+| Cold read: thesis as restated | Claude Code Projects runs work in cloud threads that skip your repository's hooks and permission rules, so rules that must hold belong in a required CI check, not only in instructions. |
+| Cold read: unclear terms, and how resolved | Projects, Remote Control, permission rules, ordinary cloud session and active rule are now explained in the text. |
+| Claim audit | Three independent passes. Nine wording fixes, then one wrong attribution, then one typo and no factual findings. All applied. |
 
 ## Agreed scope
 
-The chat proposed "Boris Cherny's 12 Claude Code Tips: December 2026 vs January Setup". This brief recommends a narrower angle, which the owner has not approved yet.
+The chat proposed "Boris Cherny's 12 Claude Code Tips: December 2026 vs January Setup". This brief recommends a narrower angle, which the owner approved on 2026-12-26.
 
 **Thesis:** Cherny's new workflow moves the work to cloud Projects. If you copy it, the hooks and permission rules in your repository's `.claude/settings.json` don't come with you, so rules that must hold need a check on the pull request.
 
@@ -83,7 +84,7 @@ The chat proposed "Boris Cherny's 12 Claude Code Tips: December 2026 vs January 
 | Claude does most code review, stewarding and PR approvals at Anthropic; he runs his reviews in CI | same thread, tip 9 | verified on X; company's own account |
 | Quote for the article, the only one: "keeping you in the loop on key architectural decisions" | same thread, tip 12 | verified on X |
 | January thread: posted 2026-01-02, 13 numbered tips; 5 terminal sessions | https://x.com/bcherny/status/2007179832300581177 | verified on X |
-| 5 to 10 web sessions; most sessions start in plan mode | same thread, tips 2 and 6 | verified on a mirror (threadreaderapp.com); recheck on X |
+| 5 to 10 web sessions; most sessions start in plan mode | same thread, tips 2 and 6 | verified on X |
 | PostToolUse formatting hook; most pre-allowed commands checked into `.claude/settings.json` | same thread, tips 9 and 10 | verified on X |
 | "2-3x" quality from verification | same thread, tip 13 | verified on X; his opinion, not a measurement. Leave out or say so. |
 | Cloud threads in a project load `CLAUDE.md`, but hooks in `.claude/settings.json` are not run and its permission rules are not applied | https://code.claude.com/docs/en/claude-projects ("What threads pick up from your repositories") | verified; also stated on the settings and cloud-environments pages |
@@ -125,5 +126,5 @@ None from the chat. Found while checking: `/integrations/claude-code/` and `/set
 
 ## Open questions
 
-1. Does the owner approve the narrower angle over the 12-tip recap?
-2. Should the Mneme plugin be tested in a project cloud thread before the article is built? The article can ship without it if it makes no claim.
+1. Publish date and go-ahead (owner).
+2. Whether Mneme's plugin hook runs in cloud threads is being scoped as a separate test. The article makes no claim about it.
