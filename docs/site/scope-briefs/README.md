@@ -55,6 +55,7 @@ Build by following the `publish-insight` skill ([`.claude/skills/publish-insight
 | [OKF architecture article scope](2026-09-01-okf-architecture-article-scope.md) | 2026-09-01 | update existing insight | built as an update (#266) |
 | [Writing ROI Content (backlog)](2026-09-08-writing-roi-content-backlog.md) | 2026-09-08 (updated 09-10) | insight cluster | resolved: pillar update (#255), 3 queued 11-03 to 11-05 (#258 to #260), rest dropped |
 | [Architecture Trends Assessment](2026-12-24-architecture-trends-assessment.md) | 2026-12-24 | insight | built, published 2026-12-25 (#520) |
+| [Boris Cherny's Claude Code workflow](2026-12-25-boris-cherny-claude-code-workflow.md) | 2026-12-25 | insight (re-angled); routines guide held | built, not queued (#524) |
 
 ## Decisions confirmed (2026-10-12, by TheoV823)
 
