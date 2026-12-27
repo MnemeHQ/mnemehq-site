@@ -6,7 +6,7 @@ Build by following the `publish-insight` skill ([`.claude/skills/publish-insight
 
 | Brief | Chat date (UTC created) | Kind | Status |
 |---|---|---|---|
-| [Market signal: AI governance roles cluster](2026-12-27-market-signal-ai-governance-roles-cluster.md) | 2026-12-27 | cluster: 2 new insights, 5 page updates | gathered, awaiting first-batch approval |
+| [Market signal: AI governance roles cluster](2026-12-27-market-signal-ai-governance-roles-cluster.md) | 2026-12-27 | cluster: 2 new insights, 5 page updates | first batch built, not merged or queued |
 | [Forrester Wave, agentic development platforms](2026-12-23-forrester-wave-agentic-development-platforms.md) | read 2026-12-23 | insight (report-anchored guide) | built, planned 12-24 (#502) |
 | [Developer survey on action approval](2026-12-23-developer-survey-action-approval.md) | read 2026-12-23 | insight (report-anchored research) | built, planned 12-25 (#503) |
 | [Assess OpenCodeReview Tech](2026-12-07-assess-opencodereview-tech.md) | 2026-12-07 | insight (report-anchored research) | built, queued 12-13 (#406) |

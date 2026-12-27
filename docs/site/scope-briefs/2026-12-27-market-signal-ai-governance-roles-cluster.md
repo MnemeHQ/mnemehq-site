@@ -1,6 +1,6 @@
 # Scope brief: Post-Market Signal Analysis
 
-Status: **gathered, not built**. Waiting for the owner to approve the first batch.
+Status: **first batch approved 2026-12-27 and built, not merged or queued**. See "First batch result".
 
 | Field | Value |
 |---|---|
@@ -126,7 +126,7 @@ Checked 2026-12-27.
 | 86% of organizations growing tech headcount (global); 93% in the US | same, and https://www.randstadusa.com/about/press-room/press-releases/ai-adoption-employers-grow-tech-workforce/ | verified |
 | 41% of US leaders rank system architecture and AI orchestration hardest to recruit | the US release above | verified, US only |
 | AI agent skills demand +1,300% | https://www.randstad.com/tech-talent-report-2026/ | verified as printed; the page gives no period or region, so do not use it without one |
-| The full Randstad report | behind a download form | **unverified**, not read. Read it before drafting page 1. |
+| The full Randstad report | behind a download form | not read. Page 1 says so and uses only the public releases and report page. |
 | Job postings for orchestration and governance roles, 2022 to 2026 (500, 357, 732, 1.6K, 7,954; +391%) | a screenshot in the chat, credited to Randstad through CNBC | **unverified. Do not use.** Not on either Randstad page or in either release. |
 | Draup: AI postings at banks +49% to 139,819; agent orchestration +1,721%; responsible AI +657%; AI governance +394%; risk management +359% | https://www.cnbc.com/2026/10/02/ai-redefining-wall-street-jobs.html | verified |
 | The +1,721% runs from 108 mentions to 1,967 | https://www.beri.net/article/bank-ai-hiring-agent-orchestration-job-postings-draup-governance-skills-salaries-reskill | verified on a secondary source. Always give the base with the percentage. |
@@ -147,7 +147,8 @@ Classed from published pages, not from a new product test. Check each against th
 | A typed rule, such as exact text that must not appear in certain paths, is checked in CI and in supported agents' hooks | SHIPPED, exact-text limits apply |
 | The output provides you with the decision behind a violation | SHIPPED |
 | Agents can propose decisions but cannot accept them through the MCP server | SHIPPED |
-| Mneme records who approved a decision, or tracks waivers | Not shipped; do not claim it. Use code-owner review. |
+| Mneme records who approved a decision | Not shipped; do not claim it. Use code-owner review. |
+| Mneme records waivers | Shipped (0.12.x): `mneme decision waive` stores requester, approver, reason and dates. The names are unverified claims, and `mneme check` still fails after a waiver. Corrected 2026-12-27; this row first said "not shipped". |
 | Mneme enforces segregation of duties or approval gates (implied on the live financial services page) | Not supported by the pages read; correct it in the page 5 update |
 | Mneme reduces the governance workload or the need to hire | CONCEPTUAL, no evidence; do not claim it |
 | Linking one decision version to controls across several platforms | CONCEPTUAL |
@@ -165,6 +166,19 @@ None beyond page 7, which follows `.claude/skills/publish-page/SKILL.md` (landin
 
 ## Open questions
 
-1. Approve the first batch: the financial services correction, then page 1, then page 3?
+1. ~~Approve the first batch?~~ Approved 2026-12-27.
 2. Page 2: update the existing hub, as recommended, or build a separate framework page as the chat proposed? A separate page would compete with the hub for the same query.
 3. The chat's five-year job-postings chart stays out unless its source is found. Is there a link to the original clip?
+
+## First batch result (2026-12-27)
+
+| Page | Branch | Slop score | Cold read | Claim audit |
+|---|---|---|---|---|
+| Financial services correction | `fix/financial-services-model-risk-guidance` | 36/50 after a rewrite (24 before) | pass | last blocker fixed with the auditor's text |
+| Randstad report response | `site/randstad-tech-talent-report-2026` | 36/50 | pass | last blocker (FAQ missing from the page) fixed |
+| AI governance roles guide | `site/ai-governance-roles-coding-agents` | 37/50 | pass | last blocker (FAQ missing from the page) fixed |
+
+- The July 2025 to July 2026 period for the 108% and 69% figures comes from IO+, not from Randstad's own pages.
+- Page 1 has no chart: the comparison is two numbers, and the text gives both.
+- The IBM chief AI officer article has no related-links slot, so neither page is linked from it.
+- Follow-up: `platform-engineering-enterprise-architecture-decisions` still says Mneme has no waiver record, which 0.12.x made untrue. `ai-governance-for-regulated-industries` and `ai-coding-agents-life-sciences-governance` overstate what decision memory and enforcement cover.
