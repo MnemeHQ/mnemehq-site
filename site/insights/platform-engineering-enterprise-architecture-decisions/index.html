@@ -81,7 +81,7 @@
       "description": "Architects decide. Platform teams run the controls. Record who may accept, revise or waive each decision, and measure coverage, waivers and intervention cost.",
       "url": "https://mnemehq.com/insights/platform-engineering-enterprise-architecture-decisions/",
       "datePublished": "2026-11-13",
-      "dateModified": "2026-11-13",
+      "dateModified": "2026-12-27",
       "author": {
         "@type": "Person",
         "name": "Theo Valmis",
@@ -115,7 +115,7 @@
           "name": "Who should be allowed to waive an architecture decision?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Whoever the decision's owners delegate that authority to, within stated bounds and for a stated period. One workable split lets the platform team waive a control for one case, such as a launch, while revisions to the decision itself stay with architecture. Record each waiver against the decision, so a growing pile of waivers reads as a reason to revise it."
+            "text": "The decision's owner, or someone the owner has delegated that authority to, within stated bounds and for a stated period. One workable split has architecture delegate short waivers, such as one for a launch, to the platform team, while revisions to the decision itself stay with architecture. The person who asks for a waiver should not be the person who grants it. Record each waiver against the decision, so a growing pile of waivers reads as a reason to revise it."
           }
         },
         {
@@ -131,7 +131,7 @@
           "name": "Does Mneme enforce platform or infrastructure policy?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. Mneme does not enforce infrastructure policy, provision cloud resources or manage identity and access. It records decisions in a versioned Decision Index and enforces decisions that have an active typed rule on repository code, in Claude Code, Codex CLI and Kiro CLI 3.0, and in continuous integration. Admission control and runtime alerts belong to the platform team's own tools."
+            "text": "No. Mneme does not enforce infrastructure policy, provision cloud resources or manage identity and access. It records decisions in a versioned Decision Index and enforces decisions that have an active typed rule on repository code, in supported coding agents such as Claude Code, Codex CLI and Kiro CLI 3.0, and in continuous integration. Admission control and runtime alerts belong to the platform team's own tools."
           }
         }
       ]
@@ -417,7 +417,7 @@
 
 <h2 id="where-the-handoff-breaks">Where the handoff breaks</h2>
 <p><a href="/insights/policy-as-code-engineering-decisions/">Policy as Code Enforces Rules. Who Governs the Decisions Behind Them?</a> covers one break: a policy that keeps evaluating after its decision was superseded. Three more come from the handoff between architecture and platform.</p>
-<p><strong>Nobody wrote down who may change what.</strong> During an incident, a platform engineer raises the HPA maximum from 6 to 9 and files an exception against the admission policy. Was that a waiver within the platform team's authority, or a revision of an architecture decision? The policy engine records that an exception happened. Nobody recorded whether the engineer was allowed to grant it.</p>
+<p><strong>The authority to change the control was never written down.</strong> During an incident, a platform engineer raises the HPA maximum from 6 to 9 and files an exception against the admission policy. Was that a waiver within the platform team's authority, or a revision of an architecture decision? The policy engine records that an exception happened. It does not say whether the engineer was allowed to grant it.</p>
 <p><strong>Delegation happened by accident.</strong> The architecture record says "stay within the connection budget." The number 6 appears only in the policy. The platform engineer who picked it made an architectural choice, and architects reviewing the decision later will not find it in their record. If the pool size changes, the record gives them nothing to recompute.</p>
 <p><strong>The reported number measures the control.</strong> An architect asks whether teams comply. The platform team reports that the admission policy passed every HPA in the orders namespace (the Kubernetes namespace that holds the service) last quarter. That figure says the policy ran. It does not say whether the policy still matches the budget, whether the alert fires, or whether any handler bypasses the adapter. A rule with zero failures can be correct, or it can be checking nothing that matters.</p>
 
@@ -428,11 +428,12 @@
   <tbody>
     <tr><td>Accept</td><td>Architecture, with the database owner</td><td>The decision enters force: the budget exists, and the adapter is the only path to the database.</td></tr>
     <tr><td>Revise</td><td>Architecture</td><td>The decision itself: a new budget, a connection pooler such as PgBouncer in front of the database, a different database limit. A new version, with every control that cites it listed for review.</td></tr>
-    <tr><td>Waive</td><td>Platform team, within stated bounds</td><td>One case, for a stated period: for example, an HPA maximum above the cap for seven days during a launch, with the reason recorded against the decision.</td></tr>
+    <tr><td>Waive</td><td>Architecture, which delegates short waivers to the platform team within stated bounds</td><td>One case, for a stated period: for example, an HPA maximum above the cap for seven days during a launch, with the reason recorded against the decision.</td></tr>
   </tbody>
 </table>
+<p>The authority to waive starts with the decision's owner, which is architecture in this example. Architecture delegates part of it so that a launch does not wait for a review board. A request outside the stated bounds goes back to architecture. The person who needs the waiver should not be the one who grants it, so when a platform engineer needs one, a colleague or the architects decide.</p>
 <p>Decentralised models do not remove the question. In the advice process Andrew Harmel-Law describes in <a href="https://martinfowler.com/articles/scaling-architecture-conversationally.html" target="_blank" rel="noopener">Scaling the Practice of Architecture, Conversationally</a>, "anyone can make an architectural decision", provided they first consult everyone meaningfully affected and people with expertise in the area. The person deciding does not have to follow the advice, but has to seek it out, listen to it and record it. That settles who may accept. The platform team still needs to know which accepted decisions its controls enforce, and who may waive them.</p>
-<p>Then write down what the architects delegated. For this decision, a reasonable split gives the platform team the enforcement points and their parameters, as long as the arithmetic holds: which admission policy, which pipeline step, which alert threshold. It gives the service team the pool size and adapter code within the same budget. It keeps the budget formula, the reserved connections and the adapter boundary with architecture. A platform change that breaks the formula becomes a revision request, not a policy edit.</p>
+<p>Then write down what the architects delegated. For this decision, a reasonable split gives the platform team the enforcement points and their parameters, as long as the arithmetic holds: which admission policy, which pipeline step, which alert threshold. It gives the service team the pool size and adapter code within the same budget. It keeps the budget formula, the reserved connections and the adapter boundary with architecture. A lasting platform change that breaks the formula becomes a revision request, not a policy edit. A short one needs a waiver.</p>
 <p>The last piece is a reference in each direction. Every control cites the decision identifier and version it enforces. The decision record lists the controls that enforce it, with an owner for each. When architecture revises the decision, the list tells the platform team what to change. When the platform team waives a control, the waiver lands against the decision the architects own.</p>
 
 <h2 id="measure-the-decision-not-the-control">Measure the decision, not the control</h2>
@@ -448,21 +449,22 @@
 <p>Coding agents now edit HPA objects, pool settings and policy exceptions in the same pull request as application code. An agent asked to unblock a deployment can produce a well-formed exception in seconds. Whether that exception falls within anyone's delegated authority is a question the policy repository cannot answer, because the delegation lives nowhere in it. A team can hold the link together by hand when the numbers change twice a year. That gets harder once an agent can propose a new replica cap or exception in any pull request.</p>
 
 <h2 id="where-mneme-fits">Where Mneme fits</h2>
-<p>Mneme, an open-source decision and control layer for agentic software development, covers the repository side of this link today, in mneme-hq 0.10.0, Mneme's open-source package at its current release. It does not enforce infrastructure policy, provision cloud resources or manage identity and access, as the <a href="/platforms/">platforms page</a> states. Admission policies, pipeline arithmetic and alerts stay with the platform team's own tools.</p>
+<p>Mneme, an open-source decision and control layer for agentic software development, covers the repository side of this link today. This section describes version 0.12.1 of its package, mneme-hq. It does not enforce infrastructure policy, provision cloud resources or manage identity and access, as the <a href="/platforms/">platforms page</a> states. Admission policies, pipeline arithmetic and alerts stay with the platform team's own tools.</p>
 <p>What ships:</p>
 <ul>
   <li>The <a href="/docs/decision-index/">Decision Index</a>, Mneme's persisted, versioned record of decisions, stores each decision's immutable versions, its lifecycle status (such as active or superseded) and its source, for example the architecture decision record (ADR) file and its content hash.</li>
   <li>Agents can propose decisions through Mneme's Model Context Protocol (MCP) server, but that server cannot accept, reject or activate them. Acceptance is a separate command-line step, <code>mneme decision accept</code> or <code>reject</code>, which the <a href="/docs/decision-proposals/">decision proposals</a> docs reserve for a person. Accepting a decision does not switch on enforcement; protection is a separate step with <code>mneme protect activate</code>, described under <a href="/docs/protection-activation/">protection activation</a>.</li>
-  <li>A decision with an active typed rule (a machine-checkable constraint, such as exact text that must not appear in certain paths) is enforced in continuous integration, in warn mode (report the violation, pass the job) or strict mode (fail the job). It is also checked before a change reaches disk when Claude Code, Codex CLI (command-line interface) or Kiro CLI 3.0 writes through its own file-editing tools. Changes made through shell commands reach disk first; Claude Code and Codex CLI check them at the end of the agent's turn, and for other agents CI checks the change when it reaches a pull request. A violation names the decision behind it. For the budget example, that is the adapter rule.</li>
+  <li>A decision with an active typed rule (a machine-checkable constraint, such as exact text that must not appear in certain paths) is enforced in continuous integration, in warn mode (report the violation, pass the job) or strict mode (fail the job). It is also checked before a change reaches disk when a supported coding agent, such as Claude Code, Codex CLI (command-line interface) or Kiro CLI 3.0, writes through its own file-editing tools. Changes made through shell commands reach disk first; Claude Code and Codex CLI check them at the end of the agent's turn, and for other agents CI checks the change when it reaches a pull request. The output for a violation includes the decision behind it. For the budget example, that is the adapter rule.</li>
+  <li><code>mneme decision waive</code> records a waiver against the active version of a decision: who asked, who approved, a reference to the approval, a reason, at least one context label, and optional start and end dates. <code>mneme decision waivers</code> lists them, which helps with the exceptions measure. The two names must differ, but Mneme does not verify either one. A waiver does not change enforcement: <code>mneme check</code> still returns FAIL for the change. In strict mode the job still fails. If that job is a required check, the change cannot merge until someone with permission overrides it or the team changes the decision's rule through review, for example by excluding that path from a text rule.</li>
   <li><code>mneme audit</code> classifies every active decision as Protected (the audit observes an installed typed rule in the decision's record, the artifact that <code>mneme check</code> and the agent hooks enforce), Mneme-ready (a safe rule is identified but not installed), Requires modelling (the decision needs more structure before a rule can express it) or Guidance (not suited to deterministic enforcement). That is a coverage measure for the repository side.</li>
 </ul>
-<p>What does not ship: the Decision Index records no approver identity. Mneme keeps acceptance out of the agent's MCP tools, but it does not record or verify who ran the command, so who accepted or revised a decision belongs where identities are verified, such as pull request review on the ADR files. Mneme has no waiver record and does not measure intervention cost. Linking a decision version to platform controls across layers is conceptual; teams do it today by citing the ADR identifier in each policy.</p>
+<p>What does not ship: an approver field on accepted decisions. Mneme keeps acceptance out of the agent's MCP tools, but it does not record or verify who ran the command, so who accepted or revised a decision belongs where identities are verified, such as pull request review on the ADR files. The same goes for a waiver: keep the approval itself in that review, and point the waiver's approval reference at it. Mneme does not measure intervention cost. Linking a decision version to platform controls across layers is conceptual; teams do it today by citing the ADR identifier in each policy.</p>
 
 <h2 id="what-to-do-now">What to do now</h2>
 <ul>
-  <li><strong>Name the three actions per decision.</strong> For each decision a platform control enforces, record who may accept, revise and waive it.</li>
+  <li><strong>Assign the three actions per decision.</strong> For each decision a platform control enforces, record who may accept, revise and waive it.</li>
   <li><strong>Write the delegation down.</strong> State which parameters the platform team may set and which belong to architecture. Put the derived numbers, such as the replica cap, in the decision record, not only in the policy.</li>
-  <li><strong>Cite in both directions.</strong> Each control names the decision and version it enforces. Each decision lists its controls and their owners.</li>
+  <li><strong>Cite in both directions.</strong> Each control cites the decision and version it enforces. Each decision lists its controls and their owners.</li>
   <li><strong>Report per decision.</strong> Coverage, open waivers and intervention cost, reviewed by the people who own the decision.</li>
 </ul>
 
@@ -483,7 +485,7 @@
   </details>
   <details style="border:1px solid var(--border);border-radius:8px;margin-bottom:0.75rem;overflow:hidden;">
     <summary style="padding:1rem 1.25rem;cursor:pointer;font-weight:500;color:var(--text);list-style:none;display:flex;justify-content:space-between;align-items:center;">Who should be allowed to waive an architecture decision?<span style="color:var(--accent);font-size:1.2rem;flex-shrink:0;margin-left:1rem;">+</span></summary>
-    <div style="padding:0 1.25rem 1.25rem;color:var(--muted);font-size:0.88rem;line-height:1.8;">Whoever the decision's owners delegate that authority to, within stated bounds and for a stated period. One workable split lets the platform team waive a control for one case, such as a launch, while revisions to the decision itself stay with architecture. Record each waiver against the decision, so a growing pile of waivers reads as a reason to revise it.</div>
+    <div style="padding:0 1.25rem 1.25rem;color:var(--muted);font-size:0.88rem;line-height:1.8;">The decision's owner, or someone the owner has delegated that authority to, within stated bounds and for a stated period. One workable split has architecture delegate short waivers, such as one for a launch, to the platform team, while revisions to the decision itself stay with architecture. The person who asks for a waiver should not be the person who grants it. Record each waiver against the decision, so a growing pile of waivers reads as a reason to revise it.</div>
   </details>
   <details style="border:1px solid var(--border);border-radius:8px;margin-bottom:0.75rem;overflow:hidden;">
     <summary style="padding:1rem 1.25rem;cursor:pointer;font-weight:500;color:var(--text);list-style:none;display:flex;justify-content:space-between;align-items:center;">How do you measure compliance with an architecture decision?<span style="color:var(--accent);font-size:1.2rem;flex-shrink:0;margin-left:1rem;">+</span></summary>
@@ -491,7 +493,7 @@
   </details>
   <details style="border:1px solid var(--border);border-radius:8px;margin-bottom:0.75rem;overflow:hidden;">
     <summary style="padding:1rem 1.25rem;cursor:pointer;font-weight:500;color:var(--text);list-style:none;display:flex;justify-content:space-between;align-items:center;">Does Mneme enforce platform or infrastructure policy?<span style="color:var(--accent);font-size:1.2rem;flex-shrink:0;margin-left:1rem;">+</span></summary>
-    <div style="padding:0 1.25rem 1.25rem;color:var(--muted);font-size:0.88rem;line-height:1.8;">No. Mneme does not enforce infrastructure policy, provision cloud resources or manage identity and access. It records decisions in a versioned Decision Index and enforces decisions that have an active typed rule on repository code, in Claude Code, Codex CLI and Kiro CLI 3.0, and in continuous integration. Admission control and runtime alerts belong to the platform team's own tools.</div>
+    <div style="padding:0 1.25rem 1.25rem;color:var(--muted);font-size:0.88rem;line-height:1.8;">No. Mneme does not enforce infrastructure policy, provision cloud resources or manage identity and access. It records decisions in a versioned Decision Index and enforces decisions that have an active typed rule on repository code, in supported coding agents such as Claude Code, Codex CLI and Kiro CLI 3.0, and in continuous integration. Admission control and runtime alerts belong to the platform team's own tools.</div>
   </details>
 </section>
 
