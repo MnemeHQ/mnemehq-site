@@ -21,12 +21,12 @@
   <meta property="og:image" content="https://mnemehq.com/integrations/codex-cli/og-v2.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Integration: Mneme HQ + Codex CLI. PreToolUse gate for native apply_patch mutations. Stop whole-file audit for everything else. Validated 10/10 against Codex CLI 0.149.1." />
+<meta property="og:image:alt" content="Integration: Mneme HQ + Codex CLI. PreToolUse gate for native apply_patch mutations. Stop whole-file audit for shell and script writes. Validated 10/10 against Codex CLI 0.149.1." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Mneme HQ + Codex CLI: PreToolUse Gate and Stop Audit" />
   <meta name="twitter:description" content="Native apply_patch mutations are preflighted before execution; a Stop whole-file audit backstops shell and script-driven writes." />
   <meta name="twitter:image" content="https://mnemehq.com/integrations/codex-cli/og-v2.png" />
-<meta name="twitter:image:alt" content="Integration: Mneme HQ + Codex CLI. PreToolUse gate for native apply_patch mutations. Stop whole-file audit for everything else. Validated 10/10 against Codex CLI 0.149.1." />
+<meta name="twitter:image:alt" content="Integration: Mneme HQ + Codex CLI. PreToolUse gate for native apply_patch mutations. Stop whole-file audit for shell and script writes. Validated 10/10 against Codex CLI 0.149.1." />
   <meta name="author" content="Theo Valmis" />
   <meta property="article:published_time" content="2026-08-24T00:00:00Z" />
   <meta property="article:author" content="https://mnemehq.com/founder/" />
@@ -45,10 +45,10 @@
         {"@type": "ListItem", "position": 2, "name": "Integrations", "item": "https://mnemehq.com/integrations/"},
         {"@type": "ListItem", "position": 3, "name": "Codex CLI", "item": "https://mnemehq.com/integrations/codex-cli/"}
       ]},
-      {"@type": "TechArticle", "headline": "Mneme HQ + Codex CLI: PreToolUse Gate and Stop Audit", "description": "A shipped native integration enforces Mneme's decision corpus in OpenAI Codex CLI: apply_patch mutations checked before execution, Stop whole-file audit as backstop. Validated 10/10 against Codex CLI 0.149.1.", "url": "https://mnemehq.com/integrations/codex-cli/", "datePublished": "2026-08-24", "dateModified": "2026-08-24", "author": {"@type": "Person", "name": "Theo Valmis", "url": "https://mnemehq.com/founder/"}, "publisher": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/", "logo": {"@type": "ImageObject", "url": "https://mnemehq.com/logo-v3.png"}}, "image": "https://mnemehq.com/integrations/codex-cli/og-v2.png", "mainEntityOfPage": "https://mnemehq.com/integrations/codex-cli/", "dependencies": "mneme-hq; OpenAI Codex CLI 0.149.1 (validated version, Windows via codex exec)"},
+      {"@type": "TechArticle", "headline": "Mneme HQ + Codex CLI: PreToolUse Gate and Stop Audit", "description": "A shipped native integration enforces Mneme's decision corpus in OpenAI Codex CLI: apply_patch mutations checked before execution, Stop whole-file audit as backstop. Validated 10/10 against Codex CLI 0.149.1.", "url": "https://mnemehq.com/integrations/codex-cli/", "datePublished": "2026-08-24", "dateModified": "2026-12-28", "author": {"@type": "Person", "name": "Theo Valmis", "url": "https://mnemehq.com/founder/"}, "publisher": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/", "logo": {"@type": "ImageObject", "url": "https://mnemehq.com/logo-v3.png"}}, "image": "https://mnemehq.com/integrations/codex-cli/og-v2.png", "mainEntityOfPage": "https://mnemehq.com/integrations/codex-cli/", "dependencies": "mneme-hq; OpenAI Codex CLI 0.149.1 (validated version, Windows via codex exec)"},
       {"@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": "Which Codex CLI mutations are blocked before execution?", "acceptedAnswer": {"@type": "Answer", "text": "Native apply_patch Add File and Update File operations, including bundled multi-operation patches: all operations in a bundle are evaluated, and any deterministic violation denies the entire call before execution."}},
-        {"@type": "Question", "name": "Are shell and script-driven writes governed?", "acceptedAnswer": {"@type": "Answer", "text": "Not pre-execution. Shell and script-driven writes are a known coverage gap before execution because their path and content exist only inside command text. The Stop hook audits every artifact the session changed as a complete file, which is the backstop."}},
+        {"@type": "Question", "name": "Are shell and script-driven writes governed?", "acceptedAnswer": {"@type": "Answer", "text": "Not pre-execution. Shell and script-driven writes are a known coverage gap before execution because their path and content exist only inside command text. At the end of the turn, the Stop hook checks changed text files as complete files, which is the backstop. It skips files that git ignores, files over 256 KB and files that aren't UTF-8 text."}},
         {"@type": "Question", "name": "Does Mneme protect file deletions in Codex CLI?", "acceptedAnswer": {"@type": "Answer", "text": "No. apply_patch Delete File is recognized but SKIP by design under ADR-018: a pure deletion introduces no content, so no delete-protection is claimed or provided. Deletions are recorded in the Stop audit."}},
         {"@type": "Question", "name": "What happens when the checker itself fails?", "acceptedAnswer": {"@type": "Answer", "text": "Every degraded outcome is visible and never reported as governed: unparseable output, launch failure, timeout, or an unreadable target produces an explicit UNEVALUATED diagnostic. For multi-operation bundles, a definite violation denies the whole call even when a sibling operation could not be evaluated, and the denial discloses which operations were never checked."}}
       ]}
@@ -236,13 +236,13 @@
 <section class="hero">
   <div class="hero-eyebrow">Native integration &middot; Shipped and tested</div>
   <h1>Mneme HQ + Codex CLI</h1>
-  <p class="hero-sub">A trusted hook bundle enforces Mneme&rsquo;s decision corpus in OpenAI Codex CLI sessions: native <code>apply_patch</code> mutations are checked before execution, and a Stop audit reviews every artifact the session changed as a complete file. Validated 10/10 against <strong>Codex CLI 0.149.1</strong> (Windows via <code>codex exec</code>, binary pinned by SHA-256).</p>
+  <p class="hero-sub">A trusted hook bundle enforces Mneme&rsquo;s decision corpus in OpenAI Codex CLI sessions: native <code>apply_patch</code> mutations are checked before execution, and a Stop audit checks changed text files that git doesn&rsquo;t ignore, as complete files. Validated 10/10 against <strong>Codex CLI 0.149.1</strong> (Windows via <code>codex exec</code>, binary pinned by SHA-256).</p>
 </section>
 
 <section class="section narrow">
   <h2>Status: shipped, merged, validated</h2>
   <p>The integration merged on August 24, 2026 (<a href="https://github.com/MnemeHQ/mneme/pull/321" target="_blank" rel="noopener">PR #321</a>) and lives at <code>mneme/integrations/codex_cli/</code>: a PreToolUse gate, a Stop audit, and an <code>apply_patch</code> parser. Validation ran 10/10 against Codex CLI 0.149.1, with per-run raw payloads, transcripts, and manifests archived under <code>validation/codex-cli/</code> in the repository.</p>
-  <div class="callout"><p><strong>The claim, precisely:</strong> Mneme preflights supported native Codex mutation paths &mdash; <code>apply_patch</code> Add and Update operations &mdash; and can deny deterministic architectural violations before execution. Shell-based mutations are not reconstructed pre-execution; Mneme detects changed artifacts at Stop and audits their whole-file state as a backstop.</p></div>
+  <div class="callout"><p><strong>The claim, precisely:</strong> Mneme preflights supported native Codex mutation paths &mdash; <code>apply_patch</code> Add and Update operations &mdash; and can deny deterministic architectural violations before execution. Shell-based mutations are not reconstructed pre-execution; Mneme checks changed text files at Stop, as whole files, as a backstop.</p></div>
 </section>
 
 <section class="section narrow">
@@ -275,7 +275,8 @@ whole-file check per changed surviving artifact</pre>
       <tr><td>Shell and script-driven writes</td><td><strong>Stop-only audit</strong> &mdash; not pre-execution blocking. Path and content exist only inside command text; Mneme does not parse shells.</td></tr>
       <tr><td>apply_patch Delete File</td><td>Recognized but <strong>SKIP by design</strong> under ADR-018: a pure deletion introduces no content. No delete-protection is claimed or provided; deletions are recorded in the Stop audit.</td></tr>
       <tr><td>Dirty untouched files</td><td><strong>Ignored</strong> &mdash; files already dirty before the session are out of scope unless Codex touches them.</td></tr>
-      <tr><td>Dirty touched files</td><td>Once Codex modifies a pre-dirty file, it enters the session audit set and must satisfy <strong>whole-file policy at Stop</strong> &mdash; including violations that predate the session.</td></tr>
+      <tr><td>Dirty touched files</td><td>Once Codex adds or changes a line in a pre-dirty file, it enters the session audit set and must satisfy <strong>whole-file policy at Stop</strong> &mdash; including violations that predate the session. A file from which Codex only removes lines isn&rsquo;t audited.</td></tr>
+      <tr><td>Files the Stop audit skips</td><td>Files that git ignores, files over 256 KB, and files that aren&rsquo;t UTF-8 text, such as binaries. Large and non-UTF-8 files are reported as unevaluated; ignored files are not reported. A file already over 256 KB at session start is skipped even if it shrinks. In a repository with more than 32 MB of text, changes to some existing files can also be skipped, and are reported. Outside a git repository the audit is inactive.</td></tr>
       <tr><td>Corrupt / unevaluable state</td><td><strong>Visible fail-open.</strong> Unparseable output, launch failure, timeout, or an unreadable target produces an explicit UNEVALUATED diagnostic &mdash; never silently claimed as governed.</td></tr>
     </tbody>
   </table>
@@ -309,7 +310,7 @@ whole-file check per changed surviving artifact</pre>
   </details>
   <details style="border-top:1px solid var(--border); padding:1.05rem 0;">
     <summary style="cursor:pointer; font-size:0.92rem; color:var(--text); font-weight:500;">Are shell and script-driven writes governed?</summary>
-    <div style="padding-top:0.85rem; font-size:0.85rem; color:var(--muted); line-height:1.8;">Not pre-execution. Their path and content exist only inside command text, so Mneme does not reconstruct them. The Stop hook audits every artifact the session changed as a complete file &mdash; that is the backstop, and it is the honest boundary of this integration.</div>
+    <div style="padding-top:0.85rem; font-size:0.85rem; color:var(--muted); line-height:1.8;">Not pre-execution. Their path and content exist only inside command text, so Mneme does not reconstruct them. At the end of the turn, the Stop hook checks changed text files as complete files, which is the backstop. It skips files that git ignores, files over 256 KB and files that aren&rsquo;t UTF-8 text.</div>
   </details>
   <details style="border-top:1px solid var(--border); padding:1.05rem 0;">
     <summary style="cursor:pointer; font-size:0.92rem; color:var(--text); font-weight:500;">Does Mneme protect file deletions in Codex CLI?</summary>
