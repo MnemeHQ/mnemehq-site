@@ -227,7 +227,7 @@
         "description": "Mneme HQ's decision corpus is the constraint layer for JetBrains AI Assistant across IntelliJ, PyCharm, and WebStorm — enforced via mneme check in CI.",
         "url": "https://mnemehq.com/integrations/jetbrains/",
         "datePublished": "2026-05-14",
-        "dateModified": "2026-10-13",
+        "dateModified": "2026-12-28",
         "author": {"@type": "Person", "name": "Theo Valmis", "url": "https://mnemehq.com/founder/"},
         "publisher": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/", "logo": {"@type": "ImageObject", "url": "https://mnemehq.com/logo-v3.png"}},
         "image": "https://mnemehq.com/integrations/jetbrains/og-v2.png",
@@ -250,7 +250,7 @@
           {"@type": "HowToStep", "name": "Install", "text": "pipx install \"mneme-hq>=0.12.1\", then run mneme init to create .mneme/project_memory.json with an empty valid decision corpus."},
           {"@type": "HowToStep", "name": "Populate the corpus", "text": "Record real architectural decisions in project_memory.json — each with scope labels, status, rationale, and path globs where a rule only applies to some files. Commit the file to the repo so every IDE on every machine reads the same corpus."},
           {"@type": "HowToStep", "name": "Attach to JetBrains AI Assistant", "text": "In JetBrains AI Assistant settings, add .mneme/project_memory.json to the AI context (project context or pinned files). The model now treats recorded decisions as authoritative when generating code."},
-          {"@type": "HowToStep", "name": "Enforce in CI", "text": "Add mneme check --mode strict to your GitHub Actions or other CI workflow. Any PR diff that violates a recorded decision fails the build — regardless of which IDE or model produced it."}
+          {"@type": "HowToStep", "name": "Enforce in CI", "text": "Add a GitHub Actions workflow that runs mneme check in strict mode on each text file a pull request adds or modifies, apart from the decision files. The job fails when a checked file breaks an enforced rule, whichever IDE or model produced the change."}
         ]
       }
     ]
@@ -449,16 +449,50 @@
       </li>
       <li>
         <strong>Add the CI enforcement gate</strong>
-        <p>Add <code>mneme check --mode strict</code> as a step in your GitHub Actions workflow (or your CI of choice). The corpus is now enforced at the merge boundary regardless of which IDE produced the diff.</p>
-        <pre tabindex="0"><code>- name: mneme check
-  run: |
-    pipx install "mneme-hq&gt;=0.12.1"
-    git diff origin/${{ github.base_ref }}...HEAD &gt; pr.diff
-    mneme check \
-      --memory .mneme/project_memory.json \
-      --input pr.diff \
-      --query "${{ github.event.pull_request.title }}" \
-      --mode strict</code></pre>
+        <p>Commit <code>.mneme/project_memory.json</code>, then save this workflow as <code>.github/workflows/mneme-governance.yml</code>. It runs <code>mneme check</code> in strict mode on each text file a pull request adds or modifies, apart from the decision files (<code>.mneme/</code> and <code>docs/adr/</code>), whichever IDE produced the change.</p>
+        <pre tabindex="0"><code># .github/workflows/mneme-governance.yml
+name: Architectural Governance
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  governance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # origin/main must exist for the diff
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: pip install "mneme-hq>=0.12.1"
+      - name: Check changed files
+        shell: bash
+        run: |
+          # Added and modified files as "added&lt;TAB&gt;deleted&lt;TAB&gt;path".
+          # Binary files show "-" counts; mneme check reads text only.
+          changes=$(git -c core.quotePath=false diff --numstat --no-renames --diff-filter=AM origin/main...HEAD) || exit 2
+          worst=0
+          while IFS=$'\t' read -r added _ f; do
+            [ -n "$f" ] || continue
+            if [ "$added" = "-" ]; then echo "skip    $f (binary)"; continue; fi
+            # The decision files contain the terms they forbid
+            case "$f" in .mneme/*|docs/adr/*) echo "skip    $f (decision file)"; continue ;; esac
+            rc=0
+            mneme check \
+              --memory .mneme/project_memory.json \
+              --input "$f" \
+              --target-path "$f" \
+              --query "PR diff: $f" \
+              --mode strict || rc=$?
+            # GitHub runs bash with -e: "|| rc=$?" records the code instead of
+            # stopping, and the worst code wins so a later PASS cannot mask a FAIL
+            if [ "$rc" -gt "$worst" ]; then worst=$rc; fi
+          done &lt;&lt;&lt; "$changes"
+          exit "$worst"</code></pre>
+        <p>The job fails when a checked file breaks an enforced rule or a check can&rsquo;t complete. To block the merge, make it a required status check. If your default branch isn&rsquo;t <code>main</code>, change both the trigger and <code>origin/main</code>. The <a href="/integrations/github-actions/">GitHub Actions integration</a> explains how the workflow handles renames, binary files and exceptions, and there is a <a href="/integrations/gitlab/">GitLab CI</a> version.</p>
       </li>
     </ol>
 
