@@ -1,7 +1,7 @@
 <!--meta
 {
   "title": "Fail a Pull Request That Breaks an ADR · Mneme how-to — Mneme HQ",
-  "description": "Add a GitHub Actions workflow that runs mneme check on every changed file, fails the pull request when one breaks ADR-012, and keeps the JSON verdicts.",
+  "description": "Add a GitHub Actions workflow that runs mneme check on the text files a pull request changes, fails it when one breaks ADR-012, and keeps the JSON verdicts.",
   "og_alt": "How to fail a pull request that breaks an ADR: a GitHub Actions workflow runs mneme check on each changed file.",
   "eyebrow": "How-to guide",
   "h1": "Fail a pull request that breaks an ADR",
@@ -9,15 +9,15 @@
   "crumb": "Fail a PR that breaks an ADR",
   "minutes": "",
   "surface": "GitHub Actions",
-  "end_up": "a pull request check that fails when a change adds a direct database import under <code>app/handlers/</code>, plus a JSON verdict for each changed file.",
+  "end_up": "a pull request check that fails when a change adds a direct database import under <code>app/handlers/</code>, plus a JSON verdict for each file it checks.",
   "date": "2026-10-05",
-  "modified": "2026-12-14",
-  "answer": "Add a GitHub Actions workflow that runs <code>mneme check</code> on every added or modified text file in a pull request. A file that breaks an architecture decision record (ADR) makes the check fail, and a required status check then blocks the merge. The workflow also fails if someone edited an ADR without re-importing it."
+  "modified": "2026-12-27",
+  "answer": "Add a GitHub Actions workflow that runs <code>mneme check</code> on the text files a pull request adds or modifies, apart from the decision files (<code>.mneme/</code> and <code>docs/adr/</code>). A file that breaks an architecture decision record (ADR) makes the check fail, and a required status check then blocks the merge. The workflow also fails if someone edited an ADR without re-importing it."
 }
 -->
   <section class="prose-section" id="goal">
     <h2>Goal</h2>
-    <p>Teams that aren't ready to put a hook in front of every agent can still catch a violation at merge. The workflow below runs on every pull request into <code>main</code>. It checks that the committed memory file (<code>.mneme/project_memory.json</code>, where Mneme stores the decisions compiled from your ADRs) is up to date with edited ADRs, then runs <code>mneme check</code> on each added or modified text file. If any file breaks a decision, the job fails and the pull request shows a failed check.</p>
+    <p>Teams that aren't ready to put a hook in front of every agent can still catch a violation at merge. The workflow below runs on every pull request into <code>main</code>. It checks that the committed memory file (<code>.mneme/project_memory.json</code>, where Mneme stores the decisions compiled from your ADRs) is up to date with edited ADRs, then runs <code>mneme check</code> on each added or modified text file, apart from the ADRs and the memory file themselves. If a checked file breaks a decision, the job fails and the pull request shows a failed check.</p>
   </section>
 
   <section class="prose-section" id="prerequisites">
@@ -38,11 +38,13 @@
     <pre class="term-block" data-fixture="file:.github/workflows/mneme-decisions.yml"></pre>
     <ul class="plain">
       <li><code>fetch-depth: 0</code> fetches the history the workflow needs to compare the pull request against <code>main</code>.</li>
-      <li>The second step re-imports the ADRs and fails if that changes the memory file, which means someone edited an ADR without re-importing it. The import also prints a note that the ADRs already exist in the memory file. That is expected; the step passes when <code>git diff</code> finds no change.</li>
-      <li>That step catches edited ADRs only. Marking an ADR deprecated or superseded, or deleting it, leaves its decision active.</li>
+      <li>The &ldquo;Check the memory file matches the ADRs&rdquo; step re-imports the ADRs and fails if that changes the memory file, which means someone edited an ADR without re-importing it. The import also prints a note that the ADRs already exist in the memory file. That is expected; the step passes when <code>git diff</code> finds no change.</li>
+      <li>That step doesn&rsquo;t retire decisions. If you mark an ADR deprecated or superseded, or delete it, its decision stays active.</li>
       <li>To retire a decision, write a new ADR that lists the old one under <code>supersedes</code>, keep the old file in <code>docs/adr</code>, and re-import with <code>--update-existing</code> (see Troubleshooting). Don&rsquo;t edit the memory file by hand: from 0.10.0 a hand-edited file can fail to load.</li>
       <li><code>--target-path "$f"</code> tells Mneme where each file lives. Path-scoped rules like ADR-012 depend on it. <code>--query</code> describes the change; Mneme uses it to choose which decisions to show as guidance, and checks <code>FORBID_LITERAL</code> rules like ADR-012 either way.</li>
       <li>Binary files (images, archives) are skipped, because <code>mneme check</code> reads text only. Renamed files count as added.</li>
+      <li>The decision files, meaning everything under <code>.mneme/</code> and <code>docs/adr/</code>, are skipped because they can contain the terms they forbid. Without the skip, a pull request that adds an ADR with <code>FORBID_DEPENDENCY: celery</code> (a ban on the Celery library) fails on that ADR. Review changes to these files by hand.</li>
+      <li><code>core.quotePath=false</code> makes <code>git diff</code> print a name such as <code>caf&eacute;.py</code> as it is. By default Git escapes the accented letter, and the check then can&rsquo;t find the file.</li>
       <li>The loop keeps the worst exit code, so a passing file checked later can't hide an earlier failure. If <code>git diff</code> itself fails, the step exits 2 instead of passing with nothing checked.</li>
       <li>The last step uploads every JSON verdict, even when the check fails.</li>
     </ul>
@@ -60,14 +62,14 @@
 
   <section class="prose-section" id="expected-result">
     <h2>Expected result</h2>
-    <p>The memory check passes. The decision check prints one line per changed file, with the exit code <code>mneme check</code> returned for it, or <code>skip</code> for a binary file. The job itself exits with code 2:</p>
+    <p>The memory check passes. The decision check prints one line per added or modified file, with the exit code <code>mneme check</code> returned for it, or <code>skip</code> for a binary or decision file. The job itself exits with code 2:</p>
     <pre class="term-block" data-fixture="out:check-changed-files"></pre>
     <p>The handler fails. The repository file passes, because ADR-012 applies only under <code>app/handlers/</code>. The image is skipped.</p>
   </section>
 
   <section class="prose-section" id="evidence">
     <h2>Evidence</h2>
-    <p>Download the <code>mneme-verdicts</code> artifact from the workflow run. It holds one JSON verdict per changed file. The one for the handler names the decision, its rule (<code>FORBID_LITERAL</code>, a ban on exact text), the matched text and the path selector that made the rule apply:</p>
+    <p>Download the <code>mneme-verdicts</code> artifact from the workflow run. It holds one JSON verdict per checked file. The one for the handler provides you with the decision behind the failure, its rule (<code>FORBID_LITERAL</code>, a ban on exact text), the matched text and the path selector that made the rule apply:</p>
     <pre class="term-block" data-fixture="out:show-verdict"></pre>
     <p>Trust a verdict only when <code>evaluation_complete</code> is <code>true</code>. An evaluation that can't complete reports INCOMPLETE and exits 2, so it fails the job instead of passing it.</p>
 
@@ -113,7 +115,7 @@
       <li>The check reads each changed file whole. A file that already broke ADR-012 before the pull request fails as soon as someone touches it.</li>
       <li>Deleted files aren't checked, because there is nothing left to read.</li>
       <li>The rule matches exact text. See <a href="/docs/how-to/adr-to-enforceable-decision/">Turn an ADR into an enforceable decision</a> for the import forms it misses.</li>
-      <li>The workflow syntax is GitHub-only. The same loop runs in GitLab CI with <code>$CI_MERGE_REQUEST_DIFF_BASE_SHA</code> as the base; the <a href="/integrations/gitlab/">GitLab page</a> has that version.</li>
+      <li>The workflow syntax is GitHub-only. A similar loop runs in GitLab CI with <code>$CI_MERGE_REQUEST_DIFF_BASE_SHA</code> as the base; the <a href="/integrations/gitlab/">GitLab page</a> has that version.</li>
     </ul>
   </section>
 

@@ -15,11 +15,13 @@ mneme-decisions:
     - |
       worst=0
       mkdir -p mneme-results
-      git diff --numstat --no-renames --diff-filter=AM "$CI_MERGE_REQUEST_DIFF_BASE_SHA...HEAD" > changes.txt || exit 2
+      git -c core.quotePath=false diff --numstat --no-renames --diff-filter=AM "$CI_MERGE_REQUEST_DIFF_BASE_SHA...HEAD" > changes.txt || exit 2
       tab=$(printf '\t')
       while IFS="$tab" read -r added _ f; do
         [ -n "$f" ] || continue
         if [ "$added" = "-" ]; then echo "skip $f (binary)"; continue; fi
+        # The decision files contain the terms they forbid
+        case "$f" in .mneme/*|docs/adr/*) echo "skip $f (decision file)"; continue ;; esac
         out="mneme-results/$(printf '%s' "$f" | tr '/' '_').json"
         rc=0
         mneme check --memory .mneme/project_memory.json \

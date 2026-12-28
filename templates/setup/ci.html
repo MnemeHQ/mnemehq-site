@@ -2,7 +2,7 @@
 {
   "order": 3,
   "title": "Set Up Mneme in CI: GitHub Actions and GitLab CI | Mneme HQ",
-  "description": "Run mneme check on every file a pull request or merge request adds or modifies, whichever agent or person wrote it, and make the check required so a violation blocks the merge.",
+  "description": "Run mneme check on the text files a pull request or merge request adds or modifies, whichever agent or person wrote them, and make the check required so a violation blocks the merge.",
   "og_alt": "Set up Mneme in CI: a GitHub Actions workflow or GitLab CI job that fails a pull request when a changed file breaks a recorded decision.",
   "eyebrow": "Setup guide",
   "h1": "Set up Mneme in CI only",
@@ -10,11 +10,11 @@
   "crumb": "CI only",
   "surface": "GitHub Actions or GitLab CI, any agent",
   "date": "2026-11-22",
-  "modified": "2026-12-21",
+  "modified": "2026-12-27",
   "layers": [["req", "CI check: required"], ["off", "Agent hook: not included"], ["off", "MCP lookup server: not included"]],
   "toc": [["prerequisites", "Prerequisites"], ["github-actions", "GitHub Actions"], ["gitlab-ci", "GitLab CI"], ["expected-result", "Expected result"], ["boundaries", "What gets blocked"], ["troubleshooting", "Troubleshooting"]],
-  "end_up": "a required check that fails any pull request or merge request adding a file that breaks a decision with an activated rule, whichever tool wrote it.",
-  "answer": "Commit your decisions and the memory file, then add a CI job that runs <code>mneme check</code> on each file a pull request adds or modifies. Make the job a required check, and a change that breaks a decision with an activated rule can&rsquo;t merge, whether Copilot, Cursor, another agent or a person wrote it."
+  "end_up": "a required check that fails any pull request or merge request adding or modifying a file that breaks a decision with an activated rule, whichever tool wrote it.",
+  "answer": "Commit your decisions and the memory file, then add a CI job that runs <code>mneme check</code> on each text file a pull request adds or modifies, apart from the decision files themselves. Make the job a required check, and a change that breaks a decision with an activated rule can&rsquo;t merge, whether Copilot, Cursor, another agent or a person wrote it."
 }
 -->
   <section class="prose-section" id="goal">
@@ -37,7 +37,7 @@
     <h2>GitHub Actions</h2>
     <p>Save this as <code>.github/workflows/mneme-decisions.yml</code>. <a href="/docs/how-to/fail-pull-request-that-breaks-adr/">Fail a pull request that breaks an ADR</a> explains it line by line.</p>
     <pre class="term-block" data-fixture="file:.github/workflows/mneme-decisions.yml"></pre>
-    <p>The workflow does two things. It re-imports the ADRs and fails if that changes the memory file, which means someone edited an ADR without re-importing it. Then it runs <code>mneme check</code> on each added or modified text file, keeps the worst exit code, and uploads every JSON verdict.</p>
+    <p>The workflow does two things. It re-imports the ADRs and fails if that changes the memory file, which means someone edited an ADR without re-importing it. Then it runs <code>mneme check</code> on each added or modified text file, keeps the worst exit code, and uploads every JSON verdict. It skips the decision files, meaning everything under <code>.mneme/</code> and <code>docs/adr/</code>, because they can contain the terms they forbid, so review changes to them by hand.</p>
     <p>To block merging, add a branch ruleset for <code>main</code> with &ldquo;Require status checks to pass&rdquo; and select the <code>mneme</code> job.</p>
   </section>
 
@@ -54,7 +54,7 @@
     <pre class="term-block" data-fixture="out:ci-memory-check" data-lines="11-16"></pre>
     <p>This is the blocked result. The GitHub check step prints one line per file and exits with code 2, so the job fails:</p>
     <pre class="term-block" data-fixture="out:ci-loop-github"></pre>
-    <p>The GitLab job printed the same two lines, with one space after the exit code, and exited 2. The verdict file for <code>workers/jobs.py</code> names the decision, the rule and the matched text:</p>
+    <p>The GitLab job printed the same two lines, with one space after the exit code, and exited 2. The verdict file for <code>workers/jobs.py</code> provides you with the decision behind the failure, the rule and the matched text:</p>
     <pre class="term-block" data-fixture="out:ci-verdict"></pre>
     <p>Trust a verdict only when <code>evaluation_complete</code> is <code>true</code>. An evaluation that can&rsquo;t finish reports INCOMPLETE and exits 2, so it fails the job rather than passing it.</p>
   </section>
@@ -62,9 +62,9 @@
   <section class="prose-section" id="boundaries">
     <h2>What gets blocked, and what doesn&rsquo;t</h2>
     <ul class="plain">
-      <li><strong>Covered:</strong> every text file a pull request adds or modifies, checked whole, in the repositories and branches where you require the job.</li>
+      <li><strong>Covered:</strong> every text file a pull request adds or modifies, apart from the decision files, checked whole, in the repositories and branches where you require the job.</li>
       <li><strong>After the fact:</strong> the file is already written and committed. Nothing stops an agent while it works; an agent hook does that, where the agent has one.</li>
-      <li><strong>Not covered:</strong> decisions imported with no rule, deleted files, binary files, pushes that skip pull requests, and branches where the check isn&rsquo;t required.</li>
+      <li><strong>Not covered:</strong> decisions imported with no rule, deleted files, binary files, the decision files (<code>.mneme/</code> and <code>docs/adr/</code>), pushes that skip pull requests, and branches where the check isn&rsquo;t required.</li>
       <li><strong>Whole files:</strong> a file that already broke a decision fails as soon as someone touches it.</li>
       <li><strong>The check can be weakened.</strong> An agent that can edit the ADRs, the memory file or this workflow can change what the check enforces. Protect them with code owners and required review, as the <a href="/docs/how-to/fail-pull-request-that-breaks-adr/">how-to guide</a> describes.</li>
     </ul>

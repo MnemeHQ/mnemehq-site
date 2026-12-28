@@ -90,7 +90,7 @@
       },
       "inLanguage": "en",
       "datePublished": "2026-12-14",
-      "dateModified": "2026-12-21",
+      "dateModified": "2026-12-27",
       "image": {
         "@type": "ImageObject",
         "@id": "https://mnemehq.com/docs/how-to/roll-out-guardrails-in-observe-mode/#primaryimage",
@@ -343,7 +343,7 @@
   <div class="section-eyebrow">How-to guide</div>
   <h1>Roll out architectural guardrails in observe mode before blocking</h1>
   <p class="lede">Run the pull request check with <code>mneme check --mode warn</code> first. Every verdict is still printed and kept as a JSON artifact, but WARN and FAIL exit 0, and the check isn&rsquo;t required yet, so no merge is blocked. Read the verdicts, fix rules that flag the wrong files, run <code>mneme audit</code>, then remove <code>--mode warn</code>, make the check required and install the Claude Code hook in its default strict mode. Don&rsquo;t use the hook&rsquo;s own warn mode to observe: Claude Code doesn&rsquo;t show its per-edit findings.</p>
-  <p class="howto-meta byline">Tested with mneme-hq 0.12.1 &middot; Updated <time datetime="2026-12-21">Dec 21, 2026</time> &middot; By <a href="/founder/">Theo Valmis</a> &middot; GitHub Actions, Claude Code</p>
+  <p class="howto-meta byline">Tested with mneme-hq 0.12.1 &middot; Updated <time datetime="2026-12-27">Dec 27, 2026</time> &middot; By <a href="/founder/">Theo Valmis</a> &middot; GitHub Actions, Claude Code</p>
   <p class="end-up"><strong>You&rsquo;ll end up with:</strong> a pull request check that reported findings for a while without blocking anyone, rules scoped from what it found, and then the same check in strict mode, required on <code>main</code>, with the Claude Code hook blocking in strict mode.</p>
   <nav class="howto-toc" aria-label="On this page">
     <span class="howto-toc-label">On this page</span>
@@ -439,7 +439,7 @@ Wrote 3 decisions to .mneme/project_memory.json</pre>
     <p>ADR-018 is imported for retrieval only: agents can look it up, but no check enforces it. Commit <code>.mneme/project_memory.json</code>, the file the import wrote.</p>
 
     <h3>2. Add the pull request check in warn mode</h3>
-    <p>Save this as <code>.github/workflows/mneme-decisions.yml</code>. It is the workflow from <a href="/docs/how-to/fail-pull-request-that-breaks-adr/">Fail a pull request that breaks an ADR</a>, with two changes: <code>--mode warn</code> on the <code>mneme check</code> line, and a step that prints each file&rsquo;s verdict to the run&rsquo;s summary page.</p>
+    <p>Save this as <code>.github/workflows/mneme-decisions.yml</code>. It is the workflow from <a href="/docs/how-to/fail-pull-request-that-breaks-adr/">Fail a pull request that breaks an ADR</a>, with two changes: <code>--mode warn</code> on the <code>mneme check</code> line, and a step that prints each file&rsquo;s verdict to the run&rsquo;s summary page. Like the original, it skips binary files and the decision files (<code>.mneme/</code> and <code>docs/adr/</code>).</p>
     <div class="howto-code howto-code--file">
   <div class="howto-code-head"><span class="howto-code-label">File &middot; <code>.github/workflows/mneme-decisions.yml</code></span><button type="button" class="howto-copy" data-howto-copy data-code-copy data-copy-text="how-to file" data-label="Copy file" aria-live="polite">Copy file</button></div>
   <pre class="term-block" data-fixture="file:.github/workflows/mneme-decisions.yml">name: Architecture decisions
@@ -479,12 +479,14 @@ jobs:
           set -uo pipefail
           # Added and modified files, one per line as "added&lt;TAB&gt;deleted&lt;TAB&gt;path".
           # Binary files show "-" counts; mneme check reads text only.
-          changes=$(git diff --numstat --no-renames --diff-filter=AM "origin/$BASE_REF...HEAD") || exit 2
+          changes=$(git -c core.quotePath=false diff --numstat --no-renames --diff-filter=AM "origin/$BASE_REF...HEAD") || exit 2
           worst=0
           mkdir -p mneme-results
           while IFS=$'\t' read -r added _ f; do
             [ -n "$f" ] || continue
             if [ "$added" = "-" ]; then echo "skip    $f (binary)"; continue; fi
+            # The decision files contain the terms they forbid
+            case "$f" in .mneme/*|docs/adr/*) echo "skip    $f (decision file)"; continue ;; esac
             out="mneme-results/$(printf '%s' "$f" | tr '/' '_').json"
             # GitHub runs this shell with -e; "|| code=$?" records a failing
             # check instead of ending the step at the first violation
@@ -530,7 +532,7 @@ jobs:
     <p>The pull request check reads each changed file whole, so a file that already breaks a decision fails once strict mode is on and someone edits it. Find those files before any pull request does. Run this in the repository:</p>
     <div class="howto-code howto-code--command">
   <div class="howto-code-head"><span class="howto-code-label">Command</span><button type="button" class="howto-copy" data-howto-copy data-code-copy data-copy-text="how-to command" data-label="Copy command" aria-live="polite">Copy command</button></div>
-  <pre class="term-block" data-fixture="cmd">git ls-files 'app/*.py' | while read -r f; do
+  <pre class="term-block" data-fixture="cmd">git -c core.quotePath=false ls-files 'app/*.py' | while read -r f; do
   printf '%-26s' "$f"
   mneme check --memory .mneme/project_memory.json --input "$f" --target-path "$f" \
     --query "baseline: $f" --mode warn | tail -n 1
@@ -567,7 +569,7 @@ def list_invoices(customer_id: str):
   <pre class="term-block" data-fixture="out:check-warn">exit=0  app/clients/http.py
 exit=0  app/handlers/invoices.py</pre>
 </div>
-    <p>The summary step shows what strict mode would have done. Both files fail, and each line names the decision it broke:</p>
+    <p>The summary step shows what strict mode would have done. Both files fail, and each line ends with the ID of the decision the file broke:</p>
     <div class="howto-code howto-code--output">
   <div class="howto-code-head"><span class="howto-code-label">Recorded output</span></div>
   <pre class="term-block" data-fixture="out:summary-warn">FAIL       app_clients_http.py  ADR-015
@@ -772,7 +774,7 @@ exit=2  app/handlers/invoices.py</pre>
       <li>Warn mode doesn&rsquo;t change INCOMPLETE. An evaluation that can&rsquo;t complete exits 2 in either mode.</li>
       <li>Only decisions with a rule are checked. Retrieval-only ADRs, like ADR-018 here, never fail a pull request.</li>
       <li>The step 3 sweep checks the files you list. Widen the <code>git ls-files</code> pattern to cover the paths your rules name.</li>
-      <li>The workflow syntax is GitHub-only. The <a href="/integrations/gitlab/">GitLab page</a> has the same loop for GitLab CI; add <code>--mode warn</code> there in the same place.</li>
+      <li>The workflow syntax is GitHub-only. The <a href="/integrations/gitlab/">GitLab page</a> has a similar loop for GitLab CI; add <code>--mode warn</code> there in the same place.</li>
     </ul>
   </section>
 
