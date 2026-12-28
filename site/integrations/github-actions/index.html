@@ -420,7 +420,7 @@ jobs:
 
     <p>Every added or modified text file is checked, apart from the decision files, and the step exits with the worst result across the PR. <code>--target-path</code> names the repository path each file is checked as, so rules scoped with <code>include_paths</code> and <code>exclude_paths</code> resolve against it and print a <code>PATH</code> applicability line per scoped rule. Binary files are skipped because <code>mneme check</code> reads text only, and the decision files themselves are skipped because they legitimately contain the terms they forbid, so review changes to them by hand. Renamed files count as added. Each file is checked in full, so an existing violation in a file the PR touches also fails the step.</p>
 
-    <p>The job fails on WARN, FAIL, or INCOMPLETE. To block the merge, mark the <code>governance</code> job as a required status check in branch protection. The <a href="/docs/how-to/fail-pull-request-that-breaks-adr/" style="color:var(--accent);">how-to guide</a> extends the same loop with an ADR re-import check and saved JSON verdicts.</p>
+    <p>The job fails on WARN, FAIL, or INCOMPLETE. To block the merge, mark the <code>governance</code> job as a required status check in branch protection. The <a href="/docs/how-to/fail-pull-request-that-breaks-adr/" style="color:var(--accent);">how-to guide</a> uses a similar loop and adds an ADR re-import check and saved JSON verdicts.</p>
 
     <h2>Status</h2>
 
@@ -448,7 +448,7 @@ jobs:
     <ul>
       <li><strong>PASS</strong>: no violation in the file's contents. Exit code 0, CI green. The log can still show <a href="/docs/cli/#advisories">advisories</a>.</li>
       <li><strong>WARN</strong>: a "no X" constraint with one significant word matched, such as "no mongodb". Longer ones, such as "no direct database access", are advisories through 28 February 2027 and don't fail the step. In <code>strict</code> mode (the default) WARN exits 1 and fails the step; in <code>warn</code> mode PASS, WARN, and FAIL all exit 0, so findings show in the job log without blocking the PR.</li>
-      <li><strong>FAIL</strong>: a typed rule or anti-pattern matched. Exit code 2 in strict mode: the step fails and the PR stays blocked until the code or the decision corpus changes.</li>
+      <li><strong>FAIL</strong>: a typed rule or anti-pattern matched. Exit code 2 in strict mode: the step fails until the code or the decision corpus changes.</li>
       <li><strong>INCOMPLETE</strong>: the evaluation could not complete. Exit code 2 in both modes; it is never reported as PASS.</li>
     </ul>
 
