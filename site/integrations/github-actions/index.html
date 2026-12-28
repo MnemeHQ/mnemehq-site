@@ -358,7 +358,7 @@
     <ul>
       <li>Generation-time hooks cover interactive and agentic Claude Code sessions</li>
       <li>Code can also arrive from manual edits, other tools, or agents without hook coverage</li>
-      <li>CI enforcement is the backstop: every text file added or modified in a PR is checked, apart from the decision files, however it was produced</li>
+      <li>CI enforcement is the backstop: every text file added or modified in a PR is checked, apart from the decision files (<code>.mneme/</code> and <code>docs/adr/</code>), however it was produced</li>
       <li>Positions governance at three layers: generation time &rarr; PR review &rarr; CI gate</li>
     </ul>
 
@@ -370,7 +370,7 @@
       <li><code>mneme check</code> validates a file or diff against the decision corpus in <code>.mneme/project_memory.json</code></li>
       <li>Run against changed files in a PR to surface any architectural violations</li>
       <li>In <code>strict</code> mode, <strong>exit code 0</strong> = PASS &rarr; CI step passes</li>
-      <li><strong>Exit code 1</strong> = WARN and <strong>exit code 2</strong> = FAIL or INCOMPLETE &rarr; CI step fails &rarr; PR blocked</li>
+      <li><strong>Exit code 1</strong> = WARN and <strong>exit code 2</strong> = FAIL or INCOMPLETE &rarr; CI step fails. To block the merge, make the job a required status check.</li>
     </ul>
 
     <h2>Example workflow</h2>
@@ -396,9 +396,9 @@ jobs:
       - name: Check changed files
         shell: bash
         run: |
-          # Added and modified files as "added<TAB>deleted<TAB>path".
+          # Added and modified files as "added&lt;TAB&gt;deleted&lt;TAB&gt;path".
           # Binary files show "-" counts; mneme check reads text only.
-          changes=$(git diff --numstat --no-renames --diff-filter=AM origin/main...HEAD) || exit 2
+          changes=$(git -c core.quotePath=false diff --numstat --no-renames --diff-filter=AM origin/main...HEAD) || exit 2
           worst=0
           while IFS=$'\t' read -r added _ f; do
             [ -n "$f" ] || continue
