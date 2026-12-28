@@ -105,7 +105,7 @@ None.
 **2026-12-25 batch (one insight published, both chats unmarked on 2026-12-28):**
 
 - **Post-Scope SEO Articles:** the Boris Cherny insight is published (#524). The rest of the chat is a wider list of article ideas that has not been scoped.
-- **Mneme Engineering Governance Assessment:** holds the full scope of the same insight. Its Claude Code routines and scheduled tasks guide is held until Mneme has been tested in cloud runs. The brief is in #523, still open.
+- **Mneme Engineering Governance Assessment:** holds the full scope of the same insight. Its Claude Code routines and scheduled tasks guide is held until Mneme has been tested in cloud runs. The brief is in #523.
 
 **2026-12-23 batch (read, unmarked):**
 
