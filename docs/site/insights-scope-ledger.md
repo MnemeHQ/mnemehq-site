@@ -15,7 +15,7 @@ not every chat in the project.
 
 | Scope chat (ChatGPT title) | Scoped | Shipped as | PR | Merged |
 |---|---|---|---|---|
-| Post-Architecture Trends Assessment | 2026-12-24 | `software-architecture-trends-2027` | [#520](https://github.com/MnemeHQ/mnemehq-site/pull/520) | 2026-12-25 |
+| ***Post-Architecture Trends Assessment | 2026-12-24 | `software-architecture-trends-2027` | [#520](https://github.com/MnemeHQ/mnemehq-site/pull/520) | 2026-12-25 |
 | ***Post-MCP Agentic SDLC Scope | 2026-09-17 | `agentic-change-management-needs-a-decision-layer` | [#136](https://github.com/MnemeHQ/mnemehq-site/pull/136) | 2026-09-17 |
 | ***Post-FDE Decision Layer Article | 2026-09-15 | `forward-deployed-architects-need-a-decision-layer` + FDE supporting cluster (4 pages) | [#132](https://github.com/MnemeHQ/mnemehq-site/pull/132) | 2026-09-15 |
 | ***Post-FDE ICP Content Cluster | 2026-09-15 | `most-valuable-ai-dataset-decisions-already-made`, `agent-economy-needs-decision-infrastructure`, + FDE cluster pages | [#129](https://github.com/MnemeHQ/mnemehq-site/pull/129) | 2026-09-15 |
@@ -65,6 +65,7 @@ not every chat in the project.
 | ***Post-Assess OpenCodeReview Tech | 2026-12-07 | `opencodereview-ai-code-review-harness` queued 12-13 | [#406](https://github.com/MnemeHQ/mnemehq-site/pull/406) | 2026-12-16 |
 | ***Post-Article scope governance | 2026-12-19 | `developers-supervising-ai-coding-agents-action-approval` queued 12-25 | [#503](https://github.com/MnemeHQ/mnemehq-site/pull/503) | 2026-12-26 |
 | ***Post-he Forrester Wave™: Agentic Development Platforms, Q4 2026, | 2026-12-23 | `forrester-wave-agentic-development-platforms-2026` queued 12-24 | [#502](https://github.com/MnemeHQ/mnemehq-site/pull/502) | 2026-12-24 |
+| Post-Scope SEO Articles; Mneme Engineering Governance Assessment (both unmarked, see Partially processed) | 2026-12-25 | `boris-cherny-claude-code-workflow` (re-angled) | [#524](https://github.com/MnemeHQ/mnemehq-site/pull/524) | 2026-12-27 |
 
 Notes for batches 4 and 5 (2026-10-22/23): from this batch on, insights publish one per day at 13:07 UTC through the scheduled publisher (#236, #237, #245, #247; PUBLISHING.md, "Scheduled publishing"). The briefs are in #234. OpenShell was published by hand on 2026-10-22 (deploy verified at `c6c1ed46`). The integrations restructure deployed at `71d1f9b9`, and Policy as Code was the publisher's first real merge (deploy verified at `014f8476`). Pre-merge Opus audits found 4 blockers and 11 should-fix items in batch 4, and 2 blockers and 3 should-fix items in batch 5, all fixed. All six chats were renamed with the `***` marker on 2026-10-23 and verified by re-listing the project. By owner decision (2026-10-22), chats are marked once their batch ships even if later phases are open. Their remaining items are listed under "Partially processed" below, and articles still queued are tracked by their PRs.
 
@@ -93,11 +94,18 @@ Notes for the 2026-12-07 batch: the briefs and this ledger update are in the doc
 
 Notes for the 2026-12-23 batch: five chats were read and two became insights, queued for 2026-12-24 and 12-25 (#502, #503) after a claim audit PASS on each (two full rounds plus a check of the last changes). The briefs are in #504. At the owner's request, and before the articles published, both chats were renamed with the `***` marker on 2026-12-24 (UTC) and verified by re-listing the project. The scheduled publisher merged #502 on 2026-12-24 and #503 on 2026-12-26, one day after its planned date (deploys verified at `569ccffa` and `975830e7`; both pages live). The merge dates of earlier rows still reading "queued" were corrected from GitHub and checked again on 2026-12-28.
 
+Notes for the 2026-12-24 and 12-25 chats: #520 merged on 2026-12-25 and #524 on 2026-12-27 (deploys verified at `f80e2bd7` and `0bc8e753`; both pages live). The architecture trends chat was confirmed as marked `***` by re-listing the project on 2026-12-28.
+
 ## In review (drafted, not merged, not yet marked `***`)
 
 None.
 
 ## Partially processed — do not mark done
+
+**2026-12-25 batch (one insight published, both chats unmarked on 2026-12-28):**
+
+- **Post-Scope SEO Articles:** the Boris Cherny insight is published (#524). The rest of the chat is a wider list of article ideas that has not been scoped.
+- **Mneme Engineering Governance Assessment:** holds the full scope of the same insight. Its Claude Code routines and scheduled tasks guide is held until Mneme has been tested in cloud runs. The brief is in #523, still open.
 
 **2026-12-23 batch (read, unmarked):**
 
