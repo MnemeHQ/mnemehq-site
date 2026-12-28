@@ -38,8 +38,8 @@
     <pre class="term-block" data-fixture="file:.github/workflows/mneme-decisions.yml"></pre>
     <ul class="plain">
       <li><code>fetch-depth: 0</code> fetches the history the workflow needs to compare the pull request against <code>main</code>.</li>
-      <li>The second step re-imports the ADRs and fails if that changes the memory file, which means someone edited an ADR without re-importing it. The import also prints a note that the ADRs already exist in the memory file. That is expected; the step passes when <code>git diff</code> finds no change.</li>
-      <li>That step catches edited ADRs only. Marking an ADR deprecated or superseded, or deleting it, leaves its decision active.</li>
+      <li>The &ldquo;Check the memory file matches the ADRs&rdquo; step re-imports the ADRs and fails if that changes the memory file, which means someone edited an ADR without re-importing it. The import also prints a note that the ADRs already exist in the memory file. That is expected; the step passes when <code>git diff</code> finds no change.</li>
+      <li>That step doesn&rsquo;t retire decisions. If you mark an ADR deprecated or superseded, or delete it, its decision stays active.</li>
       <li>To retire a decision, write a new ADR that lists the old one under <code>supersedes</code>, keep the old file in <code>docs/adr</code>, and re-import with <code>--update-existing</code> (see Troubleshooting). Don&rsquo;t edit the memory file by hand: from 0.10.0 a hand-edited file can fail to load.</li>
       <li><code>--target-path "$f"</code> tells Mneme where each file lives. Path-scoped rules like ADR-012 depend on it. <code>--query</code> describes the change; Mneme uses it to choose which decisions to show as guidance, and checks <code>FORBID_LITERAL</code> rules like ADR-012 either way.</li>
       <li>Binary files (images, archives) are skipped, because <code>mneme check</code> reads text only. Renamed files count as added.</li>
