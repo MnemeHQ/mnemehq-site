@@ -1,6 +1,6 @@
 # Scope brief: Post-Scope SEO Articles (Boris Cherny item)
 
-Status: **built, not queued** (PR #524; the owner approved the angle on 2026-12-26, publishing not yet approved)
+Status: **built, published 2026-12-27** (PR #524; the owner approved the angle on 2026-12-26)
 
 | Field | Value |
 |---|---|
@@ -25,7 +25,7 @@ Status: **built, not queued** (PR #524; the owner approved the angle on 2026-12-
 | Five questions | Changed: Cherny moved from parallel terminal sessions to Projects running in the cloud. Matters: teams will copy the workflow. Breaks: cloud threads in a project load `CLAUDE.md` but not the hooks or permission rules in `.claude/settings.json`. Do: list the rules that depend on those settings, then move the ones that must hold to a required CI check. Governance: a check on the pull request applies wherever the agent ran. |
 | Cannibalisation | See below. Verdict: **re-angle** |
 | Cross-links | `claude-code-review-trusted-decision-boundary`, `claude-code-self-hosted-environments-architectural-governance`, `loop-engineering-is-not-new`; also `/setup/claude-code/` |
-| Publish date | 2026-12-27 in the manifest. PR #503 is still queued ahead of it, and only one insight publishes per day. |
+| Publish date | 2026-12-27, as planned in the manifest. PR #503 published the day before. |
 
 ### Cannibalisation
 
@@ -126,5 +126,4 @@ None from the chat. Found while checking: `/integrations/claude-code/` and `/set
 
 ## Open questions
 
-1. Publish date and go-ahead (owner).
-2. Whether Mneme's plugin hook runs in cloud threads is being scoped as a separate test. The article makes no claim about it.
+1. Whether Mneme's plugin hook runs in cloud threads is being scoped as a separate test. The article makes no claim about it.
