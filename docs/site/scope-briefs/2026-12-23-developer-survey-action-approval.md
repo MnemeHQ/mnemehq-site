@@ -1,6 +1,6 @@
 # Scope brief: From Delegation to Action Approval (developer survey)
 
-Status: **built, queued for 2026-12-25** (PR #503)
+Status: **built, published 2026-12-26** (PR #503)
 
 | Field | Value |
 |---|---|

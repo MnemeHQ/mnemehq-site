@@ -1,6 +1,6 @@
 # Scope brief: Forrester Wave, Agentic Development Platforms
 
-Status: **built, queued for 2026-12-24** (PR #502)
+Status: **built, published 2026-12-24** (PR #502)
 
 | Field | Value |
 |---|---|
