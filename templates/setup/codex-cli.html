@@ -13,13 +13,13 @@
   "modified": "2026-12-21",
   "layers": [["req", "Agent hook: Codex CLI hook"], ["req", "CI check: required"], ["opt", "MCP lookup server: optional"]],
   "toc": [["prerequisites", "Prerequisites"], ["configure", "Configure"], ["run", "Run"], ["expected-result", "Expected result"], ["boundaries", "What gets blocked"], ["troubleshooting", "Troubleshooting"]],
-  "end_up": "Codex CLI denying an apply_patch change that breaks a decision with an activated rule before it runs, an end-of-turn audit of every file the session changed, and a required CI check behind both.",
+  "end_up": "Codex CLI denying an apply_patch change that breaks a decision with an activated rule before it runs, an end-of-turn check of changed text files that git doesn't ignore, and a required CI check behind both.",
   "answer": "Install mneme-hq 0.12.1 into a Python environment you control, activate one decision, and register its Codex hook in your repository&rsquo;s <code>.codex/hooks.json</code>. Trust the hooks in Codex with <code>/hooks</code>. Codex then denies <code>apply_patch</code> changes that break the decision and audits the turn when it ends. Add the CI check for everything else."
 }
 -->
   <section class="prose-section" id="goal">
     <h2>Goal</h2>
-    <p>Codex CLI writes files mainly through <code>apply_patch</code>, its built-in tool for adding and changing files. Mneme&rsquo;s Codex hook checks those patches before they run. At the end of each turn, when Codex finishes responding and fires its <strong>Stop</strong> event, the hook checks every file the session changed, which catches shell and script writes. The example decision is ADR-001, an architecture decision record (ADR) that bans the Celery library.</p>
+    <p>Codex CLI writes files mainly through <code>apply_patch</code>, its built-in tool for adding and changing files. Mneme&rsquo;s Codex hook checks those patches before they run. At the end of each turn, when Codex finishes responding and fires its <strong>Stop</strong> event, the hook checks changed text files that git doesn&rsquo;t ignore, which catches shell and script writes. The example decision is ADR-001, an architecture decision record (ADR) that bans the Celery library.</p>
     <p>Mneme 0.12.1 ships the Codex hook as a Python module, with no installer and no published configuration. You register it yourself, as this guide shows.</p>
   </section>
 
@@ -61,7 +61,7 @@
     <ul class="plain">
       <li><strong>SessionStart</strong> records the state of the repository when the session begins.</li>
       <li><strong>PreToolUse</strong> on <code>apply_patch</code> checks the lines a patch adds and denies the call if they break an active rule.</li>
-      <li><strong>Stop</strong> compares the repository with that starting state and checks each changed file whole.</li>
+      <li><strong>Stop</strong> compares the repository with that starting state and checks the changed text files whole. <a href="#boundaries">Some files are skipped</a>.</li>
     </ul>
     <p>This follows the hook template in Mneme&rsquo;s Codex validation. We ran the script and the command it wrote against a test event; on Windows the paths come out with backslashes escaped as JSON requires.</p>
 
@@ -96,7 +96,8 @@
       <li><strong>Denied before they run:</strong> <code>apply_patch</code> Add File and Update File operations. In a patch with several operations, one violation denies the whole call.</li>
       <li><strong>Checked only at the end of the turn:</strong> shell and script writes. The file exists by then; the Stop check sends Codex back with the violation.</li>
       <li><strong>Not protected:</strong> deleting a file. A deletion adds no content, so the hook skips it; the Stop audit records it.</li>
-      <li><strong>Files already modified before the session</strong> are ignored unless Codex touches them. Once it does, the whole file must pass at Stop, including violations that were there before.</li>
+      <li><strong>Files already modified before the session</strong> are ignored unless Codex touches them. Once Codex adds or changes a line, the whole file must pass at Stop, including violations that were there before. If it only removes lines, the file isn&rsquo;t checked.</li>
+      <li><strong>Not checked at the end of the turn:</strong> files that git ignores, files over 256 KB, and files that aren&rsquo;t UTF-8 text, such as binaries. The hook reports large and non-UTF-8 files as not evaluated, but says nothing about ignored ones. In a repository with more than 32 MB of text, it can also skip changes to existing files, and reports them. Outside a git repository, the end-of-turn check doesn&rsquo;t run.</li>
       <li><strong>Fails open, visibly:</strong> when the check can&rsquo;t run, the patch goes through rather than being blocked. If the check can&rsquo;t run, times out or can&rsquo;t read a file, the hook adds an <code>[mneme] UNEVALUATED</code> note for Codex and does not block.</li>
       <li><strong>Not yet tested:</strong> changes made through Model Context Protocol (MCP) tools inside Codex.</li>
     </ul>

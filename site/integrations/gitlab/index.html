@@ -215,7 +215,7 @@
         "description": "Run Mneme HQ's checks in your GitLab CI pipeline. Block merge requests that violate architectural decisions before they merge — enforcement after generation.",
         "url": "https://mnemehq.com/integrations/gitlab/",
         "datePublished": "2026-05-14",
-        "dateModified": "2026-12-21",
+        "dateModified": "2026-12-27",
         "author": {"@type": "Person", "name": "Theo Valmis", "url": "https://mnemehq.com/founder/"},
         "publisher": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/", "logo": {"@type": "ImageObject", "url": "https://mnemehq.com/logo-v3.png"}},
         "image": "https://mnemehq.com/integrations/gitlab/og-v2.png",
@@ -225,7 +225,7 @@
         "@type": "FAQPage",
         "mainEntity": [
           {"@type": "Question", "name": "Should we run this on every merge request or only on the default branch?", "acceptedAnswer": {"@type": "Answer", "text": "Every merge request. The point of CI enforcement is to surface violations at MR time when the cost of fixing is lowest. Running only on the default branch means failures land after merge, which defeats the gating purpose. The check is deterministic keyword matching with no embedding model or network call, so it adds little to a pipeline."}},
-          {"@type": "Question", "name": "What if a merge request needs to override a decision intentionally?", "acceptedAnswer": {"@type": "Answer", "text": "Mneme has no override record and no expiry field. Make the exception a change to the decision corpus in the same MR: add the path to a FORBID_LITERAL rule's exclude_paths, or retire the decision with a new ADR that lists it under supersedes (keep the old ADR file in docs/adr; the import rejects a supersedes reference to an ADR that isn't there), then re-import with --apply --update-existing. Don't edit project_memory.json by hand: from 0.10.0, a memory file whose decisions no longer match its decision index fails to load. The exception shows in the MR diff, so weakening a decision is visible rather than a silent merge."}},
+          {"@type": "Question", "name": "What if a merge request needs to override a decision intentionally?", "acceptedAnswer": {"@type": "Answer", "text": "Mneme can record a waiver with an optional end date, but a waiver does not change the check's result. To make an exception that the check honours, change the decision corpus in the same MR: add the path to a FORBID_LITERAL rule's exclude_paths (the rule must also declare include_paths), or retire the decision with a new ADR that lists it under supersedes (keep the old ADR file in docs/adr; the import rejects a supersedes reference to an ADR that isn't there), then re-import with --apply --update-existing. Don't edit project_memory.json by hand: from 0.10.0, a memory file whose decisions no longer match its decision index fails to load. The exception shows in the MR diff, so weakening a decision is visible rather than a silent merge."}},
           {"@type": "Question", "name": "How does this compare to running other linters or scanners in GitLab CI?", "acceptedAnswer": {"@type": "Answer", "text": "Different layers. Linters check syntax and style; SAST scanners check for security issues; Mneme enforces architectural decisions against the project's own decision corpus. They compose: typical pipeline sequence is lint → mneme check → tests → SAST."}}
         ]
       }
@@ -348,7 +348,7 @@
       <span class="eyebrow-meta">4 min read &nbsp;&middot;&nbsp; May 2026</span>
     </div>
     <h1>Architectural Governance in GitLab CI</h1>
-    <p class="article-lede">Pre-generation enforcement catches most violations before code is written. CI enforcement catches the rest &mdash; running Mneme's checks against every merge request diff, blocking pipelines that violate architectural decisions.</p>
+    <p class="article-lede">Write-time hooks, such as Mneme's Claude Code hook, can block a violating edit before it lands. CI enforcement is the backstop for everything else: it runs <code>mneme check</code> on the text files a merge request adds or modifies and fails the job when a decision is violated.</p>
   </header>
 
   <div class="article-body">
@@ -358,7 +358,7 @@
     <ul>
       <li>Generation-time hooks cover interactive and agentic Claude Code sessions</li>
       <li>Code can also arrive from manual edits, other tools, or agents without hook coverage</li>
-      <li>CI enforcement is the backstop &mdash; every commit checked regardless of how it was produced</li>
+      <li>CI enforcement is the backstop: every text file added or modified in a merge request is checked, apart from the decision files (<code>.mneme/</code> and <code>docs/adr/</code>), however it was produced</li>
       <li>Positions governance at three layers: generation time &rarr; MR review &rarr; CI gate</li>
     </ul>
 
@@ -392,11 +392,13 @@ mneme-decisions:
     - |
       worst=0
       mkdir -p mneme-results
-      git diff --numstat --no-renames --diff-filter=AM "$CI_MERGE_REQUEST_DIFF_BASE_SHA...HEAD" &gt; changes.txt || exit 2
+      git -c core.quotePath=false diff --numstat --no-renames --diff-filter=AM "$CI_MERGE_REQUEST_DIFF_BASE_SHA...HEAD" &gt; changes.txt || exit 2
       tab=$(printf '\t')
       while IFS="$tab" read -r added _ f; do
         [ -n "$f" ] || continue
         if [ "$added" = "-" ]; then echo "skip    $f (binary)"; continue; fi
+        # The decision files contain the terms they forbid
+        case "$f" in .mneme/*|docs/adr/*) echo "skip    $f (decision file)"; continue ;; esac
         out="mneme-results/$(printf '%s' "$f" | tr '/' '_').json"
         rc=0
         mneme check --memory .mneme/project_memory.json \
@@ -411,7 +413,7 @@ mneme-decisions:
     paths:
       - mneme-results/</code></pre>
 
-    <p>GitLab runs <code>script</code> lines with errexit on, so the loop records each exit code with <code>|| rc=$?</code> instead of stopping at the first violation, and exits with the worst one. Binary files are skipped because <code>mneme check</code> reads text only. We ran this script under <code>sh -e</code> against a local copy of a merge request, not on GitLab runners. The two import lines assume ADRs in <code>docs/adr</code>; drop them if you don&rsquo;t import ADRs. Check ADRs out with LF line endings (<code>docs/adr/*.md text eol=lf</code> in <code>.gitattributes</code>), because the memory file records a hash of each ADR&rsquo;s bytes. The <a href="/docs/how-to/fail-pull-request-that-breaks-adr/">GitHub Actions how-to guide</a> walks through the same loop with recorded output.</p>
+    <p>GitLab runs <code>script</code> lines with errexit on, so the loop records each exit code with <code>|| rc=$?</code> instead of stopping at the first violation, and exits with the worst one. Binary files are skipped because <code>mneme check</code> reads text only. The decision files are skipped because they contain the terms they forbid, so review changes to them by hand. We ran this script under <code>sh -e</code> against a local copy of a merge request, not on GitLab runners. The two import lines assume ADRs in <code>docs/adr</code>; drop them if you don&rsquo;t import ADRs. Check ADRs out with LF line endings (<code>docs/adr/*.md text eol=lf</code> in <code>.gitattributes</code>), because the memory file records a hash of each ADR&rsquo;s bytes. The <a href="/docs/how-to/fail-pull-request-that-breaks-adr/">GitHub Actions how-to guide</a> walks through a similar loop with recorded output.</p>
 
     <h2>Status</h2>
 
@@ -437,12 +439,12 @@ mneme-decisions:
 
     <ul>
       <li><strong>PASS</strong>: no violation in the file. Exit code 0. The verdict can still carry <a href="/docs/cli/#advisories">advisories</a>.</li>
-      <li><strong>WARN</strong>: a constraint matched, for example a one-word <code>FORBID_DEPENDENCY</code> name. A name of several words is only an advisory through 28 February 2027 and doesn&rsquo;t fail the job. WARN is exit code 1 in strict mode, which fails the job. With <code>--mode warn</code>, PASS, WARN and FAIL exit 0 and findings appear only in the job log; INCOMPLETE still exits 2.</li>
+      <li><strong>WARN</strong>: a constraint matched, for example a one-word <code>FORBID_DEPENDENCY</code> name. A name of several words is only an advisory through 28 February 2027 and doesn&rsquo;t fail the job. WARN is exit code 1 in strict mode, which fails the job. With <code>--mode warn</code>, PASS, WARN and FAIL exit 0, so the job log shows <code>exit=0</code> and the findings are in the JSON files under <code>mneme-results/</code>; INCOMPLETE still exits 2.</li>
       <li><strong>FAIL</strong>: a typed rule or anti-pattern matched. Exit code 2; the job fails until the code or the decision corpus changes.</li>
       <li><strong>INCOMPLETE</strong>: the evaluation couldn&rsquo;t finish. Exit code 2, never reported as PASS.</li>
     </ul>
 
-    <p>Mneme has no override record and no expiry field. An exception is a change to the decision corpus in the same merge request: add a path to a <code>FORBID_LITERAL</code> rule&rsquo;s <code>exclude_paths</code> (the structured form, alongside its <code>include_paths</code>), or retire the decision with a new ADR that lists it under <code>supersedes</code> (keep the old ADR file in <code>docs/adr</code>; the import rejects a <code>supersedes</code> reference to an ADR that isn&rsquo;t there), then re-import with <code>--apply --update-existing</code>; the old decision is marked superseded and stops producing verdicts. Don&rsquo;t edit <code>project_memory.json</code> by hand: from 0.10.0, a memory file whose decisions no longer match its decision index fails to load. Reviewers see the change in the MR diff, so weakening a decision is visible rather than a quiet bypass.</p>
+    <p>Mneme can record a waiver with an optional end date, but a waiver does not change the check's result. To make an exception that the check honours, change the decision corpus in the same merge request: add a path to a <code>FORBID_LITERAL</code> rule&rsquo;s <code>exclude_paths</code> (the structured form, alongside its <code>include_paths</code>), or retire the decision with a new ADR that lists it under <code>supersedes</code> (keep the old ADR file in <code>docs/adr</code>; the import rejects a <code>supersedes</code> reference to an ADR that isn&rsquo;t there), then re-import with <code>--apply --update-existing</code>; the old decision is marked superseded and stops producing verdicts. Don&rsquo;t edit <code>project_memory.json</code> by hand: from 0.10.0, a memory file whose decisions no longer match its decision index fails to load. Reviewers see the change in the MR diff, so weakening a decision is visible rather than a quiet bypass.</p>
 
     <h2>FAQ</h2>
 
@@ -453,7 +455,7 @@ mneme-decisions:
       </details>
       <details class="faq-item" style="border-top:1px solid var(--border); padding:1.05rem 0;">
         <summary style="cursor:pointer; font-size:0.92rem; color:var(--text); font-weight:500; list-style:none; position:relative; padding-right:2rem;">What if a merge request needs to override a decision intentionally?</summary>
-        <div style="padding-top:0.85rem; font-size:0.85rem; color:var(--muted); line-height:1.8;">Mneme has no override record and no expiry field. Make the exception a change to the decision corpus in the same MR: add the path to a <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">FORBID_LITERAL</code> rule&rsquo;s <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">exclude_paths</code>, or retire the decision with a new ADR that lists it under <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">supersedes</code> (keep the old ADR file in <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">docs/adr</code>; the import rejects a <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">supersedes</code> reference to an ADR that isn&rsquo;t there), then re-import with <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">--apply --update-existing</code>. Don&rsquo;t edit <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">project_memory.json</code> by hand: from 0.10.0, a memory file whose decisions no longer match its decision index fails to load. The exception shows in the MR diff, so weakening a decision is visible rather than a silent merge.</div>
+        <div style="padding-top:0.85rem; font-size:0.85rem; color:var(--muted); line-height:1.8;">Mneme can record a waiver with an optional end date, but a waiver does not change the check's result. To make an exception that the check honours, change the decision corpus in the same MR: add the path to a <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">FORBID_LITERAL</code> rule&rsquo;s <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">exclude_paths</code> (the rule must also declare <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">include_paths</code>), or retire the decision with a new ADR that lists it under <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">supersedes</code> (keep the old ADR file in <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">docs/adr</code>; the import rejects a <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">supersedes</code> reference to an ADR that isn&rsquo;t there), then re-import with <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">--apply --update-existing</code>. Don&rsquo;t edit <code style="font-family:'DM Mono',monospace;font-size:0.82em;color:var(--teal)">project_memory.json</code> by hand: from 0.10.0, a memory file whose decisions no longer match its decision index fails to load. The exception shows in the MR diff, so weakening a decision is visible rather than a silent merge.</div>
       </details>
       <details class="faq-item" style="border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:1.05rem 0;">
         <summary style="cursor:pointer; font-size:0.92rem; color:var(--text); font-weight:500; list-style:none; position:relative; padding-right:2rem;">How does this compare to running other linters or scanners in GitLab CI?</summary>

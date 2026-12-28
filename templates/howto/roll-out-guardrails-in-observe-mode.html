@@ -11,7 +11,7 @@
   "surface": "GitHub Actions, Claude Code",
   "end_up": "a pull request check that reported findings for a while without blocking anyone, rules scoped from what it found, and then the same check in strict mode, required on <code>main</code>, with the Claude Code hook blocking in strict mode.",
   "date": "2026-12-14",
-  "modified": "2026-12-21",
+  "modified": "2026-12-27",
   "answer": "Run the pull request check with <code>mneme check --mode warn</code> first. Every verdict is still printed and kept as a JSON artifact, but WARN and FAIL exit 0, and the check isn&rsquo;t required yet, so no merge is blocked. Read the verdicts, fix rules that flag the wrong files, run <code>mneme audit</code>, then remove <code>--mode warn</code>, make the check required and install the Claude Code hook in its default strict mode. Don&rsquo;t use the hook&rsquo;s own warn mode to observe: Claude Code doesn&rsquo;t show its per-edit findings."
 }
 -->
@@ -56,7 +56,7 @@ mneme adr import docs/adr --memory .mneme/project_memory.json --apply</pre>
     <p>ADR-018 is imported for retrieval only: agents can look it up, but no check enforces it. Commit <code>.mneme/project_memory.json</code>, the file the import wrote.</p>
 
     <h3>2. Add the pull request check in warn mode</h3>
-    <p>Save this as <code>.github/workflows/mneme-decisions.yml</code>. It is the workflow from <a href="/docs/how-to/fail-pull-request-that-breaks-adr/">Fail a pull request that breaks an ADR</a>, with two changes: <code>--mode warn</code> on the <code>mneme check</code> line, and a step that prints each file&rsquo;s verdict to the run&rsquo;s summary page.</p>
+    <p>Save this as <code>.github/workflows/mneme-decisions.yml</code>. It is the workflow from <a href="/docs/how-to/fail-pull-request-that-breaks-adr/">Fail a pull request that breaks an ADR</a>, with two changes: <code>--mode warn</code> on the <code>mneme check</code> line, and a step that prints each file&rsquo;s verdict to the run&rsquo;s summary page. Like the original, it skips binary files and the decision files (<code>.mneme/</code> and <code>docs/adr/</code>).</p>
     <pre class="term-block" data-fixture="file:.github/workflows/mneme-decisions.yml"></pre>
     <ul class="plain">
       <li>With <code>--mode warn</code>, <code>mneme check</code> exits 0 for PASS, WARN and FAIL. The JSON verdict still says which one it was.</li>
@@ -70,7 +70,7 @@ mneme adr import docs/adr --memory .mneme/project_memory.json --apply</pre>
     <h2>Run</h2>
     <h3>3. See what already breaks a decision</h3>
     <p>The pull request check reads each changed file whole, so a file that already breaks a decision fails once strict mode is on and someone edits it. Find those files before any pull request does. Run this in the repository:</p>
-    <pre class="term-block" data-fixture="cmd">git ls-files 'app/*.py' | while read -r f; do
+    <pre class="term-block" data-fixture="cmd">git -c core.quotePath=false ls-files 'app/*.py' | while read -r f; do
   printf '%-26s' "$f"
   mneme check --memory .mneme/project_memory.json --input "$f" --target-path "$f" \
     --query "baseline: $f" --mode warn | tail -n 1
@@ -89,7 +89,7 @@ done</pre>
     <h2>Expected result</h2>
     <p>The check step exits 0 for every file, and so does the job:</p>
     <pre class="term-block" data-fixture="out:check-warn"></pre>
-    <p>The summary step shows what strict mode would have done. Both files fail, and each line names the decision it broke:</p>
+    <p>The summary step shows what strict mode would have done. Both files fail, and each line ends with the ID of the decision the file broke:</p>
     <pre class="term-block" data-fixture="out:summary-warn"></pre>
     <p>So, will it block your builds? Not on findings. The job can still go red in warn mode. While the check isn&rsquo;t required, a red job doesn&rsquo;t block the merge. It happens in three cases:</p>
     <ul class="plain">
@@ -173,7 +173,7 @@ done</pre>
       <li>Warn mode doesn&rsquo;t change INCOMPLETE. An evaluation that can&rsquo;t complete exits 2 in either mode.</li>
       <li>Only decisions with a rule are checked. Retrieval-only ADRs, like ADR-018 here, never fail a pull request.</li>
       <li>The step 3 sweep checks the files you list. Widen the <code>git ls-files</code> pattern to cover the paths your rules name.</li>
-      <li>The workflow syntax is GitHub-only. The <a href="/integrations/gitlab/">GitLab page</a> has the same loop for GitLab CI; add <code>--mode warn</code> there in the same place.</li>
+      <li>The workflow syntax is GitHub-only. The <a href="/integrations/gitlab/">GitLab page</a> has a similar loop for GitLab CI; add <code>--mode warn</code> there in the same place.</li>
     </ul>
   </section>
 

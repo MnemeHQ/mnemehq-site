@@ -56,7 +56,7 @@
         "description": "Commands, flags, and exit codes for the mneme command-line interface.",
         "url": "https://mnemehq.com/docs/cli/",
         "datePublished": "2026-05-10",
-        "dateModified": "2026-12-21",
+        "dateModified": "2026-12-28",
         "author": {"@type": "Person", "name": "Theo Valmis", "url": "https://mnemehq.com/founder/"},
         "publisher": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/", "logo": {"@type": "ImageObject", "url": "https://mnemehq.com/logo-v3.png"}}
       }
@@ -849,32 +849,51 @@ Result: PASS (1 advisory match(es) under interim exception ADR-035-IE-879; not b
   <!-- CI -->
   <section class="section" id="ci">
     <h2>CI usage</h2>
-    <p class="sub">The check command is designed to live as a pre-merge governance gate. The simplest viable wiring:</p>
-    <p class="sub">For a workflow that skips binary files and keeps the JSON verdicts, follow the how-to guide <a href="/docs/how-to/fail-pull-request-that-breaks-adr/">fail a pull request that breaks an ADR</a>.</p>
+    <p class="sub">The check command is designed to live as a pre-merge governance gate. The workflow below runs it on every pull request into <code>main</code>. Save it under <code>.github/workflows/</code> and commit <code>.mneme/project_memory.json</code> first. If your default branch isn&rsquo;t <code>main</code>, change both the trigger and <code>origin/main</code>.</p>
+    <p class="sub">To also keep the JSON verdicts and check that ADR edits were re-imported, follow the how-to guide <a href="/docs/how-to/fail-pull-request-that-breaks-adr/">fail a pull request that breaks an ADR</a>.</p>
 
     <div class="ci-block">
-      <h3>GitHub Actions &mdash; PR diff gate</h3>
-      <p>Run <code>mneme check</code> against the PR diff in strict mode. Exit code 1 (WARN) or 2 (FAIL) blocks the merge.</p>
+      <h3>GitHub Actions: check a pull request</h3>
+      <p>Run <code>mneme check</code> in strict mode on each text file the pull request adds or modifies, apart from the decision files (<code>.mneme/</code> and <code>docs/adr/</code>). Exit code 1 (WARN) or 2 (FAIL or INCOMPLETE) fails the job. To block the merge, make the job a required status check.</p>
 <pre tabindex="0">name: governance
-on: [pull_request]
+on:
+  pull_request:
+    branches: [main]
 jobs:
   governance:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # origin/main must exist for the diff
+      - uses: actions/setup-python@v7
         with: { python-version: '3.11' }
       - run: python -m pip install "mneme-hq==0.12.1"
-      - name: Render PR diff
-        run: git diff origin/${{ github.base_ref }}...HEAD &gt; pr.diff
-      - name: Governance check
+      - name: Check changed files
+        shell: bash
         run: |
-          mneme check \
-            --memory .mneme/project_memory.json \
-            --input pr.diff \
-            --query "${{ github.event.pull_request.title }}" \
-            --mode strict</pre>
-      <p style="margin-top:0.8rem;font-size:0.82rem;">Full example wired into a working repo: <a class="ext" href="/integrations/github-actions/">/integrations/github-actions/</a>.</p>
+          # Added and modified files as "added&lt;TAB&gt;deleted&lt;TAB&gt;path".
+          # Binary files show "-" counts; mneme check reads text only.
+          changes=$(git -c core.quotePath=false diff --numstat --no-renames --diff-filter=AM origin/main...HEAD) || exit 2
+          worst=0
+          while IFS=$'\t' read -r added _ f; do
+            [ -n "$f" ] || continue
+            if [ "$added" = "-" ]; then echo "skip    $f (binary)"; continue; fi
+            # The decision files contain the terms they forbid
+            case "$f" in .mneme/*|docs/adr/*) echo "skip    $f (decision file)"; continue ;; esac
+            rc=0
+            mneme check \
+              --memory .mneme/project_memory.json \
+              --input "$f" \
+              --target-path "$f" \
+              --query "PR diff: $f" \
+              --mode strict || rc=$?
+            # GitHub runs bash with -e: "|| rc=$?" records the code instead of
+            # stopping, and the worst code wins so a later PASS cannot mask a FAIL
+            if [ "$rc" -gt "$worst" ]; then worst=$rc; fi
+          done &lt;&lt;&lt; "$changes"
+          exit "$worst"</pre>
+      <p style="margin-top:0.8rem;font-size:0.82rem;">How this workflow handles renames, binary files and exceptions: <a class="ext" href="/integrations/github-actions/">GitHub Actions integration</a>.</p>
     </div>
 
     <div class="ci-block">

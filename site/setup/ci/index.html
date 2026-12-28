@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/assets/css/surface-v1.css?v=20261210e">
   <link rel="stylesheet" href="/assets/css/surface-reference-v1.css?v=20261211a">
   <link rel="stylesheet" href="/assets/css/setup-v3.css">
-  <meta name="description" content="Run mneme check on every file a pull request or merge request adds or modifies, whichever agent or person wrote it, and make the check required so a violation blocks the merge." />
+  <meta name="description" content="Run mneme check on the text files a pull request or merge request adds or modifies, whichever agent or person wrote them, and make the check required so a violation blocks the merge." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
   <meta name="mneme:content-segment" content="developer_evaluation" />
@@ -20,7 +20,7 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mneme HQ" />
   <meta property="og:title" content="Set Up Mneme in CI: GitHub Actions and GitLab CI | Mneme HQ" />
-  <meta property="og:description" content="Run mneme check on every file a pull request or merge request adds or modifies, whichever agent or person wrote it, and make the check required so a violation blocks the merge." />
+  <meta property="og:description" content="Run mneme check on the text files a pull request or merge request adds or modifies, whichever agent or person wrote them, and make the check required so a violation blocks the merge." />
   <meta property="og:url" content="https://mnemehq.com/setup/ci/" />
   <meta property="og:image" content="https://mnemehq.com/setup/ci/og-v2.png" />
 <meta property="og:image:width" content="1200" />
@@ -28,7 +28,7 @@
 <meta property="og:image:alt" content="Set up Mneme in CI: a GitHub Actions workflow or GitLab CI job that fails a pull request when a changed file breaks a recorded decision." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Set Up Mneme in CI: GitHub Actions and GitLab CI | Mneme HQ" />
-  <meta name="twitter:description" content="Run mneme check on every file a pull request or merge request adds or modifies, whichever agent or person wrote it, and make the check required so a violation blocks the merge." />
+  <meta name="twitter:description" content="Run mneme check on the text files a pull request or merge request adds or modifies, whichever agent or person wrote them, and make the check required so a violation blocks the merge." />
   <meta name="twitter:image" content="https://mnemehq.com/setup/ci/og-v2.png" />
 <meta name="twitter:image:alt" content="Set up Mneme in CI: a GitHub Actions workflow or GitLab CI job that fails a pull request when a changed file breaks a recorded decision." />
   <!-- Consent defaults -->
@@ -71,7 +71,7 @@
       ],
       "@id": "https://mnemehq.com/setup/ci/#article",
       "headline": "Set up Mneme in CI only",
-      "description": "Run mneme check on every file a pull request or merge request adds or modifies, whichever agent or person wrote it, and make the check required so a violation blocks the merge.",
+      "description": "Run mneme check on the text files a pull request or merge request adds or modifies, whichever agent or person wrote them, and make the check required so a violation blocks the merge.",
       "url": "https://mnemehq.com/setup/ci/",
       "mainEntityOfPage": {
         "@type": "WebPage",
@@ -85,7 +85,7 @@
       },
       "inLanguage": "en",
       "datePublished": "2026-11-22",
-      "dateModified": "2026-12-21",
+      "dateModified": "2026-12-27",
       "image": {
         "@type": "ImageObject",
         "url": "https://mnemehq.com/setup/ci/og-v2.png",
@@ -279,10 +279,10 @@
 <section class="hero hero--panel">
   <div class="section-eyebrow">Setup guide</div>
   <h1>Set up Mneme in CI only</h1>
-  <p class="lede">Commit your decisions and the memory file, then add a CI job that runs <code>mneme check</code> on each file a pull request adds or modifies. Make the job a required check, and a change that breaks a decision with an activated rule can&rsquo;t merge, whether Copilot, Cursor, another agent or a person wrote it.</p>
-  <p class="howto-meta byline">Tested with mneme-hq 0.12.1 &middot; Updated <time datetime="2026-12-21">Dec 21, 2026</time> &middot; By <a href="/founder/">Theo Valmis</a> &middot; GitHub Actions or GitLab CI, any agent</p>
+  <p class="lede">Commit your decisions and the memory file, then add a CI job that runs <code>mneme check</code> on each text file a pull request adds or modifies, apart from the decision files themselves. Make the job a required check, and a change that breaks a decision with an activated rule can&rsquo;t merge, whether Copilot, Cursor, another agent or a person wrote it.</p>
+  <p class="howto-meta byline">Tested with mneme-hq 0.12.1 &middot; Updated <time datetime="2026-12-27">Dec 27, 2026</time> &middot; By <a href="/founder/">Theo Valmis</a> &middot; GitHub Actions or GitLab CI, any agent</p>
   <div class="layer-strip" aria-label="What this guide sets up"><span class="layer-chip layer-chip--req">CI check: required</span><span class="layer-chip layer-chip--off">Agent hook: not included</span><span class="layer-chip layer-chip--off">MCP lookup server: not included</span></div>
-  <p class="end-up"><strong>You&rsquo;ll end up with:</strong> a required check that fails any pull request or merge request adding a file that breaks a decision with an activated rule, whichever tool wrote it.</p>
+  <p class="end-up"><strong>You&rsquo;ll end up with:</strong> a required check that fails any pull request or merge request adding or modifying a file that breaks a decision with an activated rule, whichever tool wrote it.</p>
   <nav class="howto-toc" aria-label="On this page">
     <span class="howto-toc-label">On this page</span>
     <a href="#prerequisites">Prerequisites</a>
@@ -330,11 +330,11 @@ jobs:
   mneme:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
@@ -354,12 +354,14 @@ jobs:
           set -uo pipefail
           # Added and modified files, one per line as "added&lt;TAB&gt;deleted&lt;TAB&gt;path".
           # Binary files show "-" counts; mneme check reads text only.
-          changes=$(git diff --numstat --no-renames --diff-filter=AM "origin/$BASE_REF...HEAD") || exit 2
+          changes=$(git -c core.quotePath=false diff --numstat --no-renames --diff-filter=AM "origin/$BASE_REF...HEAD") || exit 2
           worst=0
           mkdir -p mneme-results
           while IFS=$'\t' read -r added _ f; do
             [ -n "$f" ] || continue
             if [ "$added" = "-" ]; then echo "skip    $f (binary)"; continue; fi
+            # The decision files contain the terms they forbid
+            case "$f" in .mneme/*|docs/adr/*) echo "skip    $f (decision file)"; continue ;; esac
             out="mneme-results/$(printf '%s' "$f" | tr '/' '_').json"
             # GitHub runs this shell with -e; "|| code=$?" records a failing
             # check instead of ending the step at the first violation
@@ -374,12 +376,12 @@ jobs:
 
       - name: Keep the verdicts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mneme-verdicts
           path: mneme-results/</pre>
 </div>
-    <p>The workflow does two things. It re-imports the ADRs and fails if that changes the memory file, which means someone edited an ADR without re-importing it. Then it runs <code>mneme check</code> on each added or modified text file, keeps the worst exit code, and uploads every JSON verdict.</p>
+    <p>The workflow does two things. It re-imports the ADRs and fails if that changes the memory file, which means someone edited an ADR without re-importing it. Then it runs <code>mneme check</code> on each added or modified text file, keeps the worst exit code, and uploads every JSON verdict. It skips the decision files, meaning everything under <code>.mneme/</code> and <code>docs/adr/</code>, because they can contain the terms they forbid, so review changes to them by hand.</p>
     <p>To block merging, add a branch ruleset for <code>main</code> with &ldquo;Require status checks to pass&rdquo; and select the <code>mneme</code> job.</p>
   </section>
 
@@ -405,11 +407,13 @@ mneme-decisions:
     - |
       worst=0
       mkdir -p mneme-results
-      git diff --numstat --no-renames --diff-filter=AM "$CI_MERGE_REQUEST_DIFF_BASE_SHA...HEAD" &gt; changes.txt || exit 2
+      git -c core.quotePath=false diff --numstat --no-renames --diff-filter=AM "$CI_MERGE_REQUEST_DIFF_BASE_SHA...HEAD" &gt; changes.txt || exit 2
       tab=$(printf '\t')
       while IFS="$tab" read -r added _ f; do
         [ -n "$f" ] || continue
         if [ "$added" = "-" ]; then echo "skip $f (binary)"; continue; fi
+        # The decision files contain the terms they forbid
+        case "$f" in .mneme/*|docs/adr/*) echo "skip $f (decision file)"; continue ;; esac
         out="mneme-results/$(printf '%s' "$f" | tr '/' '_').json"
         rc=0
         mneme check --memory .mneme/project_memory.json \
@@ -445,7 +449,7 @@ Wrote 1 decisions to .mneme\project_memory.json</pre>
   <pre class="term-block" data-fixture="out:ci-loop-github">exit=2  workers/jobs.py
 exit=0  workers/publish.py</pre>
 </div>
-    <p>The GitLab job printed the same two lines, with one space after the exit code, and exited 2. The verdict file for <code>workers/jobs.py</code> names the decision, the rule and the matched text:</p>
+    <p>The GitLab job printed the same two lines, with one space after the exit code, and exited 2. The verdict file for <code>workers/jobs.py</code> provides you with the decision behind the failure, the rule and the matched text:</p>
     <div class="howto-code howto-code--output">
   <div class="howto-code-head"><span class="howto-code-label">Recorded output</span></div>
   <pre class="term-block" data-fixture="out:ci-verdict">{"schema": "mneme.check/v1", "verdict": "FAIL", "mode": "strict", "evaluation_complete": true, "applicability": [{"decision_id": "ADR-001", "rule_type": "FORBID_LITERAL", "rule_value": "celery", "rule_index": 0, "path_scoped": false, "input_path": "workers/jobs.py", "outcome": "APPLIED", "selector": null, "reason": "the rule has global applicability", "rule_id": "ADR-001:FORBID_LITERAL:9e170833e847f7b3c7143e0d2be5d4b7", "decision_version_id": "dver-a1bfce306d1af69b5ff3deecdc6f5a6a"}], "violations": [{"decision_id": "ADR-001", "decision_text": "No Celery", "severity": "FAIL", "rule": "celery", "trigger": "celery", "kind": "typed_rule", "rule_type": "FORBID_LITERAL", "input_path": "workers/jobs.py", "selector": null, "rule_id": "ADR-001:FORBID_LITERAL:9e170833e847f7b3c7143e0d2be5d4b7", "decision_version_id": "dver-a1bfce306d1af69b5ff3deecdc6f5a6a"}], "freshness": []}</pre>
@@ -456,9 +460,9 @@ exit=0  workers/publish.py</pre>
   <section class="prose-section" id="boundaries">
     <h2>What gets blocked, and what doesn&rsquo;t</h2>
     <ul class="plain">
-      <li><strong>Covered:</strong> every text file a pull request adds or modifies, checked whole, in the repositories and branches where you require the job.</li>
+      <li><strong>Covered:</strong> every text file a pull request adds or modifies, apart from the decision files, checked whole, in the repositories and branches where you require the job.</li>
       <li><strong>After the fact:</strong> the file is already written and committed. Nothing stops an agent while it works; an agent hook does that, where the agent has one.</li>
-      <li><strong>Not covered:</strong> decisions imported with no rule, deleted files, binary files, pushes that skip pull requests, and branches where the check isn&rsquo;t required.</li>
+      <li><strong>Not covered:</strong> decisions imported with no rule, deleted files, binary files, the decision files (<code>.mneme/</code> and <code>docs/adr/</code>), pushes that skip pull requests, and branches where the check isn&rsquo;t required.</li>
       <li><strong>Whole files:</strong> a file that already broke a decision fails as soon as someone touches it.</li>
       <li><strong>The check can be weakened.</strong> An agent that can edit the ADRs, the memory file or this workflow can change what the check enforces. Protect them with code owners and required review, as the <a href="/docs/how-to/fail-pull-request-that-breaks-adr/">how-to guide</a> describes.</li>
     </ul>

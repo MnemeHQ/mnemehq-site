@@ -25,6 +25,23 @@ steps:
       mneme check --memory .mneme/project_memory.json
       --input app/handlers/invoices.py --target-path app/handlers/invoices.py
       --query "PR change: app/handlers/invoices.py" --mode warn
+  # A pull request that adds an ADR containing the term it forbids
+  - name: decision-files
+    run: >-
+      git checkout -q main && git checkout -qb add-adr &&
+      cp troubleshooting/ADR-013-no-celery.md docs/adr/ &&
+      mneme adr import docs/adr --memory .mneme/project_memory.json --apply --update-existing > /dev/null &&
+      git add docs/adr .mneme && git commit -qm "Ban celery" &&
+      python run_workflow_step.py "Check changed files against decisions" BASE_REF=main
+  # File names with non-ASCII characters: a clean file passes, a violation fails
+  - name: non-ascii-names
+    run: >-
+      git checkout -q main && git checkout -qb non-ascii &&
+      cp app/handlers/orders.py app/handlers/café.py &&
+      cp inputs/invoices_direct.py app/handlers/reçus.py &&
+      git add app && git commit -qm "Add handlers" &&
+      python run_workflow_step.py "Check changed files against decisions" BASE_REF=main
+    expect_exit: 2
   # Troubleshooting: memory file out of date with the ADRs
   - name: stale-memory
     run: >-
