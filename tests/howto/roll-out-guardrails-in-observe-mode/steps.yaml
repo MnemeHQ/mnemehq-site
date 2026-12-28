@@ -12,7 +12,7 @@ steps:
   # Stage 2: what would fail today, before any pull request
   - name: baseline
     run: |
-      git ls-files 'app/*.py' | while read -r f; do
+      git -c core.quotePath=false ls-files 'app/*.py' | while read -r f; do
         printf '%-26s' "$f"
         mneme check --memory .mneme/project_memory.json --input "$f" --target-path "$f" \
           --query "baseline: $f" --mode warn | tail -n 1

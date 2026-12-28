@@ -35,12 +35,14 @@ jobs:
           set -uo pipefail
           # Added and modified files, one per line as "added<TAB>deleted<TAB>path".
           # Binary files show "-" counts; mneme check reads text only.
-          changes=$(git diff --numstat --no-renames --diff-filter=AM "origin/$BASE_REF...HEAD") || exit 2
+          changes=$(git -c core.quotePath=false diff --numstat --no-renames --diff-filter=AM "origin/$BASE_REF...HEAD") || exit 2
           worst=0
           mkdir -p mneme-results
           while IFS=$'\t' read -r added _ f; do
             [ -n "$f" ] || continue
             if [ "$added" = "-" ]; then echo "skip    $f (binary)"; continue; fi
+            # The decision files contain the terms they forbid
+            case "$f" in .mneme/*|docs/adr/*) echo "skip    $f (decision file)"; continue ;; esac
             out="mneme-results/$(printf '%s' "$f" | tr '/' '_').json"
             # GitHub runs this shell with -e; "|| code=$?" records a failing
             # check instead of ending the step at the first violation
