@@ -789,6 +789,15 @@ def test_refuses_when_the_rule_is_not_committed(world):
     assert_refused(world, world.handoff(bundle), before, "selection rule", "committed")
 
 
+def test_refuses_when_the_sites_rule_names_no_version(world):
+    rule = world.site / RULE_REL
+    rule.write_bytes(rule.read_bytes().replace(b"Rule version:", b"Version:"))
+    commit_all(world.site, "no version line")
+    bundle = world.export()
+    before = world.files()
+    assert_refused(world, world.handoff(bundle), before, "names no selection rule version")
+
+
 # -- rule 29: a first listing above version 1 ------------------------------------
 
 
@@ -840,6 +849,7 @@ def test_a_first_listing_above_version_1_is_accepted_over_a_verified_chain(world
     ("not-a-manifest", "is not a sealed manifest"),
     ("twice", "more than once"),
     ("too-new", "not an earlier version"),
+    ("misnamed", "snapshot_id does not match"),
 ])
 def test_refuses_a_first_listing_whose_earlier_versions_do_not_verify(world, broken, needle):
     v1, v2, v3 = world.chain(3)
@@ -862,6 +872,8 @@ def test_refuses_a_first_listing_whose_earlier_versions_do_not_verify(world, bro
         good2 = good2 + earlier(v2)
     elif broken == "too-new":
         good2 = good2 + earlier(v3)
+    elif broken == "misnamed":
+        good2 = altered_manifest(world, v2, snapshot_id=f"{SLUG}@v9")
     before = world.files()
     assert_refused(world, world.handoff(v3, *good1, *good2), before, needle)
 
@@ -938,7 +950,8 @@ def test_refuses_an_approval_that_does_not_name_this_chain(world, fields):
     assert_refused(world, result, before, "approval")
 
 
-@pytest.mark.parametrize("broken", ["v3 skips v2", "v2 not from v1", "published folder"])
+@pytest.mark.parametrize("broken", ["v3 skips v2", "v2 not from v1", "published folder", "folder of another version",
+                                    "v1 contradicts the site"])
 def test_refuses_an_approved_version_3_whose_chain_does_not_hold(world, broken):
     v1, v2, v3 = published_v1_then_v3(world)
     manifest_args = earlier(v2)
@@ -950,6 +963,12 @@ def test_refuses_an_approved_version_3_whose_chain_does_not_hold(world, broken):
         v3 = world.export(version=3, parent=snapshot_digest(v2), summary="Summary number 3.")
         manifest_args = earlier(v2)
         needle = "parent_snapshot_digest of version 2"
+    elif broken == "folder of another version":
+        shutil.copy2(v2 / "manifest.json", world.data("bundles", SLUG, "v1", "manifest.json"))
+        needle = f"version 1 is {SLUG}@v2"
+    elif broken == "v1 contradicts the site":
+        manifest_args = [*altered_manifest(world, v1, exclusions=["something else"]), *manifest_args]
+        needle = "differs from the one on the site"
     else:
         other = world.export(summary="Not the listed version 1.")
         shutil.copy2(other / "manifest.json", world.data("bundles", SLUG, "v1", "manifest.json"))
