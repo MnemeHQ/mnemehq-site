@@ -8,6 +8,7 @@ stand-in (CI has no Core checkout): its check_publishable returns no codes.
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -217,6 +218,51 @@ def test_running_the_same_export_again_is_accepted_and_keeps_the_description(wor
     assert world.files() == first
 
 
+def test_a_second_run_on_a_later_day_leaves_the_version_files_and_record_alone(world):
+    bundle = world.export()
+    assert world.handoff(bundle).returncode == 0
+    first = world.files()
+    version_files = sorted(world.data("bundles", SLUG, "v1").iterdir()) + [world.data("verification", SLUG, "v1.json")]
+    for path in version_files:
+        os.utime(path, (1_000_000_000, 1_000_000_000))
+
+    result = world.handoff(bundle, "--run-date", "2027-01-05")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert world.files() == first
+    assert [path.stat().st_mtime for path in version_files] == [1_000_000_000] * 3
+
+
+def test_a_recorded_version_refuses_a_different_engine_commit(world):
+    bundle = world.export()
+    assert world.handoff(bundle).returncode == 0
+    before = world.files()
+    assert_refused(world, world.handoff(bundle, "--data-engine-commit", "b" * 40), before, ENGINE_SHA)
+
+
+@pytest.mark.parametrize("failing_step", ["verify", "build"])
+def test_a_failed_second_run_leaves_the_published_version_intact(world, failing_step):
+    bundle = world.export()
+    assert world.handoff(bundle).returncode == 0
+    before = world.files()
+    extra, expected = [], "clone_origin_mismatch"
+    if failing_step == "verify":
+        git(world.clone, "remote", "set-url", "origin", "https://github.com/example/other.git")
+    else:
+        extra, expected = ["--meta-description", "x" * (b.META_DESCRIPTION_MAX + 1)], "allowlist_invalid"
+    assert_refused(world, world.handoff(bundle, *extra), before, expected)
+
+
+def test_the_old_social_card_is_still_named_on_a_second_run(world):
+    first = world.export()
+    assert world.handoff(first).returncode == 0
+    (world.site / "site" / "open-architecture" / SLUG / "og-v2.png").write_bytes(b"card for version 1")
+    second = world.export(version=2, parent=snapshot_digest(first), summary="Second.")
+    for _ in range(2):
+        result = world.handoff(second)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert "og-v2.png" in result.stdout, result.stdout
+
+
 # -- nothing changes -------------------------------------------------------------
 
 
@@ -224,6 +270,15 @@ def test_running_the_same_export_again_is_accepted_and_keeps_the_description(wor
 def test_refuses_the_main_branch_and_a_detached_head(world, branch):
     git(world.site, "commit", "-q", "--allow-empty", "-m", "base")
     git(world.site, "checkout", "-q", *(["-b", branch] if branch else ["--detach"]))
+    bundle = world.export()
+    before = world.files()
+    assert_refused(world, world.handoff(bundle), before, "branch")
+
+
+def test_a_tag_named_main_does_not_hide_the_main_branch(world):
+    git(world.site, "commit", "-q", "--allow-empty", "-m", "base")
+    git(world.site, "checkout", "-q", "-b", "main")
+    git(world.site, "tag", "main")
     bundle = world.export()
     before = world.files()
     assert_refused(world, world.handoff(bundle), before, "branch")

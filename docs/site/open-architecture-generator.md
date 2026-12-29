@@ -518,11 +518,14 @@ because the builder fails closed on them. Edit them and run the same command aga
 
 - `presentation_invalid` on a new version: the project's record in `data/open-architecture/presentation.json`
   is bound to the previous snapshot digest. Rewrite it for the new snapshot or remove it.
-- `adr_examples_invalid`: place every new decision that cites only ADR files in
-  `data/open-architecture/adr-examples.json`, and remove decision ids the new version no longer has.
+- `adr_examples_invalid`: in `data/open-architecture/adr-examples.json`, place every decision the output names
+  as eligible but not placed (documented, not inferred, citing only ADR files), add `projects.<slug>` with
+  `sections` and `status` for a project new to the file, and remove decision ids the new version no longer has.
 
-A version folder is never overwritten and a lower version than the published one is refused. To redo an
-export that was never merged, discard the branch changes first.
+A version folder and its verification record are never overwritten: running the same export again checks the
+anchors without rewriting the record (`--run-date` is then ignored, and a different `--data-engine-commit` is
+refused). A lower version than the published one is refused. To redo an export that was never merged, discard
+the branch changes first.
 
 ### CTAs
 

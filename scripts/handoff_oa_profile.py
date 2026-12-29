@@ -5,7 +5,8 @@ In order: copy profile.json and manifest.json byte for byte to
 data/open-architecture/bundles/<slug>/v<N>/, add or replace the project's entry
 in data/open-architecture/published.json, run verify_oa_profile_anchors.py,
 regenerate site/open-architecture/ with build_oa_profile.py, and stop. If any
-step refuses, the data files are put back as they were.
+step refuses, the data files are put back as they were. A version folder and a
+verification record that already exist are never rewritten.
 
 It never commits, pushes or merges, and it refuses to run on main. Publishing
 is the merge of the pull request, which a person does.
@@ -46,9 +47,10 @@ class Refused(Exception):
 
 def current_branch() -> str | None:
     """The checked-out branch, or None on a detached head or outside git."""
-    result = subprocess.run(["git", "-C", str(builder.REPO), "symbolic-ref", "--short", "-q", "HEAD"],
+    # The full ref, not --short: a tag named main would turn the short form into heads/main.
+    result = subprocess.run(["git", "-C", str(builder.REPO), "symbolic-ref", "-q", "HEAD"],
                             capture_output=True, text=True, check=False)
-    return result.stdout.strip() if result.returncode == 0 else None
+    return result.stdout.strip().removeprefix("refs/heads/") if result.returncode == 0 else None
 
 
 def read_export(bundle: Path) -> tuple[dict[str, Any], dict[str, bytes]]:
@@ -93,10 +95,21 @@ def check_versions(entry: dict[str, Any], previous: dict[str, Any] | None, files
                       "overwritten: export the change as a new version.")
 
 
-def run_tool(script: str, *args: str) -> None:
+def check_recorded_engine(entry: dict[str, Any], engine_commit: str) -> None:
+    record = builder.REPO / entry["verification"]
+    if not record.is_file():
+        return
+    recorded = contract.load_json_file(record).get("data_engine_commit")
+    if recorded != engine_commit:
+        raise Refused(f"{entry['verification']} records data engine commit {recorded}, not {engine_commit}. "
+                      "The record of a version is never rewritten.")
+
+
+def run_tool(script: str, *args: str, quiet: bool = False) -> None:
     sys.stdout.flush()
     command = [sys.executable, str(builder.REPO / "scripts" / script), *args]
-    if subprocess.run(command, cwd=builder.REPO, check=False).returncode != 0:
+    stdout = subprocess.DEVNULL if quiet else None
+    if subprocess.run(command, cwd=builder.REPO, stdout=stdout, check=False).returncode != 0:
         raise Refused(f"{script} refused; its reason lines are above")
 
 
@@ -106,25 +119,25 @@ def apply_change(entry: dict[str, Any], files: dict[str, bytes], allowlist: dict
     folder = builder.REPO / entry["bundle"]
     record = builder.REPO / entry["verification"]
     old_allowlist = PUBLISHED.read_bytes()
-    old_record = record.read_bytes() if record.is_file() else None
-    had_folder = folder.exists()
+    had_folder, had_record = folder.exists(), record.is_file()
     new_dirs = [d for d in (folder.parent, record.parent) if not d.exists()]
     done = False
     try:
-        folder.mkdir(parents=True, exist_ok=True)
-        for name, data in files.items():
-            (folder / name).write_bytes(data)
+        if not had_folder:  # an existing folder already holds these bytes (check_versions)
+            folder.mkdir(parents=True)
+            for name, data in files.items():
+                (folder / name).write_bytes(data)
         PUBLISHED.write_bytes((json.dumps(allowlist, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
-        run_tool("verify_oa_profile_anchors.py", "--slug", entry["slug"], *verify_args)
+        # With a record already there the anchors are checked again, but nothing is written (--dry-run).
+        run_tool("verify_oa_profile_anchors.py", "--slug", entry["slug"], *verify_args,
+                 *(["--dry-run"] if had_record else []), quiet=had_record)
         # The builder swaps the section in only when every profile passes, so it needs no undo.
         run_tool("build_oa_profile.py", "--published", str(PUBLISHED), "--out", str(builder.SECTION_OUT))
         done = True
     finally:
         if not done:
             PUBLISHED.write_bytes(old_allowlist)
-            if old_record is not None:
-                record.write_bytes(old_record)
-            else:
+            if not had_record:
                 record.unlink(missing_ok=True)
             if not had_folder:
                 shutil.rmtree(folder, ignore_errors=True)
@@ -133,7 +146,7 @@ def apply_change(entry: dict[str, Any], files: dict[str, bytes], allowlist: dict
                     directory.rmdir()
 
 
-def still_to_do(entry: dict[str, Any], previous: dict[str, Any] | None) -> list[str]:
+def still_to_do(entry: dict[str, Any]) -> list[str]:
     """What this change still needs from a person before the pull request is complete."""
     slug = entry["slug"]
     url = f"{builder.PRODUCTION_BASE_URL}/{builder.SECTION_PATH}/{slug}/"
@@ -141,8 +154,8 @@ def still_to_do(entry: dict[str, Any], previous: dict[str, Any] | None) -> list[
     todo = []
     if not (builder.REPO / card).is_file():
         todo.append(f"social card {card} (site/og/cards.yaml, scripts/render_og.py)")
-    elif previous and previous["snapshot_digest"] != entry["snapshot_digest"]:
-        todo.append(f"social card {card}: made for the previous version, check it still fits")
+    elif entry["profile_version"] > 1:  # the builder carries an older version's card over
+        todo.append(f"social card {card}: check it fits version {entry['profile_version']}")
     if entry["snapshot_id"] not in builder.PROFILE_DATES:
         todo.append(f"publication dates: add {entry['snapshot_id']!r} to PROFILE_DATES in scripts/build_oa_profile.py")
     path = builder.PRESENTATION_PATH
@@ -186,6 +199,7 @@ def main(argv: list[str] | None = None) -> int:
         previous = entries[matches[0]] if matches else None
         entry = new_entry(manifest, previous, args.meta_description)
         check_versions(entry, previous, files)
+        check_recorded_engine(entry, args.data_engine_commit)
         if matches:
             entries[matches[0]] = entry
         else:
@@ -204,7 +218,7 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"handoff_oa_profile: OK, {entry['snapshot_id']} is in the working tree on {branch}. "
           "Nothing was committed or published.")
-    todo = still_to_do(entry, previous)
+    todo = still_to_do(entry)
     if todo:
         print("Still to do before the pull request is complete:")
         for item in todo:
