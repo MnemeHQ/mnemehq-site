@@ -9,18 +9,20 @@ asks it to.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_oa_profile as b  # noqa: E402
+import handoff_oa_profile_rules as rules  # noqa: E402
 import oa_profile_contract as c  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
@@ -32,6 +34,8 @@ REPOSITORY = "example/synthetic-architecture"
 SLUG = "synthetic-example"
 REAL_PIN = b.pin_commit()
 RUN_DATE = "2026-12-06"  # after the fixture's approval date, never in the future
+RULE_REL = "docs/site/open-architecture-selection-rule.md"
+DECISION = "dec-storage-through-adapter"  # the fixture's one documented decision
 CORE_STUB = """\
 import os
 import stat
@@ -49,7 +53,7 @@ def check_publishable(bundle, *, source_reader, allow_synthetic):
 """
 COPIED_DIRS = ("scripts", "templates/open-architecture", "tests/open_architecture/contract",
                "data/open-architecture", "site/open-architecture")
-COPIED_FILES = ("site/docs/decision-model/index.html", "site/sitemap.xml")
+COPIED_FILES = ("site/docs/decision-model/index.html", "site/sitemap.xml", RULE_REL)
 
 
 def commit_all(repo: Path, message: str) -> str:
@@ -116,32 +120,83 @@ class World:
         self.exports = 0
 
     def export(self, *, version: int = 1, parent: str | None = None, summary: str | None = None,
-               synthetic: bool = False) -> Path:
+               synthetic: bool = False, slug: str = SLUG, repository: str = REPOSITORY,
+               edit: Callable[[dict[str, Any]], None] | None = None) -> Path:
         """An exported bundle folder, shaped like <export>/<slug>/v<N> from the engine."""
         def read(name: str) -> dict[str, Any]:
             text = (VALID / name).read_text(encoding="utf-8")
-            return json.loads(text.replace(FIXTURE_SHA, self.sha).replace(FIXTURE_PATH, self.source_path))
+            text = text.replace(FIXTURE_SHA, self.sha).replace(FIXTURE_PATH, self.source_path)
+            return json.loads(text.replace(REPOSITORY, repository))
 
         profile, manifest = read("profile.json"), read("manifest.json")
         profile["limitations"].append(b.DISCLAIMER)
         if summary:
             profile["summary"] = summary
-        manifest.update(synthetic=synthetic, profile_version=version, snapshot_id=f"{SLUG}@v{version}",
-                        parent_snapshot_digest=parent)
+        if edit:
+            edit(profile)
+        profile["project_slug"] = slug
+        manifest.update(synthetic=synthetic, profile_version=version, snapshot_id=f"{slug}@v{version}",
+                        parent_snapshot_digest=parent, profile_slug=slug)
         manifest["profile_sha256"] = manifest["approval"]["approved_profile_sha256"] = c.profile_digest(profile)
         manifest["snapshot_digest"] = c.manifest_digest(manifest)
         self.exports += 1
-        bundle = self.tmp / f"export-{self.exports}" / SLUG / f"v{version}"
+        bundle = self.tmp / f"export-{self.exports}" / slug / f"v{version}"
         bundle.mkdir(parents=True)
         (bundle / "profile.json").write_bytes(c.canonical_json(profile))
         (bundle / "manifest.json").write_bytes(json.dumps(manifest, indent=2).encode("utf-8"))
+        self.write_record(bundle, self.record(bundle))
         return bundle
+
+    def rule_digest(self) -> str:
+        blob = subprocess.run(["git", "-C", str(self.site), "cat-file", "blob", f"HEAD:{RULE_REL}"],
+                              check=True, capture_output=True).stdout
+        return "sha256:" + hashlib.sha256(blob).hexdigest()
+
+    def record(self, bundle: Path) -> dict[str, Any]:
+        """The hand-off record the engine writes beside an export of a kept run."""
+        return {
+            "handoff_record_version": "oa-handoff-record/0.1",
+            "snapshot_digest": snapshot_digest(bundle),
+            "run": "kept",
+            "selection_rule": {"version": "oa-selection/0.1", "sha256": self.rule_digest()},
+        }
+
+    @staticmethod
+    def record_path(bundle: Path) -> Path:
+        return bundle.parent / f"{bundle.name}.handoff.json"
+
+    def write_record(self, bundle: Path, content: Any) -> Path:
+        path = self.record_path(bundle)
+        text = content if isinstance(content, str) else json.dumps(content, indent=2)
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def chain(self, length: int) -> list[Path]:
+        """Exports of versions 1 to ``length``, each naming the one before it as its parent."""
+        bundles: list[Path] = []
+        for version in range(1, length + 1):
+            parent = snapshot_digest(bundles[-1]) if bundles else None
+            bundles.append(self.export(version=version, parent=parent, summary=f"Summary number {version}."))
+        return bundles
+
+    def approval(self, exception: str, **fields: Any) -> list[str]:
+        """The two arguments that hand the script an operator's approval file."""
+        content = {"approval_version": "oa-handoff-approval/0.1", "exception": exception,
+                   "approval_ref": "synthetic-exception-0001", "approved_by": "synthetic-approver-fixture",
+                   "approval_date": "2026-12-05", "slug": SLUG}
+        content.update(fields)
+        content = {key: value for key, value in content.items() if value is not None}
+        self.exports += 1
+        path = self.tmp / f"approval-{self.exports}.json"
+        path.write_text(json.dumps(content), encoding="utf-8")
+        return ["--approval", str(path)]
 
     def command(self, bundle: Path, *extra: str, relative: bool = False, clone: Path | None = None) -> list[str]:
         def arg(path: Path) -> str:
             return path.relative_to(self.tmp).as_posix() if relative else str(path)
 
         return [sys.executable, str(self.site / "scripts" / "handoff_oa_profile.py"),
+                "--handoff-record", arg(self.record_path(bundle)),
                 "--bundle", arg(bundle), "--clone", f"{REPOSITORY}={arg(clone or self.clone)}",
                 "--core-clone", arg(self.core), "--data-engine-clone", arg(self.engine),
                 "--data-engine-commit", self.engine_sha, "--run-date", RUN_DATE, *extra]
@@ -402,12 +457,6 @@ def test_a_new_version_must_follow_the_published_one(world, version, parent, nee
     assert_refused(world, world.handoff(wrong), before, needle)
 
 
-def test_a_first_listing_above_version_1_is_allowed_with_a_warning(world):
-    result = world.handoff(world.export(version=5, parent="sha256:" + "1" * 64))
-    assert result.returncode == 0, result.stdout + result.stderr
-    assert "WARNING" in result.stderr and "parent_snapshot_digest" in result.stderr
-
-
 def test_the_core_check_runs_the_pinned_commit_whatever_the_clone_has_checked_out(world):
     world.core_publication.write_text(
         "def check_publishable(bundle, *, source_reader, allow_synthetic):\n    return ['later_core']\n",
@@ -610,19 +659,6 @@ def test_an_anchor_failure_leaves_nothing_behind(world):
     assert_refused(world, world.handoff(bundle), before, "clone_origin_mismatch")
 
 
-def test_a_stale_presentation_record_stops_a_new_version_and_leaves_nothing_behind(world):
-    first = world.export()
-    assert world.handoff(first).returncode == 0
-    path = world.data("presentation.json")
-    presentation = json.loads(path.read_bytes())
-    presentation["profiles"].append({"slug": SLUG, "snapshot_digest": snapshot_digest(first),
-                                     "collections": ["ai-agents"]})
-    path.write_text(json.dumps(presentation, indent=2) + "\n", encoding="utf-8")
-    second = world.export(version=2, parent=snapshot_digest(first), summary="Second.")
-    before = world.files()
-    assert_refused(world, world.handoff(second), before, "presentation_invalid")
-
-
 def test_unplaced_adr_decisions_stop_a_new_project_until_a_person_places_them(tmp_path):
     world = World(tmp_path, source_path=FIXTURE_PATH)
     bundle = world.export()
@@ -640,3 +676,507 @@ def test_unplaced_adr_decisions_stop_a_new_project_until_a_person_places_them(tm
 
     result = world.handoff(bundle)
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+# -- rule 30: only a kept run is handed off --------------------------------------
+
+
+def test_refuses_an_export_without_a_handoff_record_option(world):
+    bundle = world.export()
+    command = world.command(bundle)
+    at = command.index("--handoff-record")
+    del command[at:at + 2]
+    before = world.files()
+    result = subprocess.run(command, cwd=world.tmp, env=dict(os.environ, OA_TEST_CORE=""), capture_output=True,
+                            text=True, encoding="utf-8", errors="replace", check=False)
+    assert_refused(world, result, before, "--handoff-record", "kept")
+
+
+def test_refuses_a_handoff_record_that_is_not_there(world):
+    bundle = world.export()
+    world.record_path(bundle).unlink()
+    before = world.files()
+    assert_refused(world, world.handoff(bundle), before, "handoff.json", "cannot be read")
+
+
+@pytest.mark.parametrize("run", ["rehearsal", "Kept", "", None, True, ["kept"], "missing"])
+def test_refuses_anything_not_marked_as_a_kept_run(world, run):
+    bundle = world.export()
+    record = world.record(bundle)
+    if run == "missing":
+        del record["run"]
+    else:
+        record["run"] = run
+    world.write_record(bundle, record)
+    before = world.files()
+    assert_refused(world, world.handoff(bundle), before, "kept")
+
+
+def test_refuses_the_record_of_another_snapshot(world):
+    bundle = world.export()
+    other = world.export(summary="Another export.")
+    world.write_record(bundle, world.record(other))
+    before = world.files()
+    assert_refused(world, world.handoff(bundle), before, "is for snapshot")
+
+
+@pytest.mark.parametrize("content", [
+    "{not json", "[]", "{}",
+    '{"run": "rehearsal", "run": "kept"}',
+])
+def test_refuses_a_malformed_handoff_record(world, content):
+    bundle = world.export()
+    world.write_record(bundle, content)
+    before = world.files()
+    result = world.handoff(bundle)
+    assert_refused(world, result, before, "hand-off record")
+    assert "Traceback" not in result.stderr, result.stderr
+
+
+@pytest.mark.parametrize("change", [
+    {"handoff_record_version": "oa-handoff-record/0.2"},
+    {"note": "extra"},
+])
+def test_refuses_a_handoff_record_of_another_shape(world, change):
+    bundle = world.export()
+    world.write_record(bundle, {**world.record(bundle), **change})
+    before = world.files()
+    assert_refused(world, world.handoff(bundle), before, "hand-off record")
+
+
+# -- rule 26: the selection rule has not moved -----------------------------------
+
+
+@pytest.mark.parametrize("selection_rule", [
+    {"version": "oa-selection/0.1", "sha256": "sha256:" + "0" * 64},
+    {"version": "oa-selection/0.2", "sha256": None},  # None: the true digest
+    {"version": "oa-selection/0.1"},
+    {"version": "oa-selection/0.1", "sha256": None, "commit": "5cec34a5"},
+    "oa-selection/0.1",
+])
+def test_refuses_a_selection_rule_that_is_not_the_sites(world, selection_rule):
+    bundle = world.export()
+    if isinstance(selection_rule, dict) and "sha256" in selection_rule and selection_rule["sha256"] is None:
+        selection_rule = {**selection_rule, "sha256": world.rule_digest()}
+    world.write_record(bundle, {**world.record(bundle), "selection_rule": selection_rule})
+    before = world.files()
+    assert_refused(world, world.handoff(bundle), before, "selection rule")
+
+
+def test_refuses_when_the_sites_rule_changed_after_the_attempt_started(world):
+    bundle = world.export()
+    rule = world.site / RULE_REL
+    rule.write_bytes(rule.read_bytes() + b"\nOne more clause.\n")
+    commit_all(world.site, "the rule changed")
+    before = world.files()
+    assert_refused(world, world.handoff(bundle), before, "selection rule", "changed")
+
+
+def test_the_rule_compared_is_the_committed_one(world):
+    """An edit in the working tree is not the site's rule; neither are a checkout's line endings."""
+    bundle = world.export()
+    rule = world.site / RULE_REL
+    rule.write_bytes(rule.read_bytes().replace(b"\n", b"\r\n") + b"an uncommitted line\r\n")
+    result = world.handoff(bundle)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_refuses_when_the_rule_is_not_committed(world):
+    bundle = world.export()
+    git(world.site, "rm", "-q", "--cached", RULE_REL)
+    git(world.site, "commit", "-q", "-m", "no rule")
+    before = world.files()
+    assert_refused(world, world.handoff(bundle), before, "selection rule", "committed")
+
+
+# -- rule 29: a first listing above version 1 ------------------------------------
+
+
+def earlier(*bundles: Path) -> list[str]:
+    return [arg for bundle in bundles for arg in ("--earlier-manifest", str(bundle / "manifest.json"))]
+
+
+def altered_manifest(world: World, bundle: Path, *, redigest: bool = True, **changes: Any) -> list[str]:
+    """--earlier-manifest for a copy of ``bundle``'s manifest with ``changes``."""
+    manifest = json.loads((bundle / "manifest.json").read_bytes())
+    manifest.update(changes)
+    if redigest:
+        manifest["snapshot_digest"] = c.manifest_digest(manifest)
+    world.exports += 1
+    path = world.tmp / f"altered-{world.exports}.json"
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    return ["--earlier-manifest", str(path)]
+
+
+def test_refuses_a_first_listing_above_version_1_without_the_earlier_manifests(world):
+    bundles = world.chain(3)
+    before = world.files()
+    assert_refused(world, world.handoff(bundles[2]), before, "version 1", "--earlier-manifest")
+    assert_refused(world, world.handoff(bundles[2], *earlier(bundles[1])), before, "version 1")
+    assert_refused(world, world.handoff(bundles[2], *earlier(bundles[0])), before, "version 2")
+
+
+def test_a_first_listing_above_version_1_is_accepted_over_a_verified_chain(world):
+    bundles = world.chain(3)
+    result = world.handoff(bundles[2], *earlier(bundles[1], bundles[0]))
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert world.published()["profiles"][-1]["snapshot_id"] == f"{SLUG}@v3"
+    assert [p.name for p in world.data("bundles", SLUG).iterdir()] == ["v3"]
+    # The same command again is the same listing: accepted, nothing changes.
+    first = world.files()
+    again = world.handoff(bundles[2], *earlier(bundles[1], bundles[0]))
+    assert again.returncode == 0, again.stdout + again.stderr
+    assert world.files() == first
+
+
+# Each needle is that check's own wording, so that no other refusal can stand in for it.
+@pytest.mark.parametrize("broken,needle", [
+    ("first-link", "parent_snapshot_digest of version 2"),
+    ("last-link", f"parent_snapshot_digest of {SLUG}@v3"),
+    ("edited", "snapshot_digest is not the digest"),
+    ("other-project", "not an earlier version"),
+    ("not-approved", "approval does not name"),
+    ("synthetic", "is a synthetic manifest"),
+    ("not-a-manifest", "is not a sealed manifest"),
+    ("twice", "more than once"),
+    ("too-new", "not an earlier version"),
+])
+def test_refuses_a_first_listing_whose_earlier_versions_do_not_verify(world, broken, needle):
+    v1, v2, v3 = world.chain(3)
+    good1, good2 = earlier(v1), earlier(v2)
+    if broken == "first-link":
+        good2 = altered_manifest(world, v2, parent_snapshot_digest="sha256:" + "0" * 64)
+    elif broken == "last-link":  # a sound v2 that is not the one v3 was cut from
+        good2 = altered_manifest(world, v2, exclusions=["something else"])
+    elif broken == "edited":
+        good2 = altered_manifest(world, v2, redigest=False, exclusions=["edited after sealing"])
+    elif broken == "other-project":
+        good2 = altered_manifest(world, v2, profile_slug="other-example", snapshot_id="other-example@v2")
+    elif broken == "not-approved":
+        good2 = altered_manifest(world, v2, profile_sha256="sha256:" + "2" * 64)
+    elif broken == "synthetic":
+        good2 = altered_manifest(world, v2, synthetic=True)
+    elif broken == "not-a-manifest":
+        good2 = altered_manifest(world, v2, schema_version="oa-snapshot-manifest/9")
+    elif broken == "twice":
+        good2 = good2 + earlier(v2)
+    elif broken == "too-new":
+        good2 = good2 + earlier(v3)
+    before = world.files()
+    assert_refused(world, world.handoff(v3, *good1, *good2), before, needle)
+
+
+# -- rule 33: version 3 over a version 2 that was never published ----------------
+
+
+def published_v1_then_v3(world: World) -> tuple[Path, Path, Path]:
+    v1, v2, v3 = world.chain(3)
+    result = world.handoff(v1)
+    assert result.returncode == 0, result.stdout + result.stderr
+    commit_all(world.site, "version 1")
+    return v1, v2, v3
+
+
+def parent_approval(world: World, *bundles: Path, **fields: Any) -> list[str]:
+    fields.setdefault("snapshot_digests", [snapshot_digest(x) for x in bundles])
+    return world.approval("unpublished_parent", **fields)
+
+
+def test_version_3_keeps_an_unpublished_version_2_as_parent_when_approved(world):
+    v1, v2, v3 = published_v1_then_v3(world)
+    args = [*earlier(v2), *parent_approval(world, v1, v2, v3)]
+    result = world.handoff(v3, *args)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "synthetic-exception-0001" in result.stdout
+    assert world.published()["profiles"][-1]["snapshot_id"] == f"{SLUG}@v3"
+    # Nothing of version 2's content is committed or rendered.
+    assert sorted(p.name for p in world.data("bundles", SLUG).iterdir()) == ["v1", "v3"]
+    assert sorted(p.name for p in world.data("verification", SLUG).iterdir()) == ["v1.json", "v3.json"]
+    published = {rel: data for rel, data in world.files().items() if rel.startswith(("data/", "site/")) and data}
+    assert any(b"Summary number 3." in data for data in published.values())
+    for rel, data in published.items():
+        assert b"Summary number 2." not in data, rel
+    first = world.files()
+    again = world.handoff(v3, *args)
+    assert again.returncode == 0, again.stdout + again.stderr
+    assert world.files() == first
+
+
+@pytest.mark.parametrize("missing", ["manifest", "approval"])
+def test_refuses_version_3_over_version_1_without_the_manifest_or_the_approval(world, missing):
+    v1, v2, v3 = published_v1_then_v3(world)
+    args = parent_approval(world, v1, v2, v3) if missing == "manifest" else earlier(v2)
+    before = world.files()
+    needle = "--earlier-manifest" if missing == "manifest" else "--approval"
+    assert_refused(world, world.handoff(v3, *args), before, "next version", needle)
+
+
+@pytest.mark.parametrize("fields", [
+    {"snapshot_digests": "v2 wrong"},
+    {"snapshot_digests": "v1 left out"},
+    {"snapshot_digests": "wrong order"},
+    {"slug": "other-example"},
+    {"approval_ref": None},
+    {"approved_by": "  "},
+    {"approval_date": "yesterday"},
+    {"approval_version": "oa-handoff-approval/9"},
+    {"exception": "anything"},
+    {"extra": "field"},
+])
+def test_refuses_an_approval_that_does_not_name_this_chain(world, fields):
+    v1, v2, v3 = published_v1_then_v3(world)
+    digests = [snapshot_digest(x) for x in (v1, v2, v3)]
+    wrong = {"v2 wrong": [digests[0], "sha256:" + "0" * 64, digests[2]],
+             "v1 left out": digests[1:], "wrong order": [digests[1], digests[0], digests[2]]}
+    fields = dict(fields)
+    if fields.get("snapshot_digests") in wrong:
+        fields["snapshot_digests"] = wrong[fields["snapshot_digests"]]
+    fields.setdefault("snapshot_digests", digests)
+    exception = fields.pop("exception", "unpublished_parent")
+    before = world.files()
+    result = world.handoff(v3, *earlier(v2), *world.approval(exception, **fields))
+    assert_refused(world, result, before, "approval")
+
+
+@pytest.mark.parametrize("broken", ["v3 skips v2", "v2 not from v1", "published folder"])
+def test_refuses_an_approved_version_3_whose_chain_does_not_hold(world, broken):
+    v1, v2, v3 = published_v1_then_v3(world)
+    manifest_args = earlier(v2)
+    if broken == "v3 skips v2":
+        v3 = world.export(version=3, parent=snapshot_digest(v1), summary="Summary number 3.")
+        needle = f"parent_snapshot_digest of {SLUG}@v3"
+    elif broken == "v2 not from v1":
+        v2 = world.export(version=2, parent="sha256:" + "0" * 64, summary="Summary number 2.")
+        v3 = world.export(version=3, parent=snapshot_digest(v2), summary="Summary number 3.")
+        manifest_args = earlier(v2)
+        needle = "parent_snapshot_digest of version 2"
+    else:
+        other = world.export(summary="Not the listed version 1.")
+        shutil.copy2(other / "manifest.json", world.data("bundles", SLUG, "v1", "manifest.json"))
+        needle = "is not the published"
+    before = world.files()
+    result = world.handoff(v3, *manifest_args, *parent_approval(world, v1, v2, v3))
+    assert_refused(world, result, before, needle)
+
+
+def test_refuses_two_unpublished_versions_in_a_row(world):
+    v1, v2, v3, v4 = world.chain(4)
+    assert world.handoff(v1).returncode == 0
+    before = world.files()
+    result = world.handoff(v4, *earlier(v2, v3), *parent_approval(world, v1, v2, v3, v4))
+    assert_refused(world, result, before, "next version")
+
+
+def test_an_approval_for_another_export_is_refused_even_when_none_is_needed(world):
+    v1, v2 = world.chain(2)
+    before = world.files()
+    assert_refused(world, world.handoff(v1, *parent_approval(world, v2)), before, "approval")
+
+
+# -- rule 31: one source repository, one name ------------------------------------
+
+
+OTHER = "other-example"
+
+
+def sharing_approval(world: World, bundle: Path, **fields: Any) -> list[str]:
+    values: dict[str, Any] = {"slug": OTHER, "snapshot_digest": snapshot_digest(bundle),
+                              "repository": REPOSITORY, "other_slugs": [SLUG]}
+    values.update(fields)
+    return world.approval("shared_source_repository", **values)
+
+
+MIXED = "Example/Synthetic-Architecture"
+
+
+@pytest.mark.parametrize("listed,repository", [(REPOSITORY, REPOSITORY), (REPOSITORY, MIXED), (MIXED, REPOSITORY)])
+def test_refuses_a_source_repository_already_listed_under_another_name(world, listed, repository):
+    first = world.export(repository=listed)
+    command = [f"{listed}={world.clone}" if arg.startswith(f"{REPOSITORY}=") else arg for arg in world.command(first)]
+    listing = subprocess.run(command, cwd=world.tmp, env=dict(os.environ, OA_TEST_CORE=""), capture_output=True,
+                             text=True, encoding="utf-8", errors="replace", check=False)
+    assert listing.returncode == 0, listing.stdout + listing.stderr
+    second = world.export(slug=OTHER, repository=repository)
+    before = world.files()
+    assert_refused(world, world.handoff(second), before, "already listed", SLUG)
+
+
+def test_a_shared_source_repository_is_accepted_with_an_approved_exception(world):
+    assert world.handoff(world.export()).returncode == 0
+    second = world.export(slug=OTHER)
+    result = world.handoff(second, *sharing_approval(world, second))
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "synthetic-exception-0001" in result.stdout
+    assert [e["slug"] for e in world.published()["profiles"][-2:]] == [SLUG, OTHER]
+
+
+@pytest.mark.parametrize("fields", [
+    {"slug": SLUG},
+    {"snapshot_digest": "sha256:" + "0" * 64},
+    {"repository": "example/another"},
+    {"other_slugs": ["adrkit"]},
+    {"other_slugs": [SLUG, "adrkit"]},
+    {"other_slugs": SLUG},
+])
+def test_refuses_an_exception_that_does_not_name_what_is_shared(world, fields):
+    assert world.handoff(world.export()).returncode == 0
+    second = world.export(slug=OTHER)
+    before = world.files()
+    assert_refused(world, world.handoff(second, *sharing_approval(world, second, **fields)), before, "approval")
+
+
+def test_refuses_when_a_listed_projects_repositories_cannot_be_read(world):
+    bundle = world.export()
+    world.data("bundles", "adrkit", "v1", "manifest.json").write_text("{not json", encoding="utf-8")
+    before = world.files()
+    result = world.handoff(bundle)
+    assert_refused(world, result, before, "adrkit", "cannot be read")
+    assert "Traceback" not in result.stderr, result.stderr
+
+
+# -- rule 32: the editorial files are drafted, never the interpretation ----------
+
+
+def presentation_records(world: World) -> dict[str, dict[str, Any]]:
+    return {r["slug"]: r for r in json.loads(world.data("presentation.json").read_bytes())["profiles"]}
+
+
+def write_presentation_record(world: World, digest: str, **fields: Any) -> None:
+    path = world.data("presentation.json")
+    data = json.loads(path.read_bytes())
+    data["profiles"] = [r for r in data["profiles"] if r["slug"] != SLUG]
+    data["profiles"].append({"slug": SLUG, "snapshot_digest": digest, **fields})
+    path.write_bytes((json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+
+
+def test_a_new_project_gets_an_empty_presentation_record(world):
+    bundle = world.export()
+    others = presentation_records(world)
+    result = world.handoff(bundle)
+    assert result.returncode == 0, result.stdout + result.stderr
+    records = presentation_records(world)
+    assert records.pop(SLUG) == {"slug": SLUG, "snapshot_digest": snapshot_digest(bundle)}
+    assert records == others
+
+
+def test_a_new_version_gets_an_empty_record_and_the_dropped_fields_are_named(world):
+    first, second = world.chain(2)
+    assert world.handoff(first).returncode == 0
+    write_presentation_record(world, snapshot_digest(first), collections=["ai-agents"],
+                              standfirst="Written for version 1.", inventory={"clause": "a", "caption": "b"})
+    others = presentation_records(world)
+    del others[SLUG]
+    result = world.handoff(second)
+    assert result.returncode == 0, result.stdout + result.stderr
+    records = presentation_records(world)
+    assert records.pop(SLUG) == {"slug": SLUG, "snapshot_digest": snapshot_digest(second)}
+    assert records == others
+    for text in ("dropped", "collections", "standfirst", "inventory"):
+        assert text in result.stdout, result.stdout
+
+
+def test_a_record_already_written_for_the_new_snapshot_is_left_alone(world):
+    first, second = world.chain(2)
+    assert world.handoff(first).returncode == 0
+    write_presentation_record(world, snapshot_digest(second), standfirst="Written for version 2.")
+    written = world.data("presentation.json").read_bytes()
+    result = world.handoff(second)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert world.data("presentation.json").read_bytes() == written
+
+
+def test_a_record_of_an_unknown_snapshot_is_not_overwritten(world):
+    first, second = world.chain(2)
+    assert world.handoff(first).returncode == 0
+    write_presentation_record(world, "sha256:" + "0" * 64, standfirst="Somebody's draft.")
+    before = world.files()
+    assert_refused(world, world.handoff(second), before, "presentation_invalid")
+
+
+def place_adr_decision(world: World, decision: str) -> None:
+    path = world.data("adr-examples.json")
+    examples = json.loads(path.read_bytes())
+    examples["projects"][SLUG] = {"sections": "Status, decision", "status": "A Status section"}
+    examples["groups"].append({"id": "handoff-test", "heading": "Test", "items": [[SLUG, decision]]})
+    path.write_bytes(rules.dump_adr_examples(examples))
+
+
+def become_inferred(profile: dict[str, Any]) -> None:
+    profile["decisions"][0]["interpretation"] = "inferred"
+
+
+def renamed(profile: dict[str, Any]) -> None:
+    profile["decisions"][0]["id"] = "dec-another-name"
+
+
+def test_a_new_version_drops_the_adr_placements_it_no_longer_supports(tmp_path):
+    world = World(tmp_path, source_path=FIXTURE_PATH)
+    path = world.data("adr-examples.json")
+    original = path.read_bytes()
+    first = world.export()
+    place_adr_decision(world, DECISION)
+    assert world.handoff(first).returncode == 0
+
+    second = world.export(version=2, parent=snapshot_digest(first), summary="Second.", edit=become_inferred)
+    result = world.handoff(second)
+    assert result.returncode == 0, result.stdout + result.stderr
+    after = json.loads(path.read_bytes())
+    assert [g["id"] for g in after["groups"]] == [g["id"] for g in json.loads(original)["groups"]]
+    assert DECISION in result.stdout, result.stdout
+    # Only the placements change: the other projects' text is byte for byte as it was.
+    assert after["groups"] == json.loads(original)["groups"]
+
+
+def test_a_new_version_keeps_placements_that_still_hold_and_says_to_check_them(tmp_path):
+    world = World(tmp_path, source_path=FIXTURE_PATH)
+    first = world.export()
+    place_adr_decision(world, DECISION)
+    assert world.handoff(first).returncode == 0
+    placed = world.data("adr-examples.json").read_bytes()
+    result = world.handoff(world.export(version=2, parent=snapshot_digest(first), summary="Second."))
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert world.data("adr-examples.json").read_bytes() == placed
+    assert "adr-examples.json" in result.stdout and DECISION in result.stdout, result.stdout
+
+
+def test_a_newly_eligible_decision_is_left_for_the_writer_and_nothing_changes(tmp_path):
+    world = World(tmp_path, source_path=FIXTURE_PATH)
+    first = world.export()
+    place_adr_decision(world, DECISION)
+    assert world.handoff(first).returncode == 0
+    second = world.export(version=2, parent=snapshot_digest(first), summary="Second.", edit=renamed)
+    before = world.files()
+    assert_refused(world, world.handoff(second), before, "adr_examples_invalid", "dec-another-name")
+
+
+def test_a_failed_new_version_puts_the_drafted_editorial_files_back(tmp_path):
+    world = World(tmp_path, source_path=FIXTURE_PATH)
+    first = world.export()
+    place_adr_decision(world, DECISION)
+    assert world.handoff(first).returncode == 0
+    second = world.export(version=2, parent=snapshot_digest(first), summary="Second.", edit=become_inferred)
+    before = world.files()
+    result = world.handoff(second, "--meta-description", "x" * (b.META_DESCRIPTION_MAX + 1))
+    assert_refused(world, result, before, "allowlist_invalid")
+
+
+@pytest.mark.parametrize("name,dump", [
+    ("adr-examples.json", rules.dump_adr_examples),
+    ("presentation.json", rules.dump_presentation),
+])
+def test_the_drafting_keeps_the_layout_of_the_real_editorial_files(name, dump):
+    raw = (REPO / "data" / "open-architecture" / name).read_bytes()
+    assert dump(json.loads(raw)) == raw.replace(b"\r\n", b"\n")
+
+
+def test_a_malformed_adr_placement_is_refused_without_a_traceback(tmp_path):
+    world = World(tmp_path, source_path=FIXTURE_PATH)
+    first = world.export()
+    place_adr_decision(world, DECISION)
+    assert world.handoff(first).returncode == 0
+    path = world.data("adr-examples.json")
+    path.write_bytes(path.read_bytes().replace(f'"{DECISION}"]'.encode(), f'["{DECISION}"]]'.encode()))
+    before = world.files()
+    result = world.handoff(world.export(version=2, parent=snapshot_digest(first), summary="Second."))
+    assert_refused(world, result, before, "adr_examples_invalid")
+    assert "Traceback" not in result.stderr, result.stderr

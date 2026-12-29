@@ -1,0 +1,314 @@
+"""The operator's rules of 2026-12-29 for the website hand-off (handoff_oa_profile.py).
+
+An export is handed off only with the engine's record of a kept run and of the selection rule the
+attempt started under. A version the site never published counts only through its sealed
+manifest.json; one source repository is listed under one name; and each exception needs a file the
+operator wrote that names the digests. The two editorial files are drafted as far as no judgement is
+needed. Nothing here changes a bundle, and only a manifest of an unpublished version is ever read.
+
+The files and what each rule compares: docs/site/open-architecture-generator.md, "Website hand-off
+script".
+"""
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+import build_oa_profile as builder
+import oa_profile_contract as contract
+
+HANDOFF_RECORD_VERSION = "oa-handoff-record/0.1"
+APPROVAL_VERSION = "oa-handoff-approval/0.1"
+RULE_REL = "docs/site/open-architecture-selection-rule.md"
+UNPUBLISHED_PARENT = "unpublished_parent"
+SHARED_REPOSITORY = "shared_source_repository"
+
+_RECORD_KEYS = {"handoff_record_version", "snapshot_digest", "run", "selection_rule"}
+_APPROVAL_KEYS = {"approval_version", "exception", "approval_ref", "approved_by", "approval_date", "slug"}
+_EXCEPTION_KEYS = {
+    UNPUBLISHED_PARENT: {"snapshot_digests"},
+    SHARED_REPOSITORY: {"snapshot_digest", "repository", "other_slugs"},
+}
+_RULE_VERSION_RE = re.compile(rb"^Rule version: `([^`\r\n]+)`", re.MULTILINE)
+# A [project, decision] item of adr-examples.json, which keeps each one on its own line.
+_PAIR_RE = re.compile(r'\[\n\s*("(?:[^"\\]|\\.)*"),\n\s*("(?:[^"\\]|\\.)*")\n\s*\]')
+
+
+class Refused(Exception):
+    pass
+
+
+def _load(path: Path, what: str) -> Any:
+    try:
+        return contract.load_json_file(path)
+    except (contract.PublicationContractError, OSError, ValueError) as exc:
+        raise Refused(f"the {what} {path} cannot be read: {exc}") from None
+
+
+# -- kept run and selection rule -------------------------------------------------
+
+
+def check_handoff_record(path: Path | None, snapshot_digest: str, rule: bytes) -> None:
+    """Refuse an export that the engine's hand-off record does not show to be from a kept run."""
+    if path is None:
+        raise Refused("--handoff-record is required: without it nothing shows that this export is from a "
+                      "kept run")
+    record = _load(path, "hand-off record")
+    if not isinstance(record, dict) or record.get("run") != "kept":
+        raise Refused(f'the hand-off record {path} does not mark this export as from a kept run ("run": "kept")')
+    if set(record) != _RECORD_KEYS or record["handoff_record_version"] != HANDOFF_RECORD_VERSION:
+        raise Refused(f"the hand-off record {path} is not an {HANDOFF_RECORD_VERSION} record with exactly "
+                      f"{', '.join(sorted(_RECORD_KEYS))}")
+    if record["snapshot_digest"] != snapshot_digest:
+        raise Refused(f"the hand-off record {path} is for snapshot {record['snapshot_digest']}, not this "
+                      f"export's {snapshot_digest}")
+    found = _RULE_VERSION_RE.search(rule)
+    if found is None:
+        raise Refused(f"{RULE_REL} names no selection rule version")
+    site = {"version": found[1].decode("utf-8", "replace"), "sha256": contract.sha256_digest(rule)}
+    if record["selection_rule"] != site:
+        raise Refused(f"the selection rule the attempt recorded at start is not the site's: it recorded "
+                      f"{record['selection_rule']}, and {RULE_REL} as committed here is {site}. The rule has "
+                      "changed since, or the record was taken from another file")
+
+
+# -- versions the site never published -------------------------------------------
+
+
+def _sealed_manifest(path: Path, what: str) -> dict[str, Any]:
+    """A manifest.json that holds together by itself: shape, its own digest and its approval."""
+    manifest = _load(path, what)
+    problems = contract.manifest_schema_errors(manifest)
+    if problems:
+        raise Refused(f"{path} is not a sealed manifest: {problems[0]}")
+    if manifest["snapshot_digest"] != contract.manifest_digest(manifest):
+        raise Refused(f"{path}: snapshot_digest is not the digest of this manifest")
+    if manifest["approval"]["approved_profile_sha256"] != manifest["profile_sha256"]:
+        raise Refused(f"{path}: the approval does not name its profile")
+    if manifest["synthetic"] is not False:
+        raise Refused(f"{path} is a synthetic manifest")
+    if manifest["snapshot_id"] != f"{manifest['profile_slug']}@v{manifest['profile_version']}":
+        raise Refused(f"{path}: snapshot_id does not match its project and version")
+    return manifest
+
+
+def _supplied(paths: list[Path], slug: str, version: int) -> dict[int, dict[str, Any]]:
+    out: dict[int, dict[str, Any]] = {}
+    for path in paths:
+        manifest = _sealed_manifest(path, "earlier manifest")
+        found = manifest["profile_version"]
+        if manifest["profile_slug"] != slug or found >= version:
+            raise Refused(f"{path} is {manifest['snapshot_id']}, not an earlier version of {slug}@v{version}")
+        if found in out:
+            raise Refused(f"version {found} of {slug} is given more than once")
+        out[found] = manifest
+    return out
+
+
+def check_chain(manifest: dict[str, Any], published: dict[str, Any] | None, paths: list[Path]) -> list[str]:
+    """The snapshot digests of versions 1 to this one, each naming the one before it as its parent.
+
+    A version on the site is read from its folder; one that never was, from --earlier-manifest.
+    """
+    slug, version = manifest["profile_slug"], manifest["profile_version"]
+    supplied = _supplied(paths, slug, version)
+    chain: list[str] = []
+    for number in range(1, version):
+        on_site = published is not None and number <= published["profile_version"]
+        folder = builder.REPO.joinpath(*builder.DATA_SUBDIR, "bundles", slug, f"v{number}")
+        if on_site and (folder / "manifest.json").is_file():
+            earlier = _sealed_manifest(folder / "manifest.json", "published manifest")
+            if supplied.get(number, earlier) != earlier:
+                raise Refused(f"--earlier-manifest for version {number} differs from the one on the site")
+        elif number in supplied:
+            earlier = supplied[number]
+        else:
+            raise Refused(f"version {number} of {slug} is not on the site: pass its sealed manifest.json with "
+                          "--earlier-manifest")
+        if (earlier["profile_slug"], earlier["profile_version"]) != (slug, number):
+            raise Refused(f"the manifest of {slug} version {number} is {earlier['snapshot_id']}")
+        if published is not None and number == published["profile_version"] \
+                and earlier["snapshot_digest"] != published["snapshot_digest"]:
+            raise Refused(f"the manifest of version {number} is not the published {published['snapshot_id']}")
+        if chain and earlier["parent_snapshot_digest"] != chain[-1]:
+            raise Refused(f"parent_snapshot_digest of version {number} is not the digest of version {number - 1}")
+        chain.append(earlier["snapshot_digest"])
+    if chain and manifest["parent_snapshot_digest"] != chain[-1]:
+        raise Refused(f"parent_snapshot_digest of {manifest['snapshot_id']} is not the digest of version "
+                      f"{version - 1}")
+    return [*chain, manifest["snapshot_digest"]]
+
+
+# -- the operator's approvals ----------------------------------------------------
+
+
+def _is_date(value: Any) -> bool:
+    if not (isinstance(value, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value)):
+        return False
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+
+
+def load_approvals(paths: list[Path], slug: str, snapshot_digest: str) -> list[dict[str, Any]]:
+    """Approval files, each of which must be complete and name this very snapshot."""
+    approvals = []
+    for path in paths:
+        approval = _load(path, "approval")
+        kind = approval.get("exception") if isinstance(approval, dict) else None
+        keys = _EXCEPTION_KEYS.get(kind) if isinstance(kind, str) else None
+        if keys is None or set(approval) != _APPROVAL_KEYS | keys or approval["approval_version"] != APPROVAL_VERSION:
+            raise Refused(f"the approval {path} is not an {APPROVAL_VERSION} file for "
+                          f"{' or '.join(sorted(_EXCEPTION_KEYS))} with exactly its fields")
+        if not all(isinstance(approval[k], str) and approval[k].strip() for k in ("approval_ref", "approved_by")) \
+                or not _is_date(approval["approval_date"]):
+            raise Refused(f"the approval {path} needs approval_ref, approved_by and an approval_date "
+                          "(YYYY-MM-DD)")
+        if kind == UNPUBLISHED_PARENT:
+            digests = approval["snapshot_digests"]
+            named = digests[-1] if isinstance(digests, list) and digests else None
+        else:
+            named = approval["snapshot_digest"]
+        if approval["slug"] != slug or named != snapshot_digest:
+            raise Refused(f"the approval {path} is not for this export ({slug}, {snapshot_digest})")
+        approvals.append(approval)
+    return approvals
+
+
+def parent_approval(approvals: list[dict[str, Any]], chain: list[str]) -> dict[str, Any] | None:
+    return next((a for a in approvals
+                 if a["exception"] == UNPUBLISHED_PARENT and a["snapshot_digests"] == chain), None)
+
+
+# -- one source repository, one name ---------------------------------------------
+
+
+def shared_repositories(manifest: dict[str, Any], entries: list[dict[str, Any]]) -> dict[str, list[str]]:
+    """Source repositories of this export that another listed project cites, compared without case."""
+    wanted = {ref["repository"].casefold(): ref["repository"] for ref in manifest["approved_public_source_refs"]}
+    shared: dict[str, list[str]] = {}
+    for entry in entries:
+        if entry["slug"] == manifest["profile_slug"]:
+            continue
+        try:
+            path = builder.REPO / entry["bundle"] / "manifest.json"
+            refs = contract.load_json_file(path)["approved_public_source_refs"]
+            listed = {ref["repository"].casefold() for ref in refs}
+        except (contract.PublicationContractError, OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            raise Refused(f"the source repositories of the listed project {entry['slug']} cannot be read, so "
+                          f"they cannot be compared: {exc}") from None
+        for name in sorted(listed & wanted.keys()):
+            shared.setdefault(wanted[name], []).append(entry["slug"])
+    return shared
+
+
+def shared_approvals(shared: dict[str, list[str]], approvals: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The approval that covers each shared repository, or a refusal."""
+    used = []
+    for repository, slugs in sorted(shared.items()):
+        match = next((
+            a for a in approvals
+            if a["exception"] == SHARED_REPOSITORY
+            and isinstance(a["repository"], str) and a["repository"].casefold() == repository.casefold()
+            and isinstance(a["other_slugs"], list) and all(isinstance(s, str) for s in a["other_slugs"])
+            and sorted(a["other_slugs"]) == sorted(slugs)
+        ), None)
+        if match is None:
+            raise Refused(f"{repository} is already listed as {', '.join(slugs)}. Listing it again needs an "
+                          f"operator-written {SHARED_REPOSITORY} approval (--approval) naming this snapshot, "
+                          "the repository and those names")
+        used.append(match)
+    return used
+
+
+# -- editorial drafts ------------------------------------------------------------
+
+
+@dataclass
+class Drafts:
+    """What the two editorial files become, and what a writer still has to look at."""
+
+    files: dict[Path, bytes] = field(default_factory=dict)
+    dropped: list[str] = field(default_factory=list)  # presentation fields written for the previous version
+    removed: list[str] = field(default_factory=list)  # ADR placements the new version no longer supports
+    carried: list[str] = field(default_factory=list)  # ADR placements kept from the previous version
+
+
+def dump_presentation(data: Any) -> bytes:
+    return (json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+
+
+def dump_adr_examples(data: Any) -> bytes:
+    text = json.dumps(data, indent=2, ensure_ascii=False)
+    return (_PAIR_RE.sub(r"[\1, \2]", text) + "\n").encode("utf-8")
+
+
+def _editorial(path: Path, key: str) -> dict[str, Any] | None:
+    """An editorial file of the expected shape, or None: the builder then says what is wrong with it."""
+    try:
+        data = contract.load_json_file(path)
+    except (contract.PublicationContractError, OSError, ValueError):
+        return None
+    items = data.get(key) if isinstance(data, dict) else None
+    return data if isinstance(items, list) and all(isinstance(x, dict) for x in items) else None
+
+
+def _draft_presentation(drafts: Drafts, entry: dict[str, Any], previous: dict[str, Any] | None) -> None:
+    """An empty record for a new snapshot. Its wording and choices are a writer's to make."""
+    data = _editorial(builder.PRESENTATION_PATH, "profiles")
+    if data is None:
+        return
+    records = data["profiles"]
+    empty = {"slug": entry["slug"], "snapshot_digest": entry["snapshot_digest"]}
+    found = [i for i, record in enumerate(records) if record.get("slug") == entry["slug"]]
+    if not found:
+        records.append(empty)
+    elif len(found) == 1 and previous and previous["snapshot_digest"] != entry["snapshot_digest"] \
+            and records[found[0]].get("snapshot_digest") == previous["snapshot_digest"]:
+        # Only the record of the version being replaced; any other digest may be somebody's draft.
+        drafts.dropped = sorted(set(records[found[0]]) - set(empty))
+        records[found[0]] = empty
+    else:
+        return
+    drafts.files[builder.PRESENTATION_PATH] = dump_presentation(data)
+
+
+def _draft_adr_examples(drafts: Drafts, profile: dict[str, Any], slug: str) -> None:
+    """Take out placements the new version cannot keep. Placing a decision takes judgement, so none is added."""
+    data = _editorial(builder.ADR_EXAMPLES_PATH, "groups")
+    if data is None or not all(isinstance(g.get("items"), list) for g in data["groups"]):
+        return
+    evidence = {item["id"]: item for item in profile["evidence"]}
+    eligible = {d["id"] for d in profile["decisions"] if builder.adr_example_eligible(d, evidence)}
+    groups = []
+    for group in data["groups"]:
+        stay = []
+        for item in group["items"]:
+            # A malformed item is left for the builder to refuse.
+            ours = isinstance(item, list) and len(item) == 2 and item[0] == slug and isinstance(item[1], str)
+            if not ours:
+                stay.append(item)
+            elif item[1] in eligible:
+                drafts.carried.append(item[1])
+                stay.append(item)
+            else:
+                drafts.removed.append(item[1])
+        if stay or not group["items"]:
+            groups.append({**group, "items": stay})
+    if drafts.removed:
+        data["groups"] = groups
+        drafts.files[builder.ADR_EXAMPLES_PATH] = dump_adr_examples(data)
+
+
+def draft_editorial(profile: dict[str, Any], entry: dict[str, Any], previous: dict[str, Any] | None) -> Drafts:
+    drafts = Drafts()
+    _draft_presentation(drafts, entry, previous)
+    if previous and previous["snapshot_digest"] != entry["snapshot_digest"]:
+        _draft_adr_examples(drafts, profile, entry["slug"])
+    return drafts
