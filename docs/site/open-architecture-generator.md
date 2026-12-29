@@ -493,6 +493,63 @@ hub's first-view status sentence and tiles are generated from the bundles; the
 methodology's status sentences ("no profiled project ... has reviewed its
 profile") are static: update them when a maintainer review is recorded.
 
+### Website hand-off script
+
+`scripts/handoff_oa_profile.py` does steps 2 and 3, and the build in step 4, from an exported bundle. Run it
+on a feature branch (it refuses `main`, `master` and a detached head), with a clone of every cited
+repository, a clone of Core that holds the contract pin commit and a clone of the data engine:
+
+```
+python scripts/handoff_oa_profile.py --bundle <export>/<slug>/v<N> \
+    --clone <owner>/<repo>=<clone path> \
+    --core-clone <mneme clone> \
+    --data-engine-clone <mneme-data-engine clone> \
+    --data-engine-commit <commit that sealed the bundle> \
+    --meta-description "<at most 170 characters>"
+```
+
+It copies the two files byte for byte, adds or replaces the project's allowlist entry (older version folders
+stay), verifies the anchors and regenerates the section. It never commits, pushes or merges, and it does not
+repeat the step 1 approval check beyond the gate (the manifest's approval must name the exact profile
+digest).
+
+What it holds a new version and its record to:
+
+- For a listed project, a new version is the next number and its `parent_snapshot_digest` is the published
+  snapshot's digest. A project listed for the first time at a version above 1 is accepted with a warning,
+  because an earlier version may never have been published; nothing is compared.
+- Core is extracted from `--core-clone` at the pin, so uncommitted or later changes in that clone are not
+  run, and the record names the Core that was.
+- `--data-engine-commit` must be a commit in `--data-engine-clone`. That shows the commit exists, not that it
+  sealed the bundle.
+- `--run-date` (default today) is a `YYYY-MM-DD` date, not in the future and no more than one day before the
+  approval date (an approval stamped in UTC can be a day ahead of the local date).
+
+If a step refuses, the data files and the section are put back. If something cannot be put back (a file held
+open, say), the message says so and names it; check those paths with git. A run that is killed outright
+cannot put anything back: discard the uncommitted changes under `data/open-architecture/` and
+`site/open-architecture/` and run it again. It warns when the build replaces pages that had uncommitted
+changes, and when a restore discards an edit made to `published.json` while it ran.
+
+When it succeeds it lists what a person still has to add: the social card, the dates, the presentation record
+(`standfirst`, `collections`, `selected_findings`, `selection_note`, `curated_by`), the project's row in the
+table in `test_source_type_chip_is_derived_from_the_cited_paths`
+(`scripts/test_oa_profile_published.py`), the meta description and the sitemap and llms entries. Two editorial
+files can make it refuse first, because the builder fails closed on them. Edit them and run the same command
+again:
+
+- `presentation_invalid` on a new version: the project's record in `data/open-architecture/presentation.json`
+  is bound to the previous snapshot digest. Rewrite it for the new snapshot or remove it.
+- `adr_examples_invalid`: in `data/open-architecture/adr-examples.json`, place every decision the output names
+  as eligible but not placed (documented, not inferred, citing only ADR files), add `projects.<slug>` with
+  `sections` and `status` for a project new to the file, and remove decision ids the new version no longer has.
+
+A version folder and its verification record are never overwritten: running the same export again checks the
+anchors without rewriting the record (`--run-date` is not recorded then, and a different
+`--data-engine-commit` is refused). A lower version than the published one is refused, and so is a different
+snapshot under the listed version number. "Published" is what `published.json` in this working tree says, so
+to redo an export that was never merged, or after a killed run, discard the branch changes first.
+
 ### CTAs
 
 - **Analyse your own repository**: `/audit/` (the Architecture Protection
