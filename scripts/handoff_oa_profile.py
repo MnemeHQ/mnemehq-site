@@ -38,7 +38,7 @@ import sys
 import tarfile
 import tempfile
 from collections.abc import Callable
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, TextIO
 
@@ -144,6 +144,10 @@ def new_entry(manifest: dict[str, Any], previous: dict[str, Any] | None, meta: s
     return entry
 
 
+def is_committed(rel: str) -> bool:
+    return git(builder.REPO, "cat-file", "-e", f"HEAD:{rel}").returncode == 0
+
+
 def holds_exactly(folder: Path, files: dict[str, bytes]) -> bool:
     return (
         folder.is_dir()
@@ -161,6 +165,14 @@ def check_versions(entry: dict[str, Any], manifest: dict[str, Any], previous: di
                  "parent_snapshot_digest was not compared with anything")
     elif version < previous["profile_version"]:
         raise Refused(f"{entry['snapshot_id']} is older than the published {previous['snapshot_id']}")
+    elif version == previous["profile_version"] and entry["snapshot_digest"] != previous["snapshot_digest"]:
+        # The listing may be one a killed run left behind, so its parent check cannot be taken as done.
+        if is_committed(entry["bundle"]):
+            advice = "Export the change as a new version."
+        else:
+            advice = ("That version was never committed: discard all uncommitted changes under "
+                      "data/open-architecture/ and site/open-architecture/ and run again.")
+        raise Refused(f"published.json already lists {previous['snapshot_id']} with a different snapshot. {advice}")
     elif version > previous["profile_version"]:
         if version != previous["profile_version"] + 1:
             raise Refused(f"the next version after the published {previous['snapshot_id']} is "
@@ -170,7 +182,7 @@ def check_versions(entry: dict[str, Any], manifest: dict[str, Any], previous: di
 
     folder = builder.REPO / entry["bundle"]
     if folder.exists() and not holds_exactly(folder, files):
-        if git(builder.REPO, "cat-file", "-e", f"HEAD:{entry['bundle']}").returncode == 0:
+        if is_committed(entry["bundle"]):
             advice = "A committed version folder is never overwritten: export the change as a new version."
         else:
             advice = "It was never committed, so an interrupted run may have left it: delete it and run again."
@@ -192,7 +204,8 @@ def check_recorded_values(engine_clone: Path, engine_commit: str, run_date: str,
     if day > date.today():
         raise Refused(f"--run-date {run_date} is in the future")
     approved = manifest["approval"]["approval_date"]
-    if day < date.fromisoformat(approved):
+    # One day of slack: an approval stamped in UTC can be a day ahead of the local date west of it.
+    if day < date.fromisoformat(approved) - timedelta(days=1):
         raise Refused(f"--run-date {run_date} is before the approval of this snapshot ({approved})")
 
 
@@ -315,7 +328,12 @@ def apply_change(entry: dict[str, Any], files: dict[str, bytes], allowlist: dict
             raise NotPutBack(left, exc) from exc
         raise
 
-    pages_after = read_tree(builder.SECTION_OUT)
+    # The change is in from here on: nothing below may report it as refused.
+    try:
+        pages_after = read_tree(builder.SECTION_OUT)
+    except OSError as exc:
+        warn(f"the change is in place, but the pages could not be checked for lost hand edits: {exc}")
+        return
     lost = sorted(rel for rel in hand_edited if pages_before.get(rel) != pages_after.get(rel))
     if lost:
         warn("the build rewrote pages that had uncommitted changes, so any hand edits in them are gone: "
@@ -393,7 +411,8 @@ def main(argv: list[str] | None = None) -> int:
         else:
             entries.append(entry)
 
-        with tempfile.TemporaryDirectory(prefix="oa-core-") as core_root:
+        # A scanner holding a file of the temporary Core copy must not fail a change that is already in.
+        with tempfile.TemporaryDirectory(prefix="oa-core-", ignore_cleanup_errors=True) as core_root:
             extract_core(Path(args.core_clone), Path(core_root))
             verify_args = ["--data-engine-commit", args.data_engine_commit, "--run-date", run_date,
                            "--core-root", core_root]
@@ -410,7 +429,11 @@ def main(argv: list[str] | None = None) -> int:
 
     say(f"handoff_oa_profile: OK, {entry['snapshot_id']} is in the working tree on {branch}. "
         "Nothing was committed or published.")
-    todo = still_to_do(entry)
+    try:
+        todo = still_to_do(entry)
+    except (OSError, ValueError) as exc:
+        warn(f"the change is in place, but what is still to do could not be worked out: {exc}")
+        todo = []
     if todo:
         say("Still to do before the pull request is complete:")
         for item in todo:

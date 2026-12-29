@@ -522,7 +522,8 @@ What it holds a new version and its record to:
   run, and the record names the Core that was.
 - `--data-engine-commit` must be a commit in `--data-engine-clone`. That shows the commit exists, not that it
   sealed the bundle.
-- `--run-date` (default today) is a `YYYY-MM-DD` date, not in the future and not before the approval date.
+- `--run-date` (default today) is a `YYYY-MM-DD` date, not in the future and no more than one day before the
+  approval date (an approval stamped in UTC can be a day ahead of the local date).
 
 If a step refuses, the data files and the section are put back. If something cannot be put back (a file held
 open, say), the message says so and names it; check those paths with git. A run that is killed outright
@@ -545,8 +546,9 @@ again:
 
 A version folder and its verification record are never overwritten: running the same export again checks the
 anchors without rewriting the record (`--run-date` is not recorded then, and a different
-`--data-engine-commit` is refused). A lower version than the published one is refused. To redo an export that
-was never merged, discard the branch changes first.
+`--data-engine-commit` is refused). A lower version than the published one is refused, and so is a different
+snapshot under the listed version number. "Published" is what `published.json` in this working tree says, so
+to redo an export that was never merged, or after a killed run, discard the branch changes first.
 
 ### CTAs
 

@@ -352,9 +352,22 @@ def test_refuses_to_overwrite_a_version_folder_with_different_bytes(world, commi
     changed = world.export(summary="Different content under the same version.")
     before = world.files()
     result = world.handoff(changed)
-    advice = "as a new version" if committed else "delete"
-    assert_refused(world, result, before, "does not hold exactly", advice)
-    assert ("delete" in result.stderr) is not committed
+    advice = "as a new version" if committed else "discard all uncommitted changes"
+    assert_refused(world, result, before, "already lists", advice)
+    assert ("discard" in result.stderr) is not committed
+
+
+def test_a_different_snapshot_under_the_listed_version_is_refused_even_with_its_folder_gone(world):
+    """A killed run can leave v2 listed; deleting its folder must not let another v2 past the parent check."""
+    first = world.export()
+    assert world.handoff(first).returncode == 0
+    commit_all(world.site, "version 1")
+    assert world.handoff(world.export(version=2, parent=snapshot_digest(first), summary="Second.")).returncode == 0
+    shutil.rmtree(world.data("bundles", SLUG, "v2"))
+    world.data("verification", SLUG, "v2.json").unlink()
+    other = world.export(version=2, parent="sha256:" + "0" * 64, summary="Another second.")
+    before = world.files()
+    assert_refused(world, world.handoff(other), before, "already lists", "discard all uncommitted changes")
 
 
 def test_an_extra_file_in_a_version_folder_is_refused_before_anything_is_written(world):
@@ -403,6 +416,78 @@ def test_the_core_check_runs_the_pinned_commit_whatever_the_clone_has_checked_ou
     world.core_publication.write_text("raise RuntimeError('uncommitted edit')\n", encoding="utf-8")
     result = world.handoff(world.export())
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_a_run_date_one_day_before_the_approval_is_accepted(world):
+    """An approval written in UTC can be a day ahead of the local date of the run (approval 2026-12-04)."""
+    result = world.handoff(world.export(), "--run-date", "2026-12-03")
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+# Runs the script with one file behaving as if another program (a virus scanner, say) holds it.
+HOLDING_LAUNCHER = """\
+import os
+import pathlib
+import runpy
+import subprocess
+import sys
+
+held = sys.argv.pop(1)
+built = []
+real_run, real_unlink = subprocess.run, os.unlink
+real_read_bytes, real_read_text = pathlib.Path.read_bytes, pathlib.Path.read_text
+
+
+def refuse(path):
+    raise PermissionError(13, "held by another program", str(path))
+
+
+def run(command, *args, **kwargs):
+    result = real_run(command, *args, **kwargs)
+    if any(str(part).endswith("build_oa_profile.py") for part in command):
+        built.append(True)
+    return result
+
+
+def unlink(path, *args, **kwargs):
+    if held == "publication.py" and str(path).endswith(held):
+        refuse(path)
+    return real_unlink(path, *args, **kwargs)
+
+
+def read_bytes(self):
+    if built and held == "index.html" and self.name == held:
+        refuse(self)
+    return real_read_bytes(self)
+
+
+def read_text(self, *args, **kwargs):
+    if built and held == "sitemap.xml" and self.name == held:
+        refuse(self)
+    return real_read_text(self, *args, **kwargs)
+
+
+subprocess.run, os.unlink = run, unlink
+pathlib.Path.read_bytes, pathlib.Path.read_text = read_bytes, read_text
+sys.argv.pop(0)
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+
+
+@pytest.mark.parametrize("held", ["publication.py", "index.html", "sitemap.xml"])
+def test_a_file_held_once_the_change_is_in_does_not_turn_success_into_failure(world, held):
+    launcher = world.tmp / "holding_launcher.py"
+    launcher.write_text(HOLDING_LAUNCHER, encoding="utf-8")
+    scratch = world.tmp / "temp"  # the Core copy that cannot be deleted lands here, not in the system temp
+    scratch.mkdir()
+    command = world.command(world.export())
+    env = dict(os.environ, OA_TEST_CORE="", TMPDIR=str(scratch), TEMP=str(scratch), TMP=str(scratch))
+    result = subprocess.run([command[0], str(launcher), held, *command[1:]], cwd=world.tmp, env=env,
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
+    output = result.stdout + result.stderr
+    assert result.returncode == 0, output
+    assert "handoff_oa_profile: OK" in result.stdout and "REFUSED" not in output, output
+    assert world.published()["profiles"][-1]["slug"] == SLUG
 
 
 def test_refuses_a_core_clone_without_the_pinned_commit(world):
