@@ -5,31 +5,42 @@ In order: copy profile.json and manifest.json byte for byte to
 data/open-architecture/bundles/<slug>/v<N>/, add or replace the project's entry
 in data/open-architecture/published.json, run verify_oa_profile_anchors.py,
 regenerate site/open-architecture/ with build_oa_profile.py, and stop. If any
-step refuses, the data files are put back as they were. A version folder and a
-verification record that already exist are never rewritten.
+step refuses, the data files and pages are put back as they were, and anything
+that could not be put back is named. A version folder and a verification record
+that already exist are never rewritten.
+
+A new version of a listed project must be the next number and must name the
+published snapshot as its parent. Core is taken from a clone at the contract
+pin, whatever that clone has checked out, so the record names the Core that ran.
 
 It never commits, pushes or merges, and it refuses to run on main. Publishing
 is the merge of the pull request, which a person does.
 
-Usage (--core-root is prepared as for verify_oa_profile_anchors.py, see
-docs/site/open-architecture-generator.md):
+Usage:
   python scripts/handoff_oa_profile.py --bundle EXPORT/<slug>/v<N> \\
       --clone OWNER/REPO=PATH [--clone OWNER/REPO=PATH ...] \\
-      --data-engine-commit SHA --core-root DIR \\
+      --core-clone DIR --data-engine-clone DIR --data-engine-commit SHA \\
       [--meta-description TEXT] [--run-date YYYY-MM-DD]
 
-Exit codes: 0 the change is in the working tree; 1 refused (nothing changed);
-2 usage error.
+Exit codes: 0 the change is in the working tree; 1 refused (nothing changed,
+unless the message says something was not put back); 2 usage error.
 """
 from __future__ import annotations
 
 import argparse
+import io
 import json
+import os
+import re
 import shutil
 import subprocess
 import sys
+import tarfile
+import tempfile
+from collections.abc import Callable
+from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, TextIO
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_oa_profile as builder  # noqa: E402
@@ -37,20 +48,70 @@ import oa_profile_contract as contract  # noqa: E402
 import verify_oa_profile_anchors as verifier  # noqa: E402
 
 PUBLISHED = builder.REPO.joinpath(*builder.DATA_SUBDIR, "published.json")
+SECTION_REL = builder.SECTION_OUT.relative_to(builder.REPO).as_posix()
 BUNDLE_FILES = ("profile.json", "manifest.json")
-PROTECTED_BRANCHES = (None, "main", "master")
+PROTECTED_BRANCHES = ("main", "master")
+PRESENTATION_FIELDS = ("standfirst", "collections", "selected_findings", "selection_note", "curated_by")
+# A test with a hand-written table of source types per project.
+SOURCE_TABLE_FILE = "scripts/test_oa_profile_published.py"
+SOURCE_TABLE_TEST = "test_source_type_chip_is_derived_from_the_cited_paths"
 
 
 class Refused(Exception):
     pass
 
 
+class NotPutBack(Exception):
+    def __init__(self, left: list[str], cause: BaseException) -> None:
+        super().__init__(f"{cause}")
+        self.left = left
+
+
+def say(text: str, stream: TextIO | None = None) -> None:
+    """Print, and carry on if the reader has gone: a closed pipe must not leave a change half done."""
+    stream = stream or sys.stdout
+    try:
+        print(text, file=stream, flush=True)
+    except OSError:
+        devnull = os.open(os.devnull, os.O_WRONLY)
+        os.dup2(devnull, stream.fileno())
+        os.close(devnull)
+
+
+def warn(text: str) -> None:
+    say(f"handoff_oa_profile: WARNING: {text}", sys.stderr)
+
+
+def git(repo: Path, *args: str) -> subprocess.CompletedProcess[bytes]:
+    env = dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_NO_REPLACE_OBJECTS="1", GIT_TERMINAL_PROMPT="0")
+    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, env=env, check=False)
+
+
 def current_branch() -> str | None:
     """The checked-out branch, or None on a detached head or outside git."""
     # The full ref, not --short: a tag named main would turn the short form into heads/main.
-    result = subprocess.run(["git", "-C", str(builder.REPO), "symbolic-ref", "-q", "HEAD"],
-                            capture_output=True, text=True, check=False)
-    return result.stdout.strip().removeprefix("refs/heads/") if result.returncode == 0 else None
+    result = git(builder.REPO, "symbolic-ref", "-q", "HEAD")
+    if result.returncode != 0:
+        return None
+    return result.stdout.decode("utf-8", "replace").strip().removeprefix("refs/heads/")
+
+
+def load_data_file(path: Path) -> Any:
+    try:
+        return contract.load_json_file(path)
+    except (contract.PublicationContractError, OSError, ValueError) as exc:
+        raise Refused(f"{path.relative_to(builder.REPO).as_posix()} cannot be read: {exc}") from None
+
+
+def load_allowlist() -> dict[str, Any]:
+    data = load_data_file(PUBLISHED)
+    entries = data.get("profiles") if isinstance(data, dict) else None
+    if not isinstance(entries, list) or not all(
+        isinstance(e, dict) and builder.ALLOWLIST_ENTRY_REQUIRED <= set(e) and isinstance(e["profile_version"], int)
+        for e in entries
+    ):
+        raise Refused(f"{PUBLISHED.name} is not a published allowlist")
+    return data
 
 
 def read_export(bundle: Path) -> tuple[dict[str, Any], dict[str, bytes]]:
@@ -83,85 +144,207 @@ def new_entry(manifest: dict[str, Any], previous: dict[str, Any] | None, meta: s
     return entry
 
 
-def check_versions(entry: dict[str, Any], previous: dict[str, Any] | None, files: dict[str, bytes]) -> None:
-    if previous and entry["profile_version"] < previous["profile_version"]:
+def holds_exactly(folder: Path, files: dict[str, bytes]) -> bool:
+    return (
+        folder.is_dir()
+        and sorted(p.name for p in folder.iterdir()) == sorted(files)
+        and all((folder / name).is_file() and (folder / name).read_bytes() == data for name, data in files.items())
+    )
+
+
+def check_versions(entry: dict[str, Any], manifest: dict[str, Any], previous: dict[str, Any] | None,
+                   files: dict[str, bytes]) -> None:
+    version = entry["profile_version"]
+    if previous is None:
+        if version > 1:  # an earlier version may exist and never have been published
+            warn(f"{entry['slug']} is listed for the first time at version {version}; its "
+                 "parent_snapshot_digest was not compared with anything")
+    elif version < previous["profile_version"]:
         raise Refused(f"{entry['snapshot_id']} is older than the published {previous['snapshot_id']}")
+    elif version > previous["profile_version"]:
+        if version != previous["profile_version"] + 1:
+            raise Refused(f"the next version after the published {previous['snapshot_id']} is "
+                          f"v{previous['profile_version'] + 1}, not v{version}")
+        if manifest["parent_snapshot_digest"] != previous["snapshot_digest"]:
+            raise Refused(f"parent_snapshot_digest is not the digest of the published {previous['snapshot_id']}")
+
     folder = builder.REPO / entry["bundle"]
-    if folder.exists() and (
-        sorted(p.name for p in folder.iterdir()) != sorted(files)
-        or any((folder / name).read_bytes() != data for name, data in files.items())
-    ):
-        raise Refused(f"{entry['bundle']} already holds different bytes. A version folder is never "
-                      "overwritten: export the change as a new version.")
+    if folder.exists() and not holds_exactly(folder, files):
+        if git(builder.REPO, "cat-file", "-e", f"HEAD:{entry['bundle']}").returncode == 0:
+            advice = "A committed version folder is never overwritten: export the change as a new version."
+        else:
+            advice = "It was never committed, so an interrupted run may have left it: delete it and run again."
+        raise Refused(f"{entry['bundle']} does not hold exactly this export's two files. {advice}")
+
+
+def check_recorded_values(engine_clone: Path, engine_commit: str, run_date: str, manifest: dict[str, Any]) -> None:
+    """The record keeps these for good, so refuse what can be shown to be wrong."""
+    if not builder._SHA_RE.fullmatch(engine_commit):
+        raise Refused("--data-engine-commit must be a 40-hex commit")
+    if git(engine_clone, "cat-file", "-e", f"{engine_commit}^{{commit}}").returncode != 0:
+        raise Refused(f"{engine_commit} is not a commit in {engine_clone}")
+    try:
+        day = date.fromisoformat(run_date) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", run_date) else None
+    except ValueError:
+        day = None
+    if day is None:
+        raise Refused(f"--run-date {run_date!r} is not a YYYY-MM-DD date")
+    if day > date.today():
+        raise Refused(f"--run-date {run_date} is in the future")
+    approved = manifest["approval"]["approval_date"]
+    if day < date.fromisoformat(approved):
+        raise Refused(f"--run-date {run_date} is before the approval of this snapshot ({approved})")
 
 
 def check_recorded_engine(entry: dict[str, Any], engine_commit: str) -> None:
     record = builder.REPO / entry["verification"]
     if not record.is_file():
         return
-    recorded = contract.load_json_file(record).get("data_engine_commit")
-    if recorded != engine_commit:
-        raise Refused(f"{entry['verification']} records data engine commit {recorded}, not {engine_commit}. "
-                      "The record of a version is never rewritten.")
+    data = load_data_file(record)
+    if not isinstance(data, dict):
+        raise Refused(f"{entry['verification']} is not a verification record")
+    if data.get("data_engine_commit") != engine_commit:
+        raise Refused(f"{entry['verification']} records data engine commit {data.get('data_engine_commit')}, "
+                      f"not {engine_commit}. The record of a version is never rewritten.")
+
+
+def extract_core(clone: Path, into: Path) -> None:
+    """The mneme package exactly as committed at the contract pin, whatever the clone has checked out."""
+    pin = builder.pin_commit()
+    result = git(clone, "-c", "core.autocrlf=false", "-c", "core.eol=lf", "archive", "--format=tar", pin, "mneme")
+    if result.returncode != 0:
+        raise Refused(f"{clone} cannot provide Core at the pinned commit {pin}: "
+                      f"{result.stderr.decode('utf-8', 'replace').strip()}")
+    with tarfile.open(fileobj=io.BytesIO(result.stdout)) as archive:
+        archive.extractall(into, filter="data")
 
 
 def run_tool(script: str, *args: str, quiet: bool = False) -> None:
-    sys.stdout.flush()
+    # Captured and passed on, so the tool cannot fail halfway because our own output went away.
     command = [sys.executable, str(builder.REPO / "scripts" / script), *args]
-    stdout = subprocess.DEVNULL if quiet else None
-    if subprocess.run(command, cwd=builder.REPO, stdout=stdout, check=False).returncode != 0:
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    result = subprocess.run(command, cwd=builder.REPO, env=env, capture_output=True, check=False)
+    for data, stream in ((b"" if quiet else result.stdout, sys.stdout), (result.stderr, sys.stderr)):
+        text = data.decode("utf-8", "replace").rstrip()
+        if text:
+            say(text, stream)
+    if result.returncode != 0:
         raise Refused(f"{script} refused; its reason lines are above")
+
+
+def read_tree(root: Path) -> dict[str, bytes]:
+    return {p.relative_to(root).as_posix(): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
+
+
+def restore_tree(root: Path, before: dict[str, bytes]) -> None:
+    for rel in read_tree(root).keys() - before.keys():
+        (root / rel).unlink()
+    for rel, data in before.items():
+        target = root / rel
+        if not target.is_file() or target.read_bytes() != data:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+    for directory in sorted((p for p in root.rglob("*") if p.is_dir()), reverse=True):
+        if not any(directory.iterdir()):
+            directory.rmdir()
+
+
+def uncommitted_pages() -> list[str]:
+    """Section files that differ from the last commit, relative to the section folder."""
+    result = git(builder.REPO, "status", "--porcelain", "-z", "--untracked-files=all", "--", SECTION_REL)
+    entries = result.stdout.decode("utf-8", "replace").split("\0") if result.returncode == 0 else []
+    return [entry[3:].removeprefix(f"{SECTION_REL}/") for entry in entries if entry]
+
+
+def _attempt(action: Callable[[], object]) -> None:
+    """One step of putting things back. What failed is found by looking afterwards."""
+    try:
+        action()
+    except OSError:
+        pass
 
 
 def apply_change(entry: dict[str, Any], files: dict[str, bytes], allowlist: dict[str, Any],
                  verify_args: list[str]) -> None:
-    """Copy, list, verify and render. On any failure, put the data files back."""
+    """Copy, list, verify and render. On any failure, put everything back or name what is left."""
     folder = builder.REPO / entry["bundle"]
     record = builder.REPO / entry["verification"]
     old_allowlist = PUBLISHED.read_bytes()
+    new_allowlist = (json.dumps(allowlist, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     had_folder, had_record = folder.exists(), record.is_file()
     new_dirs = [d for d in (folder.parent, record.parent) if not d.exists()]
-    done = False
+    pages_before = read_tree(builder.SECTION_OUT)
+    hand_edited = uncommitted_pages()
+
+    def put_back() -> list[str]:
+        if PUBLISHED.read_bytes() not in (old_allowlist, new_allowlist):
+            warn("published.json changed while the script ran; restoring it discards that edit")
+        _attempt(lambda: PUBLISHED.write_bytes(old_allowlist))
+        if not had_record:
+            _attempt(lambda: record.unlink(missing_ok=True))
+        if not had_folder:
+            shutil.rmtree(folder, ignore_errors=True)
+        for directory in new_dirs:
+            _attempt(directory.rmdir)  # succeeds only when empty
+        _attempt(lambda: restore_tree(builder.SECTION_OUT, pages_before))
+
+        left = []
+        if PUBLISHED.read_bytes() != old_allowlist:
+            left.append(PUBLISHED.relative_to(builder.REPO).as_posix())
+        if not had_record and record.exists():
+            left.append(entry["verification"])
+        if not had_folder and folder.exists():
+            left.append(entry["bundle"])
+        if read_tree(builder.SECTION_OUT) != pages_before:
+            left.append(SECTION_REL)
+        return left
+
     try:
         if not had_folder:  # an existing folder already holds these bytes (check_versions)
             folder.mkdir(parents=True)
             for name, data in files.items():
                 (folder / name).write_bytes(data)
-        PUBLISHED.write_bytes((json.dumps(allowlist, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+        PUBLISHED.write_bytes(new_allowlist)
         # With a record already there the anchors are checked again, but nothing is written (--dry-run).
         run_tool("verify_oa_profile_anchors.py", "--slug", entry["slug"], *verify_args,
                  *(["--dry-run"] if had_record else []), quiet=had_record)
-        # The builder swaps the section in only when every profile passes, so it needs no undo.
         run_tool("build_oa_profile.py", "--published", str(PUBLISHED), "--out", str(builder.SECTION_OUT))
-        done = True
-    finally:
-        if not done:
-            PUBLISHED.write_bytes(old_allowlist)
-            if not had_record:
-                record.unlink(missing_ok=True)
-            if not had_folder:
-                shutil.rmtree(folder, ignore_errors=True)
-            for directory in new_dirs:
-                if directory.is_dir() and not any(directory.iterdir()):
-                    directory.rmdir()
+    except BaseException as exc:
+        left = put_back()
+        if left:
+            raise NotPutBack(left, exc) from exc
+        raise
+
+    pages_after = read_tree(builder.SECTION_OUT)
+    lost = sorted(rel for rel in hand_edited if pages_before.get(rel) != pages_after.get(rel))
+    if lost:
+        warn("the build rewrote pages that had uncommitted changes, so any hand edits in them are gone: "
+             + ", ".join(f"{SECTION_REL}/{rel}" for rel in lost))
 
 
 def still_to_do(entry: dict[str, Any]) -> list[str]:
     """What this change still needs from a person before the pull request is complete."""
-    slug = entry["slug"]
+    slug, version = entry["slug"], entry["profile_version"]
     url = f"{builder.PRODUCTION_BASE_URL}/{builder.SECTION_PATH}/{slug}/"
-    card = f"site/{builder.SECTION_PATH}/{slug}/{builder.CARD_NAME}"
+    card = f"{SECTION_REL}/{slug}/{builder.CARD_NAME}"
     todo = []
     if not (builder.REPO / card).is_file():
         todo.append(f"social card {card} (site/og/cards.yaml, scripts/render_og.py)")
-    elif entry["profile_version"] > 1:  # the builder carries an older version's card over
-        todo.append(f"social card {card}: check it fits version {entry['profile_version']}")
+    elif version > 1:  # the builder carries an older version's card over
+        todo.append(f"social card {card}: check it fits version {version}")
     if entry["snapshot_id"] not in builder.PROFILE_DATES:
         todo.append(f"publication dates: add {entry['snapshot_id']!r} to PROFILE_DATES in scripts/build_oa_profile.py")
     path = builder.PRESENTATION_PATH
     records = json.loads(path.read_bytes())["profiles"] if path.is_file() else []
-    if not any(rec.get("slug") == slug for rec in records):
-        todo.append("record in data/open-architecture/presentation.json (standfirst, collection)")
+    record = next((rec for rec in records if rec.get("slug") == slug), {})
+    missing = [field for field in PRESENTATION_FIELDS if not record.get(field)]
+    if missing:
+        todo.append(f"data/open-architecture/presentation.json: the record for {slug} needs {', '.join(missing)}")
+    table = builder.REPO / SOURCE_TABLE_FILE
+    if not (table.is_file() and f'"{slug}": {{' in table.read_text(encoding="utf-8")):
+        todo.append(f"add {slug} to the table in {SOURCE_TABLE_TEST} ({SOURCE_TABLE_FILE})")
+    elif version > 1:
+        todo.append(f"check the counts for {slug} in {SOURCE_TABLE_TEST} ({SOURCE_TABLE_FILE})")
     if "meta_description" not in entry:
         todo.append("meta description (run again with --meta-description)")
     for name in ("sitemap.xml", "llms.txt", "llms-full.txt"):
@@ -177,53 +360,62 @@ def main(argv: list[str] | None = None) -> int:
                         help="exported bundle folder holding profile.json and manifest.json")
     parser.add_argument("--clone", action="append", required=True, type=verifier._parse_clone,
                         metavar="OWNER/REPO=PATH", help="local clone of each cited repository; repeatable")
+    parser.add_argument("--core-clone", required=True, metavar="DIR",
+                        help="local clone of MnemeHQ/mneme that holds the contract pin commit")
+    parser.add_argument("--data-engine-clone", required=True, metavar="DIR",
+                        help="local clone of mneme-data-engine that holds --data-engine-commit")
     parser.add_argument("--data-engine-commit", required=True, metavar="SHA",
                         help="mneme-data-engine commit that exported and sealed the bundle")
-    parser.add_argument("--core-root", required=True, metavar="DIR",
-                        help="tree of MnemeHQ/mneme at the contract pin")
     parser.add_argument("--meta-description", default=None, metavar="TEXT",
                         help=f"page description, at most {builder.META_DESCRIPTION_MAX} characters")
     parser.add_argument("--run-date", default=None, metavar="YYYY-MM-DD")
     args = parser.parse_args(argv)
+    sys.stdout.reconfigure(errors="replace")
 
     try:
         branch = current_branch()
-        if branch in PROTECTED_BRANCHES:
+        if branch is None or branch.lower() in PROTECTED_BRANCHES:
             raise Refused(f"check out a feature branch first (branch now: {branch or 'none, detached head'})")
         manifest, files = read_export(Path(args.bundle))
+        run_date = args.run_date or date.today().isoformat()
+        check_recorded_values(Path(args.data_engine_clone), args.data_engine_commit, run_date, manifest)
 
-        allowlist = contract.load_json_file(PUBLISHED)
+        allowlist = load_allowlist()
         entries = allowlist["profiles"]
         slug = manifest["profile_slug"]
         matches = [i for i, e in enumerate(entries) if e["slug"] == slug]
         previous = entries[matches[0]] if matches else None
         entry = new_entry(manifest, previous, args.meta_description)
-        check_versions(entry, previous, files)
+        check_versions(entry, manifest, previous, files)
         check_recorded_engine(entry, args.data_engine_commit)
         if matches:
             entries[matches[0]] = entry
         else:
             entries.append(entry)
 
-        verify_args = ["--data-engine-commit", args.data_engine_commit,
-                       "--core-root", str(Path(args.core_root).resolve())]
-        for repository, clone in args.clone:
-            verify_args += ["--clone", f"{repository}={clone.resolve()}"]
-        if args.run_date:
-            verify_args += ["--run-date", args.run_date]
-        apply_change(entry, files, allowlist, verify_args)
-    except Refused as exc:
-        print(f"handoff_oa_profile: REFUSED, nothing changed: {exc}", file=sys.stderr)
+        with tempfile.TemporaryDirectory(prefix="oa-core-") as core_root:
+            extract_core(Path(args.core_clone), Path(core_root))
+            verify_args = ["--data-engine-commit", args.data_engine_commit, "--run-date", run_date,
+                           "--core-root", core_root]
+            for repository, clone in args.clone:
+                verify_args += ["--clone", f"{repository}={clone.resolve()}"]
+            apply_change(entry, files, allowlist, verify_args)
+    except NotPutBack as exc:
+        say(f"handoff_oa_profile: REFUSED ({exc}), and these were NOT put back. Check them with git before "
+            f"doing anything else: {', '.join(exc.left)}", sys.stderr)
+        return 1
+    except (Refused, OSError) as exc:
+        say(f"handoff_oa_profile: REFUSED, nothing changed: {exc}", sys.stderr)
         return 1
 
-    print(f"handoff_oa_profile: OK, {entry['snapshot_id']} is in the working tree on {branch}. "
-          "Nothing was committed or published.")
+    say(f"handoff_oa_profile: OK, {entry['snapshot_id']} is in the working tree on {branch}. "
+        "Nothing was committed or published.")
     todo = still_to_do(entry)
     if todo:
-        print("Still to do before the pull request is complete:")
+        say("Still to do before the pull request is complete:")
         for item in todo:
-            print(f"  - {item}")
-    print("Then run the local Open Architecture tests (docs/site/open-architecture-generator.md).")
+            say(f"  - {item}")
+    say("Then run the local Open Architecture tests (docs/site/open-architecture-generator.md).")
     return 0
 
 

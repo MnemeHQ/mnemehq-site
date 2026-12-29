@@ -2,8 +2,10 @@
 
 Each test copies the Open Architecture parts of the repository to a temporary
 directory and runs the real hand-off script, anchor verifier and page builder
-there, against a throwaway upstream repository. Only the pinned Core tree is a
-stand-in (CI has no Core checkout): its check_publishable returns no codes.
+there, against a throwaway upstream repository. Core and the data engine are
+throwaway clones too (CI has no Core checkout): the copied site is pinned to the
+stand-in Core's commit, and its check_publishable returns no codes unless a test
+asks it to.
 """
 from __future__ import annotations
 
@@ -28,10 +30,32 @@ FIXTURE_SHA = "0a5f1c7e0a5f1c7e0a5f1c7e0a5f1c7e0a5f1c7e"
 FIXTURE_PATH = "docs/adr/0001-example.md"
 REPOSITORY = "example/synthetic-architecture"
 SLUG = "synthetic-example"
-ENGINE_SHA = "a" * 40
+REAL_PIN = b.pin_commit()
+RUN_DATE = "2026-12-06"  # after the fixture's approval date, never in the future
+CORE_STUB = """\
+import os
+import stat
+
+
+def check_publishable(bundle, *, source_reader, allow_synthetic):
+    act = os.environ.get("OA_TEST_CORE")
+    if act == "edit-published":
+        published = bundle.parents[2] / "published.json"
+        published.write_bytes(published.read_bytes() + b"\\n")
+    if act == "hold-folder":
+        os.chmod(bundle / "profile.json", stat.S_IREAD)
+        os.chmod(bundle, stat.S_IREAD | stat.S_IEXEC)
+    return [f"stub_{act}"] if act else []
+"""
 COPIED_DIRS = ("scripts", "templates/open-architecture", "tests/open_architecture/contract",
                "data/open-architecture", "site/open-architecture")
 COPIED_FILES = ("site/docs/decision-model/index.html", "site/sitemap.xml")
+
+
+def commit_all(repo: Path, message: str) -> str:
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", message)
+    return git(repo, "rev-parse", "HEAD")
 
 
 def git(repo: Path, *args: str) -> str:
@@ -44,7 +68,7 @@ def git(repo: Path, *args: str) -> str:
 
 
 class World:
-    """A copy of the site repository on a feature branch, an upstream clone and a Core stand-in."""
+    """A copy of the site repository on a feature branch, and upstream, Core and data engine clones."""
 
     def __init__(self, tmp: Path, *, source_path: str = "README.md") -> None:
         self.tmp = tmp
@@ -67,13 +91,28 @@ class World:
         git(self.clone, "remote", "add", "origin", f"https://github.com/{REPOSITORY}.git")
         self.sha = git(self.clone, "rev-parse", "HEAD")
 
-        self.core = tmp / "core"
+        self.core = tmp / "core-clone"
         package = self.core / "mneme" / "open_architecture"
         package.mkdir(parents=True)
         (self.core / "mneme" / "__init__.py").write_text("", encoding="utf-8")
         (package / "__init__.py").write_text("", encoding="utf-8")
-        (package / "publication.py").write_text(
-            "def check_publishable(bundle, *, source_reader, allow_synthetic):\n    return []\n", encoding="utf-8")
+        self.core_publication = package / "publication.py"
+        self.core_publication.write_text(CORE_STUB, encoding="utf-8")
+        git(self.core, "init", "-q")
+        self.pin = commit_all(self.core, "core")
+        pinned = [self.site / "tests" / "open_architecture" / "contract" / "PIN.json"]
+        pinned += sorted(self.data("verification").rglob("*.json"))
+        for path in pinned:
+            path.write_bytes(path.read_bytes().replace(REAL_PIN.encode(), self.pin.encode()))
+        commit_all(self.site, "base")
+
+        self.engine = tmp / "engine-clone"
+        self.engine.mkdir()
+        git(self.engine, "init", "-q")
+        (self.engine / "README.md").write_text("one", encoding="utf-8")
+        self.engine_sha = commit_all(self.engine, "one")
+        (self.engine / "README.md").write_text("two", encoding="utf-8")
+        self.engine_sha_2 = commit_all(self.engine, "two")
         self.exports = 0
 
     def export(self, *, version: int = 1, parent: str | None = None, summary: str | None = None,
@@ -98,17 +137,20 @@ class World:
         (bundle / "manifest.json").write_bytes(json.dumps(manifest, indent=2).encode("utf-8"))
         return bundle
 
-    def handoff(self, bundle: Path, *extra: str, cwd: Path | None = None, relative: bool = False,
-                clone: Path | None = None) -> subprocess.CompletedProcess[str]:
+    def command(self, bundle: Path, *extra: str, relative: bool = False, clone: Path | None = None) -> list[str]:
         def arg(path: Path) -> str:
             return path.relative_to(self.tmp).as_posix() if relative else str(path)
 
-        return subprocess.run(
-            [sys.executable, str(self.site / "scripts" / "handoff_oa_profile.py"),
-             "--bundle", arg(bundle), "--clone", f"{REPOSITORY}={arg(clone or self.clone)}",
-             "--data-engine-commit", ENGINE_SHA, "--core-root", arg(self.core), "--run-date", "2026-12-28", *extra],
-            cwd=cwd or self.tmp, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
-        )
+        return [sys.executable, str(self.site / "scripts" / "handoff_oa_profile.py"),
+                "--bundle", arg(bundle), "--clone", f"{REPOSITORY}={arg(clone or self.clone)}",
+                "--core-clone", arg(self.core), "--data-engine-clone", arg(self.engine),
+                "--data-engine-commit", self.engine_sha, "--run-date", RUN_DATE, *extra]
+
+    def handoff(self, bundle: Path, *extra: str, relative: bool = False,
+                core: str = "") -> subprocess.CompletedProcess[str]:
+        env = dict(os.environ, OA_TEST_CORE=core)
+        return subprocess.run(self.command(bundle, *extra, relative=relative), cwd=self.tmp, env=env,
+                              capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
 
     def files(self) -> dict[str, bytes | None]:
         """Every file and directory of the site copy, except git data and bytecode."""
@@ -173,7 +215,8 @@ def test_new_project_is_copied_listed_verified_and_rendered(world):
         "meta_description": "A throwaway test profile.",
     }
     record = json.loads(world.data("verification", SLUG, "v1.json").read_bytes())
-    assert (record["data_engine_commit"], record["run_date"]) == (ENGINE_SHA, "2026-12-28")
+    assert (record["data_engine_commit"], record["run_date"]) == (world.engine_sha, RUN_DATE)
+    assert record["core_commit"] == world.pin
     assert (world.site / "site" / "open-architecture" / SLUG / "index.html").is_file()
 
     # Nothing outside the data folder and the generated section changes.
@@ -182,9 +225,11 @@ def test_new_project_is_copied_listed_verified_and_rendered(world):
     assert all(k.startswith(("data/open-architecture/", "site/open-architecture/")) for k in changed), changed
     # What the script leaves to a person is named.
     for text in ("Still to do", "og-v2.png", "PROFILE_DATES", "presentation.json", "sitemap.xml",
-                 "llms.txt", "llms-full.txt"):
+                 "llms.txt", "llms-full.txt", "selection_note", "selected_findings",
+                 "test_source_type_chip_is_derived_from_the_cited_paths"):
         assert text in result.stdout, result.stdout
     assert "meta description" not in result.stdout
+    assert "WARNING" not in result.stdout + result.stderr
 
 
 def test_new_version_replaces_the_entry_and_keeps_the_old_folder(world):
@@ -216,6 +261,7 @@ def test_running_the_same_export_again_is_accepted_and_keeps_the_description(wor
     result = world.handoff(bundle)
     assert result.returncode == 0, result.stdout + result.stderr
     assert world.files() == first
+    assert "WARNING" not in result.stdout + result.stderr
 
 
 def test_a_second_run_on_a_later_day_leaves_the_version_files_and_record_alone(world):
@@ -226,7 +272,7 @@ def test_a_second_run_on_a_later_day_leaves_the_version_files_and_record_alone(w
     for path in version_files:
         os.utime(path, (1_000_000_000, 1_000_000_000))
 
-    result = world.handoff(bundle, "--run-date", "2027-01-05")
+    result = world.handoff(bundle, "--run-date", "2026-12-10")
     assert result.returncode == 0, result.stdout + result.stderr
     assert world.files() == first
     assert [path.stat().st_mtime for path in version_files] == [1_000_000_000] * 3
@@ -236,7 +282,8 @@ def test_a_recorded_version_refuses_a_different_engine_commit(world):
     bundle = world.export()
     assert world.handoff(bundle).returncode == 0
     before = world.files()
-    assert_refused(world, world.handoff(bundle, "--data-engine-commit", "b" * 40), before, ENGINE_SHA)
+    result = world.handoff(bundle, "--data-engine-commit", world.engine_sha_2)
+    assert_refused(world, result, before, world.engine_sha, "never rewritten")
 
 
 @pytest.mark.parametrize("failing_step", ["verify", "build"])
@@ -266,7 +313,7 @@ def test_the_old_social_card_is_still_named_on_a_second_run(world):
 # -- nothing changes -------------------------------------------------------------
 
 
-@pytest.mark.parametrize("branch", ["main", "master", None])
+@pytest.mark.parametrize("branch", ["main", "master", "Main", None])
 def test_refuses_the_main_branch_and_a_detached_head(world, branch):
     git(world.site, "commit", "-q", "--allow-empty", "-m", "base")
     git(world.site, "checkout", "-q", *(["-b", branch] if branch else ["--detach"]))
@@ -297,11 +344,169 @@ def test_refuses_an_export_folder_with_an_extra_file(world):
     assert_refused(world, world.handoff(bundle), before, "bundle_file_set_invalid")
 
 
-def test_refuses_to_overwrite_a_version_folder_with_different_bytes(world):
+@pytest.mark.parametrize("committed", [True, False])
+def test_refuses_to_overwrite_a_version_folder_with_different_bytes(world, committed):
     assert world.handoff(world.export()).returncode == 0
+    if committed:
+        commit_all(world.site, "version 1")
     changed = world.export(summary="Different content under the same version.")
     before = world.files()
-    assert_refused(world, world.handoff(changed), before, "v1", "new version")
+    result = world.handoff(changed)
+    advice = "as a new version" if committed else "delete"
+    assert_refused(world, result, before, "does not hold exactly", advice)
+    assert ("delete" in result.stderr) is not committed
+
+
+def test_an_extra_file_in_a_version_folder_is_refused_before_anything_is_written(world):
+    bundle = world.export()
+    assert world.handoff(bundle).returncode == 0
+    commit_all(world.site, "version 1")
+    (world.data("bundles", SLUG, "v1") / "notes.txt").write_text("stray", encoding="utf-8")
+    before = world.files()
+    assert_refused(world, world.handoff(bundle), before, "does not hold exactly")
+
+
+def test_a_half_copied_folder_left_by_a_killed_run_is_named_for_deletion(world):
+    bundle = world.export()
+    folder = world.data("bundles", SLUG, "v1")
+    folder.mkdir(parents=True)
+    shutil.copy2(bundle / "profile.json", folder / "profile.json")
+    before = world.files()
+    result = world.handoff(bundle)
+    assert_refused(world, result, before, "delete")
+    assert "as a new version" not in result.stderr
+
+
+@pytest.mark.parametrize("version,parent,needle", [
+    (2, "sha256:" + "0" * 64, "parent_snapshot_digest"),
+    (3, None, "next version"),
+])
+def test_a_new_version_must_follow_the_published_one(world, version, parent, needle):
+    first = world.export()
+    assert world.handoff(first).returncode == 0
+    wrong = world.export(version=version, parent=parent or snapshot_digest(first), summary="Later.")
+    before = world.files()
+    assert_refused(world, world.handoff(wrong), before, needle)
+
+
+def test_a_first_listing_above_version_1_is_allowed_with_a_warning(world):
+    result = world.handoff(world.export(version=5, parent="sha256:" + "1" * 64))
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "WARNING" in result.stderr and "parent_snapshot_digest" in result.stderr
+
+
+def test_the_core_check_runs_the_pinned_commit_whatever_the_clone_has_checked_out(world):
+    world.core_publication.write_text(
+        "def check_publishable(bundle, *, source_reader, allow_synthetic):\n    return ['later_core']\n",
+        encoding="utf-8")
+    commit_all(world.core, "a later commit that is not the pin")
+    world.core_publication.write_text("raise RuntimeError('uncommitted edit')\n", encoding="utf-8")
+    result = world.handoff(world.export())
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_refuses_a_core_clone_without_the_pinned_commit(world):
+    bundle = world.export()
+    before = world.files()
+    assert_refused(world, world.handoff(bundle, "--core-clone", str(world.clone)), before, "pinned commit")
+
+
+@pytest.mark.parametrize("option,value,needle", [
+    ("--data-engine-commit", "b" * 40, "is not a commit in"),
+    ("--data-engine-commit", "abc", "40"),
+    ("--run-date", "2999-01-01", "future"),
+    ("--run-date", "2026-12-01", "before the approval"),
+    ("--run-date", "20261206", "YYYY-MM-DD"),
+])
+def test_refuses_a_value_that_would_be_recorded_but_cannot_be_right(world, option, value, needle):
+    bundle = world.export()
+    before = world.files()
+    assert_refused(world, world.handoff(bundle, option, value), before, needle)
+
+
+@pytest.mark.parametrize("target,content", [
+    ("published.json", "{not json"),
+    ("published.json", "[]"),
+    ("published.json", '{"profiles": [{}]}'),
+    ("record", "{not json"),
+    ("record", "[]"),
+])
+def test_a_malformed_data_file_is_refused_without_a_traceback(world, target, content):
+    bundle = world.export()
+    if target == "record":
+        assert world.handoff(bundle).returncode == 0
+        path = world.data("verification", SLUG, "v1.json")
+    else:
+        path = world.data("published.json")
+    path.write_text(content, encoding="utf-8")
+    before = world.files()
+    result = world.handoff(bundle)
+    assert_refused(world, result, before, "REFUSED")
+    assert "Traceback" not in result.stderr, result.stderr
+
+
+def test_a_closed_output_pipe_does_not_leave_half_a_change(world):
+    bundle = world.export()
+    process = subprocess.Popen(world.command(bundle), cwd=world.tmp, stdout=subprocess.PIPE,
+                               stderr=subprocess.DEVNULL, env=dict(os.environ, OA_TEST_CORE=""))
+    process.stdout.close()
+    assert process.wait(timeout=300) == 0
+    assert world.published()["profiles"][-1]["slug"] == SLUG
+    assert world.data("verification", SLUG, "v1.json").is_file()
+    assert (world.site / "site" / "open-architecture" / SLUG / "index.html").is_file()
+
+
+def test_a_build_that_fails_after_swapping_the_pages_in_leaves_them_as_they_were(world):
+    script = world.site / "scripts" / "build_oa_profile.py"
+    text = script.read_bytes()
+    assert text.count(b"raise SystemExit(main())") == 1
+    script.write_bytes(text.replace(b"raise SystemExit(main())", b"main()\n    raise SystemExit(1)"))
+    bundle = world.export()
+    before = world.files()
+    assert_refused(world, world.handoff(bundle), before, "build_oa_profile.py refused", "nothing changed")
+
+
+@pytest.mark.skipif(getattr(os, "geteuid", lambda: 1)() == 0, reason="root can delete read-only files")
+def test_says_so_when_something_cannot_be_put_back(world):
+    bundle = world.export()
+    folder = world.data("bundles", SLUG, "v1")
+    try:
+        result = world.handoff(bundle, core="hold-folder")
+        output = result.stdout + result.stderr
+        assert result.returncode == 1, output
+        assert "NOT put back" in result.stderr and f"bundles/{SLUG}/v1" in result.stderr, output
+        assert "nothing changed" not in output
+    finally:
+        if folder.exists():
+            os.chmod(folder, 0o700)
+            os.chmod(folder / "profile.json", 0o600)
+
+
+def test_warns_before_a_hand_edited_page_is_lost(world):
+    page = world.site / "site" / "open-architecture" / "index.html"
+    page.write_bytes(page.read_bytes() + b"<!-- edited by hand -->\n")
+    result = world.handoff(world.export())
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "WARNING" in result.stderr and "site/open-architecture/index.html" in result.stderr
+
+
+def test_warns_when_published_json_changed_while_the_script_ran(world):
+    bundle = world.export()
+    before = world.files()
+    result = world.handoff(bundle, core="edit-published")
+    assert_refused(world, result, before, "stub_edit-published", "WARNING", "published.json changed")
+
+
+def test_a_presentation_record_without_a_selection_note_is_still_named(world):
+    bundle = world.export()
+    path = world.data("presentation.json")
+    presentation = json.loads(path.read_bytes())
+    presentation["profiles"].append({"slug": SLUG, "snapshot_digest": snapshot_digest(bundle),
+                                     "collections": ["ai-agents"]})
+    path.write_text(json.dumps(presentation, indent=2) + "\n", encoding="utf-8")
+    result = world.handoff(bundle)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "selection_note" in result.stdout and "collections" not in result.stdout, result.stdout
 
 
 def test_refuses_an_older_version_than_the_published_one(world):
