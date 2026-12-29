@@ -493,6 +493,37 @@ hub's first-view status sentence and tiles are generated from the bundles; the
 methodology's status sentences ("no profiled project ... has reviewed its
 profile") are static: update them when a maintainer review is recorded.
 
+### Website hand-off script
+
+`scripts/handoff_oa_profile.py` does steps 2 and 3, and the build in step 4, from an exported bundle. Run it
+on a feature branch (it refuses `main`, `master` and a detached head), with a clone of every cited repository
+and a Core tree at the pin prepared as under "Anchor verification policy":
+
+```
+python scripts/handoff_oa_profile.py --bundle <export>/<slug>/v<N> \
+    --clone <owner>/<repo>=<clone path> \
+    --data-engine-commit <mneme-data-engine commit that sealed the bundle> \
+    --core-root <core-root> \
+    --meta-description "<at most 170 characters>"
+```
+
+It copies the two files byte for byte, adds or replaces the project's allowlist entry (older version folders
+stay), verifies the anchors and regenerates the section. It never commits, pushes or merges, and it does not
+repeat the step 1 approval check beyond the gate (the manifest's approval must name the exact profile
+digest). If a step refuses, the data files are put back and the section is left as it was.
+
+When it succeeds it lists what a person still has to add: the social card, the dates, the presentation
+record, the meta description and the sitemap and llms entries. Two editorial files can make it refuse first,
+because the builder fails closed on them. Edit them and run the same command again:
+
+- `presentation_invalid` on a new version: the project's record in `data/open-architecture/presentation.json`
+  is bound to the previous snapshot digest. Rewrite it for the new snapshot or remove it.
+- `adr_examples_invalid`: place every new decision that cites only ADR files in
+  `data/open-architecture/adr-examples.json`, and remove decision ids the new version no longer has.
+
+A version folder is never overwritten and a lower version than the published one is refused. To redo an
+export that was never merged, discard the branch changes first.
+
 ### CTAs
 
 - **Analyse your own repository**: `/audit/` (the Architecture Protection
