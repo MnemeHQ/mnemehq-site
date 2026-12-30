@@ -109,17 +109,27 @@ def _supplied(paths: list[Path], slug: str, version: int) -> dict[int, dict[str,
     return out
 
 
-def folder_manifest(path: Path, slug: str, number: int) -> dict[str, Any]:
-    """The manifest in the folder of one version, which must be that version's."""
-    manifest = _sealed_manifest(path, "published manifest")
+def folder_manifest(folder: Path, slug: str, number: int) -> dict[str, Any]:
+    """The manifest of one published version folder, which must hold that version and nothing else."""
+    where = "/".join([*builder.DATA_SUBDIR, "bundles", slug, f"v{number}"])
+    names = sorted(path.name for path in folder.iterdir())
+    if names != ["manifest.json", "profile.json"]:
+        raise Refused(f"{where} must hold manifest.json and profile.json only, and holds {', '.join(names)}")
+    manifest = _sealed_manifest(folder / "manifest.json", "published manifest")
     if (manifest["profile_slug"], manifest["profile_version"]) != (slug, number):
         raise Refused(f"the manifest of {slug} version {number} is {manifest['snapshot_id']}")
+    try:
+        digest = contract.profile_digest(contract.load_json_file(folder / "profile.json"))
+    except (contract.PublicationContractError, OSError, ValueError) as exc:
+        raise Refused(f"{where}/profile.json cannot be read: {exc}") from None
+    if digest != manifest["profile_sha256"]:
+        raise Refused(f"{where}/profile.json is not the profile its manifest names")
     return manifest
 
 
 def published_state(slug: str, listed: dict[str, Any] | None,
                     folders: dict[int, dict[str, Any]]) -> dict[str, Any] | None:
-    """What is already published: the committed listing, or without one the newest committed version folder.
+    """What is already published: the listing on origin/main, or without one its newest version folder.
 
     The folders must form one chain and agree with the listing.
     """
@@ -135,15 +145,16 @@ def published_state(slug: str, listed: dict[str, Any] | None,
         return {"slug": slug, "profile_version": top, "snapshot_digest": folders[top]["snapshot_digest"],
                 "snapshot_id": folders[top]["snapshot_id"]}
     if top != listed["profile_version"] or folders[top]["snapshot_digest"] != listed["snapshot_digest"]:
-        raise Refused(f"the committed version folders of {slug} do not match its committed listing: the newest "
-                      f"one is not the published {listed['snapshot_id']}")
+        raise Refused(f"the version folders of {slug} on origin/main do not match its listing there: the newest "
+                      f"one (v{top}) is not the published {listed['snapshot_id']}. Change the listing or the folders "
+                      "in a pull request to main so that they agree, then run again")
     return listed
 
 
 def check_chain(manifest: dict[str, Any], folders: dict[int, dict[str, Any]], paths: list[Path]) -> list[str]:
     """The snapshot digests of versions 1 to this one, each naming the one before it as its parent.
 
-    A version with a committed folder is taken from it; any other, from --earlier-manifest.
+    A version with a published folder is taken from it; any other, from --earlier-manifest.
     """
     slug, version = manifest["profile_slug"], manifest["profile_version"]
     supplied = _supplied(paths, slug, version)
@@ -224,22 +235,27 @@ def repository_key(name: str) -> str:
     return key
 
 
-def shared_repositories(manifest: dict[str, Any], entries: list[dict[str, Any]]) -> dict[str, list[str]]:
-    """Source repositories of this export that another listed project cites, under any spelling."""
+def shared_repositories(manifest: dict[str, Any], cited: dict[str, set[Path]]) -> dict[str, list[str]]:
+    """Source repositories of this export that another project cites, under any spelling.
+
+    ``cited`` holds, for each project that is listed or has version folders, its manifests.
+    """
     wanted = {repository_key(ref["repository"]): ref["repository"] for ref in manifest["approved_public_source_refs"]}
     shared: dict[str, list[str]] = {}
-    for entry in entries:
-        if entry["slug"] == manifest["profile_slug"]:
+    for slug, paths in sorted(cited.items()):
+        if slug == manifest["profile_slug"]:
             continue
-        try:
-            path = builder.REPO / entry["bundle"] / "manifest.json"
-            refs = contract.load_json_file(path)["approved_public_source_refs"]
-            listed = {repository_key(ref["repository"]) for ref in refs}
-        except (contract.PublicationContractError, OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
-            raise Refused(f"the source repositories of the listed project {entry['slug']} cannot be read, so "
-                          f"they cannot be compared: {exc}") from None
-        for name in sorted(listed & wanted.keys()):
-            shared.setdefault(wanted[name], []).append(entry["slug"])
+        theirs: set[str] = set()
+        for path in sorted(paths):
+            try:
+                refs = contract.load_json_file(path)["approved_public_source_refs"]
+                theirs |= {repository_key(ref["repository"]) for ref in refs}
+            except (contract.PublicationContractError, OSError, ValueError, KeyError, TypeError,
+                    AttributeError) as exc:
+                raise Refused(f"the source repositories of the project {slug} cannot be read, so they cannot be "
+                              f"compared: {exc}") from None
+        for key in sorted(wanted.keys() & theirs):
+            shared.setdefault(wanted[key], []).append(slug)
     return shared
 
 

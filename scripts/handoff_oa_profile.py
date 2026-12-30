@@ -17,9 +17,10 @@ as far as no judgement is needed.
 
 A new version must be the next number after what is published and must name that
 snapshot as its parent; one number may be skipped with the operator's approval.
-Published is what the last commit lists, or its version folders show. Core is
-taken from a clone at the contract pin, whatever that clone has checked out, so
-the record names the Core that ran.
+Published is what the local origin/main lists, or its version folders show, so
+fetch first. The version folders here must be exactly those plus the one being
+handed off. Core is taken from a clone at the contract pin, whatever that clone
+has checked out, so the record names the Core that ran.
 
 It never commits, pushes or merges, and it refuses to run on main. Publishing
 is the merge of the pull request, which a person does.
@@ -61,7 +62,10 @@ import verify_oa_profile_anchors as verifier  # noqa: E402
 PUBLISHED = builder.REPO.joinpath(*builder.DATA_SUBDIR, "published.json")
 SECTION_REL = builder.SECTION_OUT.relative_to(builder.REPO).as_posix()
 BUNDLE_FILES = ("profile.json", "manifest.json")
+BUNDLES_REL = "/".join([*builder.DATA_SUBDIR, "bundles"])
 PROTECTED_BRANCHES = ("main", "master")
+# Merging to main publishes, because the site deploys from it. The local reference is read; nothing is fetched.
+PUBLISHED_REF = "refs/remotes/origin/main"
 PRESENTATION_FIELDS = ("standfirst", "collections", "selected_findings", "selection_note", "curated_by")
 # A test with a hand-written table of source types per project.
 SOURCE_TABLE_FILE = "scripts/test_oa_profile_published.py"
@@ -92,9 +96,9 @@ def warn(text: str) -> None:
     say(f"handoff_oa_profile: WARNING: {text}", sys.stderr)
 
 
-def git(repo: Path, *args: str) -> subprocess.CompletedProcess[bytes]:
+def git(repo: Path, *args: str, stdin: bytes | None = None) -> subprocess.CompletedProcess[bytes]:
     env = dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_NO_REPLACE_OBJECTS="1", GIT_TERMINAL_PROMPT="0")
-    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, env=env, check=False)
+    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, env=env, check=False, input=stdin)
 
 
 def current_branch() -> str | None:
@@ -127,52 +131,101 @@ def load_allowlist() -> dict[str, Any]:
     return check_allowlist(load_data_file(PUBLISHED), PUBLISHED.name)
 
 
-def committed_bytes(rel: str) -> bytes | None:
-    """A file as the last commit has it, whatever this checkout has done to it since."""
-    result = git(builder.REPO, "cat-file", "blob", f"HEAD:{rel}")
+def committed_bytes(rel: str, rev: str = "HEAD") -> bytes | None:
+    """A file as a commit has it, whatever this checkout has done to it since."""
+    result = git(builder.REPO, "cat-file", "blob", f"{rev}:{rel}")
     return result.stdout if result.returncode == 0 else None
 
 
-def committed_entry(slug: str) -> dict[str, Any] | None:
+def published_commit() -> str:
+    result = git(builder.REPO, "rev-parse", "--verify", "-q", f"{PUBLISHED_REF}^{{commit}}")
+    if result.returncode != 0:
+        raise Refused("there is no local origin/main, so what is published cannot be told: fetch origin and run again")
+    return result.stdout.decode("ascii").strip()
+
+
+def listing_at(rev: str, name: str) -> list[dict[str, Any]]:
     rel = PUBLISHED.relative_to(builder.REPO).as_posix()
-    data = committed_bytes(rel)
+    data = committed_bytes(rel, rev)
     if data is None:
-        return None
+        return []
     try:
         parsed = contract.load_json_strict(data)
     except contract.PublicationContractError as exc:
-        raise Refused(f"the committed {rel} cannot be read: {exc}") from None
-    entries = check_allowlist(parsed, f"the committed {PUBLISHED.name}")["profiles"]
-    return next((e for e in entries if e["slug"] == slug), None)
+        raise Refused(f"{name} cannot be read: {exc}") from None
+    return check_allowlist(parsed, name)["profiles"]
 
 
-def version_folders(slug: str, handing_off: int) -> dict[int, dict[str, Any]]:
-    """The manifests of the project's committed version folders, each still as committed."""
-    rel_root = "/".join([*builder.DATA_SUBDIR, "bundles", slug])
-    root = builder.REPO / rel_root
-    listing = git(builder.REPO, "ls-tree", "-z", "--name-only", "HEAD", "--", f"{rel_root}/")
-    committed = {name.rsplit("/", 1)[-1] for name in listing.stdout.decode("utf-8", "replace").split("\0") if name}
-    present = {path.name for path in root.iterdir()} if root.is_dir() else set()
-    folders = {}
-    for name in sorted(committed | present):
-        match = re.fullmatch(r"v([1-9][0-9]*)", name)
-        if not match:
-            continue
-        number, rel = int(match[1]), f"{rel_root}/{name}"
-        if name not in committed:
-            if number != handing_off:  # it would ride into the pull request's commit unchecked
-                raise Refused(f"{rel} is not committed and is not the version being handed off: commit it if it "
-                              "is published, or delete it")
-            continue
-        path = root / name / "manifest.json"
-        differs = f"{rel}/manifest.json differs from the commit"
-        if not path.is_file():
-            raise Refused(differs)
-        manifest = rules.folder_manifest(path, slug, number)
-        if path.read_bytes() != committed_bytes(f"{rel}/manifest.json"):
-            raise Refused(differs)
-        folders[number] = manifest
-    return folders
+def check_listings(published: list[dict[str, Any]], here: list[dict[str, Any]]) -> None:
+    """Refuse a branch or checkout that lacks a listing origin/main has: it would drop it on merge."""
+    mine = {entry["slug"]: entry for entry in here}
+    for entry in published:
+        ours = mine.get(entry["slug"])
+        if ours is None or ours["profile_version"] < entry["profile_version"] or (
+                ours["profile_version"] == entry["profile_version"]
+                and ours["snapshot_digest"] != entry["snapshot_digest"]):
+            raise Refused(f"published.json here does not have {entry['snapshot_id']} as origin/main lists it: bring "
+                          "the branch up to date with main, or discard the change to published.json")
+
+
+def committed_tree(rev: str) -> dict[str, str]:
+    """The files of the version folders in a commit, each with its blob id."""
+    result = git(builder.REPO, "ls-tree", "-r", "-z", rev, "--", f"{BUNDLES_REL}/")
+    if result.returncode != 0:
+        raise Refused(f"git cannot list {BUNDLES_REL} at {rev}")
+    records = (record.split("\t", 1) for record in result.stdout.decode("utf-8", "replace").split("\0") if record)
+    return {rel: meta.split()[2] for meta, rel in records}
+
+
+def checkout_tree() -> dict[str, str]:
+    """The same for the files in this checkout, hashed as git would commit them."""
+    rels = sorted(p.relative_to(builder.REPO).as_posix()
+                  for p in (builder.REPO / BUNDLES_REL).rglob("*") if p.is_file())
+    result = git(builder.REPO, "hash-object", "--stdin-paths", stdin="".join(f"{r}\n" for r in rels).encode("utf-8"))
+    if result.returncode != 0:
+        raise Refused(f"git cannot hash the files under {BUNDLES_REL}")
+    return dict(zip(rels, result.stdout.decode("ascii").split(), strict=True))
+
+
+def added_on_branch(commit: str) -> set[str]:
+    """Every version folder file that a commit of this branch added or changed, also if it is gone again."""
+    result = git(builder.REPO, "log", "-m", "--format=", "--name-only", "--no-renames", "--diff-filter=AM",
+                 f"{commit}..HEAD", "--", BUNDLES_REL)
+    if result.returncode != 0:
+        raise Refused("git cannot read the history of this branch")
+    return {line for line in result.stdout.decode("utf-8", "replace").splitlines() if line}
+
+
+def check_bundles(commit: str, handing_off: str, published: dict[str, str]) -> None:
+    """Refuse unless the version folders are origin/main's plus the one being handed off."""
+    head, here = committed_tree("HEAD"), checkout_tree()
+    for rel, blob in sorted(published.items()):
+        if head.get(rel) != blob:
+            raise Refused(f"the branch does not have {rel} as origin/main does: bring the branch up to date with main")
+        if here.get(rel) != blob:
+            raise Refused(f"{rel} differs from origin/main: discard the change")
+    new = f"{handing_off}/"
+    for rel in sorted((head.keys() | here.keys() | added_on_branch(commit)) - published.keys()):
+        if not rel.startswith(new) or any(p.startswith(new) for p in published):
+            raise Refused(f"{rel} is not on origin/main and is not part of the version being handed off. Delete it "
+                          "if it was never committed; otherwise start again from a branch that does not have it")
+
+
+def version_folders(slug: str, published: dict[str, str]) -> dict[int, dict[str, Any]]:
+    """The manifests of the project's published version folders."""
+    pattern = re.compile(re.escape(f"{BUNDLES_REL}/{slug}/v") + r"([1-9][0-9]*)/")
+    numbers = sorted({int(match[1]) for rel in published if (match := pattern.match(rel))})
+    return {n: rules.folder_manifest(builder.REPO / BUNDLES_REL / slug / f"v{n}", slug, n) for n in numbers}
+
+
+def cited_manifests(entries: list[dict[str, Any]]) -> dict[str, set[Path]]:
+    """For each project that is listed or has version folders, the manifests that name its sources."""
+    cited: dict[str, set[Path]] = {}
+    for entry in entries:
+        cited.setdefault(entry["slug"], set()).add(builder.REPO / entry["bundle"] / "manifest.json")
+    for path in (builder.REPO / BUNDLES_REL).glob("*/v*/manifest.json"):
+        cited.setdefault(path.parent.parent.name, set()).add(path)
+    return cited
 
 
 def read_export(bundle: Path) -> tuple[dict[str, Any], dict[str, bytes]]:
@@ -205,10 +258,6 @@ def new_entry(manifest: dict[str, Any], previous: dict[str, Any] | None, meta: s
     return entry
 
 
-def is_committed(rel: str) -> bool:
-    return git(builder.REPO, "cat-file", "-e", f"HEAD:{rel}").returncode == 0
-
-
 def holds_exactly(folder: Path, files: dict[str, bytes]) -> bool:
     return (
         folder.is_dir()
@@ -217,8 +266,9 @@ def holds_exactly(folder: Path, files: dict[str, bytes]) -> bool:
     )
 
 
-def check_listing(entry: dict[str, Any], listed: dict[str, Any] | None, committed: dict[str, Any] | None) -> None:
-    """Refuse an export that does not fit the listing in this checkout, which may not be committed."""
+def check_listing(entry: dict[str, Any], listed: dict[str, Any] | None, published: dict[str, Any] | None,
+                  on_main: bool) -> None:
+    """Refuse an export that does not fit the listing in this checkout, which may not be on origin/main."""
     if listed is None:
         return
     version = entry["profile_version"]
@@ -227,20 +277,21 @@ def check_listing(entry: dict[str, Any], listed: dict[str, Any] | None, committe
     if version == listed["profile_version"]:
         if entry["snapshot_digest"] != listed["snapshot_digest"]:
             # The listing may be one a killed run left behind, so its parent check cannot be taken as done.
-            if is_committed(entry["bundle"]):
+            if on_main:
                 advice = "Export the change as a new version."
             else:
-                advice = ("That version was never committed: discard all uncommitted changes under "
-                          "data/open-architecture/ and site/open-architecture/ and run again.")
+                advice = ("That version is not on origin/main: discard all uncommitted changes under "
+                          "data/open-architecture/ and site/open-architecture/ and run again, or start from a "
+                          "branch that does not have it.")
             raise Refused(f"published.json already lists {listed['snapshot_id']} with a different snapshot. {advice}")
-    elif committed is None or committed["snapshot_digest"] != listed["snapshot_digest"]:
-        raise Refused(f"the listing of {listed['snapshot_id']} is not committed: commit it, or discard it, before "
-                      "handing off a later version")
+    elif published is None or published["snapshot_digest"] != listed["snapshot_digest"]:
+        raise Refused(f"the listing of {listed['snapshot_id']} is not on origin/main: discard it, or start again "
+                      "from a branch that does not have it, before handing off another version")
 
 
 def check_versions(entry: dict[str, Any], manifest: dict[str, Any], previous: dict[str, Any] | None,
                    files: dict[str, bytes], folders: dict[int, dict[str, Any]], earlier: list[Path],
-                   approvals: list[dict[str, Any]]) -> list[dict[str, Any]]:
+                   approvals: list[dict[str, Any]], on_main: bool) -> list[dict[str, Any]]:
     """Refuse a version that does not follow what is published; return the approvals that let it follow."""
     version = entry["profile_version"]
     used = []
@@ -275,10 +326,10 @@ def check_versions(entry: dict[str, Any], manifest: dict[str, Any], previous: di
 
     folder = builder.REPO / entry["bundle"]
     if folder.exists() and not holds_exactly(folder, files):
-        if is_committed(entry["bundle"]):
-            advice = "A committed version folder is never overwritten: export the change as a new version."
+        if on_main:
+            advice = "A published version folder is never overwritten: export the change as a new version."
         else:
-            advice = "It was never committed, so an interrupted run may have left it: delete it and run again."
+            advice = "It is not on origin/main, so an interrupted run may have left it: delete it and run again."
         raise Refused(f"{entry['bundle']} does not hold exactly this export's two files. {advice}")
     return used
 
@@ -537,6 +588,9 @@ def main(argv: list[str] | None = None) -> int:
         branch = current_branch()
         if branch is None or branch.lower() in PROTECTED_BRANCHES:
             raise Refused(f"check out a feature branch first (branch now: {branch or 'none, detached head'})")
+        commit = published_commit()
+        say(f"handoff_oa_profile: published is judged from origin/main at {commit[:12]} (the local reference; "
+            "nothing was fetched).")
         manifest, files = read_export(Path(args.bundle))
         rules.check_handoff_record(args.handoff_record, manifest["snapshot_digest"], committed_rule())
         run_date = args.run_date or date.today().isoformat()
@@ -549,13 +603,21 @@ def main(argv: list[str] | None = None) -> int:
         listed = entries[matches[0]] if matches else None
         entry = new_entry(manifest, listed, args.meta_description)
         approvals = rules.load_approvals(args.approval, slug, manifest["snapshot_digest"])
-        # What is published is read from the commit, so an uncommitted run is checked again in full.
-        committed = committed_entry(slug)
-        check_listing(entry, listed, committed)
-        folders = version_folders(slug, entry["profile_version"])
-        previous = rules.published_state(slug, committed, folders)
-        used = check_versions(entry, manifest, previous, files, folders, args.earlier_manifest, approvals)
-        used += rules.shared_approvals(rules.shared_repositories(manifest, entries), approvals)
+        # What is published is read from origin/main, so anything not merged is checked again in full.
+        listing = listing_at(commit, f"{PUBLISHED.name} on origin/main")
+        check_listings(listing, listing_at("HEAD", f"the committed {PUBLISHED.name}"))
+        check_listings(listing, entries)
+        published = committed_tree(commit)
+        on_main = any(rel.startswith(f"{entry['bundle']}/") for rel in published)
+        published_entry = next((e for e in listing if e["slug"] == slug), None)
+        check_listing(entry, listed, published_entry, on_main)
+        check_bundles(commit, entry["bundle"], published)
+        folders = version_folders(slug, published)
+        previous = rules.published_state(slug, published_entry, folders)
+        used = check_versions(entry, manifest, previous, files, folders, args.earlier_manifest, approvals, on_main)
+        if published_entry is None and folders and len(folders) != max(folders):
+            rules.check_chain(manifest, folders, args.earlier_manifest)  # a gap: every version must be accounted for
+        used += rules.shared_approvals(rules.shared_repositories(manifest, cited_manifests(entries)), approvals)
         check_recorded_engine(entry, args.data_engine_commit)
         if matches:
             entries[matches[0]] = entry
@@ -589,9 +651,13 @@ def main(argv: list[str] | None = None) -> int:
     already = previous is not None and previous["snapshot_digest"] == entry["snapshot_digest"]
     for approval in approvals:
         if approval not in used:
-            why = (f"was not checked again: {entry['snapshot_id']} is already committed as published"
+            why = (f"was not checked again: {entry['snapshot_id']} is already published on origin/main"
                    if already else "was not needed")
             warn(f"the {approval['exception']} approval {approval['approval_ref']} {why}")
+    version = entry["profile_version"]
+    if already and not approvals and version > 1 and version - 1 not in folders:
+        warn(f"{entry['snapshot_id']} is already published over a version that is not on the site; this run asks "
+             "for no approval and checks none")
     try:
         todo = still_to_do(entry, drafts)
     except (OSError, ValueError) as exc:
