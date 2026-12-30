@@ -46,6 +46,9 @@ def check_publishable(bundle, *, source_reader, allow_synthetic):
     if act == "edit-published":
         published = bundle.parents[2] / "published.json"
         published.write_bytes(published.read_bytes() + b"\\n")
+    if act == "edit-presentation":
+        presentation = bundle.parents[2] / "presentation.json"
+        presentation.write_bytes(presentation.read_bytes() + b"\\n")
     if act == "hold-folder":
         os.chmod(bundle / "profile.json", stat.S_IREAD)
         os.chmod(bundle, stat.S_IREAD | stat.S_IEXEC)
@@ -229,6 +232,13 @@ def world(tmp_path: Path) -> World:
     return World(tmp_path)
 
 
+def publish(world: World, bundle: Path, *extra: str) -> None:
+    """Hand off and commit: a later version builds only on a committed listing."""
+    result = world.handoff(bundle, *extra)
+    assert result.returncode == 0, result.stdout + result.stderr
+    commit_all(world.site, f"publish {bundle.name}")
+
+
 def snapshot_digest(bundle: Path) -> str:
     return json.loads((bundle / "manifest.json").read_bytes())["snapshot_digest"]
 
@@ -290,6 +300,7 @@ def test_new_project_is_copied_listed_verified_and_rendered(world):
 def test_new_version_replaces_the_entry_and_keeps_the_old_folder(world):
     first = world.export()
     assert world.handoff(first, "--meta-description", "Version one.").returncode == 0
+    commit_all(world.site, "version 1")
     order = [e["slug"] for e in world.published()["profiles"]]
     old_files = {p.name: p.read_bytes() for p in world.data("bundles", SLUG, "v1").iterdir()}
 
@@ -357,6 +368,7 @@ def test_a_failed_second_run_leaves_the_published_version_intact(world, failing_
 def test_the_old_social_card_is_still_named_on_a_second_run(world):
     first = world.export()
     assert world.handoff(first).returncode == 0
+    commit_all(world.site, "version 1")
     (world.site / "site" / "open-architecture" / SLUG / "og-v2.png").write_bytes(b"card for version 1")
     second = world.export(version=2, parent=snapshot_digest(first), summary="Second.")
     for _ in range(2):
@@ -452,6 +464,7 @@ def test_a_half_copied_folder_left_by_a_killed_run_is_named_for_deletion(world):
 def test_a_new_version_must_follow_the_published_one(world, version, parent, needle):
     first = world.export()
     assert world.handoff(first).returncode == 0
+    commit_all(world.site, "version 1")
     wrong = world.export(version=version, parent=parent or snapshot_digest(first), summary="Later.")
     before = world.files()
     assert_refused(world, world.handoff(wrong), before, needle)
@@ -646,6 +659,7 @@ def test_a_presentation_record_without_a_selection_note_is_still_named(world):
 def test_refuses_an_older_version_than_the_published_one(world):
     first = world.export()
     assert world.handoff(first).returncode == 0
+    commit_all(world.site, "version 1")
     second = world.export(version=2, parent=snapshot_digest(first), summary="Second.")
     assert world.handoff(second).returncode == 0
     before = world.files()
@@ -950,8 +964,8 @@ def test_refuses_an_approval_that_does_not_name_this_chain(world, fields):
     assert_refused(world, result, before, "approval")
 
 
-@pytest.mark.parametrize("broken", ["v3 skips v2", "v2 not from v1", "published folder", "folder of another version",
-                                    "v1 contradicts the site"])
+@pytest.mark.parametrize("broken", ["v3 skips v2", "v2 not from v1", "edited folder", "committed other folder",
+                                    "folder of another version", "v1 contradicts the site"])
 def test_refuses_an_approved_version_3_whose_chain_does_not_hold(world, broken):
     v1, v2, v3 = published_v1_then_v3(world)
     manifest_args = earlier(v2)
@@ -972,7 +986,10 @@ def test_refuses_an_approved_version_3_whose_chain_does_not_hold(world, broken):
     else:
         other = world.export(summary="Not the listed version 1.")
         shutil.copy2(other / "manifest.json", world.data("bundles", SLUG, "v1", "manifest.json"))
-        needle = "is not the published"
+        needle = "differs from the commit"
+        if broken == "committed other folder":
+            commit_all(world.site, "another manifest in the v1 folder")
+            needle = "is not the published"
     before = world.files()
     result = world.handoff(v3, *manifest_args, *parent_approval(world, v1, v2, v3))
     assert_refused(world, result, before, needle)
@@ -981,6 +998,7 @@ def test_refuses_an_approved_version_3_whose_chain_does_not_hold(world, broken):
 def test_refuses_two_unpublished_versions_in_a_row(world):
     v1, v2, v3, v4 = world.chain(4)
     assert world.handoff(v1).returncode == 0
+    commit_all(world.site, "version 1")
     before = world.files()
     result = world.handoff(v4, *earlier(v2, v3), *parent_approval(world, v1, v2, v3, v4))
     assert_refused(world, result, before, "next version")
@@ -1008,9 +1026,15 @@ def sharing_approval(world: World, bundle: Path, **fields: Any) -> list[str]:
 MIXED = "Example/Synthetic-Architecture"
 
 
-@pytest.mark.parametrize("listed,repository", [(REPOSITORY, REPOSITORY), (REPOSITORY, MIXED), (MIXED, REPOSITORY)])
+@pytest.mark.parametrize("listed,repository", [
+    (REPOSITORY, REPOSITORY), (REPOSITORY, MIXED), (MIXED, REPOSITORY),
+    (REPOSITORY, f"{REPOSITORY}.git"), (REPOSITORY, f"{REPOSITORY}.GIT"), (REPOSITORY, f"{REPOSITORY}.git.git"),
+    (f"{REPOSITORY}.git", REPOSITORY),
+])
 def test_refuses_a_source_repository_already_listed_under_another_name(world, listed, repository):
     first = world.export(repository=listed)
+    if listed.endswith(".git"):  # the verifier takes this origin for the suffixed name
+        git(world.clone, "remote", "set-url", "origin", f"https://github.com/{REPOSITORY}.git/")
     command = [f"{listed}={world.clone}" if arg.startswith(f"{REPOSITORY}=") else arg for arg in world.command(first)]
     listing = subprocess.run(command, cwd=world.tmp, env=dict(os.environ, OA_TEST_CORE=""), capture_output=True,
                              text=True, encoding="utf-8", errors="replace", check=False)
@@ -1083,6 +1107,7 @@ def test_a_new_version_gets_an_empty_record_and_the_dropped_fields_are_named(wor
     assert world.handoff(first).returncode == 0
     write_presentation_record(world, snapshot_digest(first), collections=["ai-agents"],
                               standfirst="Written for version 1.", inventory={"clause": "a", "caption": "b"})
+    commit_all(world.site, "version 1")
     others = presentation_records(world)
     del others[SLUG]
     result = world.handoff(second)
@@ -1097,6 +1122,7 @@ def test_a_new_version_gets_an_empty_record_and_the_dropped_fields_are_named(wor
 def test_a_record_already_written_for_the_new_snapshot_is_left_alone(world):
     first, second = world.chain(2)
     assert world.handoff(first).returncode == 0
+    commit_all(world.site, "version 1")
     write_presentation_record(world, snapshot_digest(second), standfirst="Written for version 2.")
     written = world.data("presentation.json").read_bytes()
     result = world.handoff(second)
@@ -1107,6 +1133,7 @@ def test_a_record_already_written_for_the_new_snapshot_is_left_alone(world):
 def test_a_record_of_an_unknown_snapshot_is_not_overwritten(world):
     first, second = world.chain(2)
     assert world.handoff(first).returncode == 0
+    commit_all(world.site, "version 1")
     write_presentation_record(world, "sha256:" + "0" * 64, standfirst="Somebody's draft.")
     before = world.files()
     assert_refused(world, world.handoff(second), before, "presentation_invalid")
@@ -1135,13 +1162,15 @@ def test_a_new_version_drops_the_adr_placements_it_no_longer_supports(tmp_path):
     first = world.export()
     place_adr_decision(world, DECISION)
     assert world.handoff(first).returncode == 0
+    commit_all(world.site, "version 1")
 
     second = world.export(version=2, parent=snapshot_digest(first), summary="Second.", edit=become_inferred)
     result = world.handoff(second)
     assert result.returncode == 0, result.stdout + result.stderr
     after = json.loads(path.read_bytes())
     assert [g["id"] for g in after["groups"]] == [g["id"] for g in json.loads(original)["groups"]]
-    assert DECISION in result.stdout, result.stdout
+    assert DECISION in result.stdout and "handoff-test" in result.stdout, result.stdout
+    assert "groups empty, so they were removed: handoff-test" in result.stdout, result.stdout
     # Only the placements change: the other projects' text is byte for byte as it was.
     assert after["groups"] == json.loads(original)["groups"]
 
@@ -1151,6 +1180,7 @@ def test_a_new_version_keeps_placements_that_still_hold_and_says_to_check_them(t
     first = world.export()
     place_adr_decision(world, DECISION)
     assert world.handoff(first).returncode == 0
+    commit_all(world.site, "version 1")
     placed = world.data("adr-examples.json").read_bytes()
     result = world.handoff(world.export(version=2, parent=snapshot_digest(first), summary="Second."))
     assert result.returncode == 0, result.stdout + result.stderr
@@ -1163,6 +1193,7 @@ def test_a_newly_eligible_decision_is_left_for_the_writer_and_nothing_changes(tm
     first = world.export()
     place_adr_decision(world, DECISION)
     assert world.handoff(first).returncode == 0
+    commit_all(world.site, "version 1")
     second = world.export(version=2, parent=snapshot_digest(first), summary="Second.", edit=renamed)
     before = world.files()
     assert_refused(world, world.handoff(second), before, "adr_examples_invalid", "dec-another-name")
@@ -1173,6 +1204,7 @@ def test_a_failed_new_version_puts_the_drafted_editorial_files_back(tmp_path):
     first = world.export()
     place_adr_decision(world, DECISION)
     assert world.handoff(first).returncode == 0
+    commit_all(world.site, "version 1")
     second = world.export(version=2, parent=snapshot_digest(first), summary="Second.", edit=become_inferred)
     before = world.files()
     result = world.handoff(second, "--meta-description", "x" * (b.META_DESCRIPTION_MAX + 1))
@@ -1193,9 +1225,223 @@ def test_a_malformed_adr_placement_is_refused_without_a_traceback(tmp_path):
     first = world.export()
     place_adr_decision(world, DECISION)
     assert world.handoff(first).returncode == 0
+    commit_all(world.site, "version 1")
     path = world.data("adr-examples.json")
     path.write_bytes(path.read_bytes().replace(f'"{DECISION}"]'.encode(), f'["{DECISION}"]]'.encode()))
     before = world.files()
     result = world.handoff(world.export(version=2, parent=snapshot_digest(first), summary="Second."))
     assert_refused(world, result, before, "adr_examples_invalid")
     assert "Traceback" not in result.stderr, result.stderr
+
+
+def test_an_exception_covers_every_spelling_of_the_repository_it_names(world):
+    publish(world, world.export())
+    second = world.export(slug=OTHER, repository=f"{REPOSITORY}.git")
+    suffixed = world.tmp / "clone-suffixed"  # an origin verifies one spelling only, so each name has a clone
+    shutil.copytree(world.clone, suffixed)
+    git(suffixed, "remote", "set-url", "origin", f"https://github.com/{REPOSITORY}.git/")
+    result = world.handoff(second, "--clone", f"{REPOSITORY}.git={suffixed}", *sharing_approval(world, second))
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+# -- what is already published is read from the commit and the version folders ----
+
+
+def delist(world: World) -> None:
+    """Commit the removal of the project from the list and from the presentation file."""
+    for name in ("published.json", "presentation.json"):
+        path = world.data(name)
+        data = json.loads(path.read_bytes())
+        data["profiles"] = [p for p in data["profiles"] if p["slug"] != SLUG]
+        path.write_bytes((json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+    commit_all(world.site, "delisted")
+
+
+def test_a_delisted_project_with_version_folders_counts_as_published(world):
+    v1, v2, v3 = published_v1_then_v3(world)
+    delist(world)
+    before = world.files()
+    w1 = world.export(summary="A self-made version 1.")
+    w2 = world.export(version=2, parent=snapshot_digest(w1), summary="A self-made version 2.")
+    w3 = world.export(version=3, parent=snapshot_digest(w2), summary="A self-made version 3.")
+    assert_refused(world, world.handoff(w3, *earlier(w1, w2)), before, "differs from the one on the site")
+    assert_refused(world, world.handoff(w2), before, "parent_snapshot_digest")
+    assert_refused(world, world.handoff(w1), before, "already published with a different snapshot")
+    assert_refused(world, world.handoff(v3, *earlier(v2)), before, "unpublished_parent")
+    result = world.handoff(v3, *earlier(v2), *parent_approval(world, v1, v2, v3))
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("broken,needle", [
+    ("extra folder", "version folders"),
+    ("listed folder gone", "version folders"),
+    ("not a chain", "parent_snapshot_digest of version 2"),
+    ("unsound", "snapshot_digest is not the digest"),
+    ("deleted in the checkout", "differs from the commit"),
+])
+def test_refuses_version_folders_that_do_not_match_the_listing(world, broken, needle):
+    v1, v2, v3 = world.chain(3)
+    publish(world, v1)
+    folder = world.data("bundles", SLUG, "v2")
+    if broken in ("extra folder", "not a chain"):
+        source = v2 if broken == "extra folder" else world.export(version=2, parent="sha256:" + "0" * 64)
+        shutil.copytree(source, folder)
+    elif broken == "listed folder gone":
+        git(world.site, "rm", "-q", "-r", f"data/open-architecture/bundles/{SLUG}/v1")
+    elif broken == "unsound":
+        path = world.data("bundles", SLUG, "v1", "manifest.json")
+        path.write_bytes(path.read_bytes().replace(b"Synthetic fixture text", b"Edited text"))
+    if broken != "deleted in the checkout":
+        commit_all(world.site, broken)
+    else:
+        shutil.rmtree(world.data("bundles", SLUG, "v1"))
+    before = world.files()
+    assert_refused(world, world.handoff(v3, *earlier(v2)), before, needle)
+
+
+@pytest.mark.parametrize("committed_versions", [0, 1])
+def test_a_later_version_is_not_built_on_an_uncommitted_listing(world, committed_versions):
+    v1, v2, v3 = world.chain(3)
+    assert world.handoff(v1).returncode == 0
+    if committed_versions:
+        commit_all(world.site, "version 1")
+        assert world.handoff(v2).returncode == 0
+        later, args = v3, [*earlier(v2), *parent_approval(world, v1, v2, v3)]
+    else:
+        later, args = v2, []
+    before = world.files()
+    assert_refused(world, world.handoff(later, *args), before, "the listing of", "not committed")
+
+
+def test_an_uncommitted_listing_is_refused_when_its_folder_is_gone(world):
+    v1, v2, v3 = published_v1_then_v3(world)
+    assert world.handoff(v2).returncode == 0
+    shutil.rmtree(world.data("bundles", SLUG, "v2"))
+    before = world.files()
+    result = world.handoff(v3, *earlier(v2), *parent_approval(world, v1, v2, v3))
+    assert_refused(world, result, before, "the listing of", "not committed")
+
+
+def test_an_older_version_than_an_uncommitted_listing_is_refused_as_older(world):
+    v1, v2 = world.chain(2)
+    publish(world, v1)
+    assert world.handoff(v2).returncode == 0
+    before = world.files()
+    assert_refused(world, world.handoff(v1), before, "is older than the published")
+
+
+def test_an_uncommitted_version_folder_left_behind_is_refused(world):
+    v1, v2, v3 = published_v1_then_v3(world)
+    shutil.copytree(v2, world.data("bundles", SLUG, "v2"))
+    before = world.files()
+    result = world.handoff(v3, *earlier(v2), *parent_approval(world, v1, v2, v3))
+    assert_refused(world, result, before, f"bundles/{SLUG}/v2", "not committed")
+
+
+@pytest.mark.parametrize("first_listing", [True, False])
+def test_an_uncommitted_version_3_is_checked_again_every_time(world, first_listing):
+    v1, v2, v3 = world.chain(3)
+    if first_listing:
+        args = earlier(v1, v2)
+    else:
+        publish(world, v1)
+        args = [*earlier(v2), *parent_approval(world, v1, v2, v3)]
+    assert world.handoff(v3, *args).returncode == 0
+    before = world.files()
+    assert_refused(world, world.handoff(v3), before, "--earlier-manifest")
+    again = world.handoff(v3, *args)
+    assert again.returncode == 0, again.stdout + again.stderr
+    assert "not needed" not in again.stderr and world.files() == before
+
+
+def test_a_committed_listing_says_its_approval_was_not_checked_again(world):
+    v1, v2, v3 = published_v1_then_v3(world)
+    args = [*earlier(v2), *parent_approval(world, v1, v2, v3)]
+    publish(world, v3, *args)
+    result = world.handoff(v3, *args)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "not checked again" in result.stderr and "not needed" not in result.stderr, result.stderr
+
+
+# -- "nothing changed" is only said when it is true -------------------------------
+
+# From the moment the verifier starts, one named file cannot be read or written by the script itself.
+LOCKING_LAUNCHER = """\
+import pathlib
+import runpy
+import subprocess
+import sys
+
+held = sys.argv.pop(1)
+locked = []
+real_run = subprocess.run
+
+
+def run(command, *args, **kwargs):
+    if any(str(part).endswith("verify_oa_profile_anchors.py") for part in command):
+        locked.append(True)
+    return real_run(command, *args, **kwargs)
+
+
+def guard(real):
+    def method(self, *args, **kwargs):
+        if locked and self.name == held:
+            raise PermissionError(13, "held by another program", str(self))
+        return real(self, *args, **kwargs)
+    return method
+
+
+subprocess.run = run
+pathlib.Path.read_bytes = guard(pathlib.Path.read_bytes)
+pathlib.Path.write_bytes = guard(pathlib.Path.write_bytes)
+sys.argv.pop(0)
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+
+
+@pytest.mark.parametrize("held,named", [
+    ("presentation.json", "data/open-architecture/presentation.json"),
+    ("published.json", "data/open-architecture/published.json"),
+    ("index.html", "site/open-architecture"),
+])
+def test_a_locked_file_is_named_and_the_rest_is_put_back(world, held, named):
+    launcher = world.tmp / "locking_launcher.py"
+    launcher.write_text(LOCKING_LAUNCHER, encoding="utf-8")
+    command = world.command(world.export())
+    git(world.clone, "remote", "set-url", "origin", "https://github.com/example/other.git")
+    before = world.files()
+    result = subprocess.run([command[0], str(launcher), held, *command[1:]], cwd=world.tmp,
+                            env=dict(os.environ, OA_TEST_CORE=""), capture_output=True, text=True,
+                            encoding="utf-8", errors="replace", check=False)
+    output = result.stdout + result.stderr
+    assert result.returncode == 1, output
+    assert "NOT put back" in result.stderr and named in result.stderr, output
+    assert "nothing changed" not in output and "Traceback" not in output, output
+    after = world.files()
+    differing = {rel for rel in before.keys() | after.keys() if before.get(rel, b"") != after.get(rel, b"")}
+    assert differing <= {named}, differing
+
+
+def test_warns_when_an_editorial_file_changed_while_the_script_ran(world):
+    bundle = world.export()
+    before = world.files()
+    result = world.handoff(bundle, core="edit-presentation")
+    assert_refused(world, result, before, "stub_edit-presentation", "WARNING", "presentation.json changed")
+
+
+# -- smaller points ---------------------------------------------------------------
+
+
+def test_an_uncommitted_presentation_record_is_not_replaced(world):
+    first, second = world.chain(2)
+    publish(world, first)
+    write_presentation_record(world, snapshot_digest(first), standfirst="Not committed anywhere.")
+    before = world.files()
+    assert_refused(world, world.handoff(second), before, "presentation.json", "commit or discard")
+
+
+def test_refuses_an_approval_dated_in_the_future(world):
+    v1, v2, v3 = published_v1_then_v3(world)
+    before = world.files()
+    result = world.handoff(v3, *earlier(v2), *parent_approval(world, v1, v2, v3, approval_date="2999-01-01"))
+    assert_refused(world, result, before, "in the future")

@@ -15,10 +15,11 @@ repository listed under another name, and a version whose earlier versions do
 not verify; see handoff_oa_profile_rules.py. It drafts the two editorial files
 as far as no judgement is needed.
 
-A new version of a listed project must be the next number and must name the
-published snapshot as its parent; one number may be skipped with the operator's
-approval. Core is taken from a clone at the contract
-pin, whatever that clone has checked out, so the record names the Core that ran.
+A new version must be the next number after what is published and must name that
+snapshot as its parent; one number may be skipped with the operator's approval.
+Published is what the last commit lists, or its version folders show. Core is
+taken from a clone at the contract pin, whatever that clone has checked out, so
+the record names the Core that ran.
 
 It never commits, pushes or merges, and it refuses to run on main. Publishing
 is the merge of the pull request, which a person does.
@@ -36,6 +37,7 @@ unless the message says something was not put back); 2 usage error.
 from __future__ import annotations
 
 import argparse
+import functools
 import io
 import json
 import os
@@ -111,15 +113,66 @@ def load_data_file(path: Path) -> Any:
         raise Refused(f"{path.relative_to(builder.REPO).as_posix()} cannot be read: {exc}") from None
 
 
-def load_allowlist() -> dict[str, Any]:
-    data = load_data_file(PUBLISHED)
+def check_allowlist(data: Any, name: str) -> dict[str, Any]:
     entries = data.get("profiles") if isinstance(data, dict) else None
     if not isinstance(entries, list) or not all(
         isinstance(e, dict) and builder.ALLOWLIST_ENTRY_REQUIRED <= set(e) and isinstance(e["profile_version"], int)
         for e in entries
     ):
-        raise Refused(f"{PUBLISHED.name} is not a published allowlist")
+        raise Refused(f"{name} is not a published allowlist")
     return data
+
+
+def load_allowlist() -> dict[str, Any]:
+    return check_allowlist(load_data_file(PUBLISHED), PUBLISHED.name)
+
+
+def committed_bytes(rel: str) -> bytes | None:
+    """A file as the last commit has it, whatever this checkout has done to it since."""
+    result = git(builder.REPO, "cat-file", "blob", f"HEAD:{rel}")
+    return result.stdout if result.returncode == 0 else None
+
+
+def committed_entry(slug: str) -> dict[str, Any] | None:
+    rel = PUBLISHED.relative_to(builder.REPO).as_posix()
+    data = committed_bytes(rel)
+    if data is None:
+        return None
+    try:
+        parsed = contract.load_json_strict(data)
+    except contract.PublicationContractError as exc:
+        raise Refused(f"the committed {rel} cannot be read: {exc}") from None
+    entries = check_allowlist(parsed, f"the committed {PUBLISHED.name}")["profiles"]
+    return next((e for e in entries if e["slug"] == slug), None)
+
+
+def version_folders(slug: str, handing_off: int) -> dict[int, dict[str, Any]]:
+    """The manifests of the project's committed version folders, each still as committed."""
+    rel_root = "/".join([*builder.DATA_SUBDIR, "bundles", slug])
+    root = builder.REPO / rel_root
+    listing = git(builder.REPO, "ls-tree", "-z", "--name-only", "HEAD", "--", f"{rel_root}/")
+    committed = {name.rsplit("/", 1)[-1] for name in listing.stdout.decode("utf-8", "replace").split("\0") if name}
+    present = {path.name for path in root.iterdir()} if root.is_dir() else set()
+    folders = {}
+    for name in sorted(committed | present):
+        match = re.fullmatch(r"v([1-9][0-9]*)", name)
+        if not match:
+            continue
+        number, rel = int(match[1]), f"{rel_root}/{name}"
+        if name not in committed:
+            if number != handing_off:  # it would ride into the pull request's commit unchecked
+                raise Refused(f"{rel} is not committed and is not the version being handed off: commit it if it "
+                              "is published, or delete it")
+            continue
+        path = root / name / "manifest.json"
+        differs = f"{rel}/manifest.json differs from the commit"
+        if not path.is_file():
+            raise Refused(differs)
+        manifest = rules.folder_manifest(path, slug, number)
+        if path.read_bytes() != committed_bytes(f"{rel}/manifest.json"):
+            raise Refused(differs)
+        folders[number] = manifest
+    return folders
 
 
 def read_export(bundle: Path) -> tuple[dict[str, Any], dict[str, bytes]]:
@@ -164,26 +217,43 @@ def holds_exactly(folder: Path, files: dict[str, bytes]) -> bool:
     )
 
 
+def check_listing(entry: dict[str, Any], listed: dict[str, Any] | None, committed: dict[str, Any] | None) -> None:
+    """Refuse an export that does not fit the listing in this checkout, which may not be committed."""
+    if listed is None:
+        return
+    version = entry["profile_version"]
+    if version < listed["profile_version"]:
+        raise Refused(f"{entry['snapshot_id']} is older than the published {listed['snapshot_id']}")
+    if version == listed["profile_version"]:
+        if entry["snapshot_digest"] != listed["snapshot_digest"]:
+            # The listing may be one a killed run left behind, so its parent check cannot be taken as done.
+            if is_committed(entry["bundle"]):
+                advice = "Export the change as a new version."
+            else:
+                advice = ("That version was never committed: discard all uncommitted changes under "
+                          "data/open-architecture/ and site/open-architecture/ and run again.")
+            raise Refused(f"published.json already lists {listed['snapshot_id']} with a different snapshot. {advice}")
+    elif committed is None or committed["snapshot_digest"] != listed["snapshot_digest"]:
+        raise Refused(f"the listing of {listed['snapshot_id']} is not committed: commit it, or discard it, before "
+                      "handing off a later version")
+
+
 def check_versions(entry: dict[str, Any], manifest: dict[str, Any], previous: dict[str, Any] | None,
-                   files: dict[str, bytes], earlier: list[Path],
+                   files: dict[str, bytes], folders: dict[int, dict[str, Any]], earlier: list[Path],
                    approvals: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Refuse a version that does not follow; return the approvals that let it follow."""
+    """Refuse a version that does not follow what is published; return the approvals that let it follow."""
     version = entry["profile_version"]
     used = []
     if previous is None:
         if version > 1:  # earlier versions exist and were never published
-            rules.check_chain(manifest, None, earlier)
+            rules.check_chain(manifest, folders, earlier)
     elif version < previous["profile_version"]:
         raise Refused(f"{entry['snapshot_id']} is older than the published {previous['snapshot_id']}")
-    elif version == previous["profile_version"] and entry["snapshot_digest"] != previous["snapshot_digest"]:
-        # The listing may be one a killed run left behind, so its parent check cannot be taken as done.
-        if is_committed(entry["bundle"]):
-            advice = "Export the change as a new version."
-        else:
-            advice = ("That version was never committed: discard all uncommitted changes under "
-                      "data/open-architecture/ and site/open-architecture/ and run again.")
-        raise Refused(f"published.json already lists {previous['snapshot_id']} with a different snapshot. {advice}")
-    elif version > previous["profile_version"]:
+    elif version == previous["profile_version"]:
+        if entry["snapshot_digest"] != previous["snapshot_digest"]:
+            raise Refused(f"{previous['snapshot_id']} is already published with a different snapshot: export the "
+                          "change as a new version")
+    else:
         skipped = previous["profile_version"] + 1
         if version == skipped:
             if manifest["parent_snapshot_digest"] != previous["snapshot_digest"]:
@@ -196,7 +266,7 @@ def check_versions(entry: dict[str, Any], manifest: dict[str, Any], previous: di
             if not earlier:
                 raise Refused(f"{next_is}. {only} its manifest (--earlier-manifest) and the operator's "
                               f"{rules.UNPUBLISHED_PARENT} approval (--approval)")
-            chain = rules.check_chain(manifest, previous, earlier)
+            chain = rules.check_chain(manifest, folders, earlier)
             approval = rules.parent_approval(approvals, chain)
             if approval is None:
                 raise Refused(f"{next_is}. {only} an operator-written {rules.UNPUBLISHED_PARENT} approval "
@@ -215,10 +285,10 @@ def check_versions(entry: dict[str, Any], manifest: dict[str, Any], previous: di
 
 def committed_rule() -> bytes:
     """The site's selection rule as committed, whatever this checkout has done to its line endings."""
-    result = git(builder.REPO, "cat-file", "blob", f"HEAD:{rules.RULE_REL}")
-    if result.returncode != 0:
+    data = committed_bytes(rules.RULE_REL)
+    if data is None:
         raise Refused(f"the selection rule {rules.RULE_REL} is not committed on this branch")
-    return result.stdout
+    return data
 
 
 def check_recorded_values(engine_clone: Path, engine_commit: str, run_date: str, manifest: dict[str, Any]) -> None:
@@ -281,17 +351,21 @@ def read_tree(root: Path) -> dict[str, bytes]:
     return {p.relative_to(root).as_posix(): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
 
 
+def _restore_file(target: Path, data: bytes) -> None:
+    if not target.is_file() or target.read_bytes() != data:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+
+
 def restore_tree(root: Path, before: dict[str, bytes]) -> None:
-    for rel in read_tree(root).keys() - before.keys():
-        (root / rel).unlink()
+    """Put the files of ``root`` back one by one, so that one that is held does not stop the rest."""
+    for path in [p for p in root.rglob("*") if p.is_file()]:
+        if path.relative_to(root).as_posix() not in before:
+            _attempt(path.unlink)
     for rel, data in before.items():
-        target = root / rel
-        if not target.is_file() or target.read_bytes() != data:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(data)
+        _attempt(functools.partial(_restore_file, root / rel, data))
     for directory in sorted((p for p in root.rglob("*") if p.is_dir()), reverse=True):
-        if not any(directory.iterdir()):
-            directory.rmdir()
+        _attempt(directory.rmdir)  # succeeds only when empty
 
 
 def uncommitted_pages() -> list[str]:
@@ -309,6 +383,21 @@ def _attempt(action: Callable[[], object]) -> None:
         pass
 
 
+def _read(path: Path) -> bytes | None:
+    try:
+        return path.read_bytes()
+    except OSError:
+        return None
+
+
+def _holds(check: Callable[[], bool]) -> bool:
+    """False also when it cannot be checked: a file that cannot be read is not known to be as it was."""
+    try:
+        return check()
+    except OSError:
+        return False
+
+
 def apply_change(entry: dict[str, Any], files: dict[str, bytes], allowlist: dict[str, Any],
                  verify_args: list[str], editorial: dict[Path, bytes]) -> None:
     """Copy, list, verify and render. On any failure, put everything back or name what is left."""
@@ -323,11 +412,12 @@ def apply_change(entry: dict[str, Any], files: dict[str, bytes], allowlist: dict
     old_editorial = {path: path.read_bytes() for path in editorial}
 
     def put_back() -> list[str]:
-        if PUBLISHED.read_bytes() not in (old_allowlist, new_allowlist):
-            warn("published.json changed while the script ran; restoring it discards that edit")
-        _attempt(lambda: PUBLISHED.write_bytes(old_allowlist))
-        for path, data in old_editorial.items():
-            _attempt(lambda: path.write_bytes(data))
+        written = {PUBLISHED: (old_allowlist, new_allowlist),
+                   **{path: (old_editorial[path], data) for path, data in editorial.items()}}
+        for path, (old, new) in written.items():
+            if _read(path) not in (None, old, new):
+                warn(f"{path.name} changed while the script ran; restoring it discards that edit")
+            _attempt(functools.partial(path.write_bytes, old))
         if not had_record:
             _attempt(lambda: record.unlink(missing_ok=True))
         if not had_folder:
@@ -336,16 +426,12 @@ def apply_change(entry: dict[str, Any], files: dict[str, bytes], allowlist: dict
             _attempt(directory.rmdir)  # succeeds only when empty
         _attempt(lambda: restore_tree(builder.SECTION_OUT, pages_before))
 
-        left = []
-        if PUBLISHED.read_bytes() != old_allowlist:
-            left.append(PUBLISHED.relative_to(builder.REPO).as_posix())
-        left += [path.relative_to(builder.REPO).as_posix()
-                 for path, data in old_editorial.items() if path.read_bytes() != data]
-        if not had_record and record.exists():
+        left = [path.relative_to(builder.REPO).as_posix() for path, (old, _) in written.items() if _read(path) != old]
+        if not had_record and not _holds(lambda: not record.exists()):
             left.append(entry["verification"])
-        if not had_folder and folder.exists():
+        if not had_folder and not _holds(lambda: not folder.exists()):
             left.append(entry["bundle"])
-        if read_tree(builder.SECTION_OUT) != pages_before:
+        if not _holds(lambda: read_tree(builder.SECTION_OUT) == pages_before):
             left.append(SECTION_REL)
         return left
 
@@ -403,6 +489,9 @@ def still_to_do(entry: dict[str, Any], drafts: rules.Drafts) -> list[str]:
     if drafts.removed:
         todo.append(f"data/open-architecture/adr-examples.json: removed the placements this version no longer "
                     f"supports ({', '.join(drafts.removed)}); check the page reads well without them")
+    if drafts.removed_groups:
+        todo.append(f"data/open-architecture/adr-examples.json: that left these groups empty, so they were removed: "
+                    f"{', '.join(drafts.removed_groups)}")
     if drafts.carried:
         todo.append(f"data/open-architecture/adr-examples.json: check the placements carried over from the "
                     f"previous version still fit ({', '.join(drafts.carried)})")
@@ -457,10 +546,15 @@ def main(argv: list[str] | None = None) -> int:
         entries = allowlist["profiles"]
         slug = manifest["profile_slug"]
         matches = [i for i, e in enumerate(entries) if e["slug"] == slug]
-        previous = entries[matches[0]] if matches else None
-        entry = new_entry(manifest, previous, args.meta_description)
+        listed = entries[matches[0]] if matches else None
+        entry = new_entry(manifest, listed, args.meta_description)
         approvals = rules.load_approvals(args.approval, slug, manifest["snapshot_digest"])
-        used = check_versions(entry, manifest, previous, files, args.earlier_manifest, approvals)
+        # What is published is read from the commit, so an uncommitted run is checked again in full.
+        committed = committed_entry(slug)
+        check_listing(entry, listed, committed)
+        folders = version_folders(slug, entry["profile_version"])
+        previous = rules.published_state(slug, committed, folders)
+        used = check_versions(entry, manifest, previous, files, folders, args.earlier_manifest, approvals)
         used += rules.shared_approvals(rules.shared_repositories(manifest, entries), approvals)
         check_recorded_engine(entry, args.data_engine_commit)
         if matches:
@@ -475,11 +569,13 @@ def main(argv: list[str] | None = None) -> int:
                            "--core-root", core_root]
             for repository, clone in args.clone:
                 verify_args += ["--clone", f"{repository}={clone.resolve()}"]
-            drafts = rules.draft_editorial(json.loads(files["profile.json"]), entry, previous)
+            drafts = rules.draft_editorial(
+                json.loads(files["profile.json"]), entry, previous,
+                committed_bytes(builder.PRESENTATION_PATH.relative_to(builder.REPO).as_posix()))
             apply_change(entry, files, allowlist, verify_args, drafts.files)
     except NotPutBack as exc:
-        say(f"handoff_oa_profile: REFUSED ({exc}), and these were NOT put back. Check them with git before "
-            f"doing anything else: {', '.join(exc.left)}", sys.stderr)
+        say(f"handoff_oa_profile: REFUSED ({exc}), and these were NOT put back, or could not be read to check. "
+            f"Check them with git before doing anything else: {', '.join(exc.left)}", sys.stderr)
         return 1
     except (Refused, OSError) as exc:
         say(f"handoff_oa_profile: REFUSED, nothing changed: {exc}", sys.stderr)
@@ -490,9 +586,12 @@ def main(argv: list[str] | None = None) -> int:
     for approval in used:
         say(f"handoff_oa_profile: this listing uses the operator's {approval['exception']} approval "
             f"{approval['approval_ref']}; say so in the pull request.")
+    already = previous is not None and previous["snapshot_digest"] == entry["snapshot_digest"]
     for approval in approvals:
         if approval not in used:
-            warn(f"the {approval['exception']} approval {approval['approval_ref']} was not needed")
+            why = (f"was not checked again: {entry['snapshot_id']} is already committed as published"
+                   if already else "was not needed")
+            warn(f"the {approval['exception']} approval {approval['approval_ref']} {why}")
     try:
         todo = still_to_do(entry, drafts)
     except (OSError, ValueError) as exc:

@@ -516,9 +516,17 @@ digest).
 
 What it holds a new version and its record to:
 
-- For a listed project, a new version is the next number and its `parent_snapshot_digest` is the published
+- For a published project, a new version is the next number and its `parent_snapshot_digest` is the published
   snapshot's digest. One number may be skipped, and a project may be first listed above version 1, only as
   set out under "Versions that were never published".
+- **Published** is read from the last commit, not from the working tree: the project's entry in
+  `published.json` or, when there is none, its newest `bundles/<slug>/v<N>/` folder. So a project taken off
+  the list but still holding version folders counts as published. The folders must be unchanged, form one
+  chain and agree with the listing. An uncommitted version folder other than the one being handed off is
+  refused.
+- While a listing is not committed, only the same export can be run again (it is checked in full every time,
+  with the same `--earlier-manifest` and `--approval` files). Commit or discard it before handing off another
+  version. Commit the listing and its version folders together.
 - Core is extracted from `--core-clone` at the pin, so uncommitted or later changes in that clone are not
   run, and the record names the Core that was.
 - `--data-engine-commit` must be a commit in `--data-engine-clone`. That shows the commit exists, not that it
@@ -540,8 +548,9 @@ table in `test_source_type_chip_is_derived_from_the_cited_paths`
 A version folder and its verification record are never overwritten: running the same export again checks the
 anchors without rewriting the record (`--run-date` is not recorded then, and a different
 `--data-engine-commit` is refused). A lower version than the published one is refused, and so is a different
-snapshot under the listed version number. "Published" is what `published.json` in this working tree says, so
-to redo an export that was never merged, or after a killed run, discard the branch changes first.
+snapshot under the listed version number. A commit on the branch counts as published, so to redo an export
+that was never merged, start again from a branch that does not have it. After a killed run, discard the
+uncommitted changes.
 
 The four subsections below enforce the operator's decisions 26 and 29 to 33 of 2026-12-29 (Growth Ops, OA
 records workflow design, section 14). The code is `scripts/handoff_oa_profile_rules.py`.
@@ -585,7 +594,7 @@ stale rule.
 `--earlier-manifest FILE` (repeatable) takes the sealed `manifest.json` of a version that is not on the site.
 Each must be schema-valid, carry its own `snapshot_digest`, have an approval that names its profile, not be
 synthetic, and be the same project at a lower version. Versions 1 to N must then form one chain, each naming
-the one before it as parent. A version on the site is read from its folder.
+the one before it as parent. A version with a committed folder is read from it.
 
 - **First listing above version 1:** every earlier version has to be given. No approval file is needed.
 - **One version skipped** (v1 published, v2 sealed and never published, v3 now): give v2's manifest and an
@@ -598,16 +607,18 @@ record, and an earlier manifest says nothing about whether its run was kept.
 
 #### One source repository, one name
 
-Every repository in the export's `approved_public_source_refs` is compared, without case, with those of the
-other listed projects. A match is refused unless a `shared_source_repository` approval names it. It is asked
-for on every run that shares a repository, including a later version of either project. A renamed or moved
-repository is not recognised.
+Every repository in the export's `approved_public_source_refs` is compared with those of the other listed
+projects, ignoring case and any trailing `.git`. A match is refused unless a `shared_source_repository`
+approval names it. It is asked for on every run that shares a repository, including a later version of either
+project. A renamed or moved repository is not recognised.
 
 #### Approval files
 
 `--approval FILE` (repeatable). The operator writes each file by hand; no script or agent does. The script
 cannot tell who wrote it, so this is a rule, not a lock. None is committed. Every file passed has to be
-complete and name the snapshot being handed off.
+complete, name the snapshot being handed off and not be dated in the future (one day of slack). Once the
+version is committed as published, an `unpublished_parent` approval is not checked again, and the script says
+so.
 
 ```json
 {"approval_version": "oa-handoff-approval/0.1", "exception": "unpublished_parent",
@@ -627,10 +638,12 @@ complete and name the snapshot being handed off.
 The script drafts what needs no judgement, into the same branch, and never touches a bundle:
 
 - `data/open-architecture/presentation.json`: a record holding only `slug` and `snapshot_digest`. For a new
-  version it replaces the previous version's record and names the fields it dropped. A record already written
-  for the new digest, or bound to any other digest, is left as it is (the builder refuses the second).
+  version it replaces the previous version's record and names the fields it dropped; if that record differs
+  from the last commit, the run is refused so the text is not lost. A record already written for the new
+  digest, or bound to any other digest, is left as it is (the builder refuses the second).
 - `data/open-architecture/adr-examples.json`, new versions only: placements of decisions the version no longer
-  has, or can no longer show there, are removed. Kept placements are listed for checking.
+  has, or can no longer show there, are removed, with any group that leaves empty. Both are reported, and
+  kept placements are listed for checking.
 
 Left for the model writer, and then the person approving the pull request: every field of the presentation
 record (`standfirst`, `collections`, `selected_findings`, `selection_note`, `curated_by`, `coverage` or
