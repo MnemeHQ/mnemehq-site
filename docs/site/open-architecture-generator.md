@@ -501,6 +501,7 @@ repository, a clone of Core that holds the contract pin commit and a clone of th
 
 ```
 python scripts/handoff_oa_profile.py --bundle <export>/<slug>/v<N> \
+    --handoff-record <export>/<slug>/v<N>.handoff.json \
     --clone <owner>/<repo>=<clone path> \
     --core-clone <mneme clone> \
     --data-engine-clone <mneme-data-engine clone> \
@@ -515,9 +516,23 @@ digest).
 
 What it holds a new version and its record to:
 
-- For a listed project, a new version is the next number and its `parent_snapshot_digest` is the published
-  snapshot's digest. A project listed for the first time at a version above 1 is accepted with a warning,
-  because an earlier version may never have been published; nothing is compared.
+- For a published project, a new version is the next number and its `parent_snapshot_digest` is the published
+  snapshot's digest. One number may be skipped, and a project may be first listed above version 1, only as
+  set out under "Versions that were never published".
+- **Published** means on `main`, because the site deploys from it. The script reads the local `origin/main`
+  reference, fetches nothing and prints the commit it used, so fetch first. It refuses when there is none.
+  Published is the project's entry in `published.json` there or, when there is none, its newest
+  `bundles/<slug>/v<N>/` folder, so a project taken off the list but still holding version folders counts.
+- The version folders on the branch, in the checkout and in the branch's commits must be exactly those of
+  `origin/main`, compared file by file for every project, plus the one folder being handed off. A branch that
+  lacks a folder or a listing `origin/main` has is refused (bring it up to date). A folder of an unmerged
+  version is refused, also when a later commit removed it (start from a branch without it). So one branch
+  carries one hand-off.
+- A published version folder holds `manifest.json` and `profile.json` only, and the profile is the one the
+  manifest names. The folders of a project form one chain and agree with its listing; an unlisted project
+  with a missing number needs the missing manifests.
+- Until the listing is on `origin/main`, only the same export can be run again, and it is checked in full
+  every time, with the same `--earlier-manifest` and `--approval` files.
 - Core is extracted from `--core-clone` at the pin, so uncommitted or later changes in that clone are not
   run, and the record names the Core that was.
 - `--data-engine-commit` must be a commit in `--data-engine-clone`. That shows the commit exists, not that it
@@ -534,21 +549,114 @@ changes, and when a restore discards an edit made to `published.json` while it r
 When it succeeds it lists what a person still has to add: the social card, the dates, the presentation record
 (`standfirst`, `collections`, `selected_findings`, `selection_note`, `curated_by`), the project's row in the
 table in `test_source_type_chip_is_derived_from_the_cited_paths`
-(`scripts/test_oa_profile_published.py`), the meta description and the sitemap and llms entries. Two editorial
-files can make it refuse first, because the builder fails closed on them. Edit them and run the same command
-again:
-
-- `presentation_invalid` on a new version: the project's record in `data/open-architecture/presentation.json`
-  is bound to the previous snapshot digest. Rewrite it for the new snapshot or remove it.
-- `adr_examples_invalid`: in `data/open-architecture/adr-examples.json`, place every decision the output names
-  as eligible but not placed (documented, not inferred, citing only ADR files), add `projects.<slug>` with
-  `sections` and `status` for a project new to the file, and remove decision ids the new version no longer has.
+(`scripts/test_oa_profile_published.py`), the meta description and the sitemap and llms entries.
 
 A version folder and its verification record are never overwritten: running the same export again checks the
 anchors without rewriting the record (`--run-date` is not recorded then, and a different
 `--data-engine-commit` is refused). A lower version than the published one is refused, and so is a different
-snapshot under the listed version number. "Published" is what `published.json` in this working tree says, so
-to redo an export that was never merged, or after a killed run, discard the branch changes first.
+snapshot under the listed version number. To redo an export that was committed but never merged, start again
+from a branch that does not have it. After a killed run, discard the uncommitted changes.
+
+The four subsections below enforce the operator's decisions 26 and 29 to 33 of 2026-12-29 (Growth Ops, OA
+records workflow design, section 14). The code is `scripts/handoff_oa_profile_rules.py`.
+
+#### The hand-off record: kept run and selection rule
+
+The export folder holds exactly `profile.json` and `manifest.json`, and neither format changes. What else the
+script needs to know is in a side file outside that folder, passed as `--handoff-record`. **The engine side
+does not write it yet, so no export can be handed off until it does.**
+
+```json
+{
+  "handoff_record_version": "oa-handoff-record/0.1",
+  "snapshot_digest": "sha256:<snapshot_digest of the exported manifest.json>",
+  "run": "kept",
+  "selection_rule": {"version": "oa-selection/0.1", "sha256": "sha256:<64 hex>"}
+}
+```
+
+The keys are exactly these. `run` is set when the attempt is created; anything but `"kept"`, including no
+mark and no file, is refused. `selection_rule` is what the attempt recorded at start. The file is not signed:
+it is only as good as whoever can write it.
+
+What is compared:
+
+- `selection_rule.version` with the `Rule version:` line of
+  `docs/site/open-architecture-selection-rule.md`;
+- `selection_rule.sha256` with the SHA-256 of that **whole file**, as committed at `HEAD` of the branch the
+  script runs on (the git blob, so a checkout's line endings and uncommitted edits do not count).
+
+The engine's `scripts/oa_flow_prompts/oa-selection-0.1.md` is **not** compared. It is a shortened copy with
+its own header, so its digest never matches. The engine has to record the digest of the site file its copy
+was taken from. At commit `5cec34a5`, which that copy names, the file's digest is
+`sha256:de1bfde9038488c1151ef793c1bb15b59146dbe970d45faaf8fbb2f31633be4b`. Nothing here checks that the copy
+says the same as the file. Any edit to the file, also outside the rule itself, changes the digest and refuses
+attempts started before it. Bring the branch up to date with `main` first: a stale branch compares with a
+stale rule.
+
+#### Versions that were never published
+
+`--earlier-manifest FILE` (repeatable) takes the sealed `manifest.json` of a version that is not on the site.
+Each must be schema-valid, carry its own `snapshot_digest`, have an approval that names its profile, not be
+synthetic, and be the same project at a lower version. Versions 1 to N must then form one chain, each naming
+the one before it as parent. A version with a published folder is read from it.
+
+- **First listing above version 1:** every earlier version has to be given. No approval file is needed.
+- **One version skipped** (v1 published, v2 sealed and never published, v3 now): give v2's manifest and an
+  `unpublished_parent` approval naming the digests of v1, v2 and v3. Two skipped numbers in a row are
+  refused.
+
+Only the manifest of an unpublished version is read; nothing of it is copied, committed or rendered. A chain
+that verifies shows the files agree with each other. It does not show that they came from the engine's sealed
+record, and an earlier manifest says nothing about whether its run was kept.
+
+#### One source repository, one name
+
+Every repository in the export's `approved_public_source_refs` is compared with those of the other projects
+that are listed or have version folders, so a renamed project does not escape, ignoring case and any trailing
+`.git`. A match is refused unless a `shared_source_repository`
+approval names it. It is asked for on every run that shares a repository, including a later version of either
+project. A renamed or moved repository is not recognised.
+
+#### Approval files
+
+`--approval FILE` (repeatable). The operator writes each file by hand; no script or agent does. The script
+cannot tell who wrote it, so this is a rule, not a lock. None is committed. Every file passed has to be
+complete, name the snapshot being handed off and not be dated in the future (one day of slack). Once the
+version is on `origin/main`, an `unpublished_parent` approval is neither asked for nor checked again, and the
+script says so, with or without the file.
+
+```json
+{"approval_version": "oa-handoff-approval/0.1", "exception": "unpublished_parent",
+ "approval_ref": "<link to the approval>", "approved_by": "<name>", "approval_date": "YYYY-MM-DD",
+ "slug": "<slug>", "snapshot_digests": ["sha256:<v1>", "sha256:<v2>", "sha256:<v3>"]}
+```
+
+```json
+{"approval_version": "oa-handoff-approval/0.1", "exception": "shared_source_repository",
+ "approval_ref": "<link to the approval>", "approved_by": "<name>", "approval_date": "YYYY-MM-DD",
+ "slug": "<slug>", "snapshot_digest": "sha256:<this export>", "repository": "owner/name",
+ "other_slugs": ["<every listed project that cites it>"]}
+```
+
+#### Editorial files
+
+The script drafts what needs no judgement, into the same branch, and never touches a bundle:
+
+- `data/open-architecture/presentation.json`: a record holding only `slug` and `snapshot_digest`. For a new
+  version it replaces the previous version's record and names the fields it dropped; if that record differs
+  from the last commit on the branch, the run is refused so the text is not lost. A record already written for the new
+  digest, or bound to any other digest, is left as it is (the builder refuses the second).
+- `data/open-architecture/adr-examples.json`, new versions only: placements of decisions the version no longer
+  has, or can no longer show there, are removed, with any group that leaves empty. Both are reported, and
+  kept placements are listed for checking.
+
+Left for the model writer, and then the person approving the pull request: every field of the presentation
+record (`standfirst`, `collections`, `selected_findings`, `selection_note`, `curated_by`, `coverage` or
+`inventory`, `explainer`), the group of each newly eligible ADR decision and `projects.<slug>` (`sections`,
+`status`) for a project new to the file. No model writer exists yet. Until the ADR placements are made by
+hand, a version with an unplaced eligible decision is refused (`adr_examples_invalid`, naming them) and
+nothing changes. Edit the file and run the same command again.
 
 ### CTAs
 
