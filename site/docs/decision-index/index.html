@@ -284,7 +284,7 @@ Active set (1 ADRs):
 Non-active ADRs (1):
   [ADR-101] status=superseded (superseded_by ADR-102)</code></pre>
       <p>Precedence between two accepted decisions is a separate question from supersession. When two accepted ADRs share a scope, the higher priority wins. The other is stored with <code>lifecycle_status: inactive</code> and not enforced. The import doesn&rsquo;t report it; <code>mneme check</code> with an ADR directory warns <code>SILENT_PRECEDENCE_ELIMINATION</code>.</p>
-      <p>If the priorities match too, the import reports an active-active contradiction for that scope. The preview exits 1, and <code>--apply</code> refuses with exit 2 unless you pass <code>--approve-conflicts</code>, which imports the rest of the corpus and skips that scope. The ADR <code>date</code> never breaks the tie; in 0.10.0 the newer date won. Once a decision is imported, re-importing with its priority lowered, or with a new ADR that outranks it in the same scope, is refused too: mark the old ADR superseded instead. Give each ADR its own scope. See <a href="/concepts/precedence-semantics/">precedence semantics</a>.</p>
+      <p>If the two ADRs also have the same priority, the import reports an active-active contradiction for that scope. The preview exits 1, and <code>--apply</code> refuses with exit 2 unless you pass <code>--approve-conflicts</code>, which imports the rest of the corpus and skips that scope. The ADR <code>date</code> never breaks the tie; in 0.10.0 the newer date won. After an ADR is imported, two later changes to its scope are refused on re-import: lowering its priority, and adding a new ADR that outranks it. To replace an imported ADR, have the new ADR supersede it. Give each ADR its own scope. See <a href="/concepts/precedence-semantics/">precedence semantics</a>.</p>
     </section>
 
     <section class="section" id="protections">
@@ -300,11 +300,12 @@ ERROR: ADR import refused while evolving 'ADR-301': decision 'ADR-301': version 
       <p>Since mneme-hq 0.12.0, the index can record a waiver: a documented exception to one decision, for the contexts named by one or more labels. <code>mneme decision waive</code> binds it to the decision&rsquo;s active version and records who asked, who approved it, where the approval is recorded, the reason, and an optional validity window. The requester and the approver must differ. <code>mneme decision revoke-waiver</code> revokes one and keeps the record, and <code>mneme decision waivers</code> lists them.</p>
 <pre tabindex="0"><code>mneme decision waive ADR-301 --label legacy-billing \
   --requester alice --approver bob --approval-reference PR-412 \
-  --reason "Billing keeps Redis until the Q2 cutover"</code></pre>
+  --reason "Billing moves off Redis in the Q2 cutover"</code></pre>
       <ul>
-        <li><strong>A waiver changes nothing that is enforced.</strong> <code>mneme check</code>, the hooks, CI, the MCP server, the Audit and protection enforce and report exactly as they would without it. In 0.12.1 a waiver is recorded and explained only.</li>
+        <li><strong>A waiver changes nothing that is enforced.</strong> <code>mneme check</code>, the hooks, CI, the MCP server, the Audit and protection enforce and report exactly as they would without it. The one exception is the non-authoritative <code>mneme check --applicability-preview</code> report, which can show a waived decision with <code>cause=waived</code>; the verdict and exit code stay the same. In 0.12.1 a waiver is a record that <code>mneme decision waivers</code> lists, and nothing acts on it.</li>
         <li><strong>Identities are claims.</strong> The requester and approver are the text you pass. Mneme does not authenticate them.</li>
-        <li><strong>Older versions refuse the file.</strong> Memory that holds a waiver declares the <code>decision_waivers</code> feature, and mneme-hq 0.11.1 or earlier refuses the whole file. Don&rsquo;t record a waiver until every install, CI image and hook that reads the memory runs 0.12.0 or later.</li>
+        <li><strong>Older versions refuse the file.</strong> Memory that holds a waiver declares the <code>decision_waivers</code> feature, and mneme-hq 0.10.0 to 0.11.1 refuse the whole file. 0.9.x doesn&rsquo;t read the index at all, and a write from it breaks the file (see <a href="#version-compatibility">Version compatibility</a>). Don&rsquo;t record a waiver until every install, CI image and hook that reads the memory runs 0.12.0 or later.</li>
+        <li><strong>Waivers need a v2 index.</strong> On a v1 index, <code>mneme decision waive</code> refuses with exit 2; run the <a href="#migration"><code>--to-v2</code> migration</a> first.</li>
       </ul>
     </section>
 
@@ -330,16 +331,16 @@ mneme decision-index migrate --memory .mneme/project_memory.json --to-v2 --apply
       <div class="callout warning"><p><strong>Upgrade every install that reads or writes the memory first.</strong> That includes CI images, hooks and teammates&rsquo; installs. Each schema step locks out older versions:</p></div>
       <div class="table-scroll">
         <table class="flags">
-          <thead><tr><th>Memory holds</th><th>Versions that can&rsquo;t use it</th><th>What happens</th></tr></thead>
+          <thead><tr><th>Memory holds</th><th>Older version</th><th>What goes wrong</th></tr></thead>
           <tbody>
-            <tr><td>A v1 index</td><td>0.9.2 and earlier</td><td>A write such as <code>add_decision</code> succeeds without an error. Afterwards <code>mneme check</code>, <code>test_query</code>, <code>list_decisions</code> and <code>audit</code> on 0.10.0 or later fail with <code>DecisionIndexPersistenceError</code>, because the <code>decisions[]</code> snapshot no longer matches the index, and the MCP server refuses to start.</td></tr>
-            <tr><td>A v2 index</td><td>0.10.x and earlier</td><td>Refused at load with <code>DecisionIndexPersistenceError</code>.</td></tr>
-            <tr><td>A waiver</td><td>0.11.1 and earlier</td><td>The whole file is refused.</td></tr>
+            <tr><td>An index, v1 or v2</td><td>0.9.2 or earlier writes it</td><td>A write such as <code>add_decision</code> succeeds without an error. Afterwards <code>mneme check</code>, <code>test_query</code>, <code>list_decisions</code> and <code>audit</code> on 0.10.0 or later fail with <code>DecisionIndexPersistenceError</code>, because the <code>decisions[]</code> snapshot no longer matches the index, and the MCP server refuses to start.</td></tr>
+            <tr><td>A v2 index</td><td>0.10.0 reads it</td><td>Refused at load with <code>DecisionIndexPersistenceError</code>.</td></tr>
+            <tr><td>A waiver</td><td>0.10.0 to 0.11.1 read it</td><td>The whole file is refused.</td></tr>
           </tbody>
         </table>
       </div>
       <p>If an old writer damages the file, <code>decision-index migrate</code> won&rsquo;t repair it. Restore it from version control and redo the change with a current version.</p>
-      <p>No command migrates memory implicitly. Only <code>mneme decision-index migrate --apply</code> does, with <code>--to-v2</code> for a v1 index.</p>
+      <p>Memory is never migrated as a side effect of another command. Only <code>mneme decision-index migrate --apply</code> changes it, with <code>--to-v2</code> for a v1 index.</p>
     </section>
 
     <section class="section" id="not-recorded">
