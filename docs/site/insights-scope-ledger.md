@@ -98,7 +98,13 @@ Notes for the 2026-12-24 and 12-25 chats: #520 merged on 2026-12-25 and #524 on 
 
 ## In review (drafted, not merged, not yet marked `***`)
 
-None.
+| Scope chat (ChatGPT title) | Scoped | Slug | PR | publish_on |
+|---|---|---|---|---|
+| Post-Agent Governance Signal | 2026-12-29 | `ai-agent-rule-proliferation-decision-authority` | [#549](https://github.com/MnemeHQ/mnemehq-site/pull/549), not labelled | 2027-01-05 |
+| Post-Governance Evidence Metric | 2026-12-30 | `time-to-evidence-agentic-software-development` | [#550](https://github.com/MnemeHQ/mnemehq-site/pull/550), not labelled | 2027-01-06 |
+| Post-architectural understanding | 2026-12-29 | `architectural-knowledge-ai-coding-agents` (re-angled from `ai-code-comprehension-gap`) | [#548](https://github.com/MnemeHQ/mnemehq-site/pull/548), not labelled | 2027-01-07 |
+
+Notes for the 2026-12-31 batch: the three chats were read in full through the conversation API. Owner decisions (2026-12-31): the agent-organizations piece is a standalone insight, not merged into the Organizing Intelligence scope; "Time to Governance Evidence" may appear as a proposed metric (terminology amendment added to PUBLISHING.md in the batch docs PR); the architectural-understanding piece ships without coining a new term. Every article passed a fresh claim audit against mneme-hq 0.12.1 after three to five rounds. Other follow-ups from these chats are tracked privately. Mark the three chats `***` only after each deploy is verified and the exact list is confirmed.
 
 ## Partially processed — do not mark done
 

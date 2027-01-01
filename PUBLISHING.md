@@ -786,6 +786,25 @@ canonical. Rules of use:
   documentation pages). The category line is unchanged, and the sentence does not move to the
   homepage, navigation, taglines, pricing or audit pages.
 
+
+**[ED] Terminology amendment, 2026-12-31: "Time to Governance Evidence" (TTGE).** Admitted as the
+name of a **proposed** metric, for insight and concept pages only. Owner decision 2026-12-31
+(TheoV823). It is the elapsed time between an eligible change landing on a protected branch and
+independently verifiable evidence that it met every requirement that applies to it; the insight
+`/insights/time-to-evidence-agentic-software-development/` holds the canonical definition table,
+and other pages link to it rather than restating it. Rules of use:
+
+- **Proposed, not standard.** Always introduce it as a proposed metric. Never present it as an
+  industry standard, a DORA metric or an established GRC measure.
+- **Not a Mneme capability.** Mneme does not compute or report TTGE. Claim only what the released
+  version ships that can serve as evidence (verdicts traced to the decision a rule belongs to, the
+  JSON report, recorded waivers), anchored to that version.
+- **Attribution.** "Time to evidence" is not our coinage: credit Michael Burtov's framing and
+  acknowledge earlier use of the phrase. Never write that Mneme or anyone named coined it.
+- **Where it may appear.** Insight and concept pages. It never appears on the homepage, pricing,
+  product or audit pages, and it is not a category, tagline or hero term; moving it there needs an
+  ADR-001 amendment first.
+
 ---
 
 ## Validators

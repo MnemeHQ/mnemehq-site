@@ -6,6 +6,9 @@ Build by following the `publish-insight` skill ([`.claude/skills/publish-insight
 
 | Brief | Chat date (UTC created) | Kind | Status |
 |---|---|---|---|
+| [Governance Evidence Metric](2026-12-30-governance-evidence-metric.md) | 2026-12-30 | insight (Perspective; proposed metric, re-angled against the DORA metrics page) | built, PR open for 2027-01-06 (#550) |
+| [Agent Governance Signal](2026-12-29-agent-governance-signal.md) | 2026-12-29 | insight (research response, re-angled) | built, PR open for 2027-01-05 (#549) |
+| [Post-architectural understanding](2026-12-29-architectural-understanding.md) | 2026-12-29 | insight (Perspective, re-angled from the comprehension-gap article) | built, PR open for 2027-01-07 (#548) |
 | [Forrester Wave, agentic development platforms](2026-12-23-forrester-wave-agentic-development-platforms.md) | 2026-12-23 | insight (report-anchored guide) | built, published 12-24 (#502) |
 | [Developer survey on action approval](2026-12-23-developer-survey-action-approval.md) | 2026-12-19 | insight (report-anchored research) | built, published 12-26 (#503) |
 | [Assess OpenCodeReview Tech](2026-12-07-assess-opencodereview-tech.md) | 2026-12-07 | insight (report-anchored research) | built, queued 12-13 (#406) |
