@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/assets/css/base.css?v=20261204b">
   <link rel="stylesheet" href="/assets/css/surface-v1.css?v=20261210e">
   <link rel="stylesheet" href="/assets/css/surface-reference-v1.css?v=20261211a">
-  <meta name="description" content="Reference for the mneme-hq 0.10.0 CLI, including Decision Index migration, Decision MCP, proposal review and authority, setup, protect, audit, checks, exports, and exit codes." />
+  <meta name="description" content="Reference for the mneme-hq 0.12.1 CLI, including Decision Index migration, waivers, Decision MCP, proposal review, setup, protect, availability, audit, checks, exports, and exit codes." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0c0c0d" />
   <link rel="canonical" href="https://mnemehq.com/docs/cli/" />
@@ -18,7 +18,7 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mneme HQ" />
   <meta property="og:title" content="Mneme CLI Reference" />
-  <meta property="og:description" content="Reference for the mneme-hq 0.10.0 CLI, including Decision Index migration, Decision MCP, and the proposal authority workflow." />
+  <meta property="og:description" content="Reference for the mneme-hq 0.12.1 CLI, including Decision Index migration, waivers, Decision MCP, and the proposal authority workflow." />
   <meta property="og:url" content="https://mnemehq.com/docs/cli/" />
   <meta property="og:image" content="https://mnemehq.com/docs/cli/og-v2.png" />
 <meta property="og:image:width" content="1200" />
@@ -56,7 +56,7 @@
         "description": "Commands, flags, and exit codes for the mneme command-line interface.",
         "url": "https://mnemehq.com/docs/cli/",
         "datePublished": "2026-05-10",
-        "dateModified": "2026-12-28",
+        "dateModified": "2027-01-01",
         "author": {"@type": "Person", "name": "Theo Valmis", "url": "https://mnemehq.com/founder/"},
         "publisher": {"@type": "Organization", "name": "Mneme HQ", "url": "https://mnemehq.com/", "logo": {"@type": "ImageObject", "url": "https://mnemehq.com/logo-v3.png"}}
       }
@@ -310,7 +310,7 @@
   </ol>
 </nav>
 
-<div class="answer-capsule"><strong>The <code>mneme</code> 0.10.0 CLI</strong> adds <code>decision-index migrate</code>, which moves project memory onto the persisted, versioned Decision Index. <code>decision-mcp</code> and the <code>decision proposals|show|accept|reject</code> group read and write that index. MCP can retrieve and propose; only the separate human authority commands can accept or reject. Acceptance does not activate deterministic protection.</div>
+<div class="answer-capsule"><strong>The <code>mneme</code> 0.12.1 CLI</strong> keeps project memory in a persisted, versioned Decision Index. <code>decision-index migrate</code> moves older memory onto it. <code>decision-mcp</code> lets an agent read decisions and submit proposals, which wait in a separate proposal store. Only the <code>decision</code> commands, which MCP doesn&rsquo;t expose and which are meant for a person, can accept or reject a proposal or record a waiver. Accepting a proposal doesn&rsquo;t activate deterministic protection, and a waiver doesn&rsquo;t change enforcement.</div>
 
 <section class="hero">
   <div class="section-eyebrow">CLI reference</div>
@@ -333,6 +333,7 @@
       <li><a href="#cmd-audit">mneme audit</a></li>
       <li><a href="#cmd-setup">mneme setup</a></li>
       <li><a href="#cmd-protect">mneme protect</a></li>
+      <li><a href="#cmd-availability">mneme availability</a></li>
       <li><a href="#cmd-decision-mcp">mneme decision-mcp</a></li>
       <li><a href="#cmd-decision">mneme decision</a></li>
       <li><a href="#cmd-cursor">mneme cursor generate</a></li>
@@ -362,7 +363,7 @@
     <p class="sub">Scaffold an empty project memory corpus.</p>
     <div class="cmd-card">
       <div class="ch"><span class="cname">mneme init</span><span class="ctag">Write</span></div>
-      <p class="cdesc">Creates the memory file (including its parent directory) containing a valid, empty decision corpus &mdash; deliberately zero seeded decisions, because every recorded decision is enforceable and sample content would create phantom rules. Exits non-zero without writing if the target file already exists, unless <code>--force</code> is supplied. On 0.10.0 the new file already holds an authoritative <code>decision_index</code> section, so it needs no migration.</p>
+      <p class="cdesc">Creates the memory file (including its parent directory) containing a valid, empty decision corpus. It deliberately seeds zero decisions, because every recorded decision is enforceable and sample content would create phantom rules. Exits non-zero without writing if the target file already exists, unless <code>--force</code> is supplied. The new file already holds an authoritative <code>decision_index</code> section, so it needs no migration. From 0.11.0 that section uses schema v2; files created with 0.10.0 hold v1.</p>
 <pre tabindex="0"><span class="cp">$</span> mneme init
 Created .mneme/project_memory.json</pre>
       <div class="flags-title">Flags</div>
@@ -381,10 +382,10 @@ Created .mneme/project_memory.json</pre>
   <!-- decision-index migrate -->
   <section class="section" id="decision-index-migrate">
     <h2>decision-index migrate</h2>
-    <p class="sub">Move project memory written by 0.9.x onto the persisted Decision Index. New in 0.10.0.</p>
+    <p class="sub">Move project memory written by 0.9.x onto the persisted Decision Index, or upgrade a v1 index to v2.</p>
     <div class="cmd-card">
       <div class="ch"><span class="cname">mneme decision-index migrate</span><span class="ctag">Write</span></div>
-      <p class="cdesc">Adds an authoritative <code>decision_index</code> section to <code>project_memory.json</code>. The index holds each decision, its immutable versions, and its rule bindings; the existing <code>decisions[]</code> array becomes a compatibility snapshot derived from it. The command changes only that one file. The MCP server, <code>mneme decision accept</code>, and <code>mneme adr import --apply</code> need migrated memory and exit 2 without it. <code>mneme check</code>, <code>test_query</code>, <code>list_decisions</code>, and the <code>adr import</code> preview work with either.</p>
+      <p class="cdesc">Adds an authoritative <code>decision_index</code> section to <code>project_memory.json</code>. The index holds each decision, its immutable versions, and its rule bindings; the existing <code>decisions[]</code> array becomes a compatibility snapshot derived from it. The command changes only that one file. The MCP server, <code>mneme decision accept</code>, and <code>mneme adr import --apply</code> need migrated memory and exit 2 without it. <code>mneme check</code>, <code>test_query</code>, <code>list_decisions</code>, and the <code>adr import</code> preview work with either. Memory from 0.9.x moves straight to schema v2.</p>
 <pre tabindex="0"><span class="cp">$</span> mneme decision-index migrate --memory .mneme/project_memory.json
 Decision Index migration preview: .mneme/project_memory.json
   Native decisions:                2
@@ -406,6 +407,7 @@ Migrated .mneme/project_memory.json: decision_index is now authoritative.</pre>
           <tbody>
             <tr><td>--memory</td><td>no</td><td>Path to <code>project_memory.json</code>. Defaults to <code>.mneme/project_memory.json</code>.</td></tr>
             <tr><td>--apply</td><td>no</td><td>Write exactly the previewed migration. Without it the command only previews. There is no <code>--dry-run</code> flag, and no force or repair mode.</td></tr>
+            <tr><td>--to-v2</td><td>no</td><td>Upgrade an existing v1 index to v2. Only the schema tag changes. On memory that is already v2 it writes nothing and exits 0. No other command upgrades a v1 index.</td></tr>
           </tbody>
         </table>
       </div>
@@ -415,9 +417,26 @@ Migrated .mneme/project_memory.json: decision_index is now authoritative.</pre>
         <li><strong>No lost updates.</strong> <code>--apply</code> refuses if the file changed after it was read.</li>
         <li><strong>Superseded decisions stop being enforced.</strong> Decisions marked superseded, deprecated, or inactive move out of <code>decisions[]</code> but stay in the index with their lifecycle. Before migration, <code>mneme check</code> still loaded such a row; after it, only active decisions are retrieved and enforced. The preview lists them under &ldquo;Non-active leaving Layer 1&rdquo;.</li>
       </ul>
+      <p class="cdesc"><strong>Upgrade a v1 index.</strong> Memory created or migrated with 0.10.0 holds a v1 index. 0.12.1 still reads it, but recording a waiver needs v2. Preview the upgrade, then apply it:</p>
+<pre tabindex="0"><span class="cp">$</span> mneme decision-index migrate --memory .mneme/project_memory.json --to-v2
+Decision Index migration: .mneme/project_memory.json
+  Canonical schema: mneme.decision-index/v1 -&gt; mneme.decision-index/v2
+  Only the schema tag changes; no semantic features are declared, so every decision stays globally eligible.
+  Decisions, versions, rules, and the compatibility snapshot are unchanged.
+
+Preview only; nothing was written. Re-run with --apply to write exactly this migration.
+
+<span class="cp">$</span> mneme decision-index migrate --memory .mneme/project_memory.json --to-v2 --apply
+Decision Index migration: .mneme/project_memory.json
+  Canonical schema: mneme.decision-index/v1 -&gt; mneme.decision-index/v2
+  Only the schema tag changes; no semantic features are declared, so every decision stays globally eligible.
+  Decisions, versions, rules, and the compatibility snapshot are unchanged.
+
+Migrated .mneme/project_memory.json: decision_index is now authoritative.</pre>
     </div>
     <div class="callout warning">
-      <p><strong>Upgrade every writer before you apply.</strong> Migrated memory must not be written by 0.9.2 or earlier. An older <code>add_decision</code> or <code>adr import</code>, for example in a CI image or a teammate&rsquo;s install, succeeds without an error, and the next 0.10.0 <code>mneme check</code>, <code>test_query</code>, <code>list_decisions</code>, or <code>audit</code> on the file then fails with <code>DecisionIndexPersistenceError</code>; <code>decision-mcp</code> and <code>add_decision</code> exit 2. <code>decision-index migrate</code> won&rsquo;t repair the file. To recover, restore it from version control and redo the change with 0.10.0. Move CI jobs, hooks, and every install to 0.10.0 first.</p>
+      <p><strong>Before any migration, upgrade every install that reads or writes the file.</strong> That includes CI images, hooks, pinned CI checkers, and teammates&rsquo; installs. Migrated memory must not be written by 0.9.2 or earlier. An older <code>add_decision</code> or <code>adr import</code> succeeds without an error and damages the file: on 0.10.0 or later, the next <code>mneme check</code>, <code>test_query</code>, <code>list_decisions</code>, or <code>audit</code> fails with <code>DecisionIndexPersistenceError</code>, and <code>decision-mcp</code> and <code>add_decision</code> exit 2. <code>decision-index migrate</code> won&rsquo;t repair the file. To recover, restore it from version control and redo the change with a current version.</p>
+      <p>Newer memory also breaks older readers. 0.10.0 refuses a v2 index, and 0.10.0 to 0.11.1 refuse memory that holds a waiver. See <a href="/docs/decision-index/#version-compatibility">version compatibility</a>.</p>
     </div>
   </section>
 
@@ -447,7 +466,7 @@ Migrated .mneme/project_memory.json: decision_index is now authoritative.</pre>
     <p class="sub">Append a new decision to the corpus.</p>
     <div class="cmd-card">
       <div class="ch"><span class="cname">mneme add_decision</span><span class="ctag">Write</span></div>
-      <p class="cdesc">Writes a new decision directly to the JSON file. The Pipeline runtime is never mutated &mdash; this is a file operation only. Fails with exit code 2 if the id already exists. On migrated memory it creates the first version of a decision only: an identical retry writes nothing and exits 0, and the same id with different content exits 2. To change a decision, edit its ADR and run <a href="#cmd-adr-import"><code>adr import --update-existing</code></a>.</p>
+      <p class="cdesc">Writes a new decision directly to the JSON file. The Pipeline runtime is never mutated; this is a file operation only. Fails with exit code 2 if the id already exists. On migrated memory it creates the first version of a decision only: an identical retry writes nothing and exits 0, and the same id with different content exits 2. To change a decision, edit its ADR and run <a href="#cmd-adr-import"><code>adr import --update-existing</code></a>.</p>
 <pre tabindex="0"><span class="cp">$</span> mneme add_decision --memory examples/project_memory.json \
     --id mneme_042 \
     --decision <span class="ck">"Use JSON storage"</span> \
@@ -501,7 +520,7 @@ Migrated .mneme/project_memory.json: decision_index is now authoritative.</pre>
     <p class="sub">Enforce decisions against an input file. The command at the center of the governance loop.</p>
     <div class="cmd-card">
       <div class="ch"><span class="cname">mneme check</span><span class="ctag">Enforce</span></div>
-      <p class="cdesc">Reads an input file (a prompt, a generated diff, a draft), retrieves the relevant decisions for <code>--query</code>, and runs the enforcer. Prints any violations and exits with a code that reflects the verdict.</p>
+      <p class="cdesc">Reads an input file (a prompt, a generated diff, a draft), retrieves the relevant decisions for <code>--query</code>, and runs the enforcer. Prints any violations and exits with a code that reflects the verdict. Give exactly one input: <code>--input</code>, <code>--source-file</code>, or <code>--proposed-new-file</code>.</p>
 <pre tabindex="0"><span class="cp">$</span> mneme check --memory examples/project_memory.json \
     --input draft.md \
     --query <span class="ck">"working on storage layer"</span> \
@@ -512,9 +531,12 @@ Migrated .mneme/project_memory.json: decision_index is now authoritative.</pre>
           <thead><tr><th>Flag</th><th>Required</th><th>Description</th></tr></thead>
           <tbody>
             <tr><td>--memory</td><td>yes</td><td>Path to <code>project_memory.json</code>.</td></tr>
-            <tr><td>--input</td><td>yes</td><td>Path to the file to check. A filepath, not inline text &mdash; write generated content or a diff to a file first.</td></tr>
-            <tr><td>--query</td><td>yes</td><td>Provides retrieval context for relevance-scored decisions. Retrieval does not bound corpus-wide typed literal enforcement &mdash; those rules apply regardless of query relevance.</td></tr>
+            <tr><td>--input</td><td>one of three</td><td>Path to the file to check. A filepath, not inline text. Write generated content or a diff to a file first.</td></tr>
+            <tr><td>--source-file</td><td>one of three</td><td>A complete Python source file inside the project&rsquo;s <a href="/docs/how-to/why-a-decision-did-or-did-not-apply/">policy root</a>. Read once, hashed, never executed. It can decide a <code>FORBID_NUMERIC_ABOVE</code> rule, which <code>--input</code> never can. Can&rsquo;t be combined with <code>--input</code> or <code>--target-path</code>.</td></tr>
+            <tr><td>--proposed-new-file</td><td>one of three</td><td>A text file holding the complete source of a new file you plan to write at <code>--target-path</code>, which is then required. When the target doesn&rsquo;t exist yet, isn&rsquo;t a link, is inside the policy root, and ends in <code>.py</code>, the file is checked as Python source, so it can decide a <code>FORBID_NUMERIC_ABOVE</code> rule. Otherwise the result is the same as checking it with <code>--input</code>. Invalid UTF-8 is an error.</td></tr>
+            <tr><td>--query</td><td>yes</td><td>Provides retrieval context for relevance-scored decisions. Retrieval does not bound corpus-wide typed literal enforcement: those rules apply regardless of query relevance.</td></tr>
             <tr><td>--target-path</td><td>no</td><td>Artifact path used for typed-rule path applicability when <code>--input</code> contains materialized or introduced content from another file (e.g. a hook checking staged edit content against the real target path).</td></tr>
+            <tr><td>--applicability-preview LABEL</td><td>no, repeatable</td><td>Preview whether each decision applies in a context you name, such as <code>ci</code>. Each flag adds one label; Mneme doesn&rsquo;t check that the labels are true. Reports on stderr only and never changes enforcement, the JSON verdict, or the exit code. It shows <code>cause=waived</code> for a decision with an active <a href="#cmd-decision-waive">waiver</a> whose labels are all among the ones you passed. There is no way to pass a time, so a waiver with a start or end date can&rsquo;t be previewed as applying.</td></tr>
             <tr><td>--top</td><td>no</td><td>Size of the retrieval-gated tier: bounds how many decisions have their multi-term rules applied. Unambiguous literal rules are enforced across the whole corpus regardless (ADR-017).</td></tr>
             <tr><td>--mode</td><td>no</td><td><code>strict</code> (default) or <code>warn</code>. See <a href="#exit-codes">exit codes</a>.</td></tr>
             <tr><td>--json</td><td>no</td><td>Emit a machine-readable verdict payload (<code>schema: mneme.check/v1</code>, includes <code>evaluation_complete</code>, per-rule applicability, freshness, and <a href="#advisories"><code>advisories</code></a> when there are any) as the only stdout content. Exit codes unchanged.</td></tr>
@@ -533,7 +555,7 @@ Migrated .mneme/project_memory.json: decision_index is now authoritative.</pre>
     </div>
 
     <div class="callout">
-      <p><strong>Completeness and path diagnostics.</strong> A verdict is only trusted when the payload's <code>evaluation_complete</code> flag is true; an incomplete evaluation exits <code>2</code> and prints <code>Result: INCOMPLETE</code> rather than a verdict. Path-scoped typed rules also emit per-rule applicability lines (<code>PATH APPLIED [decision_id] &hellip;</code> or <code>PATH EXCLUDED [decision_id] &hellip;</code>) showing how the target path resolved against the rule's selectors &mdash; an unresolvable path prints <code>ERROR PATH_APPLICABILITY_UNKNOWN</code> and the result is INCOMPLETE, never a silent pass. With <code>--json</code>, the same traces appear in the payload's <code>applicability</code> array.</p>
+      <p><strong>Completeness and path diagnostics.</strong> A verdict is only trusted when the payload's <code>evaluation_complete</code> flag is true; an incomplete evaluation exits <code>2</code> and prints <code>Result: INCOMPLETE</code> rather than a verdict. Path-scoped typed rules also emit per-rule applicability lines (<code>PATH APPLIED [decision_id] &hellip;</code> or <code>PATH EXCLUDED [decision_id] &hellip;</code>) showing how the target path resolved against the rule's selectors. An unresolvable path prints <code>ERROR PATH_APPLICABILITY_UNKNOWN</code> and the result is INCOMPLETE, never a silent pass. With <code>--json</code>, the same traces appear in the payload's <code>applicability</code> array.</p>
     </div>
   </section>
 
@@ -543,7 +565,7 @@ Migrated .mneme/project_memory.json: decision_index is now authoritative.</pre>
     <p class="sub">Run the Architecture Protection Audit over project memory.</p>
     <div class="cmd-card">
       <div class="ch"><span class="cname">mneme audit</span><span class="ctag">Audit</span></div>
-      <p class="cdesc">Classifies every active decision in the corpus &mdash; Protected, Mneme-ready, Requires modelling, or Guidance &mdash; and reports the protection summary and per-decision detail. This is the classification surface <code>mneme protect</code> consumes; the tiers are frozen P1.2 semantics that activation never reinterprets.</p>
+      <p class="cdesc">Classifies every active decision in the corpus (Protected, Mneme-ready, Requires modelling, or Guidance) and reports the protection summary and per-decision detail. This is the classification surface <code>mneme protect</code> consumes; the tiers are frozen P1.2 semantics that activation never reinterprets.</p>
 <pre tabindex="0"><span class="cp">$</span> mneme audit --memory .mneme/project_memory.json --repo-root .</pre>
       <div class="flags-title">Flags</div>
       <div class="table-scroll">
@@ -565,7 +587,7 @@ Migrated .mneme/project_memory.json: decision_index is now authoritative.</pre>
     <p class="sub">Initialize Mneme project state in setup mode.</p>
     <div class="cmd-card">
       <div class="ch"><span class="cname">mneme setup</span><span class="ctag">Setup</span></div>
-      <p class="cdesc">Creates project state in <strong>setup mode</strong>: context and non-blocking checks only &mdash; never enforcement. Enabling protection is always a separate, explicit decision (<code>mneme protect activate</code>). Optionally records an opaque Architecture Audit setup reference, taken verbatim and resolved by Audit pairing. Run it inside a git repository; outside one it exits 2. Memory it creates is already migrated to the Decision Index.</p>
+      <p class="cdesc">Creates project state in <strong>setup mode</strong>: context and non-blocking checks only, never enforcement. Enabling protection is always a separate, explicit decision (<code>mneme protect activate</code>). Optionally records an opaque Architecture Audit setup reference, taken verbatim and resolved by Audit pairing. Run it inside a git repository; outside one it exits 2. Memory it creates is already migrated to the Decision Index.</p>
 <pre tabindex="0"><span class="cp">$</span> mneme setup --memory .mneme/project_memory.json</pre>
       <div class="flags-title">Flags</div>
       <div class="table-scroll">
@@ -587,30 +609,30 @@ Migrated .mneme/project_memory.json: decision_index is now authoritative.</pre>
 
     <div class="cmd-card">
       <div class="ch"><span class="cname">mneme protect list</span><span class="ctag">Read</span></div>
-      <p class="cdesc">Lists decisions that are active, currently unprotected, and canonically Mneme-ready. Already-Protected, Requires-modelling, Guidance, and superseded decisions are never candidates, and no model decides eligibility &mdash; the audit's frozen classification decides it.</p>
+      <p class="cdesc">Lists decisions that are active, currently unprotected, and canonically Mneme-ready. Already-Protected, Requires-modelling, Guidance, and superseded decisions are never candidates, and no model decides eligibility: the audit's frozen classification decides it.</p>
 <pre tabindex="0"><span class="cp">$</span> mneme protect list --memory .mneme/project_memory.json</pre>
     </div>
 
     <div class="cmd-card">
       <div class="ch"><span class="cname">mneme protect status</span><span class="ctag">Read</span></div>
-      <p class="cdesc">Shows one decision's canonical tier, guardrail, evidence, and whether the activation rule is installed &mdash; all derived from the repository, never stored.</p>
+      <p class="cdesc">Shows one decision's canonical tier, guardrail, evidence, and whether the activation rule is installed, all derived from the repository, never stored.</p>
 <pre tabindex="0"><span class="cp">$</span> mneme protect status &lt;decision-id&gt; --memory .mneme/project_memory.json</pre>
     </div>
 
     <div class="cmd-card">
       <div class="ch"><span class="cname">mneme protect validate</span><span class="ctag">Validate</span></div>
-      <p class="cdesc">Deterministically validates a decision's proposed protection against the existing enforcement engine &mdash; without writing anything and without enabling protection. Four checks: prohibited input detected as a typed FAIL; permitted input not blocked; path applicability respected (canonical policy sources exempt); unrelated paths unaffected.</p>
+      <p class="cdesc">Deterministically validates a decision's proposed protection against the existing enforcement engine, without writing anything and without enabling protection. Four checks: prohibited input detected as a typed FAIL; permitted input not blocked; path applicability respected (canonical policy sources exempt); unrelated paths unaffected.</p>
 <pre tabindex="0"><span class="cp">$</span> mneme protect validate &lt;decision-id&gt; --memory .mneme/project_memory.json</pre>
     </div>
 
     <div class="cmd-card">
       <div class="ch"><span class="cname">mneme protect activate</span><span class="ctag">Activate</span></div>
-      <p class="cdesc"><strong>Activation is an explicit user action</strong> &mdash; the only command that installs enforcement. It appends the typed <code>FORBID_LITERAL</code> rule to that one decision's record in project memory (idempotent; refuses on any unsafe or unsupported state), then re-loads from disk and re-runs the canonical assessment. Only an independently observed Protected tier is reported as verified.</p>
+      <p class="cdesc"><strong>Activation is an explicit user action</strong>, and the only command that installs enforcement. It appends the typed <code>FORBID_LITERAL</code> rule to that one decision's record in project memory (idempotent; refuses on any unsafe or unsupported state), then re-loads from disk and re-runs the canonical assessment. Only an independently observed Protected tier is reported as verified.</p>
 <pre tabindex="0"><span class="cp">$</span> mneme protect activate &lt;decision-id&gt; --memory .mneme/project_memory.json</pre>
     </div>
 
     <div class="cmd-card">
-      <div class="flags-title">Shared flags &mdash; all protect subcommands</div>
+      <div class="flags-title">Shared flags for all protect subcommands</div>
       <div class="table-scroll">
         <table class="flags">
           <thead><tr><th>Argument / flag</th><th>Required</th><th>Description</th></tr></thead>
@@ -629,6 +651,30 @@ Migrated .mneme/project_memory.json: decision_index is now authoritative.</pre>
 
     <div class="callout">
       <p><strong>Availability.</strong> Shipped in the Mneme core at <a class="ext" href="https://github.com/MnemeHQ/mneme/commit/91d71be7ad29c653c7dc16005a173725c98b3533" target="_blank" rel="noopener">MnemeHQ/mneme@91d71be7</a> and part of the released <code>mneme-hq</code> package on PyPI since <a class="ext" href="https://pypi.org/project/mneme-hq/0.7.0/" target="_blank" rel="noopener"><code>mneme-hq==0.7.0</code></a>. Install with <code>pipx install "mneme-hq==0.12.1"</code>.</p>
+    </div>
+  </section>
+
+  <!-- availability -->
+  <section class="section" id="cmd-availability">
+    <h2>availability</h2>
+    <p class="sub">Check, authorize, or revoke opt-in fail-closed mode for the Claude Code hook.</p>
+    <div class="cmd-card">
+      <div class="ch"><span class="cname">mneme availability status | authorize | revoke</span><span class="ctag">Setup</span></div>
+      <p class="cdesc">By default the Claude Code hook fails open: if the check can&rsquo;t run, the edit goes ahead. A repository can opt in to fail-closed mode with a declaration in <code>.mneme/availability.json</code>. Once a reviewed commit has authorized it on the default branch, the hook refuses a direct write (Edit, Write, MultiEdit) when the check can&rsquo;t run or can&rsquo;t be trusted.</p>
+      <p class="cdesc"><code>status</code> is read-only: it checks the reviewed copy of the declaration on the repository&rsquo;s default branch and compares your local file with it. <code>authorize</code> and <code>revoke</code> write an authorization or revocation event into the local file. They need an interactive terminal and never commit. The change counts only after a reviewed commit carries it onto the default branch. How the hook behaves in each mode: <a href="/integrations/claude-code/">Claude Code integration</a>.</p>
+<pre tabindex="0"><span class="cp">$</span> mneme availability status
+<span class="cp">$</span> mneme availability authorize
+<span class="cp">$</span> mneme availability revoke</pre>
+      <div class="flags-title">Flags</div>
+      <div class="table-scroll">
+        <table class="flags">
+          <thead><tr><th>Flag</th><th>Required</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td>--repo-root</td><td>no</td><td>A directory inside the repository. Defaults to the current directory. Mneme uses the first directory at or above it that contains <code>.mneme/</code>.</td></tr>
+            <tr><td>--replace-local</td><td>no</td><td><code>authorize</code> and <code>revoke</code> only. Overwrite a local declaration that differs from the reviewed one.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -660,15 +706,51 @@ Migrated .mneme/project_memory.json: decision_index is now authoritative.</pre>
   <!-- decision authority -->
   <section class="section" id="cmd-decision">
     <h2>decision</h2>
-    <p class="sub">Inspect proposals and exercise explicit human accept/reject authority.</p>
+    <p class="sub">Inspect proposals, accept or reject them, and record waivers. Every write here is an explicit human authority action.</p>
     <div class="cmd-card">
       <div class="ch"><span class="cname">mneme decision proposals | show | accept | reject</span><span class="ctag">Authority workflow</span></div>
 <pre tabindex="0"><span class="cp">$</span> mneme decision proposals
 <span class="cp">$</span> mneme decision show &lt;proposal-id&gt;
 <span class="cp">$</span> mneme decision accept &lt;proposal-id&gt; --memory .mneme/project_memory.json
 <span class="cp">$</span> mneme decision reject &lt;proposal-id&gt;</pre>
-      <p class="cdesc"><code>proposals</code> and <code>show</code> are read-only. <code>accept</code> writes a canonical decision version into the Decision Index, which needs migrated memory; it does not run Audit or activate protection. <code>reject</code> makes no project-memory change. All four default to <code>.mneme/decision_proposals.json</code>; <code>accept</code> also accepts <code>--decision-id</code>.</p>
+      <p class="cdesc"><code>proposals</code> and <code>show</code> are read-only. <code>accept</code> writes a canonical decision version into the Decision Index, which needs migrated memory; it does not run Audit or activate protection. <code>reject</code> makes no project-memory change. All four read proposals from <code>.mneme/decision_proposals.json</code> by default; <code>accept</code> also accepts <code>--decision-id</code>.</p>
       <p class="cdesc">Full lifecycle, provenance, flags, exit codes, and what changed in 0.10.0: <a href="/docs/decision-proposals/">Decision proposals</a>.</p>
+    </div>
+
+    <div class="cmd-card" id="cmd-decision-waive">
+      <div class="ch"><span class="cname">mneme decision waive | revoke-waiver | waivers</span><span class="ctag">Waivers</span></div>
+      <p class="cdesc">A waiver records that someone approved an exception to one active decision, for the contexts named by its labels. In 0.12.1 waivers are recorded and explained only. They don&rsquo;t suppress violations, change a verdict, or let anyone bypass a decision: <code>mneme check</code>, hooks, CI, MCP, Audit, and protection behave the same with or without them. The only visible effect is <code>cause=waived</code> in <a href="#cmd-check"><code>check --applicability-preview</code></a>, and only when you pass every label the waiver names and the waiver has neither a start nor an end time. The requester, approver, and revoker are recorded as given; Mneme doesn&rsquo;t authenticate them.</p>
+<pre tabindex="0"><span class="cp">$</span> mneme decision waive ADR-007 \
+    --label billing-cutover \
+    --requester alice --approver bob \
+    --approval-reference CHG-1042 \
+    --reason <span class="ck">"Billing moves off Redis in the Q2 cutover"</span>
+<span class="cp">$</span> mneme decision waivers
+<span class="cp">$</span> mneme decision revoke-waiver &lt;waiver-id&gt; \
+    --revoked-by bob --revocation-reference CHG-1107 \
+    --reason <span class="ck">"Cutover finished"</span></pre>
+      <p class="cdesc"><code>waive</code> and <code>revoke-waiver</code> need a v2 index and exit 2 on v1 memory; run <a href="#decision-index-migrate"><code>decision-index migrate --to-v2</code></a> first. <code>waivers</code> also lists v1 memory. A revoked waiver stays in the record, marked revoked. All three take <code>--memory</code>, which defaults to <code>.mneme/project_memory.json</code>. Older versions can&rsquo;t read memory that holds a waiver: 0.10.0 to 0.11.1 refuse it.</p>
+      <div class="flags-title">Flags</div>
+      <div class="table-scroll">
+        <table class="flags">
+          <thead><tr><th>Argument / flag</th><th>Required</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td>decision_id</td><td>yes (positional, <code>waive</code>)</td><td>The active decision to waive.</td></tr>
+            <tr><td>--label</td><td>yes, repeatable</td><td>A context the waiver covers. Pass at least one. The waiver applies only where all of its labels apply.</td></tr>
+            <tr><td>--requester</td><td>yes</td><td>Who asked for the exception.</td></tr>
+            <tr><td>--approver</td><td>yes</td><td>Who approved it. Must differ from the requester.</td></tr>
+            <tr><td>--approval-reference</td><td>yes</td><td>Where the approval is recorded, such as a ticket or change request.</td></tr>
+            <tr><td>--reason</td><td>yes</td><td>Why the exception exists.</td></tr>
+            <tr><td>--valid-from, --valid-until</td><td>no</td><td>Optional start and end times, as UTC timestamps in the form <code>YYYY-MM-DDTHH:MM:SSZ</code>. The end time is exclusive.</td></tr>
+            <tr><td>--version-id</td><td>no</td><td>The decision version to bind. Defaults to the active version, which is the only one accepted.</td></tr>
+            <tr><td>waiver_id</td><td>yes (positional, <code>revoke-waiver</code>)</td><td>The id <code>waivers</code> prints, such as <code>wvr-&hellip;</code>.</td></tr>
+            <tr><td>--revoked-by, --revocation-reference, --reason</td><td>yes (<code>revoke-waiver</code>)</td><td>Who revoked the waiver, where that is recorded, and why.</td></tr>
+            <tr><td>--json</td><td>no (<code>waivers</code>)</td><td>Print the list as JSON (<code>schema: mneme.decision-waivers/v1</code>).</td></tr>
+            <tr><td>--memory</td><td>no</td><td>Path to <code>project_memory.json</code>. Defaults to <code>.mneme/project_memory.json</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cdesc">Storage, fields, and compatibility: <a href="/docs/decision-index/#waivers">Decision Index: waivers</a>.</p>
     </div>
   </section>
 
@@ -749,11 +831,12 @@ Migrated .mneme/project_memory.json: decision_index is now authoritative.</pre>
             <tr><td>--preserve-protection RULE_ID</td><td>no, repeatable</td><td>Carry a protection binding (installed by <code>mneme protect activate</code>) or a binding carried over by migration (<code>legacy_unknown</code>) into the new version when the edited ADR no longer derives it, after deterministic revalidation. Requires <code>--apply --update-existing</code>.</td></tr>
             <tr><td>--release-protection RULE_ID</td><td>no, repeatable</td><td>Explicitly release a protection or <code>legacy_unknown</code> binding: drop it if the edited ADR no longer derives it, or downgrade it to an ordinary version binding if it does. Requires <code>--apply --update-existing</code>.</td></tr>
             <tr><td>--expected-predecessor ADR-ID=VERSION_ID</td><td>no, repeatable</td><td>Retry an earlier <code>--update-existing</code> apply by pinning the <code>version_id</code> that was current when it ran (shown as &ldquo;current predecessor&rdquo; in the preview). Reuses that exact version if it exists, creates it if the pinned version is still current, and otherwise fails as stale. Requires <code>--apply --update-existing</code>.</td></tr>
-            <tr><td>--approve-conflicts</td><td>no</td><td>Proceed with apply even if active-active contradictions exist.</td></tr>
+            <tr><td>--approve-conflicts</td><td>no</td><td>Despite the name, it doesn&rsquo;t approve a contradiction. Scopes without a contradiction are applied; each scope with one is skipped.</td></tr>
           </tbody>
         </table>
       </div>
       <p class="cdesc"><strong>Protected rules can&rsquo;t be dropped silently.</strong> If an edited ADR would drop a rule binding installed by <code>mneme protect activate</code>, or any binding carried over by <code>decision-index migrate</code> (authority <code>legacy_unknown</code>), <code>--update-existing</code> exits 2 instead of removing it; choose <code>--preserve-protection</code> or <code>--release-protection</code> for each rule it names. After migrating 0.9.x memory, that includes any rule you change or remove in an ADR. Rules first derived from an ADR on 0.10.0 follow the ADR. <code>adr import --apply</code> needs migrated memory; the preview doesn&rsquo;t. On migrated memory, rule ids take the form <code>&lt;decision_id&gt;:&lt;TYPE&gt;:&lt;32 hex&gt;</code>, derived from the rule&rsquo;s value and applicability rather than its position. A superseded ADR is recorded in the Decision Index with its lifecycle but is not enforced.</p>
+      <p class="cdesc"><strong>Ties and re-imports.</strong> Two active ADRs with the same scope and the same priority contradict each other. The preview exits 1 and <code>--apply</code> exits 2, unless <code>--approve-conflicts</code> skips that scope. The ADR&rsquo;s date never breaks a tie. After an ADR is imported, re-import refuses (exit 2) any change that would leave it inactive, such as a new ADR in the same scope that outranks it. To retire an imported ADR, import an accepted ADR, new or already imported, that names it in <code>supersedes</code>; <code>adr import</code> refuses every other way of making it inactive. Details: <a href="/docs/decision-index/#supersession">Decision Index</a>.</p>
     </div>
   </section>
 
@@ -771,7 +854,7 @@ Migrated .mneme/project_memory.json: decision_index is now authoritative.</pre>
             <tr><td>PASS</td><td>0</td><td>0</td><td>No violations. The check can still report <a href="#advisories">advisories</a>.</td></tr>
             <tr><td>WARN</td><td>1</td><td>0</td><td>A <code>"no X"</code> constraint matched, where X has one <a href="#advisories">significant word</a>. In <code>strict</code> mode the verdict stays WARN but the process exits non-zero; <code>warn</code> mode exits zero.</td></tr>
             <tr><td>FAIL</td><td>2</td><td>0</td><td>Typed rule or anti-pattern hit. In <code>strict</code> mode this is a hard fail.</td></tr>
-            <tr><td>INCOMPLETE</td><td>2</td><td>2</td><td>Evaluation could not complete (<code>evaluation_complete: false</code>). Never reported as PASS &mdash; machine consumers should fail open on their own terms.</td></tr>
+            <tr><td>INCOMPLETE</td><td>2</td><td>2</td><td>Evaluation could not complete (<code>evaluation_complete: false</code>). Never reported as PASS; machine consumers should fail open on their own terms.</td></tr>
           </tbody>
         </table>
       </div>
@@ -824,7 +907,7 @@ Result: PASS (1 advisory match(es) under interim exception ADR-035-IE-879; not b
         <table>
           <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
           <tbody>
-            <tr><td>0</td><td>Preview printed, migration applied, or memory already migrated.</td></tr>
+            <tr><td>0</td><td>Preview printed, migration applied, or memory already migrated. With <code>--to-v2</code>: preview printed, index upgraded, or index already v2.</td></tr>
             <tr><td>2</td><td>Migration refused (not lossless, invalid memory or an invalid existing index, or the file changed after it was read), or the memory file doesn&rsquo;t exist. Nothing was written.</td></tr>
           </tbody>
         </table>
@@ -840,6 +923,20 @@ Result: PASS (1 advisory match(es) under interim exception ADR-035-IE-879; not b
             <tr><td>0</td><td>Success or desired state (including <code>already_protected</code>).</td></tr>
             <tr><td>1</td><td>Actionable failure: not eligible, validation failed, or verification failed.</td></tr>
             <tr><td>2</td><td>Usage error: missing file, unknown decision id, or refused unsafe record.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="exit-table">
+      <div class="et-title">mneme decision waive &middot; revoke-waiver &middot; waivers</div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>Waiver recorded or revoked, or the list printed (including an empty list).</td></tr>
+            <tr><td>1</td><td>Refused. For example: the requester and approver are the same, the decision isn&rsquo;t active or doesn&rsquo;t exist, <code>--version-id</code> isn&rsquo;t the active version, a time is malformed or the window is empty, the waiver id doesn&rsquo;t exist or is already revoked, or the memory file is missing or isn&rsquo;t valid JSON.</td></tr>
+            <tr><td>2</td><td><code>waive</code> or <code>revoke-waiver</code> on a v1 index, or any of the three commands on memory that has no Decision Index or an invalid one. Waiver commands never migrate or repair the file.</td></tr>
           </tbody>
         </table>
       </div>
@@ -897,9 +994,9 @@ jobs:
     </div>
 
     <div class="ci-block">
-      <h3>Pre-commit &mdash; local warn-mode</h3>
+      <h3>Pre-commit: local warn-mode</h3>
       <p>Run in <code>warn</code> mode locally so the developer sees friction without blocking the commit. Pair with strict-mode CI for the actual gate.</p>
-<pre tabindex="0"><span class="cc"># .git/hooks/pre-commit — --input expects a filepath, so write the diff first</span>
+<pre tabindex="0"><span class="cc"># .git/hooks/pre-commit: --input expects a filepath, so write the diff first</span>
 <span class="cp">$</span> git diff --cached &gt; /tmp/mneme-staged.diff
 <span class="cp">$</span> mneme check \
     --memory .mneme/project_memory.json \
@@ -913,7 +1010,7 @@ jobs:
     <a class="cross-card" href="/docs/protection-activation/">
       <span class="cl-label">Guide</span>
       <span class="cl-title">Protection activation &rarr;</span>
-      <span class="cl-sub">The audit-to-Protected loop: validate, activate, canonical verification &mdash; and the guarantees behind it.</span>
+      <span class="cl-sub">The audit-to-Protected loop: validate, activate, canonical verification, and the guarantees behind it.</span>
     </a>
     <a class="cross-card" href="/docs/governance-violations/">
       <span class="cl-label">What it catches</span>
