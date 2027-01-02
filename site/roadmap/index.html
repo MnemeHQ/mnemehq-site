@@ -266,7 +266,7 @@
   <div class="section-wrap">
     <div class="section-eyebrow">Current roadmap</div>
     <h2 class="section-title">Current, next, research, and deferred.</h2>
-    <p class="status-legend">Each item says which of these statuses applies, so a candidate never reads as a commitment. The engineering detail is in the <a href="https://github.com/MnemeHQ/mneme/blob/main/docs/roadmap/README.md" target="_blank" rel="noopener">Mneme repository&rsquo;s roadmap</a>.</p>
+    <p class="status-legend">Each card carries one of these statuses, and an item that differs from its card says so, so a candidate never reads as a commitment. The engineering detail is in the <a href="https://github.com/MnemeHQ/mneme/blob/main/docs/roadmap/README.md" target="_blank" rel="noopener">Mneme repository&rsquo;s roadmap</a>.</p>
     <ul class="status-list">
       <li><span><strong>Current work:</strong> what the team is working on now.</span></li>
       <li><span><strong>Shipped:</strong> released and usable today, in the <code>mneme-hq</code> package or installed from the public Mneme repository.</span></li>
@@ -277,6 +277,7 @@
       <li><span><strong>Candidate:</strong> under consideration; building it isn&rsquo;t approved.</span></li>
       <li><span><strong>Research:</strong> a direction with no scheduled work and no support claim.</span></li>
       <li><span><strong>Deferred:</strong> waiting for evidence, a prerequisite, or demand from users.</span></li>
+      <li><span><strong>Not on sale:</strong> Enterprise is in planning and can&rsquo;t be bought yet.</span></li>
     </ul>
 
     <div class="phases">
@@ -291,8 +292,8 @@
         <div class="phase-body">
           <p class="phase-desc">The enforcement mechanism ships. The open question is whether it produces repeatable value on real repositories, so current work favors evidence over integration count.</p>
           <ul class="phase-capabilities">
-            <li><span><strong>Fix the &ldquo;no X&rdquo; false blocks.</strong> A <code>"no X"</code> constraint whose X has two or more significant words matches on any one of them, so strict mode blocked unrelated files (<a href="https://github.com/MnemeHQ/mneme/issues/879" target="_blank" rel="noopener">issue #879</a>, still open). Shipped in 0.12.1 as a stop-gap: those matches are <a href="/docs/cli/#advisories">advisories</a> through 28 February 2027 (UTC), and real violations of those constraints stop blocking too. From 1 March 2027, installed versions block on these matches again, with no upgrade needed.</span></li>
-            <li><span><strong>The lasting fix for &ldquo;no X&rdquo;.</strong> Each constraint&rsquo;s owner turns it into an exact typed rule, keeps it as guidance, or leaves it. The first such change has been tested in live sessions. Merged, not released: <code>mneme protect legacy</code>, a read-only report of those constraints, and <code>mneme protect preview</code>, which support that work. A progress review is due on 1 February 2027.</span></li>
+            <li><span><strong>Fix the &ldquo;no X&rdquo; false blocks.</strong> If you use Mneme: from 1 March 2027, installed versions block on these matches again, with no upgrade needed. To keep a constraint blocking reliably, write it as a <code>FORBID_LITERAL</code> rule. The problem: a <code>"no X"</code> constraint whose X has two or more significant words matches on any one of them, so strict mode blocked unrelated files (<a href="https://github.com/MnemeHQ/mneme/issues/879" target="_blank" rel="noopener">issue #879</a>, still open). Shipped in 0.12.1 as a stop-gap: those matches are <a href="/docs/cli/#advisories">advisories</a> through 28 February 2027 (UTC), and real violations of those constraints stop blocking too.</span></li>
+            <li><span><strong>The lasting fix for &ldquo;no X&rdquo;.</strong> Each constraint&rsquo;s owner turns it into an exact typed rule, keeps it as guidance, or leaves it. The first such change has been tested in live sessions. Merged, not released: <code>mneme protect legacy</code>, a read-only report of those constraints, and <code>mneme protect preview</code>, which support that work. A progress review on 1 February 2027 also decides whether to extend the stop-gap once, to 31 May 2027.</span></li>
             <li><span><strong>Design partners and real-repository pilots.</strong> The evidence sought from pilots is first-attempt architectural compliance, functional completion, unrequested scope expansion, setup and maintenance friction, and continued use on real projects.</span></li>
             <li><span><strong>Architecture Audit as the evidence surface.</strong> Shipped. The <a href="/audit/">Architecture Audit</a> classifies each architectural decision it discovers as Protected, Mneme-ready, Requires modelling, or Guidance. Current work uses that assessment as the starting point for pilots.</span></li>
             <li><span><strong>Reproducible architecture-compliance benchmark.</strong> The <a href="/benchmark/">Governance Benchmark v1.1</a> methodology and harness are public; full results publish after scenario suite validation. Planned: comparisons across coding-agent workflows with frozen fixtures, deterministic scoring, and explicit treatment and control boundaries.</span></li>
@@ -315,7 +316,7 @@
             <li><span><strong>Decisions across repositories.</strong> Planned, once decision governance is stable: combine decisions from a declared list of sources, such as an organization, a platform team, and a repository, each at a pinned revision, with explicit inheritance and overrides, into one result. This is open-source work, and it isn&rsquo;t held back for Enterprise.</span></li>
             <li><span><strong>A first protected change.</strong> Planned: one short, maintained example that starts from a reviewed decision, activates a typed rule, and then shows an allowed change and a blocked change with the real output.</span></li>
             <li><span><strong>Architecture review workflow.</strong> The Mneme Skill ships today in the Claude Code plugin, which loads from the Mneme repository. Planned: evolve it into a fuller executable architecture-review workflow over existing retrieval and deterministic checks. It remains an interface over those checks, not a second policy engine.</span></li>
-            <li><span><strong>One way in for decision records.</strong> Shipped: <a href="/integrations/adr-import/">ADR import</a> from repository files, and proposals through the local Decision MCP server that a person accepts or rejects. Planned: validate outside tools against that same contract. A source never makes its own decisions authoritative, and ingestion stays separate from enforcement. Syncing decisions from wikis, ticketing, or chat tools isn&rsquo;t on this roadmap; it is Enterprise work.</span></li>
+            <li><span><strong>One way in for decision records.</strong> Shipped: <a href="/integrations/adr-import/">ADR import</a> from repository files, and proposals through the local Decision MCP server that a person accepts or rejects. Planned: validate outside tools against that same contract. A source never makes its own decisions authoritative, and ingestion stays separate from enforcement. Syncing decisions from wikis, ticketing, or chat tools isn&rsquo;t open-source work; it belongs to Enterprise, below.</span></li>
             <li><span><strong>Clearer enforcement reports.</strong> Planned: when a change is blocked, name the decision and rule, and offer a compliant path or point to the waiver route (today waivers are recorded only). Also show what wasn&rsquo;t checked: decisions not evaluated, checks that only CI runs, unsupported operations, and false blocks.</span></li>
             <li><span><strong>Migration-aware Architecture Audit.</strong> Planned: extend the Audit for long-running migrations where legacy and target architectures coexist. This is an extension of the Audit, not a separate migration product.</span></li>
             <li><span><strong>Reference review consumer validation.</strong> The local <a href="/integrations/mcp/">Decision MCP server</a> ships today. Planned: validate one external code-review system retrieving applicable decisions through it. This is a compatibility test, not an integration claim, and enforcement stays with Mneme.</span></li>
@@ -377,7 +378,7 @@
           <ul class="phase-capabilities">
             <li><span><strong>EventCatalog graph enrichment.</strong> Deferred until there is a validated hypothesis for it.</span></li>
             <li><span><strong>Shared policy packs.</strong> Ready-made sets of rules to share between projects.</span></li>
-            <li><span><strong>Generic hosted control plane.</strong> A hosted MCP or HTTP service and broad SaaS administration. The released MCP interface is local and stdio only. Hosted governance for organizations is part of Enterprise planning.</span></li>
+            <li><span><strong>Generic hosted control plane.</strong> A hosted MCP or HTTP service and broad SaaS administration. The released MCP interface is local and stdio only. Hosted governance for organizations belongs to Enterprise, below.</span></li>
             <li><span><strong>Higher-level policy DSL.</strong> A policy language beyond the current typed rules.</span></li>
             <li><span><strong>Deeper integrations without a checkpoint.</strong> Tools that give Mneme no reliable point to check a change before or after it is made.</span></li>
           </ul>
@@ -395,11 +396,11 @@
       <div class="phase-card current">
         <div class="phase-header">
           <span class="phase-label">Open source</span>
-          <span class="phase-status">MIT License</span>
+          <span class="phase-status">Shipped</span>
           <div class="phase-title">Running decisions</div>
         </div>
         <div class="phase-body">
-          <p class="phase-desc">Record decisions, settle which one governs a change, enforce them, and produce the evidence. These ship today. Combining decisions across repositories from declared sources is planned.</p>
+          <p class="phase-desc">Record decisions, settle which one governs a change, enforce them, and produce the evidence. These ship today, though enforcement doesn&rsquo;t yet act on applicability or waivers. Combining decisions across repositories from declared sources is planned.</p>
         </div>
       </div>
       <div class="phase-card">
@@ -409,7 +410,7 @@
           <div class="phase-title">Running decisions across an organization</div>
         </div>
         <div class="phase-body">
-          <p class="phase-desc">Run decisions across an organization: find and sync decision records in company tools, match the same decision across systems, manage access and single sign-on, keep evidence history, centralize reporting and analytics, and offer a hosted service for many organizations. Enterprise is in planning and not on sale yet. See <a href="/pricing/">pricing</a>.</p>
+          <p class="phase-desc">Run decisions across an organization: find and sync decision records in company tools, match the same decision across systems, manage access and single sign-on, keep organization-wide evidence history, centralize reporting and analytics, and offer a hosted service for many organizations. Enterprise is in planning and not on sale yet. See <a href="/pricing/">pricing</a>.</p>
         </div>
       </div>
     </div>
@@ -428,11 +429,11 @@
         </div>
         <div class="phase-body">
           <ul class="phase-capabilities">
-            <li><span><strong>Deterministic enforcement.</strong> ADR-based decisions, path applicability for rules, deterministic rules, agent context, and guide, warn, or block verdicts traced to the source decision. See the <a href="/docs/decision-model/">decision model</a>.</span></li>
-            <li><span><strong>Enforcement integrations.</strong> Native adapters for Claude Code, Claude Agent SDK, Google Antigravity, Codex CLI, LangChain / LangGraph, and Kiro. Validated compatibility with Paperclip. OpenCode and Hermes Agent remain experimental. Some adapters, including the Claude Code plugin, install from the Mneme repository alongside the package.</span></li>
+            <li><span><strong>Deterministic enforcement.</strong> ADR-based decisions, path applicability (which files a rule covers), deterministic rules, agent context, and guide, warn, or block verdicts traced to the source decision. See the <a href="/docs/decision-model/">decision model</a>.</span></li>
+            <li><span><strong>Enforcement integrations.</strong> Native adapters for Claude Code, Claude Agent SDK, Google Antigravity, Codex CLI, LangChain / LangGraph, and Kiro. Paperclip runs Claude Code, so the Claude Code hook applies unchanged, with no adapter needed. Some adapters, including the Claude Code plugin, install from the Mneme repository alongside the package.</span></li>
             <li><span><strong>Rules export and CI gates.</strong> Cursor rules export (context only; Mneme doesn&rsquo;t block changes in Cursor), GitHub Actions and GitLab CI gates, and ADR import.</span></li>
             <li><span><strong>Numeric limits and fail-closed mode (0.11.0).</strong> <code>FORBID_NUMERIC_ABOVE</code> rules for Python source, decided by a whole-file <code>mneme check --source-file</code> audit, so enforce them in CI; on an ordinary edit the Claude Code hook reports them unevaluated. An opt-in mode makes the Claude Code hook refuse a direct write when the check can&rsquo;t run or can&rsquo;t be trusted. See <a href="/docs/cli/#cmd-availability">availability</a>.</span></li>
-            <li><span><strong>Decision governance (0.11.0 and 0.12.0).</strong> Decision applicability, stored in the v2 Decision Index format and shown in a report-only preview; it doesn&rsquo;t change what is enforced (0.11.0). Waivers, recorded and explained only (0.12.0). From 0.12.0, a memory file found in the repository can&rsquo;t be overridden by <code>MNEME_MEMORY</code>.</span></li>
+            <li><span><strong>Decision governance (0.11.0 and 0.12.0).</strong> Decision applicability (which contexts a decision covers), stored in the v2 Decision Index format and shown in a report-only preview; it doesn&rsquo;t change what is enforced (0.11.0). Waivers, recorded and explained only (0.12.0). From 0.12.0, a memory file found in the repository can&rsquo;t be overridden by <code>MNEME_MEMORY</code>.</span></li>
             <li><span><strong>Architecture Audit and protection activation.</strong> The Audit and the <code>mneme protect</code> commands, in the released package since 0.7.0. See <a href="/docs/protection-activation/">protection activation</a>.</span></li>
             <li><span><strong>Persisted Decision Index.</strong> Decisions are stored in project memory as immutable versions with a lifecycle (active, superseded, deprecated, inactive); only active decisions are enforced or used by <code>check</code> and <code>test_query</code>, while MCP reads return every decision labelled with its lifecycle. An ADR edit can&rsquo;t silently drop a protected rule binding. Existing memory moves over with an explicit migration that is lossless or refuses, since 0.10.0. See <a href="/docs/cli/#decision-index-migrate">decision-index migrate</a>.</span></li>
             <li><span><strong>Local Decision MCP server.</strong> Six retrieval and proposal tools over local stdio, since 0.9.0, reading the Decision Index since 0.10.0. Proposals are non-authoritative; no MCP tool can accept, reject, or activate a decision.</span></li>
@@ -442,13 +443,14 @@
       </div>
       <div class="phase-card">
         <div class="phase-header">
-          <span class="phase-label">Not supported yet</span>
-          <span class="phase-status conceptual">Experimental</span>
+          <span class="phase-label">Experimental</span>
+          <span class="phase-status conceptual">No support claim</span>
           <div class="phase-title">Code that exists without a support claim</div>
         </div>
         <div class="phase-body">
           <ul class="phase-capabilities">
-            <li><span><strong>In the package.</strong> The OpenCode adapter (experimental, 0.12.0) and the Open Architecture publication contract (library only, 0.12.0).</span></li>
+            <li><span><strong>Integrations.</strong> The OpenCode adapter (0.12.0) and the Hermes Agent integration. See <a href="/integrations/">integrations</a> for what each one checks.</span></li>
+            <li><span><strong>In the package.</strong> The Open Architecture publication contract (library only, 0.12.0).</span></li>
             <li><span><strong>In the repository only.</strong> An offline pull-request feedback renderer and an offline infrastructure-plan checker.</span></li>
           </ul>
         </div>
